@@ -72,6 +72,14 @@ android {
         buildConfig = true
     }
 
+    lint {
+        // ObsoleteSdkInt fires on res/mipmap-anydpi-v26, because minSdk is also 26. The advice
+        // cannot be followed: AAPT2 refuses a bare `mipmap-anydpi` folder, so the qualifier has to
+        // stay. Nothing else in this codebase can trigger this check — minSdk 26 leaves almost no
+        // SDK_INT guards — so silencing it costs nothing and keeps the report clean.
+        disable += "ObsoleteSdkInt"
+    }
+
     packaging {
         resources.excludes += setOf("/META-INF/{AL2.0,LGPL2.1}")
     }

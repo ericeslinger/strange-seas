@@ -50,7 +50,10 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 import kotlin.math.roundToInt
 
-private val CLOCK: DateTimeFormatter = DateTimeFormatter.ofPattern("h:mm a", Locale.getDefault())
+// Built per call rather than held in a field: a cached formatter would keep whatever locale was
+// current when the class loaded, and get it wrong if the user changes locale while the app runs.
+private fun clockFormat(): DateTimeFormatter =
+    DateTimeFormatter.ofPattern("h:mm a", Locale.getDefault())
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -271,4 +274,4 @@ private fun verb(kind: EventKind): String = when (kind) {
 }
 
 private fun formatTime(utcMillis: Long): String =
-    CLOCK.format(Instant.ofEpochMilli(utcMillis).atZone(ZoneId.systemDefault()))
+    clockFormat().format(Instant.ofEpochMilli(utcMillis).atZone(ZoneId.systemDefault()))
