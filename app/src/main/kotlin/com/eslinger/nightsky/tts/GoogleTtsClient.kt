@@ -159,6 +159,9 @@ class TtsException(val statusCode: Int, val detail: String) : Exception(
             statusCode == 401 || statusCode == 403 ->
                 "Google rejected the credentials (HTTP $statusCode). Check docs/gcp-tts.md."
             statusCode == 429 -> "Hit the Cloud TTS quota. It will recover, or raise the quota in GCP."
+            statusCode == 400 && detail.contains("reasonable timeframe") ->
+                "This device's clock is too far off for Google to accept the credentials. " +
+                    "Turn on automatic date and time."
             statusCode == 400 -> "Cloud TTS rejected the request: ${detail.take(200)}"
             else -> "Cloud TTS failed with HTTP $statusCode."
         }

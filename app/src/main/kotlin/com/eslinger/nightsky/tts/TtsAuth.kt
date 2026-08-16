@@ -112,6 +112,14 @@ class ServiceAccountAuth(serviceAccountJson: String) : TtsAuth {
             connection.outputStream.use { it.write(body.toByteArray(StandardCharsets.UTF_8)) }
             if (connection.responseCode !in 200..299) {
                 val detail = connection.errorStream?.bufferedReader()?.use { it.readText() }.orEmpty()
+                // A phone whose clock is wrong signs a JWT Google won't accept. The raw error
+                // ("Invalid JWT: ... reasonable timeframe") gives no clue what to do about it.
+                if (detail.contains("reasonable timeframe")) {
+                    error(
+                        "This device's clock is too far off for Google to accept the credentials. " +
+                            "Turn on automatic date and time. ($detail)"
+                    )
+                }
                 error("Token exchange failed (${connection.responseCode}): $detail")
             }
             val response = JSONObject(connection.inputStream.bufferedReader().use { it.readText() })

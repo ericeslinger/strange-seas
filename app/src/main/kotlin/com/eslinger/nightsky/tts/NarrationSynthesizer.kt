@@ -26,8 +26,21 @@ class NarrationSynthesizer(
 
     private val cacheDir = File(context.cacheDir, "narration").apply { mkdirs() }
 
-    /** One synthesis at a time per key, so a prefetch and a cue can't render the same clip twice. */
-    private val inFlight = Mutex()
+    /**
+     * One lock *per clip*, so two callers wanting the same audio share the work while unrelated
+     * clips proceed in parallel.
+     *
+     * This was a single global mutex, and on a real run it cost a cue twelve seconds: the prefetch
+     * of the *next* narration held the lock while the cue that was due right now sat behind it,
+     * waiting for audio that was already on disk.
+     */
+    private val locks = HashMap<String, Mutex>()
+    private val locksGuard = Mutex()
+
+    private suspend fun lockFor(key: String): Mutex = locksGuard.withLock {
+        // Bounded in practice by scripts x voice settings within one session; not worth evicting.
+        locks.getOrPut(key) { Mutex() }
+    }
 
     val isConfigured: Boolean get() = client != null
 
@@ -42,7 +55,7 @@ class NarrationSynthesizer(
         val cached = cacheFile(text, voice)
         if (cached.exists() && cached.length() > 0) return Result.success(cached)
 
-        return inFlight.withLock {
+        return lockFor(cached.name).withLock {
             // Another caller may have rendered it while we waited for the lock.
             if (cached.exists() && cached.length() > 0) return@withLock Result.success(cached)
             runCatching {

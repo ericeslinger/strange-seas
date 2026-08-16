@@ -42,11 +42,12 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.eslinger.nightsky.AppContainer
+import com.eslinger.nightsky.session.LocationSource
+import com.eslinger.nightsky.session.ResolvedSite
 import com.eslinger.nightsky.session.SessionState
 import com.eslinger.nightsky.session.SleepSessionService
 import com.eslinger.nightsky.sky.EventKind
 import com.eslinger.nightsky.sky.NightPlan
-import com.eslinger.nightsky.sky.SiteLocation
 import com.eslinger.nightsky.sky.SkyEvent
 import java.time.Instant
 import java.time.ZoneId
@@ -223,6 +224,10 @@ private fun RunningHeader(state: SessionState.Running) {
             }
         }
     }
+    state.lastError?.let { error ->
+        Spacer(Modifier.height(8.dp))
+        Text(error, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+    }
     if (state.musicKind == "none") {
         Spacer(Modifier.height(8.dp))
         Text(
@@ -234,7 +239,7 @@ private fun RunningHeader(state: SessionState.Running) {
 }
 
 @Composable
-private fun PlanSummary(site: SiteLocation, plan: NightPlan) {
+private fun PlanSummary(site: ResolvedSite, plan: NightPlan) {
     Column {
         if (!plan.hasDarkness) {
             Text("It never gets properly dark here tonight.", style = MaterialTheme.typography.bodyLarge)
@@ -248,11 +253,20 @@ private fun PlanSummary(site: SiteLocation, plan: NightPlan) {
             buildString {
                 append("Moon ${(plan.moonIlluminatedFraction * 100).roundToInt()}% lit")
                 append(if (plan.moonAboveHorizon) ", up" else ", below the horizon")
-                append(" · ${"%.2f".format(site.latitudeDegrees)}, ${"%.2f".format(site.longitudeDegrees)}")
+                append(" · ${"%.2f".format(site.site.latitudeDegrees)}, ${"%.2f".format(site.site.longitudeDegrees)}")
             },
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+        if (site.source == LocationSource.FALLBACK) {
+            // The sky above the listener and the sky being described may be different skies.
+            Text(
+                "Your device hasn't got a location fix, so this is the saved one. " +
+                    "Set it by hand in Settings if it's wrong.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.error,
+            )
+        }
     }
 }
 

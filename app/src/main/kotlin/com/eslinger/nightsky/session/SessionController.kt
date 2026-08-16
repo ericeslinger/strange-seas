@@ -67,14 +67,14 @@ class SessionController(
     }
 
     /** Recomputes tonight's plan without starting playback — for the "what's up tonight" preview. */
-    suspend fun previewTonight(): Pair<SiteLocation, NightPlan> {
+    suspend fun previewTonight(): Pair<ResolvedSite, NightPlan> {
         val userSettings = settings.settings.first()
-        val site = resolveSite(userSettings)
+        val resolved = resolveSite(userSettings)
         val recent = history.snapshot()
         val plan = withContext(Dispatchers.Default) {
-            engine.planNight(site, now(userSettings), userSettings.toPlanConfig(recent))
+            engine.planNight(resolved.site, now(userSettings), userSettings.toPlanConfig(recent))
         }
-        return site to plan
+        return resolved to plan
     }
 
     /**
@@ -90,12 +90,12 @@ class SessionController(
         _state.value = SessionState.Preparing
 
         val userSettings = settings.settings.first()
-        val site = resolveSite(userSettings)
+        val resolved = resolveSite(userSettings)
         val recent = history.snapshot()
 
         // Planning walks every catalog object across the whole night; keep it off the main thread.
         val plan = withContext(Dispatchers.Default) {
-            engine.planNight(site, now(userSettings), userSettings.toPlanConfig(recent))
+            engine.planNight(resolved.site, now(userSettings), userSettings.toPlanConfig(recent))
         }
 
         if (!plan.hasDarkness) {
@@ -114,7 +114,7 @@ class SessionController(
             .toSet()
 
         _state.value = SessionState.Running(
-            site = site,
+            site = resolved,
             plan = plan,
             playableEventIds = playable,
             musicKind = music.kind,
@@ -122,6 +122,10 @@ class SessionController(
 
         try {
             startMusic(music, userSettings)
+            // The loop below only ever prefetches the *next* cue, which leaves the first one
+            // synthesising at the moment it is due. Observed on a real run: the opening narration
+            // arrived several seconds late while every later one was instant.
+            prefetch(plan.events.firstOrNull(), userSettings)
             for ((index, event) in plan.events.withIndex()) {
                 // Synthesis takes a few seconds, so get the next cue rendering while this one is
                 // still waiting. By the time a cue fires its audio is almost always already cached.
@@ -218,12 +222,26 @@ class SessionController(
         }
     }
 
-    private fun resolveSite(userSettings: UserSettings): SiteLocation =
-        if (userSettings.useDeviceLocation) {
-            locationProvider.lastKnownLocation() ?: userSettings.manualSite
-        } else {
-            userSettings.manualSite
+    /**
+     * Works out where the listener is, and reports whether that actually came from the device.
+     *
+     * The provider only reads a last-known fix and never requests a live one, so on a phone that
+     * hasn't located itself recently it returns nothing and we quietly fall back to the saved
+     * coordinates. Observed on a fresh emulator: the app planned Sunnyvale's sky with no hint that
+     * it had ignored the device. Silently narrating the wrong sky is the one thing this app must
+     * not do, so the provenance travels with the location and the UI says which it used.
+     */
+    private fun resolveSite(userSettings: UserSettings): ResolvedSite {
+        if (!userSettings.useDeviceLocation) {
+            return ResolvedSite(userSettings.manualSite, source = LocationSource.SAVED)
         }
+        val fromDevice = locationProvider.lastKnownLocation()
+        return if (fromDevice != null) {
+            ResolvedSite(fromDevice, source = LocationSource.DEVICE)
+        } else {
+            ResolvedSite(userSettings.manualSite, source = LocationSource.FALLBACK)
+        }
+    }
 
     private companion object {
         const val TAG = "SessionController"

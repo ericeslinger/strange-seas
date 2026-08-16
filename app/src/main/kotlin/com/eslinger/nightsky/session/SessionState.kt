@@ -4,6 +4,23 @@ import com.eslinger.nightsky.sky.NightPlan
 import com.eslinger.nightsky.sky.SkyEvent
 import com.eslinger.nightsky.sky.SiteLocation
 
+/** Where the coordinates the plan was built from actually came from. */
+enum class LocationSource {
+    /** A real fix from the device. */
+    DEVICE,
+
+    /** The user turned device location off and typed these in. */
+    SAVED,
+
+    /**
+     * Device location was asked for and the device had none, so the saved coordinates were used.
+     * Worth telling the user about: the sky they're hearing may not be the sky above them.
+     */
+    FALLBACK,
+}
+
+data class ResolvedSite(val site: SiteLocation, val source: LocationSource)
+
 /** What the session is doing, as far as the UI and the notification are concerned. */
 sealed interface SessionState {
 
@@ -13,7 +30,7 @@ sealed interface SessionState {
     data object Preparing : SessionState
 
     data class Running(
-        val site: SiteLocation,
+        val site: ResolvedSite,
         val plan: NightPlan,
         /** Event ids that have narration audio bundled; the rest are shown but stay silent. */
         val playableEventIds: Set<String>,

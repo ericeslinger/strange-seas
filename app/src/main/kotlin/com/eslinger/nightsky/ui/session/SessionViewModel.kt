@@ -6,8 +6,8 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.eslinger.nightsky.AppContainer
+import com.eslinger.nightsky.session.ResolvedSite
 import com.eslinger.nightsky.sky.NightPlan
-import com.eslinger.nightsky.sky.SiteLocation
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -23,7 +23,7 @@ import kotlinx.coroutines.launch
 /** Tonight's plan as computed for the idle screen, before any session is running. */
 sealed interface PreviewState {
     data object Loading : PreviewState
-    data class Ready(val site: SiteLocation, val plan: NightPlan) : PreviewState
+    data class Ready(val site: ResolvedSite, val plan: NightPlan) : PreviewState
     data class Failed(val message: String) : PreviewState
 }
 
