@@ -41,7 +41,7 @@ SCRIPTS_DIR = REPO_ROOT / "content" / "scripts"
 # Output goes to a scratch directory, not into the APK: the app synthesises its own audio
 # now, so anything rendered here is for listening to on a laptop.
 OUTPUT_DIR = REPO_ROOT / "build" / "rendered-narration"
-CATALOG = REPO_ROOT / "sky" / "src" / "main" / "kotlin" / "com" / "eslinger" / "nightsky" / "sky" / "SkyCatalog.kt"
+CATALOG = REPO_ROOT / "sky" / "src" / "main" / "kotlin" / "com" / "pfooti" / "nightsky" / "sky" / "SkyCatalog.kt"
 
 VALID_KINDS = {"rising", "culminating", "descending", "any"}
 VALID_MODES = {"sleep", "stargazing", "any"}

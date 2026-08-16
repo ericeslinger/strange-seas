@@ -12,6 +12,10 @@ navigationCompose = "2.9.8"
 datastore = "1.2.1"
 media3 = "1.11.0"
 
+# Spotify App Remote's own dependency, not ours directly — see [libraries].
+gson = "2.14.0"
+spotifyAuth = "5.0.0"
+
 # Test
 junit = "4.13.2"
 
@@ -37,6 +41,16 @@ androidx-compose-material-icons-extended = { module = "androidx.compose.material
 
 androidx-media3-exoplayer = { module = "androidx.media3:media3-exoplayer", version.ref = "media3" }
 androidx-media3-common = { module = "androidx.media3:media3-common", version.ref = "media3" }
+
+# Required *by* the Spotify App Remote .aar, which ships no POM and therefore declares no
+# transitive dependencies of its own. Without this the SDK throws NoClassDefFoundError on
+# GsonBuilder the moment ConnectionParams is built. Only added when the .aar is present.
+gson = { module = "com.google.code.gson:gson", version.ref = "gson" }
+
+# Spotify's *other* SDK, and unlike App Remote it is on Maven Central. Needed because
+# App Remote's own showAuthView cannot raise the consent screen on modern Android — see
+# SpotifyAuthorizer. Only added alongside the App Remote .aar.
+spotify-auth = { module = "com.spotify.android:auth", version.ref = "spotifyAuth" }
 
 junit = { module = "junit:junit", version.ref = "junit" }
 kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "coroutines" }

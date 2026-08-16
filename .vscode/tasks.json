@@ -1,0 +1,63 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "sky: test",
+      "detail": "Fast engine tests — no Android SDK needed. Run this for any :sky change.",
+      "type": "shell",
+      "command": "./gradlew :sky:test --console=plain",
+      "group": { "kind": "test", "isDefault": true },
+      "problemMatcher": []
+    },
+    {
+      "label": "sky: previewNights",
+      "detail": "Eyeball the scheduler's output for the next 14 nights.",
+      "type": "shell",
+      "command": "./gradlew :sky:previewNights -Pnights=${input:nights} --console=plain -q",
+      "problemMatcher": []
+    },
+    {
+      "label": "app: assembleDebug",
+      "type": "shell",
+      "command": "./gradlew :app:assembleDebug --console=plain",
+      "group": { "kind": "build", "isDefault": true },
+      "problemMatcher": []
+    },
+    {
+      "label": "app: install + launch",
+      "detail": "Build, install on the connected device, and start MainActivity.",
+      "type": "shell",
+      "command": "./gradlew :app:installDebug --console=plain && adb shell am start -n com.pfooti.nightsky.debug/com.pfooti.nightsky.MainActivity",
+      "problemMatcher": []
+    },
+    {
+      "label": "app: logcat",
+      "detail": "Tail this app's logs only, from now on.",
+      "type": "shell",
+      "command": "adb logcat -T 1 --pid=$(adb shell pidof -s com.pfooti.nightsky.debug)",
+      "isBackground": true,
+      "problemMatcher": []
+    },
+    {
+      "label": "narration: check wiring",
+      "detail": "The only check that a script's front-matter id still matches a SkyCatalog id.",
+      "type": "shell",
+      "command": "python tools/render_tts.py --dry-run",
+      "problemMatcher": []
+    },
+    {
+      "label": "adb: devices",
+      "type": "shell",
+      "command": "adb devices -l",
+      "problemMatcher": []
+    }
+  ],
+  "inputs": [
+    {
+      "id": "nights",
+      "type": "promptString",
+      "description": "How many nights to preview",
+      "default": "14"
+    }
+  ]
+}

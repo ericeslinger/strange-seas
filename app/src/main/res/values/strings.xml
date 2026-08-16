@@ -6,4 +6,7 @@
     <string name="session_channel_description">Shows what the app is narrating tonight.</string>
     <string name="session_notification_title">Narrating the night sky</string>
     <string name="session_notification_stop">Stop</string>
+    <string name="session_notification_pause">Pause</string>
+    <string name="session_notification_resume">Resume</string>
+    <string name="session_paused_by_you">paused</string>
 </resources>

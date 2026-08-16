@@ -17,7 +17,10 @@ prints a fortnight of schedules without touching a device.
 `SkyEngine.planNight()` does not search for rise/set/transit events. It samples.
 
 1. Find the dark window: the Sun's geometric altitude decides whether it's already dark, otherwise
-   `searchAltitude` finds dusk; dawn or the session length closes the window.
+   `searchAltitude` finds dusk; dawn closes the window, or `planHorizonMillis` (24 hours from now)
+   if dawn is somehow further off than that. The horizon is a search bound, not a session length —
+   planning reaches forward to the whole coming night, so opening the app at noon shows tonight
+   rather than nothing. `maxEvents` is what bounds how much actually gets said.
 2. Walk every catalog object across that window on a four-minute grid, recording altitude/azimuth.
 3. Each object's best sample becomes one candidate cue — an interior peak is a **culmination**, a
    peak pinned to the end means it's still **rising**, pinned to the start means **descending**.

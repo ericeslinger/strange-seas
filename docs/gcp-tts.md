@@ -88,7 +88,7 @@ Option A.
 1. **APIs & Services → Credentials → Create credentials → API key.**
 2. **Restrict the key** — this matters, because the key ends up inside an APK:
    - *API restrictions*: Cloud Text-to-Speech API only.
-   - *Application restrictions*: Android apps, package `com.eslinger.nightsky.debug` (debug builds
+   - *Application restrictions*: Android apps, package `com.pfooti.nightsky.debug` (debug builds
      get the `.debug` suffix) plus your signing certificate's SHA-1.
 3. Put it in `local.properties` at the repo root:
    ```properties

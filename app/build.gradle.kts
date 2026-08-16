@@ -26,20 +26,25 @@ val spotifySdkAars = fileTree("libs") { include("*.aar") }
 val spotifySdkPresent = !spotifySdkAars.isEmpty
 
 android {
-    namespace = "com.eslinger.nightsky"
+    namespace = "com.pfooti.nightsky"
     compileSdk = 37
 
     defaultConfig {
-        applicationId = "com.eslinger.nightsky"
+        applicationId = "com.pfooti.nightsky"
         minSdk = 26          // AudioFocusRequest, the API the whole ducking design rests on.
         targetSdk = 37
         versionCode = 1
         versionName = "0.1.0"
 
-        // App Remote authorises through the installed Spotify app, so the redirect URI only has to
-        // match what is registered in the Spotify developer dashboard — no intent filter needed.
         buildConfigField("String", "SPOTIFY_CLIENT_ID", "\"$spotifyClientId\"")
         buildConfigField("String", "SPOTIFY_REDIRECT_URI", "\"$spotifyRedirectScheme://callback\"")
+
+        // Auth SDK 5 refuses to start unless the app itself declares an intent-filter matching the
+        // redirect URI — it checks eagerly and throws inside its own LoginActivity's onCreate, so
+        // a mismatch is a crash rather than a failed sign-in. The scheme is fed to the manifest
+        // from here so the filter and BuildConfig.SPOTIFY_REDIRECT_URI cannot disagree.
+        manifestPlaceholders["spotifyRedirectScheme"] = spotifyRedirectScheme
+        manifestPlaceholders["spotifyRedirectHost"] = "callback"
         buildConfigField("boolean", "SPOTIFY_SDK_PRESENT", spotifySdkPresent.toString())
         buildConfigField("String", "GCP_TTS_API_KEY", "\"$gcpTtsApiKey\"")
     }
@@ -123,7 +128,14 @@ dependencies {
     implementation(libs.androidx.media3.exoplayer)
     implementation(libs.androidx.media3.common)
 
-    if (spotifySdkPresent) implementation(spotifySdkAars)
+    // The .aar has no POM, so its own dependencies have to be named here. Gson is one: the SDK
+    // builds a GsonMapper inside ConnectionParams' constructor and dies with NoClassDefFoundError
+    // without it. Both go in together — neither is any use alone.
+    if (spotifySdkPresent) {
+        implementation(spotifySdkAars)
+        implementation(libs.gson)
+        implementation(libs.spotify.auth)
+    }
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)

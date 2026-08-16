@@ -6,6 +6,10 @@ local.properties
 .DS_Store
 build/
 captures/
+
+# The VS Code Java/Kotlin language server compiles into <module>/bin as a side effect of indexing.
+# Not build output anyone asked for, and it duplicates every source file.
+bin/
 .externalNativeBuild
 .cxx
 *.apk

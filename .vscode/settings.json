@@ -1,0 +1,35 @@
+{
+  // The Java LS is here only to power the Gradle extension and to read the generated
+  // sources; it must not try to be the build system. Kotlin is handled by fwcd.kotlin.
+  "java.import.gradle.enabled": true,
+  "java.import.gradle.wrapper.enabled": true,
+  "java.configuration.updateBuildConfiguration": "disabled",
+  "java.compile.nullAnalysis.mode": "disabled",
+
+  // Everything under build/ is generated. Indexing it makes search useless and the
+  // Java LS very slow — :app alone emits tens of thousands of files.
+  "files.exclude": {
+    "**/build": true,
+    "**/.gradle": true,
+    "**/.kotlin": true
+  },
+  "files.watcherExclude": {
+    "**/build/**": true,
+    "**/.gradle/**": true,
+    "**/.kotlin/**": true
+  },
+  "search.exclude": {
+    "**/build": true,
+    "**/.gradle": true,
+    "astronomy/src/main/kotlin/**/astronomy.kt": true
+  },
+
+  "[kotlin]": {
+    "editor.tabSize": 4,
+    "editor.insertSpaces": true,
+    "editor.rulers": [100]
+  },
+
+  "kotlin.languageServer.enabled": true,
+  "kotlin.externalSources.autoConvertToKotlin": false
+}

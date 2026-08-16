@@ -136,7 +136,7 @@ def diagnose(status: int, body: str) -> str:
         return (
             "Credentials were rejected. For an API key, check its API restriction allows\n"
             "Cloud Text-to-Speech and that any Android app restriction matches\n"
-            "com.eslinger.nightsky.debug plus your signing SHA-1."
+            "com.pfooti.nightsky.debug plus your signing SHA-1."
         )
     if status == 429:
         return "Quota exceeded. Wait, or raise the quota in the Cloud console."

@@ -1,0 +1,38 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      // adelphes.android-dev-ext: installs the APK over adb and attaches a JDWP debugger.
+      // Build first — this config does not run Gradle ("app: assembleDebug" is the build task).
+      "type": "android",
+      "request": "launch",
+      "name": "Android: debug app",
+      "preLaunchTask": "app: assembleDebug",
+      "appSrcRoot": "${workspaceFolder}/app/src/main",
+      "apkFile": "${workspaceFolder}/app/build/outputs/apk/debug/app-debug.apk",
+      "launchActivity": ".MainActivity",
+      "adbPort": 5037,
+      "targetDevice": "<pick>"
+    },
+    {
+      // Attach to an already-running instance — the useful one for a sleep session you
+      // do not want to restart. Requires the process to be debuggable (it is, in debug).
+      "type": "android",
+      "request": "attach",
+      "name": "Android: attach to running app",
+      "appSrcRoot": "${workspaceFolder}/app/src/main",
+      "processId": "${command:PickAndroidProcess}",
+      "adbPort": 5037
+    },
+    {
+      // :sky is plain JVM, so the ordinary Java debugger works on it. Run the test task
+      // with --debug-jvm and attach here.
+      "type": "java",
+      "request": "attach",
+      "name": "JVM: attach to :sky (--debug-jvm)",
+      "hostName": "localhost",
+      "port": 5005,
+      "projectName": "sky"
+    }
+  ]
+}

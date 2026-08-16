@@ -68,7 +68,7 @@ You lose `adb logcat`, which you will want the first time something misbehaves a
 
 ## Once it's installed
 
-- The app id is `com.eslinger.nightsky.debug` (debug builds carry the suffix), so it can sit
+- The app id is `com.pfooti.nightsky.debug` (debug builds carry the suffix), so it can sit
   alongside a release build later.
 - `adb logcat -s SessionController NarrationSynthesizer NarrationScripts MusicControllers` filters
   to just this app's chatter.

@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <!-- Spotify App Remote talks to the Spotify app over IPC; the network permission is for the
          auth handshake only. No audio is streamed by this app. -->
@@ -45,6 +46,30 @@
             android:name=".session.SleepSessionService"
             android:exported="false"
             android:foregroundServiceType="mediaPlayback" />
+
+        <!--
+            Spotify's Auth SDK declares this activity itself but leaves the intent-filter to us, and
+            since 5.0.0 it validates that the filter exists before starting the flow — throwing
+            inside its own LoginActivity.onCreate, which crashes the app rather than failing the
+            sign-in. The scheme comes from `spotify.redirectScheme` in local.properties via a
+            manifest placeholder, so this and BuildConfig.SPOTIFY_REDIRECT_URI stay in step.
+
+            Merged into the library's declaration rather than replacing it, so its theme and
+            exported flag survive.
+        -->
+        <activity
+            android:name="com.spotify.sdk.android.auth.browser.RedirectUriReceiverActivity"
+            android:exported="true"
+            tools:node="merge">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:host="${spotifyRedirectHost}"
+                    android:scheme="${spotifyRedirectScheme}" />
+            </intent-filter>
+        </activity>
 
     </application>
 </manifest>
