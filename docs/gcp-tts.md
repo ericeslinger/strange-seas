@@ -47,16 +47,20 @@ granting it fails with *"Role roles/texttospeech.user is not supported for this 
 publishes an IAM roles reference page for Speech-to-Text but none for Text-to-Speech, and the role
 some consoles call *Cloud Text-to-Speech API User* is not reliably grantable.
 
-So don't guess. **Try it with no binding at all first** — Text-to-Speech is one of the flat ML APIs,
-and a service account belonging to a project where the API is enabled is often already allowed to
-call it:
+**In practice no role binding is needed at all.** Text-to-Speech is one of the flat ML APIs: a
+service account that belongs to a project where the API is enabled can call it, with no policy
+binding of any kind. Confirmed on a fresh project — account created, key downloaded, first call
+succeeded.
+
+So create the account, download the key, and check:
 
 ```sh
 python tools/check_tts_credentials.py
 ```
 
-If that succeeds, you are done; no binding is needed. If it comes back with a permission error, add
-the ability to consume services in the project, which is what these APIs actually check:
+That should just work. If your organisation applies stricter policies and it comes back with a
+permission error, add the ability to consume services in the project, which is what these APIs
+actually check:
 
 ```sh
 gcloud projects add-iam-policy-binding YOUR_PROJECT_ID \

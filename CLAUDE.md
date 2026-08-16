@@ -47,8 +47,9 @@ searches, and that choice is load-bearing.
 in the app or in GCP. It mirrors the app's auth flow exactly.
 
 There is **no Text-to-Speech-specific IAM role** — `roles/texttospeech.user` does not exist and
-granting it errors. If a service account is refused, `roles/serviceusage.serviceUsageConsumer` is
-the narrow fix. Details in `docs/gcp-tts.md`.
+granting it errors. None is needed: a service account in a project with the API enabled can call it
+with no policy binding at all (confirmed). If a stricter org policy refuses it,
+`roles/serviceusage.serviceUsageConsumer` is the narrow fix. Details in `docs/gcp-tts.md`.
 
 ## Modes
 

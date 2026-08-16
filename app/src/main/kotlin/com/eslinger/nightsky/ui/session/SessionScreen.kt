@@ -1,6 +1,9 @@
 package com.eslinger.nightsky.ui.session
 
 import android.Manifest
+import android.content.Context
+import android.content.pm.PackageManager
+import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -35,6 +38,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.eslinger.nightsky.AppContainer
@@ -70,6 +74,13 @@ fun SessionScreen(
     val permissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
     ) { viewModel.refreshPreview() }
+
+    // On Android 13+ a foreground service's notification simply doesn't appear without this, which
+    // would hide both the "now narrating" line and the stop button. The session runs either way, so
+    // start it whatever the user answers.
+    val notificationLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { SleepSessionService.start(context) }
 
     Scaffold(
         topBar = {
@@ -114,7 +125,13 @@ fun SessionScreen(
                     ) { Text("End the night") }
                 } else {
                     Button(
-                        onClick = { SleepSessionService.start(context) },
+                        onClick = {
+                            if (needsNotificationPermission(context)) {
+                                notificationLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                            } else {
+                                SleepSessionService.start(context)
+                            }
+                        },
                         modifier = Modifier.weight(1f),
                     ) { Text("Begin") }
                     OutlinedButton(onClick = viewModel::refreshPreview) { Text("Refresh") }
@@ -267,6 +284,12 @@ private fun Loading() {
         Text("Computing tonight's sky", textAlign = TextAlign.Center)
     }
 }
+
+/** True when this device gates notifications behind a runtime grant we haven't been given yet. */
+private fun needsNotificationPermission(context: Context): Boolean =
+    Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+        ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) !=
+        PackageManager.PERMISSION_GRANTED
 
 private fun verb(kind: EventKind): String = when (kind) {
     EventKind.RISING -> "rising"
