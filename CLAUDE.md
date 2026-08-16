@@ -1,5 +1,8 @@
 # Working in this repo
 
+**Read `PROGRESS.md` first.** This file is conventions and traps; that one is where the work
+actually is — current state, the decisions behind it, and what is next.
+
 Read `docs/architecture.md` before changing anything in `:sky` — the planner samples rather than
 searches, and that choice is load-bearing.
 

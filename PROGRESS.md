@@ -1,0 +1,308 @@
+# Progress and plan
+
+A handoff document. `CLAUDE.md` says how to work in this repo; this says **where the work is, what
+has been decided, and why**. Written so a session with no prior context can pick up.
+
+Last updated: 2026-08-16.
+
+---
+
+## 1. What the app does today
+
+A sleep app that narrates the real sky above you. It plans a night, waits, and ducks a spoken
+narration in over an ambient music bed at each cue. Verified working end to end on a Pixel 9 Pro.
+
+| Area | State |
+|---|---|
+| Night planning (`:sky`) | Works. Samples rather than searches — see `docs/architecture.md`. |
+| Narration | Google Cloud TTS, synthesised on device, cached on disk. |
+| Music bed | Spotify App Remote. Connects, plays, ducks or pauses. |
+| Headphone handling | Disconnect pauses the night; media buttons pause/resume. |
+| Settings | Three panels: Narration, Astronomy, Music. |
+| Server side | **Scaffolded, not deployed.** See §4. |
+
+**Not yet true of it:** there is no sign-in, no subscription, no server. The app talks to Google
+Cloud TTS directly using a credential embedded in the APK. That is the thing §4 exists to fix.
+
+### Build and versions
+
+AGP 9.3.1 · Kotlin 2.4.10 · Gradle 9.7 · JDK 25 (Temurin) · compileSdk 37 · minSdk 26 ·
+applicationId `com.pfooti.nightsky` (debug builds get `.debug`).
+
+```sh
+./gradlew :sky:test :app:testDebugUnitTest   # fast, no device needed
+./gradlew :app:assembleDebug
+./gradlew :sky:previewNights -Pnights=14     # eyeball the scheduler
+python3 tools/render_tts.py --dry-run        # the only check that scripts still match the catalog
+```
+
+---
+
+## 2. Decisions made, and why
+
+These are the ones that are load-bearing and non-obvious. Reversing any of them should be a
+deliberate act.
+
+### Planning reaches a full day ahead
+
+`NightPlanConfig.planHorizonMillis` (24h) is a **search bound, not a session length**. It replaced
+`sessionDurationMillis`, which measured its window from *now* — so a plan built at noon closed
+hours before dusk opened it, giving an inverted range and an empty timeline all afternoon.
+`maxEvents` is what bounds how much actually gets said.
+
+Consequence: the "Session length" setting is gone. A night now runs dusk to dawn, and the wake-lock
+ceiling was raised from 10h to 24h to match.
+
+### Long-press a cue to hear it now
+
+A testing affordance that turned out to be the main development loop. It goes through the *same*
+synthesise → duck → play path as a scheduled cue, so what gets tuned is what runs. It deliberately
+records no history: a previewed object is still owed its real cue, and counting an audition against
+the variety pass would quietly change tomorrow's sky.
+
+### Sleep mode drops visibility filters, keeps the altitude floor
+
+Nothing has to be *visible* to someone with their eyes closed, so magnitude and moonlight stop
+mattering. The floor stays because a cue still has to be **true**. This invariant has survived every
+relaxation and should survive the next one (§3, daylight objects).
+
+### Only the music's owner can make the music quieter
+
+`AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK` says *duck*, never *how far*. Spotify picks its own depth and
+App Remote exposes no volume control. Attenuating the media stream from the app does not help
+either: narration rides the same stream, and on Bluetooth with absolute volume the change is
+forwarded to the headphones and quietens everything.
+
+So `MusicUnderNarration` offers **Duck** or **Pause**, and nothing in between. Raising baseline
+narration volume is the only other lever, and it does work in practice.
+
+### The app requests a script *id*, never text
+
+The proxy (§4) reads script text from Firestore itself. The app names a script and how it wants it
+read. This is what keeps the endpoint from being a general TTS oracle, and it is why sign-in alone
+is enough security for a trusted-tester audience.
+
+Selection stays on the device — it depends on viewing mode and event kind, which the app already
+models — so the app syncs script **metadata** (id, objectId, mode, kind, revision) and no text.
+
+Consequence: the on-device cache key becomes `scriptId | revision | renderSignature` instead of
+`hash(text) | voice`. Simpler, and the phone no longer needs the text to compute it.
+
+### Sign-in with Google only. No anonymous auth.
+
+Anonymous accounts can be created by anyone running the app, without limit or approval — which is
+exactly the door that disabling sign-ups closes, and closing it is what lets App Check wait. Adding
+anonymous auth would reopen it and put Play Integrity back on the critical path.
+
+With sign-ups disabled, an unknown Google account gets `auth/admin-restricted-operation`. Testers
+are pre-created via the console or Admin SDK.
+
+### App Check is deliberately off, with a written trigger
+
+`ENFORCE_APP_CHECK = false` in `functions/src/index.ts`. The reasoning: sign-in required + sign-ups
+disabled + requests bounded to (existing script × validated voice) means an attacker needs one of a
+handful of known accounts and still cannot synthesise text of their choosing.
+
+**Turn it on before the audience stops being people you know.** That is the point at which "who is
+calling" stops being answerable from the account alone.
+
+### Style prompts live on the server as named presets
+
+Gemini-TTS is steered by a natural-language instruction. A free-text prompt from the client would
+mean unbounded cache keys, unbounded cost, and a way to make the narrator say things nobody wrote.
+The app picks a name (`narration`, `sleep`, `whisper`); the server owns the words and can retune
+them without an app release.
+
+### Speed is quantised to 2 decimals
+
+Not a nicety — a cost control. As an arbitrary float, `speed` is an unbounded cache-buster:
+`0.9000001` and `0.9000002` are distinct billable syntheses against a fixed catalogue. Two decimals
+is finer than anyone can hear and makes the reachable request space finite.
+
+---
+
+## 3. Roadmap
+
+Everything above the launch line blocks shipping.
+
+### Launch blockers
+
+1. **Chirp/Gemini markup.** Work out what the models actually honour, then write script generation
+   as a prompt aimed at it. See §6 for the open question here.
+2. **Cozy/humanising audio** — breath, fingernail tapping, a whispered register. Likely an
+   "add ASMR triggers" toggle. Nothing adult or risqué. Probably mixed locally in ExoPlayer rather
+   than baked into synthesis, so toggling does not re-bill every clip.
+3. **Scripts in Firestore** rather than compiled into the APK. Server half is done (§4); the app
+   still reads `content/scripts/` from assets.
+4. **Ship no extractable credential.** Currently violated — see §5.
+5. **Paid-user gating**: Firebase Auth + per-user monthly spend ceiling, set so subscription revenue
+   covers hosting, fees and tax with margin.
+6. **Cache synthesis** by script fingerprint + render signature into a storage bucket. Deferred
+   until the Chirp bill justifies it; preliminary maths says it is affordable even for an 8-hour
+   all-night listener.
+7. **Hard cap on TTS spend.** See §6 — GCP has no true billing cap and this needs care.
+
+### After launch
+
+- **Media card / control surface.** The system card is Spotify's, so earbud play/pause reaches
+  Spotify rather than the narration. Worst case is two apps to control; the worst *moment* is
+  restarting narration at 3am. At minimum the app and notification should carry play/pause state.
+- **Play Store subscription**, $3–5/month with an annual discount.
+- **Whatever Spotify's side requires** for a non-development-mode app.
+- **soma.fm / brain.fm partnership** — revenue share for streaming their ambient content in-app,
+  while still letting users pick another provider.
+- **Other music sources**: YouTube Music and brain.fm first, then Apple Music/Tidal. `MusicController`
+  already models the right shape, so this is a new implementation plus a selector, not a refactor.
+- **Daylight objects toggle** — narrate things that are up but invisible because the Sun is out.
+  *"Just because the sun is up doesn't mean Orion isn't there."* This is a change to the planning
+  **window**, not a new filter, so it will not fall out of `NightPlanConfig` the way the visibility
+  filters did. Keep the altitude floor.
+- **Spotify share-sheet target** — share a playlist straight into the app. `SpotifyLinks.parse`
+  already handles both link forms, so this is an `ACTION_SEND` intent-filter plus reuse.
+
+---
+
+## 4. Server side: written, not deployed
+
+`functions/` is a TypeScript Firebase Functions codebase. It typechecks and builds. **Nothing has
+been deployed and no Firebase/GCP resources have been created.**
+
+GCP project `narrated-night-sky`, billing enabled. Firebase, Cloud Functions, Run, Artifact Registry
+and Cloud Build APIs are **not yet enabled**.
+
+### Callables
+
+```
+synthesize({ item, language, voiceParams })  -> { audioContent (base64 MP3), rendered }
+listScripts({ language })                    -> metadata only, no text
+listVoices({ provider, language })           -> per-provider catalogue
+listStyles()                                 -> Gemini style presets
+```
+
+All require `request.auth.uid`. `language` is required everywhere — serving the wrong language is
+worse than failing.
+
+### Providers
+
+Three, behind one interface in `functions/src/providers.ts`, because which is worth paying for is a
+listening decision:
+
+| Provider | Endpoint | Auth | Notes |
+|---|---|---|---|
+| `chirp` | Cloud TTS `v1/text:synthesize` | ADC | `speakingRate` honoured. Markup uncertain (§6). |
+| `gemini` | **The same endpoint** | ADC | `input.prompt` + `voice.model_name`. **Ignores `speakingRate`** — pace is something you ask the prompt for. |
+| `elevenlabs` | `api.elevenlabs.io` | `ELEVENLABS_API_KEY` secret | Returns raw audio, not JSON; base64-encoded in the function so all providers return one shape. |
+
+All three return base64 MP3 so the app has one decoding path.
+
+### Seeding
+
+`tools/seed_scripts.py` pushes `content/scripts/` into Firestore (`scripts/{scriptId}`). Document id
+is the filename stem, which already encodes object, mode and variant. Uses the REST API with a
+`gcloud` token — nothing to install.
+
+```sh
+python3 tools/seed_scripts.py --dry-run     # 26 scripts, 26,353 characters
+python3 tools/seed_scripts.py --emulator
+python3 tools/seed_scripts.py
+```
+
+The character count cross-checks against `render_tts.py`, so the two text-normalisation paths agree.
+
+### Next steps, in order
+
+1. Enable APIs: `firebase`, `cloudfunctions`, `run`, `artifactregistry`, `cloudbuild`.
+2. `firebase apps:create android com.pfooti.nightsky.debug`, then `firebase apps:sdkconfig` for
+   `google-services.json` (gitignored).
+3. Create Firestore, seed it.
+4. Enable Google sign-in; **disable new sign-ups**; pre-create tester accounts.
+5. Deploy. Set the ElevenLabs secret only if that provider is wanted:
+   `firebase functions:secrets:set ELEVENLABS_API_KEY`.
+6. App side: Firebase SDK, Google sign-in, swap `GoogleTtsClient` for a callable client, change the
+   cache key, add the provider sub-panel to the Narration settings tab.
+7. **Only once that works:** delete the embedded key (§5).
+
+---
+
+## 5. Known security state
+
+**The debug APK contains a live Google service-account private key** at
+`assets/gcp-tts-service-account.json` (key id `5aabc5f498d109f70057220552c4ca94ea339ab6`),
+recoverable with `unzip`.
+
+Sized precisely rather than assumed:
+
+- The service account **holds no IAM role at all** — the project policy is one binding, `roles/owner`
+  to the human. So despite BigQuery, Datastore and Storage being enabled, the key cannot touch them.
+- What it *can* do is call Text-to-Speech, which needs no role binding. So the exposure is
+  **unbounded TTS spend, and nothing else**.
+- It has **never been committed**. The path was never tracked and no blob for it exists in any
+  commit tree. It lives only in local build outputs and on the test phone.
+
+So this is "must not ship", not "compromised". Delete the key once the proxy works — not before, or
+the phone stops narrating.
+
+`local.properties`, `app/libs/*.aar`, the service-account JSON and `app/google-services.json` are
+all gitignored; this was verified before the last commit.
+
+---
+
+## 6. Open questions
+
+**Does Chirp 3 HD honour SSML?** Google's docs claim SSML support for synchronous requests, but the
+only markup documented as *behaving* is the pause tags — and even those "might occasionally be
+disregarded". Independent research suggests pauses are all that works. Settle this by listening
+before designing script generation around it; with all three providers now one parameter apart,
+that is a cheap experiment.
+
+**How to cap TTS spend.** GCP has **no hard billing cap**. Budgets are alerts. The only mechanism
+that truly stops spend is Budget → Pub/Sub → a function that detaches the billing account, which is
+blunt (it kills everything) and lags by hours. The real per-API ceiling is **quotas**, which can be
+*reduced* in Quotas & System Limits — that gives a hard per-minute cap but not a per-month one. So
+the monthly ceiling has to live in the proxy's own metering, with the GCP quota as a backstop
+against a runaway bug rather than the primary control.
+
+**How fine-grained should user-facing TTS controls be?** The three providers expose very different
+parameters (Gemini has no speed; ElevenLabs has stability/similarity/style). Real users probably
+want a subset. Undecided until the listening tests are done.
+
+---
+
+## 7. Environment notes
+
+Development is **VS Code remote into WSL2 Debian** — no Android Studio, deliberately. Toolchain is
+WSL-native (`~/Android/Sdk`); do not point `sdk.dir` at the Windows-side SDK, whose `aapt2`/`d8` are
+`.exe` files.
+
+- **Devices:** `nsdev` picks between the emulator and phone (exports `ANDROID_SERIAL`, which Gradle
+  reads too). `nsrun` builds, installs, launches and tails the log.
+- **Wireless adb:** WSL2 is NAT'd, so `adb pair` cannot discover the phone by mDNS — pair by the
+  literal `IP:port` the phone prints. The connection port changes whenever wireless debugging
+  restarts.
+- **Firebase emulators:** the Android emulator reaches them at `10.0.2.2` (both run inside WSL2), so
+  the whole signed-in path can be developed offline. **A physical phone cannot** — nothing on the
+  LAN can dial into WSL2, and `adb reverse` over wireless adb was tested and did not carry traffic.
+  Develop against the Android emulator; test the phone against deployed functions.
+- **Emulator needs KVM loaded by hand.** `/etc/wsl.conf` has a `[boot] command` that does it, because
+  PID 1 is not systemd and `modules-load.d` is therefore never read.
+
+### Spotify setup
+
+`docs/spotify.md` is the full guide. The four things that cost an afternoon each:
+
+1. The `.aar` ships **no POM**, so its dependencies must be declared by hand — Gson is one, and
+   without it `ConnectionParams` dies with `NoClassDefFoundError`.
+2. `SpotifyAppRemote.connect` builds a `Handler` and **must run on the main thread**.
+3. `showAuthView` needs an **Activity**, not the application context.
+4. Even then, Spotify launching its own consent screen is **`BAL_BLOCK`ed** on Android 15+, with no
+   callback — so the UI hangs forever. The fix is the separate **Auth SDK**, whose Intent the app
+   launches from its own Activity. It requires an intent-filter for the redirect URI and validates
+   it eagerly inside its own `onCreate`, so a missing filter is a crash rather than a failed sign-in.
+
+Register **both** package names in the Spotify dashboard (`com.pfooti.nightsky` and
+`.debug`) plus the debug keystore SHA-1, which is per-machine:
+
+```sh
+keytool -list -v -keystore ~/.android/debug.keystore \
+    -alias androiddebugkey -storepass android -keypass android | grep SHA1
+```

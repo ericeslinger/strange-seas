@@ -26,3 +26,12 @@ app/src/main/assets/gcp-tts-service-account.json
 
 # Narration audio is no longer committed at all: the app synthesises it at runtime and caches it on
 # the device. tools/render_tts.py writes to build/, which is already ignored.
+
+# Cloud Functions build output and dependencies.
+functions/node_modules/
+functions/lib/
+.firebase/
+
+# Firebase's Android config carries project identifiers rather than secrets, but it is generated
+# from the console per project — keep it alongside local.properties rather than in the tree.
+app/google-services.json
