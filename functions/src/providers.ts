@@ -67,6 +67,19 @@ export const GEMINI_STYLES: Record<string, string> = {
 export const DEFAULT_GEMINI_MODEL = "gemini-2.5-flash-tts";
 export const DEFAULT_GEMINI_STYLE = "sleep";
 
+/**
+ * Whether a secret is really configured.
+ *
+ * The secret has to exist for deployment to succeed even when the provider is unused, so it is
+ * created holding this sentinel. Recognising it means an unconfigured ElevenLabs says so plainly
+ * rather than sending a placeholder to their API and reporting a puzzling 401.
+ */
+export const UNSET_SECRET = "unset-placeholder";
+
+function isUnset(value: string): boolean {
+  return !value || value.trim().length === 0 || value === UNSET_SECRET;
+}
+
 async function googleToken(): Promise<string> {
   const client = await auth.getClient();
   const token = await client.getAccessToken();
@@ -171,10 +184,11 @@ async function gemini(text: string, req: VoiceRequest): Promise<Rendered> {
  * an API key in the app would be the same mistake the service-account key was.
  */
 async function elevenlabs(text: string, req: VoiceRequest, apiKey: string): Promise<Rendered> {
-  if (!apiKey) {
+  if (isUnset(apiKey)) {
     throw new HttpsError(
       "failed-precondition",
-      "ElevenLabs is not configured. Set the ELEVENLABS_API_KEY secret."
+      "ElevenLabs is not configured. Set the real key with: " +
+        "firebase functions:secrets:set ELEVENLABS_API_KEY"
     );
   }
   const model = req.model ?? "eleven_multilingual_v2";
@@ -237,7 +251,7 @@ export async function voicesFor(
   elevenLabsKey: string
 ): Promise<unknown[]> {
   if (provider === "elevenlabs") {
-    if (!elevenLabsKey) return [];
+    if (isUnset(elevenLabsKey)) return [];
     const response = await fetch("https://api.elevenlabs.io/v1/voices", {
       headers: { "xi-api-key": elevenLabsKey },
     });

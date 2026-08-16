@@ -1,0 +1,15 @@
+rules_version = '2';
+
+// Deny every client. Nothing in this database is reachable from a phone.
+//
+// The scripts collection is read only by Cloud Functions through the Admin SDK, which bypasses
+// rules entirely — so a total denial here costs nothing and means a leaked config file cannot be
+// turned into a way to read the narration corpus without paying for it. The app receives script
+// *metadata* through the listScripts callable and never touches Firestore directly.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

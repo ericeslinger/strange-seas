@@ -3,7 +3,7 @@
 A handoff document. `CLAUDE.md` says how to work in this repo; this says **where the work is, what
 has been decided, and why**. Written so a session with no prior context can pick up.
 
-Last updated: 2026-08-16.
+Last updated: 2026-08-16 (server deployed; see §4).
 
 ---
 
@@ -19,10 +19,11 @@ narration in over an ambient music bed at each cue. Verified working end to end 
 | Music bed | Spotify App Remote. Connects, plays, ducks or pauses. |
 | Headphone handling | Disconnect pauses the night; media buttons pause/resume. |
 | Settings | Three panels: Narration, Astronomy, Music. |
-| Server side | **Scaffolded, not deployed.** See §4. |
+| Server side | **Deployed and proven end to end.** See §4. |
 
-**Not yet true of it:** there is no sign-in, no subscription, no server. The app talks to Google
-Cloud TTS directly using a credential embedded in the APK. That is the thing §4 exists to fix.
+**Not yet true of it:** there is no sign-in and no subscription, and *the app does not use the
+server yet* — it still talks to Cloud TTS directly with a credential embedded in the APK. The
+server exists and works; wiring the app to it is the next job.
 
 ### Build and versions
 
@@ -162,13 +163,38 @@ Everything above the launch line blocks shipping.
 
 ---
 
-## 4. Server side: written, not deployed
+## 4. Server side: deployed and working
 
-`functions/` is a TypeScript Firebase Functions codebase. It typechecks and builds. **Nothing has
-been deployed and no Firebase/GCP resources have been created.**
+`functions/` is a TypeScript Firebase Functions codebase, **deployed to `narrated-night-sky` and
+verified end to end on 2026-08-16**. Firestore holds the corpus. Nothing in the app uses it yet.
 
-GCP project `narrated-night-sky`, billing enabled. Firebase, Cloud Functions, Run, Artifact Registry
-and Cloud Build APIs are **not yet enabled**.
+### What exists in the cloud
+
+| Thing | State |
+|---|---|
+| APIs | firebase, cloudfunctions, run, artifactregistry, cloudbuild, eventarc, pubsub, firestore, identitytoolkit, secretmanager, **aiplatform**, texttospeech |
+| Firestore | Native mode, `us-central1`, seeded with 26 scripts |
+| Firestore rules | **Deny all client access.** Only the Admin SDK reads it. |
+| Functions | `synthesize`, `listScripts`, `listVoices`, `listStyles` — all ACTIVE in `us-central1` |
+| Android apps | `com.pfooti.nightsky` and `.debug` registered; debug carries SHA-1 and SHA-256 |
+| Secret | `ELEVENLABS_API_KEY` exists holding the sentinel `unset-placeholder` |
+| Artifact cleanup | Images older than 3 days are deleted, so builds do not accumulate cost |
+| Users | **Zero.** No sign-in provider is enabled yet. |
+
+Base URL: `https://us-central1-narrated-night-sky.cloudfunctions.net/<name>`
+
+### Verified, not assumed
+
+- Unauthenticated calls are rejected: `{"error":{"status":"UNAUTHENTICATED"}}`.
+- `listScripts({language:"en-US"})` returns 26 scripts, metadata only, no text.
+- `synthesize` via **chirp** returned 295,008 bytes of valid MP3.
+- `synthesize` via **gemini** (voice `Leda`, style `sleep`) returned 421,920 bytes of valid MP3.
+
+Both syntheses were produced by the deployed function using **its own runtime identity**. That is
+the whole architectural claim, and it now holds.
+
+Testing used a temporary anonymous account: anonymous auth enabled, one throwaway user created,
+then the user deleted and anonymous auth disabled again. The project is back to zero users.
 
 ### Callables
 
@@ -190,8 +216,8 @@ listening decision:
 | Provider | Endpoint | Auth | Notes |
 |---|---|---|---|
 | `chirp` | Cloud TTS `v1/text:synthesize` | ADC | `speakingRate` honoured. Markup uncertain (§6). |
-| `gemini` | **The same endpoint** | ADC | `input.prompt` + `voice.model_name`. **Ignores `speakingRate`** — pace is something you ask the prompt for. |
-| `elevenlabs` | `api.elevenlabs.io` | `ELEVENLABS_API_KEY` secret | Returns raw audio, not JSON; base64-encoded in the function so all providers return one shape. |
+| `gemini` | **The same endpoint** | ADC | `input.prompt` + `voice.model_name`. **Ignores `speakingRate`** — pace is something you ask the prompt for. **Requires `aiplatform.googleapis.com`**, which the Cloud TTS docs do not mention; without it you get a 403 naming "Agent Platform API". |
+| `elevenlabs` | `api.elevenlabs.io` | `ELEVENLABS_API_KEY` secret | Returns raw audio, not JSON; base64-encoded in the function so all providers return one shape. **Untested** — the secret still holds a placeholder. |
 
 All three return base64 MP3 so the app has one decoding path.
 
@@ -199,7 +225,7 @@ All three return base64 MP3 so the app has one decoding path.
 
 `tools/seed_scripts.py` pushes `content/scripts/` into Firestore (`scripts/{scriptId}`). Document id
 is the filename stem, which already encodes object, mode and variant. Uses the REST API with a
-`gcloud` token — nothing to install.
+`gcloud` token — nothing to install. Re-running it is idempotent (PATCH per document).
 
 ```sh
 python3 tools/seed_scripts.py --dry-run     # 26 scripts, 26,353 characters
@@ -209,20 +235,35 @@ python3 tools/seed_scripts.py
 
 The character count cross-checks against `render_tts.py`, so the two text-normalisation paths agree.
 
-### Next steps, in order
+### Deploying
 
-1. Enable APIs: `firebase`, `cloudfunctions`, `run`, `artifactregistry`, `cloudbuild`.
-2. `firebase apps:create android com.pfooti.nightsky.debug`, then `firebase apps:sdkconfig` for
-   `google-services.json` (gitignored).
-3. Create Firestore, seed it.
-4. Enable Google sign-in; **disable new sign-ups**; pre-create tester accounts.
-5. Deploy. Set the ElevenLabs secret only if that provider is wanted:
-   `firebase functions:secrets:set ELEVENLABS_API_KEY`.
-6. App side: Firebase SDK, Google sign-in, swap `GoogleTtsClient` for a callable client, change the
-   cache key, add the provider sub-panel to the Narration settings tab.
-7. **Only once that works:** delete the embedded key (§5).
+```sh
+firebase deploy --only functions --project narrated-night-sky
+firebase deploy --only firestore:rules --project narrated-night-sky
+```
 
----
+The predeploy hook invokes `tsc` **directly rather than through `npm run build`**. Under
+`firebase deploy`, npm runs the script through `/bin/sh` — dash on this machine — and it fails with
+`/bin/sh: 0: Illegal option --`. It works fine when run by hand, which makes it a confusing hour if
+you have not seen it before.
+
+### What still needs a human
+
+1. **Enable Google sign-in** in the Firebase console → Authentication → Sign-in method. This cannot
+   be scripted: the admin API rejects `{"enabled":true}` with `INVALID_CONFIG : client_id cannot be
+   empty`, and only the console auto-provisions the OAuth client. Until this is done,
+   `app/google-services.json` has **zero `oauth_client` entries** and Google sign-in cannot work.
+   **Re-download `google-services.json` afterwards** — that is what fills those entries in.
+2. **Then** disable new sign-ups (Authentication → Settings → User actions), but only *after*
+   signing in once, or you lock yourself out of your own project.
+3. **Set the real ElevenLabs key** if that provider is wanted:
+   `firebase functions:secrets:set ELEVENLABS_API_KEY`, then redeploy.
+
+### Then, in the app
+
+Firebase SDK and Google sign-in; swap `GoogleTtsClient` for a callable client; change the cache key
+from `hash(text) | voice` to `scriptId | revision | renderSignature`; add the provider sub-panel to
+the Narration settings tab. **Only once that works**, delete the embedded key (§5).
 
 ## 5. Known security state
 
