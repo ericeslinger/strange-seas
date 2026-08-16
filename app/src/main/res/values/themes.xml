@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Compose supplies the real theme; this only controls the window before the first frame.
+         It is deliberately near-black so launching the app at bedtime never flashes white. -->
+    <style name="Theme.NarratedNightSky" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/night_background</item>
+        <item name="android:statusBarColor">@color/night_background</item>
+        <item name="android:navigationBarColor">@color/night_background</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+</resources>

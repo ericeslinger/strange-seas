@@ -1,0 +1,274 @@
+package com.eslinger.nightsky.ui.session
+
+import android.Manifest
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.eslinger.nightsky.AppContainer
+import com.eslinger.nightsky.session.SessionState
+import com.eslinger.nightsky.session.SleepSessionService
+import com.eslinger.nightsky.sky.EventKind
+import com.eslinger.nightsky.sky.NightPlan
+import com.eslinger.nightsky.sky.SiteLocation
+import com.eslinger.nightsky.sky.SkyEvent
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.util.Locale
+import kotlin.math.roundToInt
+
+private val CLOCK: DateTimeFormatter = DateTimeFormatter.ofPattern("h:mm a", Locale.getDefault())
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun SessionScreen(
+    container: AppContainer,
+    onOpenSettings: () -> Unit,
+) {
+    val viewModel: SessionViewModel = viewModel(factory = SessionViewModel.factory(container))
+    val sessionState by viewModel.sessionState.collectAsStateWithLifecycle()
+    val preview by viewModel.preview.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+
+    val permissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions()
+    ) { viewModel.refreshPreview() }
+
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text("Tonight") },
+                actions = {
+                    IconButton(onClick = onOpenSettings) {
+                        Icon(Icons.Filled.Settings, contentDescription = "Settings")
+                    }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.background,
+                ),
+            )
+        },
+    ) { padding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding)
+                .padding(horizontal = 20.dp),
+        ) {
+            when (val state = sessionState) {
+                is SessionState.Running -> RunningHeader(state)
+                is SessionState.Preparing -> Text("Working out what's up…", style = MaterialTheme.typography.bodyLarge)
+                is SessionState.Failed -> Text(state.message, color = MaterialTheme.colorScheme.error)
+                is SessionState.Idle -> IdleHeader(preview, onGrantLocation = {
+                    permissionLauncher.launch(
+                        arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION)
+                    )
+                }, hasLocationPermission = container.locationProvider.hasPermission())
+            }
+
+            Spacer(Modifier.height(16.dp))
+
+            val running = sessionState is SessionState.Running || sessionState is SessionState.Preparing
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                if (running) {
+                    OutlinedButton(
+                        onClick = { SleepSessionService.stop(context) },
+                        modifier = Modifier.weight(1f),
+                    ) { Text("End the night") }
+                } else {
+                    Button(
+                        onClick = { SleepSessionService.start(context) },
+                        modifier = Modifier.weight(1f),
+                    ) { Text("Begin") }
+                    OutlinedButton(onClick = viewModel::refreshPreview) { Text("Refresh") }
+                }
+            }
+
+            Spacer(Modifier.height(20.dp))
+
+            val plan = (sessionState as? SessionState.Running)?.plan
+                ?: (preview as? PreviewState.Ready)?.plan
+            val completed = (sessionState as? SessionState.Running)?.completedObjectIds.orEmpty()
+            val nowNarrating = (sessionState as? SessionState.Running)?.nowNarrating
+
+            when {
+                plan != null -> EventList(
+                    plan = plan,
+                    completedObjectIds = completed,
+                    nowNarratingId = nowNarrating?.objectId,
+                    narratedObjectIds = viewModel.narratedObjectIds,
+                )
+                preview is PreviewState.Loading -> Loading()
+                preview is PreviewState.Failed -> Text(
+                    (preview as PreviewState.Failed).message,
+                    color = MaterialTheme.colorScheme.error,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun IdleHeader(
+    preview: PreviewState,
+    hasLocationPermission: Boolean,
+    onGrantLocation: () -> Unit,
+) {
+    when (preview) {
+        is PreviewState.Loading -> Text("Working out what's up…", style = MaterialTheme.typography.bodyLarge)
+        is PreviewState.Failed -> Text(preview.message, color = MaterialTheme.colorScheme.error)
+        is PreviewState.Ready -> {
+            PlanSummary(preview.site, preview.plan)
+            if (!hasLocationPermission) {
+                Spacer(Modifier.height(8.dp))
+                OutlinedButton(onClick = onGrantLocation) { Text("Use my location") }
+            }
+        }
+    }
+}
+
+@Composable
+private fun RunningHeader(state: SessionState.Running) {
+    PlanSummary(state.site, state.plan)
+    state.nowNarrating?.let { event ->
+        Spacer(Modifier.height(12.dp))
+        Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
+            Column(Modifier.padding(16.dp)) {
+                Text("Now", style = MaterialTheme.typography.labelMedium)
+                Text(event.displayName, style = MaterialTheme.typography.headlineSmall)
+                Text(event.positionPhrase, style = MaterialTheme.typography.bodyMedium)
+            }
+        }
+    }
+    if (state.musicKind == "none") {
+        Spacer(Modifier.height(8.dp))
+        Text(
+            "No music app connected — narration will play over whatever is already on.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+@Composable
+private fun PlanSummary(site: SiteLocation, plan: NightPlan) {
+    Column {
+        if (!plan.hasDarkness) {
+            Text("It never gets properly dark here tonight.", style = MaterialTheme.typography.bodyLarge)
+            return
+        }
+        Text(
+            "Dark from ${formatTime(plan.windowStartUtcMillis)} to ${formatTime(plan.windowEndUtcMillis)}",
+            style = MaterialTheme.typography.bodyLarge,
+        )
+        Text(
+            buildString {
+                append("Moon ${(plan.moonIlluminatedFraction * 100).roundToInt()}% lit")
+                append(if (plan.moonAboveHorizon) ", up" else ", below the horizon")
+                append(" · ${"%.2f".format(site.latitudeDegrees)}, ${"%.2f".format(site.longitudeDegrees)}")
+            },
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+@Composable
+private fun EventList(
+    plan: NightPlan,
+    completedObjectIds: Set<String>,
+    nowNarratingId: String?,
+    narratedObjectIds: Set<String>,
+) {
+    LazyColumn(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        items(plan.events, key = { it.objectId }) { event ->
+            EventRow(
+                event = event,
+                isDone = event.objectId in completedObjectIds,
+                isCurrent = event.objectId == nowNarratingId,
+                hasAudio = event.objectId in narratedObjectIds,
+            )
+        }
+    }
+}
+
+@Composable
+private fun EventRow(event: SkyEvent, isDone: Boolean, isCurrent: Boolean, hasAudio: Boolean) {
+    val emphasis = when {
+        isCurrent -> MaterialTheme.colorScheme.primary
+        isDone -> MaterialTheme.colorScheme.outline
+        else -> MaterialTheme.colorScheme.onBackground
+    }
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            formatTime(event.timeUtcMillis),
+            style = MaterialTheme.typography.bodyMedium,
+            color = emphasis,
+        )
+        Column(Modifier.padding(start = 16.dp).weight(1f)) {
+            Text(event.displayName, style = MaterialTheme.typography.bodyLarge, color = emphasis)
+            Text(
+                "${verb(event.kind)} · ${event.positionPhrase}" + if (hasAudio) "" else " · no narration yet",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+@Composable
+private fun Loading() {
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        CircularProgressIndicator()
+        Spacer(Modifier.height(12.dp))
+        Text("Computing tonight's sky", textAlign = TextAlign.Center)
+    }
+}
+
+private fun verb(kind: EventKind): String = when (kind) {
+    EventKind.RISING -> "rising"
+    EventKind.CULMINATING -> "at its highest"
+    EventKind.DESCENDING -> "on its way down"
+}
+
+private fun formatTime(utcMillis: Long): String =
+    CLOCK.format(Instant.ofEpochMilli(utcMillis).atZone(ZoneId.systemDefault()))

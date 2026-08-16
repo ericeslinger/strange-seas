@@ -1,0 +1,21 @@
+*.iml
+.gradle/
+.kotlin/
+local.properties
+.idea/
+.DS_Store
+build/
+captures/
+.externalNativeBuild
+.cxx
+*.apk
+*.aab
+*.keystore
+!debug.keystore
+
+# The Spotify App Remote SDK is distributed under Spotify's developer terms and is downloaded by
+# hand — see app/libs/README.md. Do not commit it.
+app/libs/*.aar
+
+# Rendered narration audio IS committed — it is part of the app, and a clone that builds a silent
+# APK is a worse trap than a slightly heavy repo. Move to Git LFS once the library passes ~200 MB.

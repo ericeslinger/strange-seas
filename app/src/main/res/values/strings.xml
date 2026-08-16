@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Night Sky</string>
+
+    <string name="session_channel_name">Sleep session</string>
+    <string name="session_channel_description">Shows what the app is narrating tonight.</string>
+    <string name="session_notification_title">Narrating the night sky</string>
+    <string name="session_notification_stop">Stop</string>
+</resources>
