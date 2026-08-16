@@ -51,6 +51,13 @@ granting it errors. None is needed: a service account in a project with the API 
 with no policy binding at all (confirmed). If a stricter org policy refuses it,
 `roles/serviceusage.serviceUsageConsumer` is the narrow fix. Details in `docs/gcp-tts.md`.
 
+## Testing
+
+`UserSettings.clockOffsetHours` shifts the app's "now" so a session can be run in daylight. The
+offset is applied in `SessionController` from the settings snapshot it already reads — deliberately
+not from shared mutable state, so a plan built at one offset can never be waited on at another.
+Anything that needs the current time inside a session must go through `now(userSettings)`.
+
 ## Modes
 
 `ViewingMode.SLEEP` is the default and the real product; `STARGAZING` is the toggle. Sleep mode

@@ -12,7 +12,11 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -41,8 +45,25 @@ class SessionViewModel(private val container: AppContainer) : ViewModel() {
     /** Null when Google Cloud credentials are missing — the screen says so instead of going quiet. */
     val ttsCredentialLabel: String? get() = container.ttsAuth?.label
 
+    /**
+     * Read from settings rather than from AppClock directly: the clock's offset is a plain field,
+     * so Compose has no way to know it changed. This also makes the banner correct the instant the
+     * setting is written.
+     */
+    val clockOffsetHours: StateFlow<Int> = container.settings.settings
+        .map { it.clockOffsetHours }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0)
+
     init {
         refreshPreview()
+        // Shifting the clock changes what tonight even means, so re-plan instead of leaving a
+        // stale timeline on screen until someone happens to hit Refresh.
+        container.settings.settings
+            .map { it.clockOffsetHours }
+            .distinctUntilChanged()
+            .drop(1)
+            .onEach { refreshPreview() }
+            .launchIn(viewModelScope)
     }
 
     fun refreshPreview() {

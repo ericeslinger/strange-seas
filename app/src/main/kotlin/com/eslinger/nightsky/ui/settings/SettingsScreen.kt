@@ -222,6 +222,30 @@ fun SettingsScreen(container: AppContainer, onBack: () -> Unit) {
             OutlinedButton(onClick = viewModel::clearAudioCache, modifier = Modifier.fillMaxWidth()) {
                 Text("Clear cached narration audio")
             }
+
+            HorizontalDivider()
+
+            Text("Testing", style = MaterialTheme.typography.titleMedium)
+            SliderSetting(
+                label = "Pretend it is later",
+                value = settings.clockOffsetHours.toFloat(),
+                valueRange = -12f..12f,
+                steps = 23,
+                display = { hours ->
+                    when (val rounded = hours.roundToInt()) {
+                        0 -> "off — using the real clock"
+                        else -> "%+d hours".format(rounded)
+                    }
+                },
+                onChange = { hours -> viewModel.update { it.copy(clockOffsetHours = hours.roundToInt()) } },
+            )
+            Text(
+                "Shifts the app's idea of the current time so a whole session can be run in " +
+                    "daylight. Cue times shown elsewhere are in shifted time; the delays between " +
+                    "them are real.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
             Text(
                 "The app avoids repeating objects it narrated on recent nights. Clearing this " +
                     "makes everything eligible again.",

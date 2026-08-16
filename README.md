@@ -77,8 +77,19 @@ sky/         catalog, night planner, mode rules, preview CLI  ← the interestin
 app/         Android app: TTS, audio focus, playback, Spotify, Compose UI
 content/     narration scripts (Markdown + front matter), bundled verbatim
 tools/       render_tts.py — validation and bulk voice auditioning
-docs/        architecture.md, gcp-tts.md
+docs/        architecture.md, gcp-tts.md, sideloading.md
 ```
+
+## Testing in daylight
+
+A sleep app can only be exercised after dark, which makes a useful edit-run-listen loop impossible
+during the day. **Settings → Testing → "Pretend it is later"** shifts the app's idea of the current
+time by up to ±12 hours: the plan is computed for the shifted instant and cue times land in shifted
+time, while the delays between them stay real. A banner on the main screen says so whenever it's on,
+because a screen showing 22:14 at three in the afternoon is otherwise indistinguishable from a bug.
+
+Putting it on a real phone: [`docs/sideloading.md`](docs/sideloading.md). From WSL, use wireless
+debugging — the VM has no USB access.
 
 ## Next steps
 

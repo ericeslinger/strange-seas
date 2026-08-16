@@ -69,6 +69,7 @@ fun SessionScreen(
     val sessionState by viewModel.sessionState.collectAsStateWithLifecycle()
     val preview by viewModel.preview.collectAsStateWithLifecycle()
     val narratedIds by viewModel.narratedObjectIds.collectAsStateWithLifecycle()
+    val clockOffsetHours by viewModel.clockOffsetHours.collectAsStateWithLifecycle()
     val context = LocalContext.current
 
     val permissionLauncher = rememberLauncherForActivityResult(
@@ -103,6 +104,11 @@ fun SessionScreen(
                 .padding(padding)
                 .padding(horizontal = 20.dp),
         ) {
+            if (clockOffsetHours != 0) {
+                ShiftedClockBanner(clockOffsetHours)
+                Spacer(Modifier.height(12.dp))
+            }
+
             when (val state = sessionState) {
                 is SessionState.Running -> RunningHeader(state)
                 is SessionState.Preparing -> Text("Working out what's up…", style = MaterialTheme.typography.bodyLarge)
@@ -158,6 +164,29 @@ fun SessionScreen(
                     color = MaterialTheme.colorScheme.error,
                 )
             }
+        }
+    }
+}
+
+/**
+ * Every time shown on this screen is in shifted time when the testing offset is on, so say so
+ * loudly. Silently displaying 22:14 at three in the afternoon would be indistinguishable from a bug.
+ */
+@Composable
+private fun ShiftedClockBanner(offsetHours: Int) {
+    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
+        Column(Modifier.padding(12.dp)) {
+            Text(
+                "Clock shifted %+d hours".format(offsetHours),
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.primary,
+            )
+            Text(
+                "Times below are what the sky will be doing then, not now. " +
+                    "Turn this off in Settings.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     }
 }

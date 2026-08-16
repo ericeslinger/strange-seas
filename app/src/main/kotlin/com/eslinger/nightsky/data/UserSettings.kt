@@ -35,8 +35,23 @@ data class UserSettings(
     val ttsLanguageCode: String = TtsVoiceConfig.DEFAULT_LANGUAGE,
     val ttsVoiceName: String = TtsVoiceConfig.DEFAULT_VOICE,
     val ttsSpeakingRate: Float = 0.9f,
+
+    /**
+     * Testing only: hours added to real time so the whole pipeline can be exercised in daylight.
+     *
+     * A sleep app can only be tested after dark, which makes a daytime edit-run-listen loop
+     * impossible — the planner correctly reports that nothing is up. Shifting the clock forward
+     * lets the whole thing run at 3pm exactly as it would at 10pm.
+     */
+    val clockOffsetHours: Int = 0,
 ) {
     val manualSite: SiteLocation get() = SiteLocation(manualLatitude, manualLongitude)
+
+    /**
+     * The testing offset in milliseconds. Applied once, where the session reads its settings, so
+     * the plan and the scheduler that waits on it can never disagree about what time it is.
+     */
+    val clockOffsetMillis: Long get() = clockOffsetHours * 3_600_000L
 
     val voiceConfig: TtsVoiceConfig
         get() = TtsVoiceConfig(

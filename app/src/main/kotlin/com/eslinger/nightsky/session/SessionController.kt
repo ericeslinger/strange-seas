@@ -46,7 +46,8 @@ class SessionController(
     private val locationProvider: LocationProvider,
     private val musicFactory: () -> MusicController,
     private val scope: CoroutineScope,
-    private val now: () -> Long = System::currentTimeMillis,
+    /** Real wall-clock time. The testing offset is applied on top, per session, from settings. */
+    private val realNow: () -> Long = System::currentTimeMillis,
 ) {
 
     private val _state = MutableStateFlow<SessionState>(SessionState.Idle)
@@ -71,10 +72,19 @@ class SessionController(
         val site = resolveSite(userSettings)
         val recent = history.snapshot()
         val plan = withContext(Dispatchers.Default) {
-            engine.planNight(site, now(), userSettings.toPlanConfig(recent))
+            engine.planNight(site, now(userSettings), userSettings.toPlanConfig(recent))
         }
         return site to plan
     }
+
+    /**
+     * "Now" as the app understands it: real time plus the testing offset.
+     *
+     * Taking the offset from the same settings snapshot the plan was built from is what keeps the
+     * scheduler honest. Reading it from shared mutable state instead would let a plan computed at
+     * one offset be waited on at another, and cues would fire at the wrong moment.
+     */
+    private fun now(userSettings: UserSettings): Long = realNow() + userSettings.clockOffsetMillis
 
     private suspend fun runNight() {
         _state.value = SessionState.Preparing
@@ -85,7 +95,7 @@ class SessionController(
 
         // Planning walks every catalog object across the whole night; keep it off the main thread.
         val plan = withContext(Dispatchers.Default) {
-            engine.planNight(site, now(), userSettings.toPlanConfig(recent))
+            engine.planNight(site, now(userSettings), userSettings.toPlanConfig(recent))
         }
 
         if (!plan.hasDarkness) {
@@ -116,7 +126,7 @@ class SessionController(
                 // Synthesis takes a few seconds, so get the next cue rendering while this one is
                 // still waiting. By the time a cue fires its audio is almost always already cached.
                 prefetch(plan.events.getOrNull(index + 1), userSettings)
-                waitUntil(event.timeUtcMillis)
+                waitUntil(event.timeUtcMillis, userSettings)
                 val narrated = narrate(event, userSettings)
                 markComplete(event, narrated)
             }
@@ -136,10 +146,10 @@ class SessionController(
             .onFailure { Log.w(TAG, "Continuing without music control", it) }
     }
 
-    private suspend fun waitUntil(utcMillis: Long) {
+    private suspend fun waitUntil(utcMillis: Long, userSettings: UserSettings) {
         // Chunked so a clock change or a long doze can't strand us in one enormous delay.
         while (true) {
-            val remaining = utcMillis - now()
+            val remaining = utcMillis - now(userSettings)
             if (remaining <= 0) return
             delay(minOf(remaining, MAX_SLEEP_MILLIS))
         }

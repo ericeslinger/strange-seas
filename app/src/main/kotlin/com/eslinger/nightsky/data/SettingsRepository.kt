@@ -38,6 +38,7 @@ class SettingsRepository(private val context: Context) {
             ttsLanguageCode = prefs[Keys.TTS_LANGUAGE] ?: defaults.ttsLanguageCode,
             ttsVoiceName = prefs[Keys.TTS_VOICE] ?: defaults.ttsVoiceName,
             ttsSpeakingRate = prefs[Keys.TTS_RATE] ?: defaults.ttsSpeakingRate,
+            clockOffsetHours = prefs[Keys.CLOCK_OFFSET_HOURS] ?: defaults.clockOffsetHours,
         )
     }
 
@@ -60,6 +61,7 @@ class SettingsRepository(private val context: Context) {
                 ttsLanguageCode = prefs[Keys.TTS_LANGUAGE] ?: UserSettings().ttsLanguageCode,
                 ttsVoiceName = prefs[Keys.TTS_VOICE] ?: UserSettings().ttsVoiceName,
                 ttsSpeakingRate = prefs[Keys.TTS_RATE] ?: UserSettings().ttsSpeakingRate,
+                clockOffsetHours = prefs[Keys.CLOCK_OFFSET_HOURS] ?: UserSettings().clockOffsetHours,
             )
             val updated = transform(current)
             prefs[Keys.USE_DEVICE_LOCATION] = updated.useDeviceLocation
@@ -76,6 +78,7 @@ class SettingsRepository(private val context: Context) {
             prefs[Keys.TTS_LANGUAGE] = updated.ttsLanguageCode
             prefs[Keys.TTS_VOICE] = updated.ttsVoiceName
             prefs[Keys.TTS_RATE] = updated.ttsSpeakingRate
+            prefs[Keys.CLOCK_OFFSET_HOURS] = updated.clockOffsetHours
         }
     }
 
@@ -94,5 +97,6 @@ class SettingsRepository(private val context: Context) {
         val TTS_LANGUAGE = stringPreferencesKey("tts_language")
         val TTS_VOICE = stringPreferencesKey("tts_voice")
         val TTS_RATE = floatPreferencesKey("tts_speaking_rate")
+        val CLOCK_OFFSET_HOURS = intPreferencesKey("clock_offset_hours")
     }
 }
