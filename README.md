@@ -18,7 +18,7 @@ Scaffolded and building. Nothing has been run against a real sky yet.
 | Android app (`:app`) | Compiles, produces a 22 MB debug APK; not yet run on a device |
 | Ducking / audio focus | Written, not yet exercised on hardware |
 | Spotify App Remote | Written, **cannot compile until the SDK `.aar` is added** — see `app/libs/README.md` |
-| Narration scripts | 6 written (`content/scripts/`) |
+| Narration scripts | 12 written (`content/scripts/`) — enough to cover most cues on a mid-August SF night |
 | Narration audio | None rendered yet, so the app currently narrates nothing |
 
 ## Getting started
@@ -69,7 +69,7 @@ docs/        architecture notes
 
 ## Next steps
 
-1. Render the six existing scripts and hear one duck under real music.
+1. Render the twelve existing scripts and hear one duck under real music.
 2. Run a night live and adjust the pacing — 12 minutes between cues and 10 cues a night are guesses.
 3. Add the Spotify `.aar` and test the App Remote path end to end.
 4. Expand the catalog's narrated coverage; objects without clips are planned but stay silent.

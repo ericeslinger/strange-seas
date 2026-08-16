@@ -35,6 +35,7 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parent.parent
 SCRIPTS_DIR = REPO_ROOT / "content" / "scripts"
 ASSETS_DIR = REPO_ROOT / "app" / "src" / "main" / "assets" / "narration"
+CATALOG = REPO_ROOT / "sky" / "src" / "main" / "kotlin" / "com" / "eslinger" / "nightsky" / "sky" / "SkyCatalog.kt"
 
 VALID_KINDS = {"rising", "culminating", "descending", "any"}
 
@@ -86,6 +87,24 @@ def parse_script(path: Path) -> Script:
         raise ValueError(f"{path.name}: kind '{kind}' is not one of {sorted(VALID_KINDS)}")
 
     return Script(path, meta, body.strip())
+
+
+def catalog_ids() -> set[str]:
+    """Scrapes the object ids out of SkyCatalog.kt.
+
+    A clip only ever plays if its id matches a catalog entry, and nothing else in the build checks
+    that — a renamed catalog id would orphan its audio in total silence. Cheap insurance.
+    """
+    if not CATALOG.exists():
+        return set()
+    ids = set()
+    for line in CATALOG.read_text(encoding="utf-8").splitlines():
+        stripped = line.strip()
+        # Matches both `SkyObject("moon", ...` and the star(...)/deepSky(...) helpers.
+        for prefix in ('SkyObject("', 'star("', 'deepSky("'):
+            if prefix in stripped:
+                ids.add(stripped.split(prefix, 1)[1].split('"', 1)[0])
+    return ids
 
 
 def render_google(text: str, voice: str, out_path: Path) -> None:
@@ -157,11 +176,15 @@ def main() -> None:
         sys.exit(f"No scripts found in {SCRIPTS_DIR}")
 
     ASSETS_DIR.mkdir(parents=True, exist_ok=True)
+    known_ids = catalog_ids()
     total_chars = 0
     rendered = 0
+    orphans = []
 
     for path in scripts:
         script = parse_script(path)
+        if known_ids and script.object_id not in known_ids:
+            orphans.append(f"{path.name} -> id '{script.object_id}'")
         if args.only and script.object_id not in args.only:
             continue
 
@@ -183,6 +206,12 @@ def main() -> None:
         rendered += 1
 
     print(f"\n{rendered} rendered, {total_chars} characters across {len(scripts)} scripts")
+
+    if orphans:
+        print("\nWARNING: no SkyCatalog entry matches these scripts, so they will never play:")
+        for orphan in orphans:
+            print(f"  {orphan}")
+        sys.exit(1)
 
 
 if __name__ == "__main__":

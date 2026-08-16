@@ -52,9 +52,13 @@ python tools/render_tts.py --engine elevenlabs --voice <voice_id> --only vega
 ```
 
 Existing output is skipped unless you pass `--force`, so re-running is cheap and safe. The current
-six scripts total about 6,300 characters — well inside Google's monthly free tier, and a few cents
-at ElevenLabs API rates. The full library imagined in `initial_design.md` is roughly a million
+twelve scripts total about 12,400 characters — well inside Google's monthly free tier, and a few
+cents at ElevenLabs API rates. The full library imagined in `initial_design.md` is roughly a million
 characters, which is where the per-character pricing starts to matter.
+
+The renderer also checks every script's `id` against `SkyCatalog.kt` and fails if one has no match.
+That is the only guard on the filename wiring — a renamed catalog id would otherwise orphan its
+audio in complete silence.
 
 ## A note on repo size
 
