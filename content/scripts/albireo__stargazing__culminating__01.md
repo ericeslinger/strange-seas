@@ -1,5 +1,6 @@
 ---
 id: albireo
+mode: stargazing
 kind: culminating
 variant: "01"
 title: Albireo, the gold and blue pair

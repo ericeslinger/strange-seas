@@ -17,5 +17,8 @@ captures/
 # hand — see app/libs/README.md. Do not commit it.
 app/libs/*.aar
 
-# Rendered narration audio IS committed — it is part of the app, and a clone that builds a silent
-# APK is a worse trap than a slightly heavy repo. Move to Git LFS once the library passes ~200 MB.
+# Google Cloud service-account key. Never commit this; see docs/gcp-tts.md.
+app/src/main/assets/gcp-tts-service-account.json
+
+# Narration audio is no longer committed at all: the app synthesises it at runtime and caches it on
+# the device. tools/render_tts.py writes to build/, which is already ignored.

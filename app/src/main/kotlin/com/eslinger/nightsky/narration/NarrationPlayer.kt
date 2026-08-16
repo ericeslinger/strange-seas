@@ -1,6 +1,7 @@
 package com.eslinger.nightsky.narration
 
 import android.content.Context
+import android.net.Uri
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
@@ -13,6 +14,7 @@ import androidx.media3.exoplayer.ExoPlayer
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
+import java.io.File
 import kotlin.coroutines.resume
 
 /**
@@ -28,13 +30,13 @@ class NarrationPlayer(private val context: Context) {
     private var player: ExoPlayer? = null
 
     /**
-     * Plays [clip] to completion. Returns false if playback failed — the caller should carry on
-     * with the night rather than treating a missing file as fatal.
+     * Plays [file] to completion. Returns false if playback failed — the caller should carry on
+     * with the night rather than treating one bad clip as fatal.
      */
-    suspend fun play(clip: NarrationClip, volume: Float): Boolean = withContext(Dispatchers.Main) {
+    suspend fun play(file: File, volume: Float): Boolean = withContext(Dispatchers.Main) {
         val exo = player ?: createPlayer().also { player = it }
         exo.volume = volume.coerceIn(0f, 1f)
-        exo.setMediaItem(MediaItem.fromUri("asset:///${clip.assetPath}"))
+        exo.setMediaItem(MediaItem.fromUri(Uri.fromFile(file)))
         exo.prepare()
 
         suspendCancellableCoroutine { continuation ->
@@ -48,7 +50,7 @@ class NarrationPlayer(private val context: Context) {
                 }
 
                 override fun onPlayerError(error: PlaybackException) {
-                    Log.w(TAG, "Failed to play ${clip.assetPath}", error)
+                    Log.w(TAG, "Failed to play ${file.name}", error)
                     if (continuation.isActive) {
                         exo.removeListener(this)
                         exo.stop()

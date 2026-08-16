@@ -64,9 +64,22 @@ data class SkyEvent(
 
 /** Tuning knobs for [SkyEngine.planNight]. Defaults aim at a suburban sky and a sleepy listener. */
 data class NightPlanConfig(
-    /** Ignore anything that never gets this high — rooftops and trees eat the rest. */
-    val minAltitudeDegrees: Double = 25.0,
-    /** Faintest object worth narrating. Drop to ~5 for a city sky, raise to 9 for a dark site. */
+    /**
+     * Whether the listener is asleep or actually looking. In [ViewingMode.SLEEP] the engine skips
+     * the visibility filters entirely — see [SkyEngine.planNight] — because nothing needs to be
+     * *seen* for it to be worth imagining.
+     */
+    val mode: ViewingMode = ViewingMode.SLEEP,
+    /**
+     * Ignore anything that never gets this high. In stargazing mode this is about rooftops and
+     * trees; in sleep mode it only keeps the narration honest about what is genuinely overhead,
+     * so it can afford to be much lower.
+     */
+    val minAltitudeDegrees: Double = 10.0,
+    /**
+     * Faintest object worth narrating. Only consulted in [ViewingMode.STARGAZING]: drop to ~5 for
+     * a city sky, raise to 9 for a dark site.
+     */
     val magnitudeLimit: Double = 8.5,
     /** Never narrate two things closer together than this. */
     val minGapMinutes: Int = 12,
@@ -76,7 +89,10 @@ data class NightPlanConfig(
     val twilightAltitudeDegrees: Double = -12.0,
     /** Stop narrating this many milliseconds after the session starts, even if it's still dark. */
     val sessionDurationMillis: Long = 3 * 60 * 60 * 1000L,
-    /** Above this illuminated fraction, a Moon above the horizon washes out faint extended objects. */
+    /**
+     * Above this illuminated fraction, a Moon above the horizon washes out faint extended objects.
+     * Only consulted in [ViewingMode.STARGAZING] — moonlight is irrelevant behind closed eyes.
+     */
     val brightMoonThreshold: Double = 0.65,
     /** Altitude sampling step. 4 minutes is well inside the precision narration timing needs. */
     val sampleIntervalMinutes: Int = 4,

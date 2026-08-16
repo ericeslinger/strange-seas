@@ -32,11 +32,11 @@ tasks.test {
  */
 tasks.register<JavaExec>("previewNights") {
     group = "application"
-    description = "Print the narration schedule for the next N nights (-Plat -Plon -Pnights -Pzone -Phours)"
+    description = "Print the narration schedule for the next N nights (-Plat -Plon -Pnights -Pzone -Phours -Pmode)"
     mainClass.set("com.eslinger.nightsky.sky.PreviewKt")
     classpath = sourceSets["main"].runtimeClasspath
     argumentProviders.add {
-        listOf("lat", "lon", "nights", "zone", "hours", "minAlt", "magLimit", "maxEvents", "start")
+        listOf("lat", "lon", "nights", "zone", "hours", "minAlt", "magLimit", "maxEvents", "start", "mode")
             .mapNotNull { key -> (project.findProperty(key) as String?)?.let { "--$key=$it" } }
     }
 }

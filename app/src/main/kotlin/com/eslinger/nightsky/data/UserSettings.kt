@@ -2,26 +2,51 @@ package com.eslinger.nightsky.data
 
 import com.eslinger.nightsky.sky.NightPlanConfig
 import com.eslinger.nightsky.sky.SiteLocation
+import com.eslinger.nightsky.sky.ViewingMode
+import com.eslinger.nightsky.tts.TtsVoiceConfig
 
 /** Everything the user can change. Defaults describe a suburban South Bay backyard. */
 data class UserSettings(
+    /**
+     * Sleep is the default: the app exists for someone lying in the dark with their eyes shut.
+     * Stargazing tightens the sky filters and switches to scripts that tell you where to look.
+     */
+    val viewingMode: ViewingMode = ViewingMode.SLEEP,
+
     val useDeviceLocation: Boolean = true,
     val manualLatitude: Double = DEFAULT_LATITUDE,
     val manualLongitude: Double = DEFAULT_LONGITUDE,
     /** Spotify playlist/album URI, e.g. `spotify:playlist:...`. Blank means "don't touch music". */
     val musicUri: String = "",
     val sessionHours: Float = 3f,
-    val minAltitudeDegrees: Float = 25f,
-    /** Faintest object worth narrating: lower for city skies, higher for a dark site. */
+    /**
+     * Altitude floor. Sleep mode can sit much lower than stargazing mode: it only has to keep the
+     * narration honest about what is genuinely up, not clear a rooftop.
+     */
+    val minAltitudeDegrees: Float = 10f,
+    /** Faintest object worth narrating. Ignored in sleep mode, where nothing has to be visible. */
     val magnitudeLimit: Float = 7f,
     val maxNarrationsPerNight: Int = 10,
     val minGapMinutes: Int = 12,
     /** Narration level relative to full scale. The music bed ducks under it either way. */
     val narrationVolume: Float = 0.9f,
+
+    // --- voice, all live-tunable because finding the right one is the point of the prototype ---
+    val ttsLanguageCode: String = TtsVoiceConfig.DEFAULT_LANGUAGE,
+    val ttsVoiceName: String = TtsVoiceConfig.DEFAULT_VOICE,
+    val ttsSpeakingRate: Float = 0.9f,
 ) {
     val manualSite: SiteLocation get() = SiteLocation(manualLatitude, manualLongitude)
 
+    val voiceConfig: TtsVoiceConfig
+        get() = TtsVoiceConfig(
+            languageCode = ttsLanguageCode,
+            voiceName = ttsVoiceName,
+            speakingRate = ttsSpeakingRate,
+        )
+
     fun toPlanConfig(recentlyNarratedIds: List<String>): NightPlanConfig = NightPlanConfig(
+        mode = viewingMode,
         minAltitudeDegrees = minAltitudeDegrees.toDouble(),
         magnitudeLimit = magnitudeLimit.toDouble(),
         minGapMinutes = minGapMinutes,

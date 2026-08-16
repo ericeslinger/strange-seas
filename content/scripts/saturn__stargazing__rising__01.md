@@ -1,5 +1,6 @@
 ---
 id: saturn
+mode: stargazing
 kind: rising
 variant: "01"
 title: Saturn comes up in the east-southeast

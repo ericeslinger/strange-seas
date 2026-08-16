@@ -1,13 +1,17 @@
 #!/usr/bin/env python3
 """Batch-render narration scripts to the audio assets the app bundles.
 
-Reads ``content/scripts/*.md``, renders each one once, and writes the result to
-``app/src/main/assets/narration/`` under the filename the app's NarrationLibrary expects:
+NOTE: the app no longer needs this. Narration is synthesised on the device at runtime so the voice,
+accent and pace can be changed on the fly (see docs/gcp-tts.md). This script remains useful for
+auditioning voices in bulk on a laptop, and for a future production build that ships fixed audio
+instead of calling the API.
 
-    <id>__<kind>__<variant>.mp3
+Reads ``content/scripts/*.md`` and writes one audio file per script:
+
+    <id>__<mode>__<kind>__<variant>.mp3
 
 Rendering is a one-time cost per script, so by default existing output is left alone; pass
-``--force`` to re-render. Nothing here runs at app runtime.
+``--force`` to re-render.
 
 Engines
 -------
@@ -34,10 +38,13 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 SCRIPTS_DIR = REPO_ROOT / "content" / "scripts"
-ASSETS_DIR = REPO_ROOT / "app" / "src" / "main" / "assets" / "narration"
+# Output goes to a scratch directory, not into the APK: the app synthesises its own audio
+# now, so anything rendered here is for listening to on a laptop.
+OUTPUT_DIR = REPO_ROOT / "build" / "rendered-narration"
 CATALOG = REPO_ROOT / "sky" / "src" / "main" / "kotlin" / "com" / "eslinger" / "nightsky" / "sky" / "SkyCatalog.kt"
 
 VALID_KINDS = {"rising", "culminating", "descending", "any"}
+VALID_MODES = {"sleep", "stargazing", "any"}
 
 
 class Script:
@@ -55,11 +62,15 @@ class Script:
         return self.meta.get("kind", "any")
 
     @property
+    def mode(self) -> str:
+        return self.meta.get("mode", "any")
+
+    @property
     def variant(self) -> str:
         return str(self.meta.get("variant", "01"))
 
     def output_name(self, extension: str) -> str:
-        return f"{self.object_id}__{self.kind}__{self.variant}.{extension}"
+        return f"{self.object_id}__{self.mode}__{self.kind}__{self.variant}.{extension}"
 
     @property
     def word_count(self) -> int:
@@ -85,6 +96,9 @@ def parse_script(path: Path) -> Script:
     kind = meta.get("kind", "any")
     if kind not in VALID_KINDS:
         raise ValueError(f"{path.name}: kind '{kind}' is not one of {sorted(VALID_KINDS)}")
+    mode = meta.get("mode", "any")
+    if mode not in VALID_MODES:
+        raise ValueError(f"{path.name}: mode '{mode}' is not one of {sorted(VALID_MODES)}")
 
     return Script(path, meta, body.strip())
 
@@ -175,7 +189,7 @@ def main() -> None:
     if not scripts:
         sys.exit(f"No scripts found in {SCRIPTS_DIR}")
 
-    ASSETS_DIR.mkdir(parents=True, exist_ok=True)
+    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     known_ids = catalog_ids()
     total_chars = 0
     rendered = 0
@@ -188,7 +202,7 @@ def main() -> None:
         if args.only and script.object_id not in args.only:
             continue
 
-        out_path = ASSETS_DIR / script.output_name("mp3")
+        out_path = OUTPUT_DIR / script.output_name("mp3")
         total_chars += len(script.body)
 
         if out_path.exists() and not args.force:

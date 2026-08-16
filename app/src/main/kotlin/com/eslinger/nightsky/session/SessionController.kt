@@ -7,9 +7,11 @@ import com.eslinger.nightsky.data.SettingsRepository
 import com.eslinger.nightsky.data.UserSettings
 import com.eslinger.nightsky.location.LocationProvider
 import com.eslinger.nightsky.music.MusicController
-import com.eslinger.nightsky.narration.NarrationClip
-import com.eslinger.nightsky.narration.NarrationLibrary
+import com.eslinger.nightsky.narration.NarrationScript
+import com.eslinger.nightsky.narration.NarrationScriptLibrary
 import com.eslinger.nightsky.narration.NarrationPlayer
+import com.eslinger.nightsky.tts.NarrationSynthesizer
+import com.eslinger.nightsky.tts.TtsException
 import com.eslinger.nightsky.sky.NightPlan
 import com.eslinger.nightsky.sky.SiteLocation
 import com.eslinger.nightsky.sky.SkyEngine
@@ -37,7 +39,8 @@ class SessionController(
     private val engine: SkyEngine,
     private val settings: SettingsRepository,
     private val history: NarrationHistoryStore,
-    private val library: NarrationLibrary,
+    private val library: NarrationScriptLibrary,
+    private val synthesizer: NarrationSynthesizer,
     private val player: NarrationPlayer,
     private val focus: DuckingAudioFocus,
     private val locationProvider: LocationProvider,
@@ -95,7 +98,10 @@ class SessionController(
         }
 
         val music = musicFactory()
-        val playable = plan.events.filter { library.hasClipFor(it.objectId) }.map { it.objectId }.toSet()
+        val playable = plan.events
+            .filter { library.hasScriptFor(it.objectId, userSettings.viewingMode) }
+            .map { it.objectId }
+            .toSet()
 
         _state.value = SessionState.Running(
             site = site,
@@ -106,9 +112,12 @@ class SessionController(
 
         try {
             startMusic(music, userSettings)
-            for (event in plan.events) {
+            for ((index, event) in plan.events.withIndex()) {
+                // Synthesis takes a few seconds, so get the next cue rendering while this one is
+                // still waiting. By the time a cue fires its audio is almost always already cached.
+                prefetch(plan.events.getOrNull(index + 1), userSettings)
                 waitUntil(event.timeUtcMillis)
-                val narrated = narrate(event, userSettings.narrationVolume)
+                val narrated = narrate(event, userSettings)
                 markComplete(event, narrated)
             }
         } finally {
@@ -136,10 +145,35 @@ class SessionController(
         }
     }
 
+    /** Renders the next cue's audio ahead of time so its moment isn't spent waiting on the network. */
+    private suspend fun prefetch(event: SkyEvent?, userSettings: UserSettings) {
+        val next = event ?: return
+        val script = library.scriptFor(next.objectId, next.kind, userSettings.viewingMode) ?: return
+        scope.launch { synthesizer.prefetch(script.text, userSettings.voiceConfig) }
+    }
+
     /** Returns true if a clip actually played, which is what makes the night's history meaningful. */
-    private suspend fun narrate(event: SkyEvent, volume: Float): Boolean {
-        val clip: NarrationClip = library.clipFor(event.objectId, event.kind) ?: run {
-            Log.i(TAG, "No narration bundled for ${event.objectId}; skipping its cue.")
+    private suspend fun narrate(event: SkyEvent, userSettings: UserSettings): Boolean {
+        val script: NarrationScript = library.scriptFor(
+            event.objectId,
+            event.kind,
+            userSettings.viewingMode,
+        ) ?: run {
+            Log.i(TAG, "No ${userSettings.viewingMode} script for ${event.objectId}; skipping its cue.")
+            return false
+        }
+
+        // Synthesis happens before audio focus is taken: ducking the music for the seconds it takes
+        // to call Google would put a hole in the bed with nothing in it.
+        val audio = synthesizer.audioFor(script.text, userSettings.voiceConfig).getOrElse { error ->
+            Log.w(TAG, "Could not synthesise ${script.sourceName}", error)
+            _state.update { current ->
+                if (current is SessionState.Running) {
+                    current.copy(lastError = (error as? TtsException)?.userMessage ?: error.message)
+                } else {
+                    current
+                }
+            }
             return false
         }
 
@@ -152,7 +186,7 @@ class SessionController(
             _state.update { current ->
                 if (current is SessionState.Running) current.copy(nowNarrating = event) else current
             }
-            player.play(clip, volume)
+            player.play(audio, userSettings.narrationVolume)
         } finally {
             focus.abandon()
             _state.update { current ->

@@ -1,5 +1,6 @@
 ---
 id: m13
+mode: stargazing
 kind: descending
 variant: "01"
 title: The Hercules Cluster, high in the west

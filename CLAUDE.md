@@ -19,16 +19,36 @@ searches, and that choice is load-bearing.
 - **Do not apply `org.jetbrains.kotlin.android`.** AGP 9 has built-in Kotlin support for Android
   modules and fails the build if that plugin is also applied. The JVM modules (`:sky`,
   `:astronomy`) still use the standalone `kotlin("jvm")` plugin.
+- **Never declare a `class` in `app/build.gradle.kts`.** A top-level class declaration silently
+  truncates the rest of the script — everything after it, `dependencies { }` included, stops being
+  applied, with *no error whatsoever*. It presents as hundreds of "Unresolved reference" errors in
+  app sources while the build script itself looks fine. Custom task types belong in `buildSrc/`.
 - **Do not edit `astronomy/src/.../astronomy.kt`.** It is an unmodified vendored copy; wrap
   behaviour in `:sky` instead. See `astronomy/README.md` for the update procedure.
 - **`defineStar` mutates process-global state.** Astronomy Engine has eight star slots. `SkyEngine`
   serialises access behind a lock and only uses `Star1`. Don't call it anywhere else.
 - **Twilight uses unrefracted altitude, object positions use refracted.** Mixing them shifts dusk by
   a couple of minutes. `SkyEngine.sunAltitude` is the unrefracted one.
-- **Narration is wired by filename.** A clip only ever plays if its `id` matches a `SkyObject.id` in
-  `SkyCatalog`. Renaming a catalog id orphans its audio silently.
+- **Narration is wired by front matter, not filename.** A script only plays if its `id` matches a
+  `SkyObject.id` in `SkyCatalog`; renaming a catalog id orphans it silently.
+  `python tools/render_tts.py --dry-run` is the only check for this — run it after touching either.
+- **`mode` is a hard filter on scripts.** A `stargazing` script must never be read to someone in
+  sleep mode. Sleep is the default mode, so a new object needs a `mode: sleep` script to be heard
+  at all.
+- **Narration audio is synthesised at runtime**, cached under a hash of the text *and* voice
+  settings. Nothing is pre-rendered into the APK; `tools/render_tts.py` is now only for validation
+  and bulk auditioning.
 - **`SpotifyMusicController` is loaded reflectively** and lives in a source set that is only compiled
   when `app/libs/*.aar` exists. Never reference it by name from `src/main`.
+
+## Modes
+
+`ViewingMode.SLEEP` is the default and the real product; `STARGAZING` is the toggle. Sleep mode
+switches off the magnitude and moonlight filters entirely — nothing has to be *visible* to someone
+with their eyes closed — but keeps the altitude floor, because a cue still has to be true. See the
+table in `docs/architecture.md`.
+
+When adding engine behaviour, ask which mode it belongs to rather than applying it to both.
 
 ## Conventions
 

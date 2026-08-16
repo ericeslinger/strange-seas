@@ -1,5 +1,6 @@
 ---
 id: m8
+mode: stargazing
 kind: culminating
 variant: "01"
 title: The Lagoon Nebula, low in the south

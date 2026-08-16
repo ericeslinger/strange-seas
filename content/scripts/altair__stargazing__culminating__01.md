@@ -1,5 +1,6 @@
 ---
 id: altair
+mode: stargazing
 kind: culminating
 variant: "01"
 title: Altair, spinning

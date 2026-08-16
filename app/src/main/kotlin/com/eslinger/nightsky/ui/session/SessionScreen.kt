@@ -64,6 +64,7 @@ fun SessionScreen(
     val viewModel: SessionViewModel = viewModel(factory = SessionViewModel.factory(container))
     val sessionState by viewModel.sessionState.collectAsStateWithLifecycle()
     val preview by viewModel.preview.collectAsStateWithLifecycle()
+    val narratedIds by viewModel.narratedObjectIds.collectAsStateWithLifecycle()
     val context = LocalContext.current
 
     val permissionLauncher = rememberLauncherForActivityResult(
@@ -132,7 +133,7 @@ fun SessionScreen(
                     plan = plan,
                     completedObjectIds = completed,
                     nowNarratingId = nowNarrating?.objectId,
-                    narratedObjectIds = viewModel.narratedObjectIds,
+                    narratedObjectIds = narratedIds,
                 )
                 preview is PreviewState.Loading -> Loading()
                 preview is PreviewState.Failed -> Text(

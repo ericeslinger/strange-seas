@@ -1,5 +1,6 @@
 ---
 id: vega
+mode: stargazing
 kind: culminating
 variant: "01"
 title: Vega at the zenith

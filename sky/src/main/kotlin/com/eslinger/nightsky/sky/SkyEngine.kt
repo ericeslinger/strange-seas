@@ -99,10 +99,17 @@ class SkyEngine(private val catalog: List<SkyObject> = SkyCatalog.ALL) {
         )
         if (samples.size < 2) return emptyPlan
 
-        val moonIsBright = moonAboveHorizon && moonIllumination >= config.brightMoonThreshold
+        // Visibility filters exist to stop the app pointing at something the listener cannot see.
+        // With their eyes closed that concern evaporates: a tenth-magnitude galaxy under a full
+        // Moon is exactly as imaginable as Vega. Sleep mode therefore keeps only the altitude
+        // floor, which is what makes the narration true rather than visible.
+        val enforceVisibility = config.mode == ViewingMode.STARGAZING
+        val moonIsBright = enforceVisibility &&
+            moonAboveHorizon &&
+            moonIllumination >= config.brightMoonThreshold
 
         val candidates = catalog.mapNotNull { obj ->
-            if (obj.magnitude > config.magnitudeLimit) return@mapNotNull null
+            if (enforceVisibility && obj.magnitude > config.magnitudeLimit) return@mapNotNull null
             if (moonIsBright && obj.washesOutUnderMoon && obj.magnitude > MOON_WASHOUT_MAGNITUDE) {
                 return@mapNotNull null
             }
@@ -227,6 +234,10 @@ class SkyEngine(private val catalog: List<SkyObject> = SkyCatalog.ALL) {
             EventKind.RISING -> 0.02
             EventKind.DESCENDING -> 0.0
         }
+        // How high something is matters a great deal when you are looking at it and very little
+        // when you are imagining it, so sleep mode leans almost entirely on how evocative the
+        // object is.
+        val appealWeight = if (config.mode == ViewingMode.SLEEP) 0.85 else 0.6
 
         return SkyEvent(
             objectId = obj.id,
@@ -236,7 +247,8 @@ class SkyEngine(private val catalog: List<SkyObject> = SkyCatalog.ALL) {
             altitudeDegrees = hor.altitude,
             azimuthDegrees = hor.azimuth,
             magnitude = magnitude,
-            score = (0.6 * obj.appeal + 0.4 * altitudeScore + kindBonus) * repeatFactor(obj, config),
+            score = (appealWeight * obj.appeal + (1.0 - appealWeight) * altitudeScore + kindBonus) *
+                repeatFactor(obj, config),
         )
     }
 

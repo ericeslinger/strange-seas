@@ -1,5 +1,6 @@
 ---
 id: m33
+mode: stargazing
 kind: rising
 variant: "01"
 title: Triangulum, the hard one

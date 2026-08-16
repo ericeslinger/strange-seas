@@ -1,5 +1,6 @@
 ---
 id: m27
+mode: stargazing
 kind: culminating
 variant: "01"
 title: The Dumbbell Nebula at its highest

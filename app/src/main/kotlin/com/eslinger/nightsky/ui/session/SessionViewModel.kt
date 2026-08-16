@@ -9,8 +9,11 @@ import com.eslinger.nightsky.AppContainer
 import com.eslinger.nightsky.sky.NightPlan
 import com.eslinger.nightsky.sky.SiteLocation
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 /** Tonight's plan as computed for the idle screen, before any session is running. */
@@ -27,8 +30,16 @@ class SessionViewModel(private val container: AppContainer) : ViewModel() {
     private val _preview = MutableStateFlow<PreviewState>(PreviewState.Loading)
     val preview: StateFlow<PreviewState> = _preview.asStateFlow()
 
-    /** Object ids that have narration audio bundled, so the UI can mark the silent ones. */
-    val narratedObjectIds: Set<String> get() = container.library.narratedObjectIds
+    /**
+     * Object ids with a script for the current mode, so the UI can mark the cues that will pass in
+     * silence. Mode-dependent: a stargazing script is no use to someone with their eyes shut.
+     */
+    val narratedObjectIds: StateFlow<Set<String>> = container.settings.settings
+        .map { container.library.narratedObjectIds(it.viewingMode) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptySet())
+
+    /** Null when Google Cloud credentials are missing — the screen says so instead of going quiet. */
+    val ttsCredentialLabel: String? get() = container.ttsAuth?.label
 
     init {
         refreshPreview()

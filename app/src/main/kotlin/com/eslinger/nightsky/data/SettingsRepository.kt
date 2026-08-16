@@ -10,6 +10,7 @@ import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import com.eslinger.nightsky.sky.ViewingMode
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
@@ -31,6 +32,12 @@ class SettingsRepository(private val context: Context) {
             maxNarrationsPerNight = prefs[Keys.MAX_NARRATIONS] ?: defaults.maxNarrationsPerNight,
             minGapMinutes = prefs[Keys.MIN_GAP_MINUTES] ?: defaults.minGapMinutes,
             narrationVolume = prefs[Keys.NARRATION_VOLUME] ?: defaults.narrationVolume,
+            viewingMode = prefs[Keys.VIEWING_MODE]
+                ?.let { name -> ViewingMode.entries.firstOrNull { it.name == name } }
+                ?: defaults.viewingMode,
+            ttsLanguageCode = prefs[Keys.TTS_LANGUAGE] ?: defaults.ttsLanguageCode,
+            ttsVoiceName = prefs[Keys.TTS_VOICE] ?: defaults.ttsVoiceName,
+            ttsSpeakingRate = prefs[Keys.TTS_RATE] ?: defaults.ttsSpeakingRate,
         )
     }
 
@@ -47,6 +54,12 @@ class SettingsRepository(private val context: Context) {
                 maxNarrationsPerNight = prefs[Keys.MAX_NARRATIONS] ?: UserSettings().maxNarrationsPerNight,
                 minGapMinutes = prefs[Keys.MIN_GAP_MINUTES] ?: UserSettings().minGapMinutes,
                 narrationVolume = prefs[Keys.NARRATION_VOLUME] ?: UserSettings().narrationVolume,
+                viewingMode = prefs[Keys.VIEWING_MODE]
+                    ?.let { name -> ViewingMode.entries.firstOrNull { it.name == name } }
+                    ?: UserSettings().viewingMode,
+                ttsLanguageCode = prefs[Keys.TTS_LANGUAGE] ?: UserSettings().ttsLanguageCode,
+                ttsVoiceName = prefs[Keys.TTS_VOICE] ?: UserSettings().ttsVoiceName,
+                ttsSpeakingRate = prefs[Keys.TTS_RATE] ?: UserSettings().ttsSpeakingRate,
             )
             val updated = transform(current)
             prefs[Keys.USE_DEVICE_LOCATION] = updated.useDeviceLocation
@@ -59,6 +72,10 @@ class SettingsRepository(private val context: Context) {
             prefs[Keys.MAX_NARRATIONS] = updated.maxNarrationsPerNight
             prefs[Keys.MIN_GAP_MINUTES] = updated.minGapMinutes
             prefs[Keys.NARRATION_VOLUME] = updated.narrationVolume
+            prefs[Keys.VIEWING_MODE] = updated.viewingMode.name
+            prefs[Keys.TTS_LANGUAGE] = updated.ttsLanguageCode
+            prefs[Keys.TTS_VOICE] = updated.ttsVoiceName
+            prefs[Keys.TTS_RATE] = updated.ttsSpeakingRate
         }
     }
 
@@ -73,5 +90,9 @@ class SettingsRepository(private val context: Context) {
         val MAX_NARRATIONS = intPreferencesKey("max_narrations")
         val MIN_GAP_MINUTES = intPreferencesKey("min_gap_minutes")
         val NARRATION_VOLUME = floatPreferencesKey("narration_volume")
+        val VIEWING_MODE = stringPreferencesKey("viewing_mode")
+        val TTS_LANGUAGE = stringPreferencesKey("tts_language")
+        val TTS_VOICE = stringPreferencesKey("tts_voice")
+        val TTS_RATE = floatPreferencesKey("tts_speaking_rate")
     }
 }

@@ -1,5 +1,6 @@
 ---
 id: m16
+mode: stargazing
 kind: culminating
 variant: "01"
 title: The Eagle Nebula and the pillars

@@ -28,8 +28,13 @@ fun main(args: Array<String>) {
     val zone = ZoneId.of(opts["zone"] ?: "America/Los_Angeles")
     val nights = opts["nights"]?.toInt() ?: 14
     val startMillis = opts["start"]?.let { Instant.parse(it).toEpochMilli() } ?: System.currentTimeMillis()
+    val mode = opts["mode"]?.let { token ->
+        ViewingMode.entries.firstOrNull { it.name.equals(token, ignoreCase = true) }
+            ?: error("Unknown mode '$token'; expected sleep or stargazing")
+    } ?: ViewingMode.SLEEP
     val config = NightPlanConfig(
-        minAltitudeDegrees = opts["minAlt"]?.toDouble() ?: 25.0,
+        mode = mode,
+        minAltitudeDegrees = opts["minAlt"]?.toDouble() ?: 10.0,
         magnitudeLimit = opts["magLimit"]?.toDouble() ?: 8.5,
         maxEvents = opts["maxEvents"]?.toInt() ?: 14,
         sessionDurationMillis = (opts["hours"]?.toDouble() ?: 4.0).let { (it * 3_600_000).toLong() },
@@ -40,7 +45,11 @@ fun main(args: Array<String>) {
     val date = DateTimeFormatter.ofPattern("EEE MMM d", Locale.US).withZone(zone)
 
     println("Narration schedule — ${site.latitudeDegrees}, ${site.longitudeDegrees} (${zone.id})")
-    println("Session ${config.sessionDurationMillis / 3_600_000.0}h, floor ${config.minAltitudeDegrees}°, mag limit ${config.magnitudeLimit}")
+    println(
+        "Mode ${mode.name.lowercase(Locale.US)}, session ${config.sessionDurationMillis / 3_600_000.0}h, " +
+            "floor ${config.minAltitudeDegrees}°" +
+            if (mode == ViewingMode.STARGAZING) ", mag limit ${config.magnitudeLimit}" else " (visibility filters off)"
+    )
 
     // Anchor each night at local 21:00 so a run at any hour produces the same nightly list.
     var evening = Instant.ofEpochMilli(startMillis).atZone(zone).toLocalDate().atTime(21, 0)

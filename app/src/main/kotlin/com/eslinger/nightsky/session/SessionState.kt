@@ -20,6 +20,11 @@ sealed interface SessionState {
         val musicKind: String,
         val nowNarrating: SkyEvent? = null,
         val completedObjectIds: Set<String> = emptySet(),
+        /**
+         * The most recent non-fatal problem — a failed synthesis, usually. Surfaced in the UI
+         * because the alternative is a night that is silent for no visible reason.
+         */
+        val lastError: String? = null,
     ) : SessionState {
         val remainingEvents: List<SkyEvent>
             get() = plan.events.filterNot { it.objectId in completedObjectIds }

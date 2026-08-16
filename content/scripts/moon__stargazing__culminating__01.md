@@ -1,5 +1,6 @@
 ---
 id: moon
+mode: stargazing
 kind: culminating
 variant: "01"
 title: The Moon at its highest

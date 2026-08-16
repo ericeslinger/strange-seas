@@ -18,6 +18,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -31,6 +32,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.eslinger.nightsky.AppContainer
+import com.eslinger.nightsky.sky.ViewingMode
+import com.eslinger.nightsky.tts.TtsVoiceConfig
 import kotlin.math.roundToInt
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -38,6 +41,8 @@ import kotlin.math.roundToInt
 fun SettingsScreen(container: AppContainer, onBack: () -> Unit) {
     val viewModel: SettingsViewModel = viewModel(factory = SettingsViewModel.factory(container))
     val settings by viewModel.settings.collectAsStateWithLifecycle()
+    val voiceCatalog by viewModel.voiceCatalog.collectAsStateWithLifecycle()
+    val voicePreview by viewModel.preview.collectAsStateWithLifecycle()
 
     Scaffold(
         topBar = {
@@ -62,6 +67,47 @@ fun SettingsScreen(container: AppContainer, onBack: () -> Unit) {
                 .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
+            Text("Mode", style = MaterialTheme.typography.titleMedium)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FilterChip(
+                    selected = settings.viewingMode == ViewingMode.SLEEP,
+                    onClick = { viewModel.update { it.copy(viewingMode = ViewingMode.SLEEP) } },
+                    label = { Text("Falling asleep") },
+                )
+                FilterChip(
+                    selected = settings.viewingMode == ViewingMode.STARGAZING,
+                    onClick = { viewModel.update { it.copy(viewingMode = ViewingMode.STARGAZING) } },
+                    label = { Text("Looking up") },
+                )
+            }
+            Text(
+                when (settings.viewingMode) {
+                    ViewingMode.SLEEP ->
+                        "Nothing has to be visible — the Moon, city light and faintness stop " +
+                            "mattering, and the narration invites you outward rather than pointing."
+                    ViewingMode.STARGAZING ->
+                        "Only what you could actually see: magnitude and moonlight are enforced, " +
+                            "and the narration tells you where to look."
+                },
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+
+            HorizontalDivider()
+
+            Text("Voice", style = MaterialTheme.typography.titleMedium)
+            VoiceSection(
+                settings = settings,
+                catalog = voiceCatalog,
+                preview = voicePreview,
+                credentialLabel = viewModel.credentialLabel,
+                onUpdate = viewModel::update,
+                onPreview = viewModel::previewVoice,
+                onRetry = viewModel::refreshVoices,
+            )
+
+            HorizontalDivider()
+
             SettingRow("Use my device's location") {
                 Switch(
                     checked = settings.useDeviceLocation,
@@ -129,7 +175,11 @@ fun SettingsScreen(container: AppContainer, onBack: () -> Unit) {
             )
 
             SliderSetting(
-                label = "Faintest object to mention",
+                label = if (settings.viewingMode == ViewingMode.SLEEP) {
+                    "Faintest object to mention (ignored while asleep)"
+                } else {
+                    "Faintest object to mention"
+                },
                 value = settings.magnitudeLimit,
                 valueRange = 3f..9f,
                 steps = 11,
@@ -168,6 +218,9 @@ fun SettingsScreen(container: AppContainer, onBack: () -> Unit) {
 
             OutlinedButton(onClick = viewModel::clearHistory, modifier = Modifier.fillMaxWidth()) {
                 Text("Forget what I've already heard")
+            }
+            OutlinedButton(onClick = viewModel::clearAudioCache, modifier = Modifier.fillMaxWidth()) {
+                Text("Clear cached narration audio")
             }
             Text(
                 "The app avoids repeating objects it narrated on recent nights. Clearing this " +
@@ -222,3 +275,99 @@ private fun SliderSetting(
 }
 
 private fun Float.roundToTenth(): String = "%.1f".format(this)
+
+/**
+ * Voice, accent and pace, populated from the live `voices.list` response.
+ *
+ * The list is fetched rather than hardcoded because Google keeps adding Chirp voices, and because
+ * the whole reason narration is synthesised at runtime is to make these knobs turnable.
+ */
+@Composable
+private fun VoiceSection(
+    settings: com.eslinger.nightsky.data.UserSettings,
+    catalog: VoiceCatalogState,
+    preview: VoicePreviewState,
+    credentialLabel: String?,
+    onUpdate: ((com.eslinger.nightsky.data.UserSettings) -> com.eslinger.nightsky.data.UserSettings) -> Unit,
+    onPreview: () -> Unit,
+    onRetry: () -> Unit,
+) {
+    when (catalog) {
+        is VoiceCatalogState.NotConfigured -> {
+            VoiceStatusLine(
+                "No Google Cloud credentials configured, so nothing can be spoken. " +
+                    "See docs/gcp-tts.md.",
+                isError = true,
+            )
+            return
+        }
+
+        is VoiceCatalogState.Loading -> {
+            VoiceStatusLine("Fetching the voice list…")
+            return
+        }
+
+        is VoiceCatalogState.Failed -> {
+            VoiceStatusLine(catalog.message, isError = true)
+            OutlinedButton(onClick = onRetry) { Text("Try again") }
+            return
+        }
+
+        is VoiceCatalogState.Ready -> Unit
+    }
+
+    val voices = (catalog as VoiceCatalogState.Ready).voices
+    val locales = voices.englishLocales()
+    val forLocale = voices.forLanguage(settings.ttsLanguageCode)
+
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        PickerRow(
+            label = "Accent",
+            selectedLabel = localeLabel(settings.ttsLanguageCode),
+            options = locales,
+            optionLabel = ::localeLabel,
+            onSelect = { locale ->
+                // The current voice belongs to the old locale, so move to that locale's best
+                // equivalent rather than leaving a name the API will reject.
+                val replacement = voices.forLanguage(locale).firstOrNull()
+                onUpdate { current ->
+                    current.copy(
+                        ttsLanguageCode = locale,
+                        ttsVoiceName = replacement?.name ?: current.ttsVoiceName,
+                    )
+                }
+            },
+        )
+
+        PickerRow(
+            label = "Voice",
+            selectedLabel = forLocale.firstOrNull { it.name == settings.ttsVoiceName }
+                ?.let(::voiceLabel)
+                ?: settings.ttsVoiceName,
+            options = forLocale,
+            optionLabel = ::voiceLabel,
+            onSelect = { voice -> onUpdate { it.copy(ttsVoiceName = voice.name) } },
+        )
+
+        SliderSetting(
+            label = "Reading speed",
+            value = settings.ttsSpeakingRate,
+            valueRange = TtsVoiceConfig.MIN_SPEAKING_RATE..TtsVoiceConfig.MAX_SPEAKING_RATE,
+            steps = 34,
+            display = { "${it.roundToTenth()}×" },
+            onChange = { rate -> onUpdate { it.copy(ttsSpeakingRate = rate) } },
+        )
+
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            OutlinedButton(
+                onClick = onPreview,
+                enabled = preview !is VoicePreviewState.Working,
+            ) {
+                Text(if (preview is VoicePreviewState.Working) "Synthesising…" else "Hear it")
+            }
+        }
+
+        (preview as? VoicePreviewState.Failed)?.let { VoiceStatusLine(it.message, isError = true) }
+        credentialLabel?.let { VoiceStatusLine("Authenticating with $it") }
+    }
+}

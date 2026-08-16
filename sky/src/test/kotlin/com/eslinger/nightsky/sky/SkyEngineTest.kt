@@ -126,21 +126,79 @@ class SkyEngineTest {
     }
 
     @Test
-    fun `a bright moon suppresses faint deep sky objects`() {
+    fun `sleep mode ignores visibility and stargazing mode enforces it`() {
+        // A deliberately punishing set of visibility rules: nothing fainter than third magnitude
+        // survives them, which in stargazing mode rules out every deep-sky object in the catalog.
+        val strict = NightPlanConfig(
+            magnitudeLimit = 3.0,
+            minAltitudeDegrees = 10.0,
+            maxEvents = 20,
+            minGapMinutes = 4,
+            sessionDurationMillis = 6 * HOUR,
+        )
+
+        val looking = engine.planNight(SF, AUG_15_2026_UTC, strict.copy(mode = ViewingMode.STARGAZING))
+        val sleeping = engine.planNight(SF, AUG_15_2026_UTC, strict.copy(mode = ViewingMode.SLEEP))
+
+        assertTrue(
+            "stargazing mode must respect the magnitude limit",
+            looking.events.all { SkyCatalog[it.objectId]!!.magnitude <= 3.0 },
+        )
+        assertTrue(
+            "sleep mode should narrate things you could never see",
+            sleeping.events.any { SkyCatalog[it.objectId]!!.magnitude > 3.0 },
+        )
+        assertTrue(
+            "relaxing the filters cannot lose candidates",
+            sleeping.events.size >= looking.events.size,
+        )
+    }
+
+    @Test
+    fun `sleep mode still only narrates objects that are genuinely up`() {
+        // Relaxing visibility must not relax the truth: every cue still has to be above the floor
+        // at the moment it fires, or the narration is simply lying to a sleeping person.
+        val config = NightPlanConfig(
+            mode = ViewingMode.SLEEP,
+            minAltitudeDegrees = 15.0,
+            sessionDurationMillis = 6 * HOUR,
+        )
+        val plan = engine.planNight(SF, AUG_15_2026_UTC, config)
+        assertTrue(plan.events.isNotEmpty())
+        for (event in plan.events) {
+            assertTrue(
+                "${event.objectId} is only ${event.altitudeDegrees} degrees up",
+                event.altitudeDegrees >= config.minAltitudeDegrees - 0.5,
+            )
+        }
+    }
+
+    @Test
+    fun `a bright moon suppresses faint deep sky objects when stargazing`() {
+        // Moonlight only matters to someone with their eyes open, so this is a stargazing rule.
+        val stargazing = NightPlanConfig(mode = ViewingMode.STARGAZING)
+
         // Find a night with a nearly full Moon by scanning forward, then confirm the filter bites.
         val fullMoonNight = (0 until 40).map { AUG_15_2026_UTC + it * DAY }
             .firstOrNull { start ->
-                val p = engine.planNight(SF, start, NightPlanConfig())
+                val p = engine.planNight(SF, start, stargazing)
                 p.hasDarkness && p.moonAboveHorizon && p.moonIlluminatedFraction > 0.9
             }
         assertNotNull("expected a bright-moon night within 40 days", fullMoonNight)
 
-        val plan = engine.planNight(SF, fullMoonNight!!, NightPlanConfig())
+        val plan = engine.planNight(SF, fullMoonNight!!, stargazing)
         val faintDeepSky = plan.events.filter { event ->
             val obj = SkyCatalog[event.objectId]!!
             obj.washesOutUnderMoon && obj.magnitude > 6.0
         }
         assertTrue("faint deep sky survived a bright Moon: $faintDeepSky", faintDeepSky.isEmpty())
+
+        // The same night in sleep mode should keep them: the Moon is not in the way of anything.
+        val dreaming = engine.planNight(SF, fullMoonNight, stargazing.copy(mode = ViewingMode.SLEEP))
+        assertTrue(
+            "sleep mode should not care about moonlight",
+            dreaming.events.any { SkyCatalog[it.objectId]!!.washesOutUnderMoon },
+        )
     }
 
     @Test

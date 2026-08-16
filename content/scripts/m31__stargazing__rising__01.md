@@ -1,5 +1,6 @@
 ---
 id: m31
+mode: stargazing
 kind: rising
 variant: "01"
 title: Andromeda clears the horizon

@@ -16,6 +16,10 @@ val localProperties = Properties().apply {
 val spotifyClientId: String = localProperties.getProperty("spotify.clientId", "")
 val spotifyRedirectScheme: String = localProperties.getProperty("spotify.redirectScheme", "nightsky")
 
+// Google Cloud TTS credentials. Either an API key here, or a service-account JSON dropped at
+// app/src/main/assets/gcp-tts-service-account.json. See docs/gcp-tts.md.
+val gcpTtsApiKey: String = localProperties.getProperty("gcp.tts.apiKey", "")
+
 // The Spotify App Remote SDK is a manually downloaded .aar (it is not on any Maven repo), so the
 // integration only compiles once that file is dropped into app/libs/. See app/libs/README.md.
 val spotifySdkAars = fileTree("libs") { include("*.aar") }
@@ -37,6 +41,7 @@ android {
         buildConfigField("String", "SPOTIFY_CLIENT_ID", "\"$spotifyClientId\"")
         buildConfigField("String", "SPOTIFY_REDIRECT_URI", "\"$spotifyRedirectScheme://callback\"")
         buildConfigField("boolean", "SPOTIFY_SDK_PRESENT", spotifySdkPresent.toString())
+        buildConfigField("String", "GCP_TTS_API_KEY", "\"$gcpTtsApiKey\"")
     }
 
     // src/main/kotlin is a default source directory under AGP 9; only the optional Spotify one
@@ -44,6 +49,15 @@ android {
     if (spotifySdkPresent) {
         sourceSets.getByName("main").kotlin.directories.add("src/spotify/kotlin")
     }
+
+    // Narration is synthesised at runtime, so what the APK needs is the words. The scripts are
+    // bundled straight from where they are authored — no generated copy to drift, no build step —
+    // and NarrationScriptLibrary strips the front matter when it loads them.
+    //
+    // Do NOT replace this with a custom task class declared in this file: a `class` declaration in
+    // a build.gradle.kts silently truncates the rest of the script (dependencies included) with no
+    // error at all. If a generator is ever needed, it belongs in buildSrc.
+    sourceSets.getByName("main").assets.directories.add("../content/scripts")
 
     buildTypes {
         debug {
@@ -84,6 +98,7 @@ android {
         resources.excludes += setOf("/META-INF/{AL2.0,LGPL2.1}")
     }
 }
+
 
 dependencies {
     implementation(project(":sky"))
