@@ -33,18 +33,47 @@ this is the one guaranteed to keep working.
 gcloud iam service-accounts create nightsky-tts \
   --display-name="Narrated Night Sky TTS"
 
-gcloud projects add-iam-policy-binding YOUR_PROJECT_ID \
-  --member="serviceAccount:nightsky-tts@YOUR_PROJECT_ID.iam.gserviceaccount.com" \
-  --role="roles/texttospeech.user"
-
 gcloud iam service-accounts keys create \
   app/src/main/assets/gcp-tts-service-account.json \
   --iam-account="nightsky-tts@YOUR_PROJECT_ID.iam.gserviceaccount.com"
 ```
 
-That last command writes the key straight to where the app looks for it. It is git-ignored.
+That second command writes the key straight to where the app looks for it. It is git-ignored.
 
-Rebuild, and the settings screen will show *Authenticating with service account (…)*.
+#### About the role binding
+
+**There is no Text-to-Speech-specific predefined role.** `roles/texttospeech.user` does not exist —
+granting it fails with *"Role roles/texttospeech.user is not supported for this resource"*. Google
+publishes an IAM roles reference page for Speech-to-Text but none for Text-to-Speech, and the role
+some consoles call *Cloud Text-to-Speech API User* is not reliably grantable.
+
+So don't guess. **Try it with no binding at all first** — Text-to-Speech is one of the flat ML APIs,
+and a service account belonging to a project where the API is enabled is often already allowed to
+call it:
+
+```sh
+python tools/check_tts_credentials.py
+```
+
+If that succeeds, you are done; no binding is needed. If it comes back with a permission error, add
+the ability to consume services in the project, which is what these APIs actually check:
+
+```sh
+gcloud projects add-iam-policy-binding YOUR_PROJECT_ID \
+  --member="serviceAccount:nightsky-tts@YOUR_PROJECT_ID.iam.gserviceaccount.com" \
+  --role="roles/serviceusage.serviceUsageConsumer"
+```
+
+To see exactly what your project will accept:
+
+```sh
+gcloud iam list-grantable-roles \
+  //cloudresourcemanager.googleapis.com/projects/YOUR_PROJECT_ID \
+  --filter="name~speech OR name~serviceusage"
+```
+
+For a personal prototype, `roles/editor` is a perfectly reasonable blunt instrument if the narrower
+grant turns out not to be enough.
 
 ### Option B — API key (one line, less certain)
 
@@ -64,11 +93,20 @@ Option A.
 
 `local.properties` is git-ignored and the key reaches the app through `BuildConfig`.
 
-## 3. Check it
+## 3. Check it, before building anything
 
-Build, install, open **Settings**. If credentials resolved you get a populated *Accent* and *Voice*
-picker (the list is fetched live from the API) and a **Hear it** button that synthesises a sample
-line. If they didn't, the screen says so rather than failing quietly at 2am.
+```sh
+python tools/check_tts_credentials.py
+```
+
+It resolves credentials exactly the way the app does, mints a token by the same JWT flow, lists the
+Chirp 3 voices, synthesises a phrase, and writes `build/tts-check.mp3`. When something fails it
+prints the specific fix — API not enabled, billing off, missing permission, over-restricted API key
+— rather than the raw Google error.
+
+Then build, install, and open **Settings**. If credentials resolved you get populated *Accent* and
+*Voice* pickers (fetched live from the API) and a **Hear it** button that synthesises a sample line.
+If they didn't, the screen says so rather than failing quietly at 2am.
 
 ## What it costs
 

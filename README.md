@@ -59,8 +59,9 @@ visibility filters on — the Ring Nebula at magnitude 8.8 disappears immediatel
 
 - **Google Cloud TTS — required for any sound at all.** Ten minutes: create a project, enable the
   API, drop in a service-account key or an API key. Step by step in
-  [`docs/gcp-tts.md`](docs/gcp-tts.md). Roughly three cents per script, cached forever after, and
-  comfortably inside the free tier.
+  [`docs/gcp-tts.md`](docs/gcp-tts.md). Verify it before building anything with
+  `python tools/check_tts_credentials.py`. Roughly three cents per script, cached forever after,
+  and comfortably inside the free tier.
 - **Spotify — optional.** The App Remote SDK is a hand-downloaded `.aar`; see
   [`app/libs/README.md`](app/libs/README.md). Without it the app narrates over whatever audio is
   already playing, which is a perfectly good way to develop.

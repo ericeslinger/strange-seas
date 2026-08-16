@@ -41,6 +41,15 @@ searches, and that choice is load-bearing.
 - **`SpotifyMusicController` is loaded reflectively** and lives in a source set that is only compiled
   when `app/libs/*.aar` exists. Never reference it by name from `src/main`.
 
+## Google Cloud TTS
+
+`python tools/check_tts_credentials.py` is the fastest way to tell whether a credential problem is
+in the app or in GCP. It mirrors the app's auth flow exactly.
+
+There is **no Text-to-Speech-specific IAM role** — `roles/texttospeech.user` does not exist and
+granting it errors. If a service account is refused, `roles/serviceusage.serviceUsageConsumer` is
+the narrow fix. Details in `docs/gcp-tts.md`.
+
 ## Modes
 
 `ViewingMode.SLEEP` is the default and the real product; `STARGAZING` is the toggle. Sleep mode
