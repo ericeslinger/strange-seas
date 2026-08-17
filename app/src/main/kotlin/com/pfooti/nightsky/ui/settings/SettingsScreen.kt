@@ -50,6 +50,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -69,6 +70,7 @@ import com.pfooti.nightsky.data.MusicUnderNarration
 import com.pfooti.nightsky.data.UserSettings
 import com.pfooti.nightsky.sky.ViewingMode
 import com.pfooti.nightsky.tts.TtsVoiceConfig
+import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -78,6 +80,8 @@ fun SettingsScreen(container: AppContainer, onBack: () -> Unit) {
     val settings by viewModel.settings.collectAsStateWithLifecycle()
     val voiceCatalog by viewModel.voiceCatalog.collectAsStateWithLifecycle()
     val musicLinkState by viewModel.musicLink.collectAsStateWithLifecycle()
+    val account by container.accounts.current.collectAsStateWithLifecycle()
+    val scope = rememberCoroutineScope()
     val voicePreview by viewModel.preview.collectAsStateWithLifecycle()
     val spotifyAuth by viewModel.spotifyAuth.collectAsStateWithLifecycle()
     var selectedTab by rememberSaveable { mutableIntStateOf(0) }
@@ -167,6 +171,16 @@ fun SettingsScreen(container: AppContainer, onBack: () -> Unit) {
                         },
                         onUpdate = viewModel::update,
                     )
+                }
+                Spacer(Modifier.height(24.dp))
+
+                // Account sits below the panels rather than inside one: it belongs to none of
+                // narration, astronomy or music, and burying it in a tab would hide it.
+                HorizontalDivider()
+                SettingRow(account?.label ?: "Not signed in") {
+                    OutlinedButton(onClick = { scope.launch { container.accounts.signOut() } }) {
+                        Text("Sign out")
+                    }
                 }
                 Spacer(Modifier.height(24.dp))
             }

@@ -1,0 +1,76 @@
+{
+  "project_info": {
+    "project_number": "370474590093",
+    "project_id": "narrated-night-sky",
+    "storage_bucket": "narrated-night-sky.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:370474590093:android:20700dd170f9ba8e9027c4",
+        "android_client_info": {
+          "package_name": "com.pfooti.nightsky"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "370474590093-0kmtpj0vb5jjpv0ivivabasbh2qt0rff.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAakCXo7flBv4ogKJQaAl7LhScdcZLtGTc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "370474590093-0kmtpj0vb5jjpv0ivivabasbh2qt0rff.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:370474590093:android:7334d04c8b2c4c269027c4",
+        "android_client_info": {
+          "package_name": "com.pfooti.nightsky.debug"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "370474590093-831p3t4l2a8am7jlhoj42ohaeqoemsue.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.pfooti.nightsky.debug",
+            "certificate_hash": "dcce40908c2200efdb82c59d143abee4d909053c"
+          }
+        },
+        {
+          "client_id": "370474590093-0kmtpj0vb5jjpv0ivivabasbh2qt0rff.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAakCXo7flBv4ogKJQaAl7LhScdcZLtGTc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "370474590093-0kmtpj0vb5jjpv0ivivabasbh2qt0rff.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

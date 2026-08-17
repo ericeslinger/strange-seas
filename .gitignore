@@ -32,9 +32,11 @@ functions/node_modules/
 functions/lib/
 .firebase/
 
-# Firebase's Android config carries project identifiers rather than secrets, but it is generated
-# from the console per project — keep it alongside local.properties rather than in the tree.
-app/google-services.json
+# google-services.json IS committed. It carries no secrets: the client API key is restricted by
+# package name and signing certificate, and Firestore rules are the real access control. This repo
+# is private in any case. Committing it keeps a fresh clone buildable — the google-services plugin
+# hard-fails without the file, and making it optional would mean loading all of Firebase
+# reflectively the way the Spotify SDK is, for no benefit.
 
 # Firebase emulator debug output.
 *-debug.log

@@ -16,6 +16,12 @@ media3 = "1.11.0"
 gson = "2.14.0"
 spotifyAuth = "5.0.0"
 
+# Firebase: sign-in and the callable client for the TTS proxy.
+googleServices = "4.5.0"
+firebaseBom = "34.17.0"
+credentials = "1.6.0"
+googleId = "1.2.0"
+
 # Test
 junit = "4.13.2"
 androidxTestJunit = "1.3.0"
@@ -27,6 +33,8 @@ uiautomator = "2.4.0"
 [libraries]
 kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "coroutines" }
 kotlinx-coroutines-android = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-android", version.ref = "coroutines" }
+# Task.await(), so Firebase's callback APIs can be used as suspend functions.
+kotlinx-coroutines-play-services = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-play-services", version.ref = "coroutines" }
 
 androidx-core-ktx = { module = "androidx.core:core-ktx", version.ref = "coreKtx" }
 androidx-lifecycle-runtime-ktx = { module = "androidx.lifecycle:lifecycle-runtime-ktx", version.ref = "lifecycle" }
@@ -57,6 +65,16 @@ gson = { module = "com.google.code.gson:gson", version.ref = "gson" }
 # SpotifyAuthorizer. Only added alongside the App Remote .aar.
 spotify-auth = { module = "com.spotify.android:auth", version.ref = "spotifyAuth" }
 
+# Versions come from the BOM, so none are pinned here.
+firebase-bom = { module = "com.google.firebase:firebase-bom", version.ref = "firebaseBom" }
+firebase-auth = { module = "com.google.firebase:firebase-auth" }
+firebase-functions = { module = "com.google.firebase:firebase-functions" }
+
+# Google sign-in through Credential Manager, which replaced the deprecated GoogleSignInClient.
+androidx-credentials = { module = "androidx.credentials:credentials", version.ref = "credentials" }
+androidx-credentials-play-services = { module = "androidx.credentials:credentials-play-services-auth", version.ref = "credentials" }
+google-id = { module = "com.google.android.libraries.identity.googleid:googleid", version.ref = "googleId" }
+
 junit = { module = "junit:junit", version.ref = "junit" }
 
 # Instrumented journey tests. These drive the real app on an emulator with the three external
@@ -76,4 +94,5 @@ android-application = { id = "com.android.application", version.ref = "agp" }
 # No kotlin-android entry on purpose: AGP 9 provides Kotlin support for Android modules itself and
 # fails the build if `org.jetbrains.kotlin.android` is also applied.
 kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
+google-services = { id = "com.google.gms.google-services", version.ref = "googleServices" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }

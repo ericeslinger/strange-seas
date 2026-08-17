@@ -40,6 +40,30 @@ if [ "$count" -gt 1 ]; then
 fi
 echo "  device: ${ANDROID_SERIAL:-$devices}"
 
+# Fail fast on a busy port. `emulators:exec` cannot start on one, and its own error names the port
+# without saying what is holding it — usually an orphaned Firestore JVM whose parent was killed,
+# since the Java child outlives a signal sent to the wrapper. Stolen from gradebook/scripts/e2e.sh,
+# which learned this the same way.
+busy=""
+for port in 9099 5001 8080; do
+  if ss -tln 2>/dev/null | grep -q ":$port\b"; then busy="$busy $port"; fi
+done
+if [ -n "$busy" ]; then
+  echo "  emulator ports busy:$busy" >&2
+  for port in $busy; do
+    holder=$(ss -tlnp 2>/dev/null | grep ":$port\b" | grep -oP 'pid=\K[0-9]+' | head -1)
+    [ -n "$holder" ] && echo "    $port held by $(cat /proc/$holder/comm 2>/dev/null) (pid $holder)" >&2
+  done
+  cat >&2 <<'MSG'
+
+  Another emulator session is running, or one was killed and left its JVM behind.
+  Stop it, or: pkill -9 -f cloud-firestore-emulator
+
+  Push blocked.
+MSG
+  exit 1
+fi
+
 fail=0
 run() {
   local label=$1; shift

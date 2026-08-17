@@ -19,11 +19,12 @@ narration in over an ambient music bed at each cue. Verified working end to end 
 | Music bed | Spotify App Remote. Connects, plays, ducks or pauses. |
 | Headphone handling | Disconnect pauses the night; media buttons pause/resume. |
 | Settings | Three panels: Narration, Astronomy, Music. |
+| Sign-in | Google via Credential Manager; a dev path against the Auth emulator. |
 | Server side | **Deployed and proven end to end.** See §4. |
 
-**Not yet true of it:** there is no sign-in and no subscription, and *the app does not use the
-server yet* — it still talks to Cloud TTS directly with a credential embedded in the APK. The
-server exists and works; wiring the app to it is the next job.
+**Not yet true of it:** there is no subscription, and *the app does not use the server for speech
+yet* — it still talks to Cloud TTS directly with a credential embedded in the APK. Sign-in is done
+(stage 1 of 3); the speech client and scripts-from-Firestore are stages 2 and 3.
 
 ### Build and versions
 
@@ -356,18 +357,23 @@ involving sign-in (the app has no Firebase SDK yet).
 
 ### Emulator wiring
 
-The app must point at the emulators **only** in a test/debug configuration, never by default — a
-debug build on a real phone uses production auth and real, billable TTS. Gate it on a build config
-flag rather than on `BuildConfig.DEBUG`.
+Done, and gated on an explicit Gradle property rather than `BuildConfig.DEBUG` — a debug build on a
+real phone must use production auth, or "it works on my desk" means nothing:
 
-From the Android emulator the host is `10.0.2.2`:
-
-```kotlin
-if (BuildConfig.USE_FIREBASE_EMULATOR) {
-    Firebase.auth.useEmulator("10.0.2.2", 9099)
-    Firebase.functions.useEmulator("10.0.2.2", 5001)
-}
+```sh
+npm --prefix functions run serve                              # emulators
+./gradlew :app:installDebug -PuseFirebaseEmulator=true        # app pointed at them
 ```
+
+Two things this needed that are easy to lose an hour to:
+
+- **Cleartext HTTP.** The emulators speak plain HTTP and Android has blocked that by default since
+  API 28, so sign-in fails with *"Cleartext HTTP traffic to 10.0.2.2 not permitted"*. There is a
+  network security config in the **debug source set only**, scoped to `10.0.2.2` / `localhost` /
+  `127.0.0.1`. A release build cannot inherit it — the file does not exist there.
+- **The Auth emulator cannot do Google sign-in.** It does not speak OAuth. So the emulator build
+  offers "Sign in as test user" (a fixed email/password the emulator invents an account for) while
+  the production build offers Google. Both are real implementations of `Accounts`.
 
 A physical phone **cannot** reach the emulators on this machine — WSL2 is NAT'd and `adb reverse`
 over wireless adb was tested and did not carry traffic. Journey tests therefore run on the Android

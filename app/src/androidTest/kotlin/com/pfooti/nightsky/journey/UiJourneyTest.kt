@@ -1,6 +1,7 @@
 package com.pfooti.nightsky.journey
 
 import android.Manifest
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.longClick
@@ -131,6 +132,34 @@ class UiJourneyTest {
         awaitText("Fixture Bed")
         compose.onNodeWithText("Duck the music").assertExists()
         compose.onNodeWithText("Pause it").assertExists()
+    }
+
+    @Test
+    fun signed_out_shows_the_gate_and_signing_in_opens_the_night() {
+        // The gate is the first thing a new tester meets, and it is the only screen that can be
+        // reached without an account — so it is worth proving it both blocks and gets out of the way.
+        harness.startSignedOut()
+        launch()
+        awaitText("Sign in", substring = true)
+        compose.onNodeWithText("Narrated Night Sky").assertExists()
+
+        // "Sign in" also appears in the explanatory paragraph, so match the clickable one rather
+        // than the copy — which also keeps the test from breaking when the wording is tuned.
+        compose.onNode(hasText("Sign in", substring = true) and hasClickAction()).performClick()
+        awaitText("Dark from")
+    }
+
+    @Test
+    fun signing_out_returns_to_the_gate() {
+        harness.start()
+        launch()
+        awaitText("Dark from")
+
+        compose.onNodeWithContentDescription("Settings").performClick()
+        awaitText("Narration", substring = false)
+        compose.onNodeWithText("Sign out").performClick()
+
+        awaitText("Narrated Night Sky")
     }
 
     @Test

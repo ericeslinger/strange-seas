@@ -1,6 +1,8 @@
 package com.pfooti.nightsky
 
 import android.content.Context
+import com.pfooti.nightsky.account.Accounts
+import com.pfooti.nightsky.account.FirebaseAccounts
 import com.pfooti.nightsky.audio.DuckingAudioFocus
 import com.pfooti.nightsky.data.NarrationHistoryStore
 import com.pfooti.nightsky.data.SettingsRepository
@@ -51,9 +53,13 @@ class AppContainer(
          * answer — it means *available* — so it cannot double as "not overridden".
          */
         val musicUnavailableReason: (() -> String?)? = null,
+        /** Sign-in. Journey tests supply an already-signed-in fake rather than a Google account. */
+        val accounts: Accounts? = null,
     )
 
     private val applicationScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
+    val accounts: Accounts by lazy { fakes.accounts ?: FirebaseAccounts(context) }
 
     val settings by lazy { SettingsRepository(context) }
     val history by lazy { NarrationHistoryStore(context) }

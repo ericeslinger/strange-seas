@@ -26,6 +26,10 @@ class JourneyHarness {
     val speech = FakeSpeechApi(fixtureAudio(instrumentation.context))
     val music = FakeMusicController()
 
+    /** Already signed in: every journey but sign-in itself begins on the far side of the gate. */
+    private var signedOut = false
+    val accounts by lazy { if (signedOut) FakeAccounts(signedInAs = null) else FakeAccounts() }
+
     /**
      * Starts an hour before this evening's dusk, so a plan exists and the first cue is not
      * immediately due. Individual tests move it.
@@ -53,6 +57,7 @@ class JourneyHarness {
                 // The emulator has no Spotify, and the Music settings panel branches on that —
                 // without this it shows "Spotify isn't installed" instead of the playlist.
                 musicUnavailableReason = { null },
+                accounts = accounts,
             ),
         )
         application.replaceContainer(container)
@@ -74,6 +79,12 @@ class JourneyHarness {
                 )
             }
         }
+    }
+
+    /** Same as [start], but nobody is signed in — for exercising the gate itself. */
+    fun startSignedOut(settings: (UserSettings) -> UserSettings = { it }) {
+        signedOut = true
+        start(settings)
     }
 
     /** Tonight's plan, computed the way the app computes it. */

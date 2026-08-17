@@ -5,6 +5,7 @@ plugins {
     // — it fails the build. The JVM modules still use the standalone plugin.
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.google.services)
 }
 
 // Spotify credentials are per-developer, so they live in local.properties (git-ignored) rather
@@ -24,6 +25,11 @@ val gcpTtsApiKey: String = localProperties.getProperty("gcp.tts.apiKey", "")
 // integration only compiles once that file is dropped into app/libs/. See app/libs/README.md.
 val spotifySdkAars = fileTree("libs") { include("*.aar") }
 val spotifySdkPresent = !spotifySdkAars.isEmpty
+
+// Point the app at the local Firebase emulators instead of production. Never on by default: a
+// debug build on a real phone must use production auth, or "it works on my desk" means nothing.
+//   ./gradlew :app:installDebug -PuseFirebaseEmulator=true
+val useFirebaseEmulator = (project.findProperty("useFirebaseEmulator") as String?) == "true"
 
 android {
     namespace = "com.pfooti.nightsky"
@@ -48,6 +54,7 @@ android {
         manifestPlaceholders["spotifyRedirectHost"] = "callback"
         buildConfigField("boolean", "SPOTIFY_SDK_PRESENT", spotifySdkPresent.toString())
         buildConfigField("String", "GCP_TTS_API_KEY", "\"$gcpTtsApiKey\"")
+        buildConfigField("boolean", "USE_FIREBASE_EMULATOR", useFirebaseEmulator.toString())
     }
 
     // src/main/kotlin is a default source directory under AGP 9; only the optional Spotify one
@@ -117,6 +124,7 @@ dependencies {
     implementation(libs.androidx.navigation.compose)
     implementation(libs.androidx.datastore.preferences)
     implementation(libs.kotlinx.coroutines.android)
+    implementation(libs.kotlinx.coroutines.play.services)
 
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.compose.ui)
@@ -137,6 +145,13 @@ dependencies {
         implementation(libs.gson)
         implementation(libs.spotify.auth)
     }
+
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.auth)
+    implementation(libs.firebase.functions)
+    implementation(libs.androidx.credentials)
+    implementation(libs.androidx.credentials.play.services)
+    implementation(libs.google.id)
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)

@@ -1,11 +1,17 @@
 package com.pfooti.nightsky.journey
 
 import android.content.Context
+import com.pfooti.nightsky.account.Account
+import com.pfooti.nightsky.account.Accounts
+import com.pfooti.nightsky.account.SignInResult
 import com.pfooti.nightsky.music.MusicController
 import com.pfooti.nightsky.tts.SpeechApi
 import com.pfooti.nightsky.tts.TtsVoice
 import com.pfooti.nightsky.tts.TtsVoiceConfig
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.atomic.AtomicInteger
 
@@ -140,3 +146,29 @@ class FakeClock(startMillis: Long) {
  */
 fun fixtureAudio(instrumentationContext: Context): ByteArray =
     instrumentationContext.assets.open("fixture-narration.mp3").use { it.readBytes() }
+
+/**
+ * An account that is simply already signed in.
+ *
+ * Journey tests must not depend on a Google account existing on the device, nor on a network. The
+ * sign-in *flow* is worth a test of its own one day; every other journey starts on the far side of
+ * it, which is where a user spends all their time.
+ */
+class FakeAccounts(
+    signedInAs: Account? = Account("test-uid", "tester@example.com", "Tester"),
+) : Accounts {
+
+    private val _current = MutableStateFlow(signedInAs)
+    override val current: StateFlow<Account?> = _current.asStateFlow()
+
+    val signInCalls = AtomicInteger(0)
+
+    override suspend fun signIn(activity: android.app.Activity): SignInResult {
+        signInCalls.incrementAndGet()
+        val account = Account("test-uid", "tester@example.com", "Tester")
+        _current.value = account
+        return SignInResult.Success(account)
+    }
+
+    override suspend fun signOut() { _current.value = null }
+}
