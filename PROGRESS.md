@@ -392,8 +392,17 @@ two git hooks plus CI:
 - CI: the same two stages. `firebase emulators:exec` wraps the backend; the Android emulator step
   needs KVM, which GitHub's larger runners have.
 
-Write the hooks **with** the tests, not before — a `pre-push` hook that runs an empty suite trains
-you to ignore it.
+The hooks are in `hooks/`, versioned rather than hidden in `.git/hooks`, and enabled with:
+
+```sh
+git config core.hooksPath hooks     # once per clone
+```
+
+`pre-commit` runs the engine, app and backend **unit** suites — 1.4 seconds, no device. `pre-push`
+runs the backend **emulator** specs and the Android journeys — about 35 seconds, and it *refuses*
+rather than skips when no device is attached, since "no journeys ran, pushed anyway" is the exact
+failure the hook exists to prevent. `git push --no-verify` and `NIGHTSKY_SKIP_HOOKS=1` are the
+deliberate escapes; CI sets the latter and runs the suites as its own steps.
 
 ## 8. Environment notes
 

@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+#
+# Fast checks only. This runs on every commit, so it must stay in seconds — the moment it does not,
+# it gets bypassed, and a hook that is routinely bypassed is worse than no hook because it teaches
+# the habit of reaching for --no-verify.
+#
+# The slow, device-dependent work lives in pre-push.
+#
+#   git commit --no-verify    to skip, deliberately
+#   NIGHTSKY_SKIP_HOOKS=1     to skip everywhere (CI runs these as its own steps)
+set -uo pipefail
+
+[ "${NIGHTSKY_SKIP_HOOKS:-}" = "1" ] && exit 0
+
+cd "$(git rev-parse --show-toplevel)"
+fail=0
+
+step() {
+  local label=$1; shift
+  printf '  %-34s' "$label"
+  if output=$("$@" 2>&1); then
+    echo "ok"
+  else
+    echo "FAILED"
+    echo "$output" | tail -25 | sed 's/^/    /'
+    fail=1
+  fi
+}
+
+echo "pre-commit:"
+step "engine + app unit tests" ./gradlew --quiet :sky:test :app:testDebugUnitTest
+# Only if the backend was touched; installing its deps is not this hook's job.
+if [ -d functions/node_modules ]; then
+  step "backend unit specs" npm --prefix functions run --silent test:unit
+else
+  printf '  %-34s%s\n' "backend unit specs" "skipped (functions/node_modules missing)"
+fi
+
+if [ "$fail" -ne 0 ]; then
+  echo
+  echo "Commit blocked. Fix the above, or 'git commit --no-verify' if you mean it."
+  exit 1
+fi
