@@ -35,3 +35,9 @@ functions/lib/
 # Firebase's Android config carries project identifiers rather than secrets, but it is generated
 # from the console per project — keep it alongside local.properties rather than in the tree.
 app/google-services.json
+
+# Firebase emulator debug output.
+*-debug.log
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
