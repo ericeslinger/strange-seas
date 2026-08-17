@@ -11,6 +11,7 @@ import com.pfooti.nightsky.music.MusicControllers
 import com.pfooti.nightsky.narration.NarrationPlayer
 import com.pfooti.nightsky.narration.NarrationScriptLibrary
 import com.pfooti.nightsky.tts.GoogleTtsClient
+import com.pfooti.nightsky.tts.SpeechApi
 import com.pfooti.nightsky.tts.NarrationSynthesizer
 import com.pfooti.nightsky.tts.TtsAuthFactory
 import com.pfooti.nightsky.session.SessionController
@@ -23,7 +24,28 @@ import kotlinx.coroutines.SupervisorJob
  * Hand-rolled dependency graph. The object count here is small enough that a DI framework would
  * cost more than it saves; if this grows past a screen, reach for Hilt.
  */
-class AppContainer(private val context: Context) {
+class AppContainer(
+    private val context: Context,
+    private val fakes: Fakes = Fakes(),
+) {
+
+    /**
+     * The collaborators an instrumented test replaces.
+     *
+     * Exactly three, and each is here because it is the boundary of something the app does not own:
+     * a paid speech API, another company's music app, and the passage of time. Everything else —
+     * planning, script selection, ducking, caching, the whole session state machine — is the code
+     * under test and is never substituted.
+     *
+     * Location is deliberately absent: a test turns `useDeviceLocation` off and writes coordinates
+     * into settings, which is a supported user configuration rather than a test-only seam.
+     */
+    class Fakes(
+        val speech: SpeechApi? = null,
+        val musicFactory: ((Context) -> MusicController)? = null,
+        /** Wall-clock source for the session. The testing offset still applies on top. */
+        val realNow: (() -> Long)? = null,
+    )
 
     private val applicationScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
@@ -33,7 +55,7 @@ class AppContainer(private val context: Context) {
 
     /** Null when no Google Cloud credentials are configured; the UI says so rather than going quiet. */
     val ttsAuth by lazy { TtsAuthFactory.create(context) }
-    val ttsClient by lazy { ttsAuth?.let { GoogleTtsClient(it) } }
+    val ttsClient: SpeechApi? by lazy { fakes.speech ?: ttsAuth?.let { GoogleTtsClient(it) } }
     val synthesizer by lazy { NarrationSynthesizer(context, ttsClient) }
     val engine by lazy { SkyEngine() }
     val locationProvider by lazy { LocationProvider(context) }
@@ -51,7 +73,7 @@ class AppContainer(private val context: Context) {
      * needs: it runs with the screen off and no Activity to hold on to.
      */
     fun createMusicController(from: Context = context.applicationContext): MusicController =
-        MusicControllers.create(from)
+        fakes.musicFactory?.invoke(from) ?: MusicControllers.create(from)
 
     /** The consent flow, or null when there is nothing to authorise against. */
     fun createAuthorizer(from: Context): MusicAuthorizer? = MusicControllers.createAuthorizer(from)
@@ -73,6 +95,7 @@ class AppContainer(private val context: Context) {
             // one-off done from Settings, and Spotify remembers it from then on.
             musicFactory = { createMusicController() },
             scope = applicationScope,
+            realNow = fakes.realNow ?: System::currentTimeMillis,
         )
     }
 }

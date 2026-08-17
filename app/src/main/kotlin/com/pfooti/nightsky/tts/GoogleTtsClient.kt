@@ -55,15 +55,31 @@ data class TtsVoiceConfig(
 }
 
 /**
+ * Where spoken audio comes from.
+ *
+ * An interface because there is more than one answer and there will be more still: today the app
+ * calls Google directly, tomorrow it calls the Cloud Function proxy, and under test it calls
+ * neither. Everything downstream — caching, playback, the session — is written against this rather
+ * than against any particular provider.
+ */
+interface SpeechApi {
+
+    /** Synthesises [text] and returns MP3 bytes. */
+    suspend fun synthesize(text: String, voice: TtsVoiceConfig): ByteArray
+
+    /** The voices on offer, so the picker is not a hardcoded list. */
+    suspend fun listVoices(languageCode: String? = null): List<TtsVoice>
+}
+
+/**
  * Thin REST client for Cloud Text-to-Speech.
  *
  * Uses `HttpURLConnection` rather than pulling in an HTTP library: there are exactly two endpoints,
  * both trivial, and the Google client libraries can't authenticate with an API key anyway.
  */
-class GoogleTtsClient(private val auth: TtsAuth) {
+class GoogleTtsClient(private val auth: TtsAuth) : SpeechApi {
 
-    /** Synthesises [text] and returns MP3 bytes. */
-    suspend fun synthesize(text: String, voice: TtsVoiceConfig): ByteArray = withContext(Dispatchers.IO) {
+    override suspend fun synthesize(text: String, voice: TtsVoiceConfig): ByteArray = withContext(Dispatchers.IO) {
         val payload = JSONObject().apply {
             put("input", JSONObject().put("text", text))
             put(
@@ -91,7 +107,7 @@ class GoogleTtsClient(private val auth: TtsAuth) {
      * Lists the voices the API currently offers. The settings screen builds its pickers from this
      * rather than a hardcoded list, so new voices appear without an app change.
      */
-    suspend fun listVoices(languageCode: String? = null): List<TtsVoice> = withContext(Dispatchers.IO) {
+    override suspend fun listVoices(languageCode: String?): List<TtsVoice> = withContext(Dispatchers.IO) {
         val suffix = languageCode?.let { "?languageCode=" + URLEncoder.encode(it, "UTF-8") }.orEmpty()
         val response = get("$BASE_URL/voices$suffix")
         val voices = JSONObject(response).optJSONArray("voices") ?: JSONArray()

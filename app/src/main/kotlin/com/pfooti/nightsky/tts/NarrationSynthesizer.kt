@@ -21,7 +21,7 @@ import java.security.MessageDigest
  */
 class NarrationSynthesizer(
     context: Context,
-    private val client: GoogleTtsClient?,
+    private val client: SpeechApi?,
 ) {
 
     private val cacheDir = File(context.cacheDir, "narration").apply { mkdirs() }

@@ -1,0 +1,106 @@
+package com.pfooti.nightsky.journey
+
+import androidx.test.platform.app.InstrumentationRegistry
+import com.pfooti.nightsky.AppContainer
+import com.pfooti.nightsky.NightSkyApplication
+import com.pfooti.nightsky.data.UserSettings
+import com.pfooti.nightsky.sky.NightPlan
+import kotlinx.coroutines.runBlocking
+import java.util.Calendar
+import java.util.TimeZone
+
+/**
+ * Sets the app up for one journey, with the outside world replaced.
+ *
+ * The point of a journey test here is that *the app's own machinery runs*: real planning, real
+ * script selection, real caching, real audio focus, the real session state machine. Only the three
+ * boundaries in [AppContainer.Fakes] are substituted. If a test needs to fake anything else, that
+ * is usually a sign the thing being tested is not the thing being asserted.
+ */
+class JourneyHarness {
+
+    private val instrumentation = InstrumentationRegistry.getInstrumentation()
+    private val application =
+        instrumentation.targetContext.applicationContext as NightSkyApplication
+
+    val speech = FakeSpeechApi(fixtureAudio(instrumentation.context))
+    val music = FakeMusicController()
+
+    /**
+     * Starts an hour before this evening's dusk, so a plan exists and the first cue is not
+     * immediately due. Individual tests move it.
+     */
+    val clock = FakeClock(anHourBeforeDuskTonight())
+
+    lateinit var container: AppContainer
+        private set
+
+    /**
+     * Installs the fakes and puts settings into a known state.
+     *
+     * Location is set by hand rather than faked: `useDeviceLocation = false` with explicit
+     * coordinates is a configuration a real user can choose, so the test exercises a supported path
+     * instead of a test-only one. It also makes the sky deterministic, which matters — a plan built
+     * from wherever the emulator thinks it is would give different cues on different machines.
+     */
+    fun start(settings: (UserSettings) -> UserSettings = { it }) {
+        container = AppContainer(
+            application,
+            AppContainer.Fakes(
+                speech = speech,
+                musicFactory = { music },
+                realNow = clock::now,
+            ),
+        )
+        application.replaceContainer(container)
+
+        runBlocking {
+            container.history.clear()
+            container.synthesizer.clearCache()
+            container.settings.update {
+                settings(
+                    it.copy(
+                        useDeviceLocation = false,
+                        manualLatitude = SF_LATITUDE,
+                        manualLongitude = SF_LONGITUDE,
+                        clockOffsetHours = 0,
+                        musicUri = "spotify:playlist:fixture",
+                        musicTitle = "Fixture Bed",
+                        musicArtworkUrl = "",
+                    )
+                )
+            }
+        }
+    }
+
+    /** Tonight's plan, computed the way the app computes it. */
+    fun planTonight(): NightPlan = runBlocking { container.sessionController.previewTonight().second }
+
+    /** Moves the clock so [millisBefore] remain until the given moment. */
+    fun standJustBefore(momentUtcMillis: Long, millisBefore: Long) {
+        clock.set(momentUtcMillis - millisBefore)
+    }
+
+    fun stop() {
+        container.sessionController.stop()
+        runBlocking { container.synthesizer.clearCache() }
+    }
+
+    private companion object {
+        // San Francisco. Any fixed site works; this one matches the engine's own test fixtures.
+        const val SF_LATITUDE = 37.7749
+        const val SF_LONGITUDE = -122.4194
+
+        /**
+         * 8pm local on the current date — before dusk in summer, after it in winter, and in both
+         * cases inside the 24-hour planning horizon so a plan always exists.
+         */
+        fun anHourBeforeDuskTonight(): Long =
+            Calendar.getInstance(TimeZone.getDefault()).apply {
+                set(Calendar.HOUR_OF_DAY, 20)
+                set(Calendar.MINUTE, 0)
+                set(Calendar.SECOND, 0)
+                set(Calendar.MILLISECOND, 0)
+            }.timeInMillis
+    }
+}
