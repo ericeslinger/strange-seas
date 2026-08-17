@@ -3,7 +3,8 @@
 A handoff document. `CLAUDE.md` says how to work in this repo; this says **where the work is, what
 has been decided, and why**. Written so a session with no prior context can pick up.
 
-Last updated: 2026-08-16 (server deployed; see §4).
+Last updated: 2026-08-17 (three decisions added to §2: postures, greyscale, voice registers).
+Server deployed and proven end to end — see §4.
 
 ---
 
@@ -71,6 +72,34 @@ Nothing has to be *visible* to someone with their eyes closed, so magnitude and 
 mattering. The floor stays because a cue still has to be **true**. This invariant has survived every
 relaxation and should survive the next one (§3, daylight objects).
 
+### Postures, not preferences
+
+The mode switch is **Eyes closed / Eyes open**, and it is the only setting most people should ever
+touch. It names something a person actually knows about themselves; nobody knows what magnitude
+limit they want.
+
+Each posture sets a bundle — magnitude and moonlight filters, script `mode`, register, voice
+cluster, pace, screen behaviour. The altitude floor is deliberately *not* in the bundle: it is the
+invariant above, and a posture is not allowed to move it.
+
+The corollary is what keeps it honest: **everything a posture sets stays individually reachable in
+Advanced, and nothing in Advanced is required to have a good night.** Advanced is where you go to
+disagree with a posture, not where the app hides its real settings. If a control can only be
+reached there, either the posture should have set it or it should not exist.
+
+### Everything has to survive greyscale
+
+Android's Bedtime mode desaturates the whole screen, which is exactly when this app is running. So
+hue may *reinforce* a state and may never be the only thing carrying it — the live cue is brighter,
+heavier and has a bar, so it is still the live cue once the colour is gone.
+
+The interface is red on near-black, for two independent reasons: astronomers work by red light to
+protect dark adaptation, and red is the least sleep-disrupting light there is. The trap is that
+saturated red is *dark* in luminance — the green channel carries most of the perceived brightness
+and red has almost none of it — so an accent that looks vivid can collapse onto the same grey as
+secondary text. The first draft of the palette did exactly that, at 1.09 contrast in greyscale.
+Space the ramp by luminance, not by hue, and check a screenshot desaturated before believing it.
+
 ### Only the music's owner can make the music quieter
 
 `AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK` says *duck*, never *how far*. Spotify picks its own depth and
@@ -130,6 +159,22 @@ Gemini-TTS is steered by a natural-language instruction. A free-text prompt from
 mean unbounded cache keys, unbounded cost, and a way to make the narrator say things nobody wrote.
 The app picks a name (`narration`, `sleep`, `whisper`); the server owns the words and can retune
 them without an app release.
+
+### The app names a register; the server owns the voice
+
+Voices are picked through named clusters — `fieldnote`, `deep-field`, `far-country`, `close` — each
+of which is a voice, a style preset and a pace, resolved server-side. The client never sends a
+provider voice name. Provider voices launch, get renamed and get withdrawn on someone else's
+schedule, and a setting that names one becomes a lie the day that happens. Same argument as the
+style presets above; it just extends from the prompt to the voice selection.
+
+There is still no narrator persona. What is named is the *register* — how a thing is said, not who
+is saying it.
+
+Two consequences worth writing down. The cluster name must **not** reach the cache key: resolve to
+a voice and style first, then hash, or a remapped cluster keeps serving the old voice off disk. And
+no cluster may be named after a real broadcaster, however well the shorthand works in conversation —
+publicity rights make a label in a settings screen a different thing from an internal note.
 
 ### Gemini-TTS is the voice; Chirp is the fallback; ElevenLabs is out
 
