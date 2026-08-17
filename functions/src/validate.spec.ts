@@ -6,15 +6,14 @@
  * run in milliseconds and cost nothing, which is what makes it reasonable to run them on every
  * commit.
  */
-import { strict as assert } from "node:assert";
-import { describe, it } from "node:test";
+import { describe, expect, it } from "vitest";
 import {
   MAX_SPEED,
   MIN_SPEED,
   requireItem,
   requireLanguage,
   resolveVoice,
-} from "../validate";
+} from "./validate";
 
 const EN = "en-US";
 const chirp = (extra: Record<string, unknown> = {}) => ({
@@ -24,7 +23,7 @@ const chirp = (extra: Record<string, unknown> = {}) => ({
 });
 
 function rejects(fn: () => unknown, because: string) {
-  assert.throws(fn, (error: unknown) => error instanceof Error, because);
+  expect(fn, because).toThrow();
 }
 
 describe("language", () => {
@@ -36,7 +35,7 @@ describe("language", () => {
   });
 
   it("passes through what was asked for", () => {
-    assert.equal(requireLanguage({ language: EN }), EN);
+    expect(requireLanguage({ language: EN })).toBe(EN);
   });
 });
 
@@ -45,7 +44,7 @@ describe("item", () => {
     rejects(() => requireItem({}), "missing item must fail");
     rejects(() => requireItem({ item: "" }), "empty item must fail");
     rejects(() => requireItem({ item: 3 }), "non-string item must fail");
-    assert.equal(requireItem({ item: "albireo__sleep__any__01" }), "albireo__sleep__any__01");
+    expect(requireItem({ item: "albireo__sleep__any__01" })).toBe("albireo__sleep__any__01");
   });
 });
 
@@ -53,7 +52,7 @@ describe("provider", () => {
   it("accepts exactly the three that are wired up", () => {
     for (const provider of ["chirp", "gemini", "elevenlabs"]) {
       const resolved = resolveVoice({ provider, voice: "x" }, EN);
-      assert.equal(resolved.provider, provider);
+      expect(resolved.provider).toBe(provider);
     }
   });
 
@@ -79,25 +78,25 @@ describe("speed", () => {
     const a = resolveVoice(chirp({ speed: 0.9000001 }), EN).speed;
     const b = resolveVoice(chirp({ speed: 0.9000002 }), EN).speed;
     const c = resolveVoice(chirp({ speed: 0.904 }), EN).speed;
-    assert.equal(a, 0.9);
-    assert.equal(b, 0.9);
-    assert.equal(c, 0.9);
-    assert.equal(a, b);
-    assert.equal(b, c);
+    expect(a).toBe(0.9);
+    expect(b).toBe(0.9);
+    expect(c).toBe(0.9);
+    expect(a).toBe(b);
+    expect(b).toBe(c);
   });
 
   it("rounds rather than truncates", () => {
-    assert.equal(resolveVoice(chirp({ speed: 0.905 }), EN).speed, 0.91);
-    assert.equal(resolveVoice(chirp({ speed: 1.239 }), EN).speed, 1.24);
+    expect(resolveVoice(chirp({ speed: 0.905 }), EN).speed).toBe(0.91);
+    expect(resolveVoice(chirp({ speed: 1.239 }), EN).speed).toBe(1.24);
   });
 
   it("defaults to 1.0 when absent", () => {
-    assert.equal(resolveVoice(chirp(), EN).speed, 1.0);
+    expect(resolveVoice(chirp(), EN).speed).toBe(1.0);
   });
 
   it("holds the documented bounds", () => {
-    assert.equal(resolveVoice(chirp({ speed: MIN_SPEED }), EN).speed, MIN_SPEED);
-    assert.equal(resolveVoice(chirp({ speed: MAX_SPEED }), EN).speed, MAX_SPEED);
+    expect(resolveVoice(chirp({ speed: MIN_SPEED }), EN).speed).toBe(MIN_SPEED);
+    expect(resolveVoice(chirp({ speed: MAX_SPEED }), EN).speed).toBe(MAX_SPEED);
     rejects(() => resolveVoice(chirp({ speed: 0.2 }), EN), "below range");
     rejects(() => resolveVoice(chirp({ speed: 2.5 }), EN), "above range");
   });
@@ -112,7 +111,7 @@ describe("speed", () => {
 describe("gemini style", () => {
   it("accepts only the named presets", () => {
     for (const style of ["narration", "sleep", "whisper"]) {
-      assert.equal(resolveVoice({ provider: "gemini", voice: "Leda", style }, EN).style, style);
+      expect(resolveVoice({ provider: "gemini", voice: "Leda", style }, EN).style).toBe(style);
     }
   });
 
@@ -126,16 +125,16 @@ describe("gemini style", () => {
   });
 
   it("is optional", () => {
-    assert.equal(resolveVoice({ provider: "gemini", voice: "Leda" }, EN).style, undefined);
+    expect(resolveVoice({ provider: "gemini", voice: "Leda" }, EN).style).toBeUndefined();
   });
 });
 
 describe("elevenlabs knobs", () => {
   it("default and clamp to 0..1", () => {
     const v = resolveVoice({ provider: "elevenlabs", voice: "abc" }, EN);
-    assert.equal(v.stability, 0.5);
-    assert.equal(v.similarityBoost, 0.75);
-    assert.equal(v.styleExaggeration, 0);
+    expect(v.stability).toBe(0.5);
+    expect(v.similarityBoost).toBe(0.75);
+    expect(v.styleExaggeration).toBe(0);
     rejects(() => resolveVoice({ provider: "elevenlabs", voice: "a", stability: 2 }, EN), "range");
     rejects(() => resolveVoice({ provider: "elevenlabs", voice: "a", stability: -1 }, EN), "range");
   });
@@ -151,6 +150,6 @@ describe("voiceParams itself", () => {
   it("carries the language it was given rather than one from the caller's params", () => {
     // Language comes from the top-level request, not voiceParams — one source of truth.
     const v = resolveVoice(chirp({ language: "fr-FR" }), EN);
-    assert.equal(v.language, EN);
+    expect(v.language).toBe(EN);
   });
 });

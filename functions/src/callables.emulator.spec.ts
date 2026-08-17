@@ -6,8 +6,7 @@
  * cover is everything the pure validation tests cannot: the auth gate, Firestore reads, and that
  * the emulator's fixtures really do stand in for speech.
  */
-import { strict as assert } from "node:assert";
-import { before, describe, it } from "node:test";
+import { beforeAll, describe, expect, it } from "vitest";
 
 const PROJECT = "narrated-night-sky";
 const FUNCTIONS = process.env.FUNCTIONS_EMULATOR_ORIGIN ?? "http://127.0.0.1:5001";
@@ -43,7 +42,7 @@ async function seedScript() {
       },
     }),
   });
-  assert.equal(response.ok, true, `seeding failed: ${response.status} ${await response.text()}`);
+  expect(response.ok, `seeding failed: ${response.status} ${await response.text()}`).toBe(true);
 }
 
 /** The auth emulator mints real-shaped tokens for any credentials, which is the point of it. */
@@ -61,8 +60,11 @@ async function signIn(): Promise<string> {
     }
   );
   const body = (await response.json()) as { idToken?: string };
-  assert.ok(body.idToken, "auth emulator did not return a token");
-  return body.idToken;
+  const token = body.idToken;
+  // Checked rather than asserted: vitest's toBeTruthy does not narrow the type the way
+  // node:assert's ok() did, and an unchecked `!` here would hide a genuinely broken emulator.
+  if (!token) throw new Error("auth emulator did not return a token");
+  return token;
 }
 
 interface CallResult {
@@ -85,7 +87,7 @@ async function call(name: string, data: unknown, token: string | null = idToken)
   return { httpStatus: response.status, ...body };
 }
 
-before(async () => {
+beforeAll(async () => {
   await seedScript();
   idToken = await signIn();
 });
@@ -93,42 +95,41 @@ before(async () => {
 describe("the auth gate", () => {
   it("refuses an anonymous caller", async () => {
     const r = await call("listStyles", {}, null);
-    assert.equal(r.error?.status, "UNAUTHENTICATED");
+    expect(r.error?.status).toBe("UNAUTHENTICATED");
   });
 
   it("refuses a garbage token", async () => {
     const r = await call("listStyles", {}, "not-a-token");
-    assert.ok(r.error, "a forged token must not be accepted");
+    expect(r.error, "a forged token must not be accepted").toBeTruthy();
   });
 
   it("admits a signed-in caller", async () => {
     const r = await call("listStyles", {});
-    assert.ok(r.result?.styles?.length >= 3, "expected the style presets");
+    expect(r.result?.styles?.length >= 3, "expected the style presets").toBeTruthy();
   });
 });
 
 describe("listScripts", () => {
   it("requires a language", async () => {
     const r = await call("listScripts", {});
-    assert.equal(r.error?.status, "INVALID_ARGUMENT");
+    expect(r.error?.status).toBe("INVALID_ARGUMENT");
   });
 
   it("returns metadata and never the text", async () => {
     const r = await call("listScripts", { language: "en-US" });
     const found = r.result.scripts.find((s: any) => s.id === SCRIPT_ID);
-    assert.ok(found, "the seeded script should be listed");
-    assert.equal(found.revision, 3);
+    expect(found, "the seeded script should be listed").toBeTruthy();
+    expect(found.revision).toBe(3);
     // The whole point of metadata-only: the corpus must not be readable without paying for it.
-    assert.equal(
+    expect(
       JSON.stringify(r.result).includes(SCRIPT_TEXT),
-      false,
       "script text leaked into listScripts"
-    );
+    ).toBe(false);
   });
 
   it("filters by language rather than returning everything", async () => {
     const r = await call("listScripts", { language: "fr-FR" });
-    assert.equal(r.result.scripts.length, 0, "en-US scripts must not answer a fr-FR request");
+    expect(r.result.scripts.length, "en-US scripts must not answer a fr-FR request").toBe(0);
   });
 });
 
@@ -140,12 +141,12 @@ describe("synthesize", () => {
         language: "en-US",
         voiceParams: { provider, voice: "whatever", speed: 0.9 },
       });
-      assert.ok(r.result?.audioContent, `${provider} returned no audio`);
+      expect(r.result?.audioContent, `${provider} returned no audio`).toBeTruthy();
       const bytes = Buffer.from(r.result.audioContent, "base64");
       // Real MP3 frame sync, so the app decodes something rather than trusting a stub.
-      assert.equal(bytes[0], 0xff, `${provider} audio is not MP3`);
-      assert.equal(r.result.rendered.fixture, 1, `${provider} should be a fixture in the emulator`);
-      assert.equal(r.result.rendered.provider, provider);
+      expect(bytes[0], `${provider} audio is not MP3`).toBe(0xff);
+      expect(r.result.rendered.fixture, `${provider} should be a fixture in the emulator`).toBe(1);
+      expect(r.result.rendered.provider).toBe(provider);
     }
   });
 
@@ -155,7 +156,7 @@ describe("synthesize", () => {
       language: "en-US",
       voiceParams: { provider: "chirp", voice: "x", speed: 0.9000001 },
     });
-    assert.equal(r.result.rendered.speed, 0.9);
+    expect(r.result.rendered.speed).toBe(0.9);
   });
 
   it("carries the script revision so the app can drop stale audio", async () => {
@@ -164,7 +165,7 @@ describe("synthesize", () => {
       language: "en-US",
       voiceParams: { provider: "chirp", voice: "x" },
     });
-    assert.equal(r.result.rendered.revision, 3);
+    expect(r.result.rendered.revision).toBe(3);
   });
 
   it("refuses a script that does not exist", async () => {
@@ -173,7 +174,7 @@ describe("synthesize", () => {
       language: "en-US",
       voiceParams: { provider: "chirp", voice: "x" },
     });
-    assert.equal(r.error?.status, "NOT_FOUND");
+    expect(r.error?.status).toBe("NOT_FOUND");
   });
 
   it("refuses an unknown provider", async () => {
@@ -182,19 +183,19 @@ describe("synthesize", () => {
       language: "en-US",
       voiceParams: { provider: "openai", voice: "x" },
     });
-    assert.equal(r.error?.status, "INVALID_ARGUMENT");
+    expect(r.error?.status).toBe("INVALID_ARGUMENT");
   });
 });
 
 describe("listVoices", () => {
   it("returns a fixed catalogue per provider", async () => {
     const r = await call("listVoices", { provider: "gemini", language: "en-US" });
-    assert.equal(r.result.provider, "gemini");
-    assert.ok(r.result.voices.length > 0, "expected fixture voices");
+    expect(r.result.provider).toBe("gemini");
+    expect(r.result.voices.length > 0, "expected fixture voices").toBeTruthy();
   });
 
   it("requires a known provider", async () => {
     const r = await call("listVoices", { provider: "nope", language: "en-US" });
-    assert.equal(r.error?.status, "INVALID_ARGUMENT");
+    expect(r.error?.status).toBe("INVALID_ARGUMENT");
   });
 });

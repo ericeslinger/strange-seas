@@ -8,11 +8,12 @@
   },
   "scripts": {
     "build": "tsc",
-    "test": "npm run test:unit && npm run test:integration",
-    "test:unit": "tsc && node lib/test/validate.test.js",
-    "test:integration": "tsc && NODE_BIN=\"$(command -v node)\" firebase emulators:exec --only auth,functions,firestore --project narrated-night-sky ./run-integration.sh",
-    "serve": "tsc && firebase emulators:start --only auth,functions,firestore",
-    "deploy": "firebase deploy --only functions"
+    "test": "npm run test:unit && npm run test:emulator",
+    "test:unit": "vitest run",
+    "test:emulator": "firebase emulators:exec --only auth,functions,firestore --project narrated-night-sky --config ../firebase.json \"vitest run -c vitest.emulator.config.ts\"",
+    "serve": "tsc && firebase emulators:start --only auth,functions,firestore --config ../firebase.json",
+    "deploy": "firebase deploy --only functions --config ../firebase.json",
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.spec.json"
   },
   "dependencies": {
     "firebase-admin": "^13.0.0",
@@ -20,6 +21,8 @@
     "google-auth-library": "^9.0.0"
   },
   "devDependencies": {
-    "typescript": "^5.6.0"
+    "firebase-tools": "^15.27.0",
+    "typescript": "^5.6.0",
+    "vitest": "^4.1.10"
   }
 }
