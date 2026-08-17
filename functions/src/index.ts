@@ -120,6 +120,9 @@ export const listScripts = onCall(async (request) => {
           mode: data.mode ?? null,
           kind: data.kind ?? null,
           variant: data.variant ?? null,
+          // The script's register — historical, scientific, informative, dreamy. Both a listener
+          // filter and a variety axis, so it travels with the metadata rather than the text.
+          tags: data.tags ?? [],
           // Lets the app notice a script changed and drop its cached audio for it.
           revision: data.revision ?? 1,
         };

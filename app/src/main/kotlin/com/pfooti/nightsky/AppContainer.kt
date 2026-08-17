@@ -12,10 +12,9 @@ import com.pfooti.nightsky.music.MusicController
 import com.pfooti.nightsky.music.MusicControllers
 import com.pfooti.nightsky.narration.NarrationPlayer
 import com.pfooti.nightsky.narration.NarrationScriptLibrary
-import com.pfooti.nightsky.tts.GoogleTtsClient
+import com.pfooti.nightsky.tts.CallableSpeechApi
 import com.pfooti.nightsky.tts.SpeechApi
 import com.pfooti.nightsky.tts.NarrationSynthesizer
-import com.pfooti.nightsky.tts.TtsAuthFactory
 import com.pfooti.nightsky.session.SessionController
 import com.pfooti.nightsky.sky.SkyEngine
 import kotlinx.coroutines.CoroutineScope
@@ -65,9 +64,11 @@ class AppContainer(
     val history by lazy { NarrationHistoryStore(context) }
     val library by lazy { NarrationScriptLibrary(context.assets) }
 
-    /** Null when no Google Cloud credentials are configured; the UI says so rather than going quiet. */
-    val ttsAuth by lazy { TtsAuthFactory.create(context) }
-    val ttsClient: SpeechApi? by lazy { fakes.speech ?: ttsAuth?.let { GoogleTtsClient(it) } }
+    /**
+     * Speech comes from the Cloud Function proxy. Nothing here holds a Google credential any more —
+     * the caller's identity is the signed-in user's token and nothing else.
+     */
+    val ttsClient: SpeechApi by lazy { fakes.speech ?: CallableSpeechApi() }
     val synthesizer by lazy { NarrationSynthesizer(context, ttsClient) }
     val engine by lazy { SkyEngine() }
     val locationProvider by lazy { LocationProvider(context) }

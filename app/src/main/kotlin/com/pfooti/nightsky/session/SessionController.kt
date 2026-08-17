@@ -167,7 +167,7 @@ class SessionController(
         }
 
         _preview.value = PreviewNarration.Synthesising(event)
-        val audio = synthesizer.audioFor(script.text, userSettings.voiceConfig).getOrElse { error ->
+        val audio = synthesizer.audioFor(script.scriptId, SCRIPT_REVISION, userSettings.voiceConfig).getOrElse { error ->
             Log.w(TAG, "Could not synthesise preview of ${script.sourceName}", error)
             _preview.value = PreviewNarration.Failed(
                 event,
@@ -310,7 +310,7 @@ class SessionController(
     private suspend fun prefetch(event: SkyEvent?, userSettings: UserSettings) {
         val next = event ?: return
         val script = library.scriptFor(next.objectId, next.kind, userSettings.viewingMode) ?: return
-        scope.launch { synthesizer.prefetch(script.text, userSettings.voiceConfig) }
+        scope.launch { synthesizer.prefetch(script.scriptId, SCRIPT_REVISION, userSettings.voiceConfig) }
     }
 
     /**
@@ -347,7 +347,7 @@ class SessionController(
 
         // Synthesis happens before audio focus is taken: ducking the music for the seconds it takes
         // to call Google would put a hole in the bed with nothing in it.
-        val audio = synthesizer.audioFor(script.text, userSettings.voiceConfig).getOrElse { error ->
+        val audio = synthesizer.audioFor(script.scriptId, SCRIPT_REVISION, userSettings.voiceConfig).getOrElse { error ->
             Log.w(TAG, "Could not synthesise ${script.sourceName}", error)
             _state.update { current ->
                 if (current is SessionState.Running) {
@@ -445,5 +445,15 @@ class SessionController(
          * ten minutes, well inside the resolution of "high in the south".
          */
         const val LATE_CUE_GRACE_MILLIS = 10 * 60_000L
+
+        /**
+         * Script revision, for the audio cache key.
+         *
+         * Fixed at 1 while the app still reads scripts from bundled assets — a bundled script
+         * cannot change without a new build, so its revision cannot either. Stage 3 replaces this
+         * with the revision `listScripts` reports, which is what makes editing a script in
+         * Firestore drop only that script's cached audio.
+         */
+        const val SCRIPT_REVISION = 1
     }
 }

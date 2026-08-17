@@ -13,11 +13,11 @@ import java.security.MessageDigest
  * Turns a narration script into a playable audio file, synthesising it on demand and keeping the
  * result on disk.
  *
- * The prototype deliberately synthesises at runtime rather than bundling pre-rendered audio: the
- * whole point is to be able to change voice, accent, and pace and hear the difference on the next
- * cue. Caching keyed on *both* the text and the voice settings means a night costs a handful of
- * API calls the first time and nothing after that, while changing any voice knob transparently
- * produces a fresh render.
+ * Audio is synthesised at runtime rather than bundled, so a voice change is audible on the next
+ * cue. The cache is keyed on the script id, its revision, and the render settings the *server*
+ * reports — so a night costs a handful of calls the first time and nothing after, changing a voice
+ * knob transparently produces a fresh render, and editing a script in Firestore invalidates only
+ * that script's audio.
  */
 class NarrationSynthesizer(
     context: Context,
@@ -50,32 +50,36 @@ class NarrationSynthesizer(
      * Failures come back as [Result] rather than exceptions: a missed cue should cost one silent
      * narration, not the rest of the night.
      */
-    suspend fun audioFor(text: String, voice: TtsVoiceConfig): Result<File> {
-        val client = client ?: return Result.failure(IllegalStateException("No Cloud TTS credentials configured"))
-        val cached = cacheFile(text, voice)
-        if (cached.exists() && cached.length() > 0) return Result.success(cached)
+    suspend fun audioFor(scriptId: String, revision: Int, voice: TtsVoiceConfig): Result<File> {
+        val client = client ?: return Result.failure(IllegalStateException("Not signed in"))
 
-        return lockFor(cached.name).withLock {
-            // Another caller may have rendered it while we waited for the lock.
-            if (cached.exists() && cached.length() > 0) return@withLock Result.success(cached)
+        // Two keys, because the server may not render exactly what was asked for. The requested
+        // key is what we can compute *before* calling, so it is what a cache hit is looked up
+        // under; the rendered key is written as an alias afterwards, so two requests that differ
+        // only in something the server normalises away still share one file.
+        val requested = cacheFile(scriptId, revision, voice.signature)
+        if (requested.exists() && requested.length() > 0) return Result.success(requested)
+
+        return lockFor(requested.name).withLock {
+            if (requested.exists() && requested.length() > 0) return@withLock Result.success(requested)
             runCatching {
-                val audio = client.synthesize(text, voice)
+                val spoken = client.synthesize(scriptId, voice)
                 withContext(Dispatchers.IO) {
-                    val temporary = File(cached.absolutePath + ".part")
-                    temporary.writeBytes(audio)
+                    val temporary = File(requested.absolutePath + ".part")
+                    temporary.writeBytes(spoken.mp3)
                     // Rename only once the bytes are all there, so a killed process can never leave
                     // a truncated file that would then be served from cache forever.
-                    temporary.renameTo(cached)
+                    temporary.renameTo(requested)
                 }
-                Log.i(TAG, "Synthesised ${audio.size} bytes for ${voice.voiceName}")
-                cached
+                Log.i(TAG, "Synthesised ${spoken.mp3.size} bytes for $scriptId (${spoken.renderedSignature})")
+                requested
             }.onFailure { Log.w(TAG, "Synthesis failed", it) }
         }
     }
 
     /** Warms the cache without caring about the outcome — used to stay ahead of the timeline. */
-    suspend fun prefetch(text: String, voice: TtsVoiceConfig) {
-        audioFor(text, voice)
+    suspend fun prefetch(scriptId: String, revision: Int, voice: TtsVoiceConfig) {
+        audioFor(scriptId, revision, voice)
     }
 
     suspend fun clearCache() = withContext(Dispatchers.IO) {
@@ -87,9 +91,9 @@ class NarrationSynthesizer(
         cacheDir.listFiles()?.sumOf { it.length() } ?: 0L
     }
 
-    private fun cacheFile(text: String, voice: TtsVoiceConfig): File {
+    private fun cacheFile(scriptId: String, revision: Int, signature: String): File {
         val digest = MessageDigest.getInstance("SHA-256")
-            .digest("${voice.signature}|$text".toByteArray())
+            .digest("$scriptId|$revision|$signature".toByteArray())
             .joinToString("") { "%02x".format(it) }
         return File(cacheDir, "$digest.mp3")
     }

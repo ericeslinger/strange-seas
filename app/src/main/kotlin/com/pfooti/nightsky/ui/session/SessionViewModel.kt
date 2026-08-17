@@ -46,8 +46,8 @@ class SessionViewModel(private val container: AppContainer) : ViewModel() {
         .map { container.library.narratedObjectIds(it.viewingMode) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptySet())
 
-    /** Null when Google Cloud credentials are missing — the screen says so instead of going quiet. */
-    val ttsCredentialLabel: String? get() = container.ttsAuth?.label
+    /** Who the narration will be synthesised for. Null only if signed out, which the gate prevents. */
+    val accountLabel: String? get() = container.accounts.current.value?.label
 
     /**
      * Read from settings rather than from AppClock directly: the clock's offset is a plain field,

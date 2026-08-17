@@ -40,6 +40,13 @@ data class UserSettings(
     val musicUnderNarration: MusicUnderNarration = MusicUnderNarration.DUCK,
 
     // --- voice, all live-tunable because finding the right one is the point of the prototype ---
+    /** `gemini` or `chirp`. Gemini is the product voice; Chirp is the fallback. */
+    val ttsProvider: String = TtsVoiceConfig.DEFAULT_PROVIDER,
+    /**
+     * The server-side style prompt. Gemini's only pace and register control, since it ignores
+     * speaking rate entirely — which is also why it is a name rather than the prompt itself.
+     */
+    val ttsStyle: String = TtsVoiceConfig.DEFAULT_STYLE,
     val ttsLanguageCode: String = TtsVoiceConfig.DEFAULT_LANGUAGE,
     val ttsVoiceName: String = TtsVoiceConfig.DEFAULT_VOICE,
     val ttsSpeakingRate: Float = 0.9f,
@@ -63,8 +70,10 @@ data class UserSettings(
 
     val voiceConfig: TtsVoiceConfig
         get() = TtsVoiceConfig(
+            provider = ttsProvider,
             languageCode = ttsLanguageCode,
             voiceName = ttsVoiceName,
+            style = ttsStyle,
             speakingRate = ttsSpeakingRate,
         )
 

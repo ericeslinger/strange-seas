@@ -19,7 +19,16 @@ data class NarrationScript(
     val variant: String,
     val text: String,
     val sourceName: String,
-)
+) {
+    /**
+     * The id the server knows this script by.
+     *
+     * The filename stem, which already encodes object, mode and variant — and is exactly the
+     * Firestore document id `tools/seed_scripts.py` writes. The two must agree: if they drift, the
+     * app asks for a script the server does not have and the cue is silent.
+     */
+    val scriptId: String get() = sourceName.removeSuffix(".md")
+}
 
 /**
  * Loads the narration scripts bundled in the APK.

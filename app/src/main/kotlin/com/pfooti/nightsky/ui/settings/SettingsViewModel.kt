@@ -78,20 +78,18 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
     /** Non-null when music control cannot work at all, explaining which of the three reasons it is. */
     val musicUnavailableReason: String? get() = container.musicUnavailableReason()
 
-    val credentialLabel: String? get() = container.ttsAuth?.label
+    val credentialLabel: String? get() = container.accounts.current.value?.label
 
     init {
         refreshVoices()
     }
 
     fun refreshVoices() {
-        val client = container.ttsClient ?: run {
-            _voiceCatalog.value = VoiceCatalogState.NotConfigured
-            return
-        }
+        val client = container.ttsClient
         viewModelScope.launch {
             _voiceCatalog.value = VoiceCatalogState.Loading
-            runCatching { client.listVoices() }
+            val current = container.settings.settings.first()
+            runCatching { client.listVoices(current.ttsProvider, current.ttsLanguageCode) }
                 .onSuccess { voices -> _voiceCatalog.value = VoiceCatalogState.Ready(voices) }
                 .onFailure { error ->
                     _voiceCatalog.value = VoiceCatalogState.Failed(
@@ -115,7 +113,7 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
         viewModelScope.launch {
             _preview.value = VoicePreviewState.Working
             val current = container.settings.settings.first()
-            container.synthesizer.audioFor(PREVIEW_LINE, current.voiceConfig)
+            container.synthesizer.audioFor(PREVIEW_SCRIPT_ID, PREVIEW_REVISION, current.voiceConfig)
                 .onSuccess { file ->
                     container.player.play(file, current.narrationVolume)
                     _preview.value = VoicePreviewState.Idle
@@ -251,9 +249,15 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
         /** Long enough for a cold IPC handshake, short enough that a hang is visible. */
         const val CONNECT_TIMEOUT_MILLIS = 20_000L
 
-        const val PREVIEW_LINE =
-            "Let your mind drift up past the moon, out to where Saturn is turning, " +
-                "slowly, in the cold and the quiet."
+        /**
+         * The audition line now lives in Firestore like every other script.
+         *
+         * It has to: the proxy will only speak scripts it already holds, which is exactly what
+         * stops it being a general text-to-speech oracle. So the preview line is a script — seeded
+         * by `tools/seed_scripts.py` alongside the corpus.
+         */
+        const val PREVIEW_SCRIPT_ID = "preview"
+        const val PREVIEW_REVISION = 1
 
         fun factory(container: AppContainer): ViewModelProvider.Factory = viewModelFactory {
             initializer { SettingsViewModel(container) }

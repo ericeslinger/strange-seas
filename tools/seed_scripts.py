@@ -64,7 +64,16 @@ def parse_script(path: Path) -> dict:
     if not object_id:
         raise ValueError(f"{path.name}: no id in front matter")
 
-    return {
+    # Tags are a plain string array. The old trick of a map with identical keys and values was a
+    # workaround from before Firestore had array-contains; it has had it since 2017, so an array is
+    # both simpler and directly queryable.
+    tags = [t.strip() for t in meta.get("tags", "").split(",") if t.strip()]
+    if not tags:
+        # Every existing script is written in the same register. Naming it now means the type is
+        # recorded from the start rather than backfilled once there are several.
+        tags = ["dreamy"]
+
+    doc = {
         "id": path.stem,
         "objectId": object_id,
         "mode": meta.get("mode", "any"),
@@ -73,24 +82,67 @@ def parse_script(path: Path) -> dict:
         "title": meta.get("title", ""),
         "lang": meta.get("lang", DEFAULT_LANG),
         "text": text,
+        "tags": tags,
+        "enabled": True,
+        "revision": int(meta.get("revision", 1)),
+    }
+
+    # Provenance, so a later prompt or model upgrade can find what it should refresh. Absent for
+    # hand-written scripts, which is itself the useful signal — those are the ones a generator has
+    # never touched.
+    if meta.get("prompt_id"):
+        doc["generatedBy"] = {
+            "promptId": meta["prompt_id"],
+            "promptRevision": int(meta.get("prompt_revision", 1)),
+            "model": meta.get("generator_model", ""),
+            "generatedAt": meta.get("generated_at", ""),
+        }
+    return doc
+
+
+def preview_doc() -> dict:
+    """The audition line the settings screen plays when a voice knob moves.
+
+    It lives in Firestore like everything else because the proxy will only speak scripts it already
+    holds — which is exactly what stops it being a general text-to-speech oracle. It is not part of
+    the corpus, so it carries no objectId and is excluded from the app's script selection by its id.
+    """
+    return {
+        # Not "__preview__": Firestore reserves document ids matching __.*__ and rejects them with
+        # "Resource id is invalid because it is reserved". A bare word cannot collide with a real
+        # script id either, since those always carry __ separators.
+        "id": "preview",
+        "objectId": "",
+        "mode": "any",
+        "kind": "any",
+        "variant": "01",
+        "title": "Voice audition line",
+        "lang": DEFAULT_LANG,
+        "text": (
+            "Let your mind drift up past the moon, out to where Saturn is turning, "
+            "slowly, in the cold and the quiet."
+        ),
+        "tags": ["preview"],
         "enabled": True,
         "revision": 1,
     }
 
 
-def to_firestore_fields(doc: dict) -> dict:
+def to_firestore_value(value):
     """Firestore's REST API wants every value tagged with its type."""
-    fields = {}
-    for key, value in doc.items():
-        if key == "id":
-            continue  # the document id, not a field
-        if isinstance(value, bool):
-            fields[key] = {"booleanValue": value}
-        elif isinstance(value, int):
-            fields[key] = {"integerValue": str(value)}
-        else:
-            fields[key] = {"stringValue": value}
-    return {"fields": fields}
+    if isinstance(value, bool):
+        return {"booleanValue": value}
+    if isinstance(value, int):
+        return {"integerValue": str(value)}
+    if isinstance(value, list):
+        return {"arrayValue": {"values": [to_firestore_value(v) for v in value]}}
+    if isinstance(value, dict):
+        return {"mapValue": {"fields": {k: to_firestore_value(v) for k, v in value.items()}}}
+    return {"stringValue": value}
+
+
+def to_firestore_fields(doc: dict) -> dict:
+    return {"fields": {k: to_firestore_value(v) for k, v in doc.items() if k != "id"}}
 
 
 def access_token() -> str:
@@ -131,12 +183,14 @@ def main() -> None:
         sys.exit(f"No scripts found in {SCRIPTS_DIR}")
 
     docs = [parse_script(path) for path in paths]
+    docs.append(preview_doc())
     total_chars = sum(len(d["text"]) for d in docs)
     print(f"{len(docs)} scripts, {total_chars} characters of narration")
 
     if args.dry_run:
         for doc in docs:
-            print(f"  {doc['id']:<44} {doc['mode']:<11} {doc['kind']:<12} {len(doc['text']):>5} chars")
+            tags = ",".join(doc["tags"])
+            print(f"  {doc['id']:<44} {doc['mode']:<11} {tags:<10} {len(doc['text']):>5} chars")
         return
 
     if args.emulator:

@@ -6,6 +6,7 @@ import com.pfooti.nightsky.account.Accounts
 import com.pfooti.nightsky.account.SignInResult
 import com.pfooti.nightsky.music.MusicController
 import com.pfooti.nightsky.tts.SpeechApi
+import com.pfooti.nightsky.tts.Spoken
 import com.pfooti.nightsky.tts.TtsVoice
 import com.pfooti.nightsky.tts.TtsVoiceConfig
 import kotlinx.coroutines.delay
@@ -34,6 +35,7 @@ import java.util.concurrent.atomic.AtomicInteger
  */
 class FakeSpeechApi(private val audio: ByteArray) : SpeechApi {
 
+    /** Script ids asked for, with the settings asked for. */
     val requests = CopyOnWriteArrayList<Pair<String, TtsVoiceConfig>>()
     private val calls = AtomicInteger(0)
 
@@ -45,21 +47,30 @@ class FakeSpeechApi(private val audio: ByteArray) : SpeechApi {
 
     val callCount: Int get() = calls.get()
 
-    override suspend fun synthesize(text: String, voice: TtsVoiceConfig): ByteArray {
-        requests += text to voice
+    override suspend fun synthesize(scriptId: String, voice: TtsVoiceConfig): Spoken {
+        requests += scriptId to voice
         calls.incrementAndGet()
         if (latencyMillis > 0) delay(latencyMillis)
         if (failNext) {
             failNext = false
             error("fake synthesis failure")
         }
-        return audio
+        // Echoing the request back is what the real server does, so the cache behaves the same.
+        return Spoken(audio, "item=$scriptId|${voice.signature}")
     }
 
-    override suspend fun listVoices(languageCode: String?): List<TtsVoice> = listOf(
-        TtsVoice("en-US-Chirp3-HD-Charon", listOf("en-US"), "MALE"),
-        TtsVoice("en-US-Chirp3-HD-Leda", listOf("en-US"), "FEMALE"),
-    )
+    override suspend fun listVoices(provider: String, languageCode: String): List<TtsVoice> =
+        if (provider == "gemini") {
+            listOf(
+                TtsVoice("Leda", listOf(languageCode), "FEMALE"),
+                TtsVoice("Charon", listOf(languageCode), "MALE"),
+            )
+        } else {
+            listOf(
+                TtsVoice("en-US-Chirp3-HD-Leda", listOf(languageCode), "FEMALE"),
+                TtsVoice("en-US-Chirp3-HD-Charon", listOf(languageCode), "MALE"),
+            )
+        }
 }
 
 /**

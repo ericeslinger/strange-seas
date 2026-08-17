@@ -15,16 +15,20 @@ narration in over an ambient music bed at each cue. Verified working end to end 
 | Area | State |
 |---|---|
 | Night planning (`:sky`) | Works. Samples rather than searches — see `docs/architecture.md`. |
-| Narration | Google Cloud TTS, synthesised on device, cached on disk. |
+| Narration | Gemini-TTS through the Cloud Function proxy; cached on disk by script id, revision and render signature. |
 | Music bed | Spotify App Remote. Connects, plays, ducks or pauses. |
 | Headphone handling | Disconnect pauses the night; media buttons pause/resume. |
 | Settings | Three panels: Narration, Astronomy, Music. |
 | Sign-in | Google via Credential Manager; a dev path against the Auth emulator. |
 | Server side | **Deployed and proven end to end.** See §4. |
 
-**Not yet true of it:** there is no subscription, and *the app does not use the server for speech
-yet* — it still talks to Cloud TTS directly with a credential embedded in the APK. Sign-in is done
-(stage 1 of 3); the speech client and scripts-from-Firestore are stages 2 and 3.
+**Not yet true of it:** there is no subscription, and the app still reads its *scripts* from
+bundled assets — it sends the script id it finds there, and the server resolves that id in
+Firestore. Stages 1 and 2 are done (sign-in, speech through the proxy); stage 3 moves script
+selection onto the server's metadata.
+
+**No credential ships in the app any more.** Verified against the built APK: no service-account
+file, and no `ServiceAccountAuth` class in the dex.
 
 ### Build and versions
 
@@ -321,26 +325,24 @@ the Narration settings tab. **Only once that works**, delete the embedded key (�
 
 ## 5. Known security state
 
-**The debug APK contains a live Google service-account private key** at
-`assets/gcp-tts-service-account.json` (key id `5aabc5f498d109f70057220552c4ca94ea339ab6`),
-recoverable with `unzip`.
+**The app carries no Google credential.** The service-account private key that used to ship in
+`assets/` is gone, along with the whole `TtsAuth` path; speech comes from the Cloud Function proxy,
+authenticated by the signed-in user's token. Verified against the built APK: zero credential files,
+no `ServiceAccountAuth` in the dex.
 
-Sized precisely rather than assumed:
+It was never committed — the path was never tracked and no blob for it exists in any commit tree —
+so nothing needs purging from history. **Key `5aabc5f498d109f70057220552c4ca94ea339ab6` should now
+be deleted**, since nothing uses it:
 
-- The service account **holds no IAM role at all** — the project policy is one binding, `roles/owner`
-  to the human. So despite BigQuery, Datastore and Storage being enabled, the key cannot touch them.
-- What it *can* do is call Text-to-Speech, which needs no role binding. So the exposure is
-  **unbounded TTS spend, and nothing else**.
-- It has **never been committed**. The path was never tracked and no blob for it exists in any
-  commit tree. It lives only in local build outputs and on the test phone.
+```sh
+gcloud iam service-accounts keys delete 5aabc5f498d109f70057220552c4ca94ea339ab6 \
+    --iam-account=nightsky-tts@narrated-night-sky.iam.gserviceaccount.com
+```
 
-So this is "must not ship", not "compromised". Delete the key once the proxy works — not before, or
-the phone stops narrating.
+`ELEVENLABS_API_KEY` in Secret Manager is likewise unreferenced and safe to delete.
 
-`local.properties`, `app/libs/*.aar`, the service-account JSON and `app/google-services.json` are
-all gitignored; this was verified before the last commit.
-
----
+`local.properties`, `app/libs/*.aar` and the (now absent) service-account JSON are gitignored;
+`app/google-services.json` is committed deliberately — see §2.
 
 ## 6. Open questions
 

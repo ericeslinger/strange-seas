@@ -39,6 +39,8 @@ class SettingsRepository(private val context: Context) {
             viewingMode = prefs[Keys.VIEWING_MODE]
                 ?.let { name -> ViewingMode.entries.firstOrNull { it.name == name } }
                 ?: defaults.viewingMode,
+            ttsProvider = prefs[Keys.TTS_PROVIDER] ?: defaults.ttsProvider,
+            ttsStyle = prefs[Keys.TTS_STYLE] ?: defaults.ttsStyle,
             ttsLanguageCode = prefs[Keys.TTS_LANGUAGE] ?: defaults.ttsLanguageCode,
             ttsVoiceName = prefs[Keys.TTS_VOICE] ?: defaults.ttsVoiceName,
             ttsSpeakingRate = prefs[Keys.TTS_RATE] ?: defaults.ttsSpeakingRate,
@@ -66,6 +68,8 @@ class SettingsRepository(private val context: Context) {
                 viewingMode = prefs[Keys.VIEWING_MODE]
                     ?.let { name -> ViewingMode.entries.firstOrNull { it.name == name } }
                     ?: UserSettings().viewingMode,
+                ttsProvider = prefs[Keys.TTS_PROVIDER] ?: UserSettings().ttsProvider,
+                ttsStyle = prefs[Keys.TTS_STYLE] ?: UserSettings().ttsStyle,
                 ttsLanguageCode = prefs[Keys.TTS_LANGUAGE] ?: UserSettings().ttsLanguageCode,
                 ttsVoiceName = prefs[Keys.TTS_VOICE] ?: UserSettings().ttsVoiceName,
                 ttsSpeakingRate = prefs[Keys.TTS_RATE] ?: UserSettings().ttsSpeakingRate,
@@ -85,6 +89,8 @@ class SettingsRepository(private val context: Context) {
             prefs[Keys.NARRATION_VOLUME] = updated.narrationVolume
             prefs[Keys.MUSIC_UNDER_NARRATION] = updated.musicUnderNarration.name
             prefs[Keys.VIEWING_MODE] = updated.viewingMode.name
+            prefs[Keys.TTS_PROVIDER] = updated.ttsProvider
+            prefs[Keys.TTS_STYLE] = updated.ttsStyle
             prefs[Keys.TTS_LANGUAGE] = updated.ttsLanguageCode
             prefs[Keys.TTS_VOICE] = updated.ttsVoiceName
             prefs[Keys.TTS_RATE] = updated.ttsSpeakingRate
@@ -106,6 +112,8 @@ class SettingsRepository(private val context: Context) {
         val NARRATION_VOLUME = floatPreferencesKey("narration_volume")
         val MUSIC_UNDER_NARRATION = stringPreferencesKey("music_under_narration")
         val VIEWING_MODE = stringPreferencesKey("viewing_mode")
+        val TTS_PROVIDER = stringPreferencesKey("tts_provider")
+        val TTS_STYLE = stringPreferencesKey("tts_style")
         val TTS_LANGUAGE = stringPreferencesKey("tts_language")
         val TTS_VOICE = stringPreferencesKey("tts_voice")
         val TTS_RATE = floatPreferencesKey("tts_speaking_rate")
