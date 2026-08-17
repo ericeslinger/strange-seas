@@ -141,7 +141,11 @@ def main() -> None:
 
     if args.emulator:
         host = os.environ.get("FIRESTORE_EMULATOR_HOST", "localhost:8080")
-        base, token = f"http://{host}/v1", None
+        # The emulator applies firestore.rules to REST clients, and those rules deny everything.
+        # `owner` is its documented admin bypass — the equivalent of the Admin SDK, which is what
+        # writes here in production. Without it seeding fails with a puzzling PERMISSION_DENIED
+        # against a database that has no users.
+        base, token = f"http://{host}/v1", "owner"
         print(f"writing to emulator at {host}")
     else:
         base, token = "https://firestore.googleapis.com/v1", access_token()

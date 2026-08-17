@@ -142,6 +142,7 @@ Everything above the launch line blocks shipping.
    until the Chirp bill justifies it; preliminary maths says it is affordable even for an 8-hour
    all-night listener.
 7. **Hard cap on TTS spend.** See §6 — GCP has no true billing cap and this needs care.
+8. **Tests, front end and back.** Nothing is tested above the unit level today. See §7.
 
 ### After launch
 
@@ -309,7 +310,92 @@ want a subset. Undecided until the listening tests are done.
 
 ---
 
-## 7. Environment notes
+## 7. Testing (planned)
+
+Today there are unit tests for `:sky` and `:app`, and nothing above them. No test has ever
+exercised a user journey, which is why every regression in this project so far was found by hand on
+a phone.
+
+### The seams already exist
+
+Three, and they were not built for testing, which is why they are trustworthy:
+
+- **`AppContainer`** is hand-rolled dependency injection. A test container swaps any collaborator
+  without a DI framework.
+- **`SessionController(realNow = ...)`** takes its clock as a parameter, so a night can be run in
+  milliseconds without touching the device clock — which must never be shifted, since it breaks
+  TTS JWT signing.
+- **`MusicController`** is an interface with a working no-op. A recording fake is a few lines.
+
+### Layers
+
+| Layer | Runs on | Bounded by |
+|---|---|---|
+| Unit (`:sky`) | JVM, no device | Already exists. Planning, scoring, catalogue. |
+| Unit (`:app`) | JVM, no device | Already exists. Settings, clock offset, script parsing. |
+| Backend | Node, Firebase emulator | Validation, auth gate, fixtures. **Not written.** |
+| Journey | Android emulator + Firebase emulator | The real target. **Not written.** |
+
+### Journey tests: what they should cover
+
+Compose UI tests (`createAndroidComposeRule`) driving the real app against emulated everything:
+
+1. Sign in → land on Tonight → a plan appears.
+2. Long-press a cue → audio plays → the row shows Speaking, then clears.
+3. Begin a session → a cue fires → focus is taken and given back.
+4. Headphones disappear mid-cue → the night pauses and the clip stops.
+5. Resume → a cue more than ten minutes stale is skipped, a fresh one is not.
+6. Switch provider in Settings → the voice picker rebuilds from that provider's catalogue.
+
+Nothing in that list needs a real network. The Firebase emulator serves auth, script metadata and
+fixture audio; a fake `MusicController` records `pause`/`resume` calls instead of driving Spotify;
+`realNow` compresses the night.
+
+### Emulator wiring
+
+The app must point at the emulators **only** in a test/debug configuration, never by default — a
+debug build on a real phone uses production auth and real, billable TTS. Gate it on a build config
+flag rather than on `BuildConfig.DEBUG`.
+
+From the Android emulator the host is `10.0.2.2`:
+
+```kotlin
+if (BuildConfig.USE_FIREBASE_EMULATOR) {
+    Firebase.auth.useEmulator("10.0.2.2", 9099)
+    Firebase.functions.useEmulator("10.0.2.2", 5001)
+}
+```
+
+A physical phone **cannot** reach the emulators on this machine — WSL2 is NAT'd and `adb reverse`
+over wireless adb was tested and did not carry traffic. Journey tests therefore run on the Android
+emulator, not the phone.
+
+### Fixtures
+
+Already built. `FUNCTIONS_EMULATOR` makes `synthesize` return a 2-second clip of real narration
+(`functions/src/fixture-audio.ts`) and `listVoices` return a fixed two-voice catalogue, for every
+provider, with no outbound call. Verified: all three providers return 8,064 identical bytes and
+`fixture: 1`, and nothing reaches Cloud TTS or ElevenLabs.
+
+Real MP3 rather than silence on purpose — the app then exercises its actual decode and playback
+path, so a broken player still fails the test. A fixed catalogue on purpose too: real voice lists
+grow, and "the second voice" should mean the same thing next month.
+
+### Pipeline
+
+The intended habit — **commit on green unit tests, push only on green journey tests** — maps onto
+two git hooks plus CI:
+
+- `pre-commit`: `./gradlew :sky:test :app:testDebugUnitTest` — seconds, no device.
+- `pre-push`: boot the Firebase emulator and Android emulator, run the journey suite. Minutes.
+  Needs `--no-verify` to be a conscious escape hatch, not a habit.
+- CI: the same two stages. `firebase emulators:exec` wraps the backend; the Android emulator step
+  needs KVM, which GitHub's larger runners have.
+
+Write the hooks **with** the tests, not before — a `pre-push` hook that runs an empty suite trains
+you to ignore it.
+
+## 8. Environment notes
 
 Development is **VS Code remote into WSL2 Debian** — no Android Studio, deliberately. Toolchain is
 WSL-native (`~/Android/Sdk`); do not point `sdk.dir` at the Windows-side SDK, whose `aapt2`/`d8` are

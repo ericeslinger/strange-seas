@@ -12,6 +12,7 @@
  */
 import { HttpsError } from "firebase-functions/v2/https";
 import { GoogleAuth } from "google-auth-library";
+import { FIXTURE_MP3_BASE64 } from "./fixture-audio";
 
 export type ProviderId = "chirp" | "gemini" | "elevenlabs";
 
@@ -227,11 +228,66 @@ async function elevenlabs(text: string, req: VoiceRequest, apiKey: string): Prom
   };
 }
 
+/**
+ * The voices the emulator pretends each provider offers.
+ *
+ * Deliberately small and stable. Real catalogues change as providers add voices, which would make
+ * "the second voice in the list" mean something different from one week to the next.
+ */
+const FIXTURE_VOICES: Record<ProviderId, unknown[]> = {
+  chirp: [
+    { name: "en-US-Chirp3-HD-Charon", languageCodes: ["en-US"], ssmlGender: "MALE" },
+    { name: "en-US-Chirp3-HD-Leda", languageCodes: ["en-US"], ssmlGender: "FEMALE" },
+  ],
+  gemini: [
+    { name: "Charon", languageCodes: ["en-US"], ssmlGender: "MALE" },
+    { name: "Leda", languageCodes: ["en-US"], ssmlGender: "FEMALE" },
+  ],
+  elevenlabs: [
+    { voice_id: "fixture-voice-1", name: "Fixture One" },
+    { voice_id: "fixture-voice-2", name: "Fixture Two" },
+  ],
+};
+
+/**
+ * True when running under the Functions emulator rather than in the cloud.
+ *
+ * `FUNCTIONS_EMULATOR` is set by the emulator itself and cannot be set by a caller, so this cannot
+ * be flipped by anything arriving over the wire.
+ */
+export const IS_EMULATOR = process.env.FUNCTIONS_EMULATOR === "true";
+
+/**
+ * What the emulator returns instead of speech.
+ *
+ * Local and CI runs must not reach Cloud TTS or ElevenLabs. Partly cost — a test suite that bills
+ * per run is a test suite people stop running — but mostly determinism: a journey test should fail
+ * because the app broke, not because a speech API was slow, rate-limited, or reworded a vowel.
+ *
+ * The signature still reflects what was actually asked for, so tests can assert that the right
+ * provider and voice were selected even though nothing was synthesised.
+ */
+function fixture(req: VoiceRequest): Rendered {
+  return {
+    audioBase64: FIXTURE_MP3_BASE64,
+    signature: {
+      provider: req.provider,
+      voice: req.voice,
+      language: req.language,
+      speed: req.speed,
+      ...(req.style ? { style: req.style } : {}),
+      ...(req.model ? { model: req.model } : {}),
+      fixture: 1,
+    },
+  };
+}
+
 export async function synthesizeWith(
   text: string,
   req: VoiceRequest,
   elevenLabsKey: string
 ): Promise<Rendered> {
+  if (IS_EMULATOR) return fixture(req);
   switch (req.provider) {
     case "chirp":
       return chirp(text, req);
@@ -250,6 +306,10 @@ export async function voicesFor(
   language: string,
   elevenLabsKey: string
 ): Promise<unknown[]> {
+  // A fixed catalogue offline, so the settings screen has something to render and a test that
+  // picks "the second voice" means the same thing on every run.
+  if (IS_EMULATOR) return FIXTURE_VOICES[provider] ?? [];
+
   if (provider === "elevenlabs") {
     if (isUnset(elevenLabsKey)) return [];
     const response = await fetch("https://api.elevenlabs.io/v1/voices", {
