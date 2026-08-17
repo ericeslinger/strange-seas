@@ -50,6 +50,9 @@ class JourneyHarness {
                 speech = speech,
                 musicFactory = { music },
                 realNow = clock::now,
+                // The emulator has no Spotify, and the Music settings panel branches on that —
+                // without this it shows "Spotify isn't installed" instead of the playlist.
+                musicUnavailableReason = { null },
             ),
         )
         application.replaceContainer(container)

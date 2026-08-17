@@ -45,6 +45,12 @@ class AppContainer(
         val musicFactory: ((Context) -> MusicController)? = null,
         /** Wall-clock source for the session. The testing offset still applies on top. */
         val realNow: (() -> Long)? = null,
+        /**
+         * Whether music control is possible at all, which in production means "is Spotify
+         * installed". A function rather than a nullable String because null is a meaningful
+         * answer — it means *available* — so it cannot double as "not overridden".
+         */
+        val musicUnavailableReason: (() -> String?)? = null,
     )
 
     private val applicationScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
@@ -79,7 +85,12 @@ class AppContainer(
     fun createAuthorizer(from: Context): MusicAuthorizer? = MusicControllers.createAuthorizer(from)
 
     /** Why music control is impossible right now, in words, or null when it should work. */
-    fun musicUnavailableReason(): String? = MusicControllers.unavailableReason(context)
+    fun musicUnavailableReason(): String? {
+        // Presence, not value: the override's whole point is being able to answer *null* — meaning
+        // "music works" — and an elvis here would treat that as "no override" and fall through.
+        val override = fakes.musicUnavailableReason
+        return if (override != null) override() else MusicControllers.unavailableReason(context)
+    }
 
     val sessionController: SessionController by lazy {
         SessionController(

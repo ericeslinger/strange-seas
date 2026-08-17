@@ -333,23 +333,26 @@ Three, and they were not built for testing, which is why they are trustworthy:
 |---|---|---|
 | Unit (`:sky`) | JVM, no device | Already exists. Planning, scoring, catalogue. |
 | Unit (`:app`) | JVM, no device | Already exists. Settings, clock offset, script parsing. |
-| Backend | Node, Firebase emulator | Validation, auth gate, fixtures. **Not written.** |
-| Journey | Android emulator + Firebase emulator | The real target. **Not written.** |
+| Backend unit | Node, vitest | 17 specs. Validation, in 0.3s. |
+| Backend emulator | Node + Firebase emulator | 13 specs. Auth gate, Firestore, fixtures. |
+| Journey (controller) | Android emulator | 6 tests. Drive `SessionController` directly. |
+| Journey (UI) | Android emulator | 5 tests. Drive the real Compose screens. |
 
-### Journey tests: what they should cover
+### Journey tests: two layers, both written
 
-Compose UI tests (`createAndroidComposeRule`) driving the real app against emulated everything:
+`NightJourneyTest` drives `SessionController` directly — a cue synthesises, speaks and releases;
+the bed starts and is handed back; a mid-clip pause stops the audio and resume carries on; in Pause
+mode the bed stops *before* the words and restarts after; a failed synthesis does not end the night.
 
-1. Sign in → land on Tonight → a plan appears.
-2. Long-press a cue → audio plays → the row shows Speaking, then clears.
-3. Begin a session → a cue fires → focus is taken and given back.
-4. Headphones disappear mid-cue → the night pauses and the clip stops.
-5. Resume → a cue more than ten minutes stale is skipped, a fresh one is not.
-6. Switch provider in Settings → the voice picker rebuilds from that provider's catalogue.
+`UiJourneyTest` drives the real Compose screens through `ActivityScenario` — the plan renders,
+long-pressing a cue actually synthesises, Begin and End toggle the night, the three settings panels
+work and the Music panel shows the confirmed playlist, and a shifted clock says so on screen.
 
-Nothing in that list needs a real network. The Firebase emulator serves auth, script metadata and
-fixture audio; a fake `MusicController` records `pause`/`resume` calls instead of driving Spotify;
-`realNow` compresses the night.
+Both layers earn their place: a screen can be perfect over a broken engine, and an engine perfect
+behind a button that does nothing.
+
+Still to write: a provider-switch journey (the Settings sub-panel does not exist yet), and anything
+involving sign-in (the app has no Firebase SDK yet).
 
 ### Emulator wiring
 
