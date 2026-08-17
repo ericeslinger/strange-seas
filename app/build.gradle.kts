@@ -63,14 +63,10 @@ android {
         sourceSets.getByName("main").kotlin.directories.add("src/spotify/kotlin")
     }
 
-    // Narration is synthesised at runtime, so what the APK needs is the words. The scripts are
-    // bundled straight from where they are authored — no generated copy to drift, no build step —
-    // and NarrationScriptLibrary strips the front matter when it loads them.
-    //
-    // Do NOT replace this with a custom task class declared in this file: a `class` declaration in
-    // a build.gradle.kts silently truncates the rest of the script (dependencies included) with no
-    // error at all. If a generator is ever needed, it belongs in buildSrc.
-    sourceSets.getByName("main").assets.directories.add("../content/scripts")
+    // The scripts are NOT bundled. They live in Firestore and the app holds only metadata, so the
+    // words stay on the server — which is what keeps the proxy from being a way to read the corpus
+    // without paying for it, and lets new scripts appear without a release. `content/scripts/` is
+    // still where they are authored; `tools/seed_scripts.py` publishes them.
 
     buildTypes {
         debug {

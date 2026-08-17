@@ -8,8 +8,8 @@ import com.pfooti.nightsky.data.SettingsRepository
 import com.pfooti.nightsky.data.UserSettings
 import com.pfooti.nightsky.location.LocationProvider
 import com.pfooti.nightsky.music.MusicController
-import com.pfooti.nightsky.narration.NarrationScript
-import com.pfooti.nightsky.narration.NarrationScriptLibrary
+import com.pfooti.nightsky.narration.ScriptCatalog
+import com.pfooti.nightsky.narration.ScriptMeta
 import com.pfooti.nightsky.narration.NarrationPlayer
 import com.pfooti.nightsky.tts.NarrationSynthesizer
 import com.pfooti.nightsky.tts.TtsException
@@ -48,7 +48,7 @@ class SessionController(
     private val engine: SkyEngine,
     private val settings: SettingsRepository,
     private val history: NarrationHistoryStore,
-    private val library: NarrationScriptLibrary,
+    private val catalog: ScriptCatalog,
     private val synthesizer: NarrationSynthesizer,
     private val player: NarrationPlayer,
     private val focus: DuckingAudioFocus,
@@ -158,7 +158,7 @@ class SessionController(
         // Mode is a hard filter, so an object with only a stargazing script is genuinely silent in
         // sleep mode. Say so — the row already reads "no narration yet", but a long-press that did
         // nothing at all would look like a failure of this feature rather than a missing script.
-        val script = library.scriptFor(event.objectId, event.kind, userSettings.viewingMode) ?: run {
+        val script = catalog.scriptFor(event.objectId, event.kind, userSettings.viewingMode) ?: run {
             _preview.value = PreviewNarration.Failed(
                 event,
                 "No ${userSettings.viewingMode.name.lowercase()} script for ${event.displayName} yet.",
@@ -167,8 +167,8 @@ class SessionController(
         }
 
         _preview.value = PreviewNarration.Synthesising(event)
-        val audio = synthesizer.audioFor(script.scriptId, SCRIPT_REVISION, userSettings.voiceConfig).getOrElse { error ->
-            Log.w(TAG, "Could not synthesise preview of ${script.sourceName}", error)
+        val audio = synthesizer.audioFor(script.id, script.revision, userSettings.voiceConfig).getOrElse { error ->
+            Log.w(TAG, "Could not synthesise preview of ${script.id}", error)
             _preview.value = PreviewNarration.Failed(
                 event,
                 (error as? TtsException)?.userMessage ?: error.message ?: "Could not synthesise.",
@@ -232,7 +232,7 @@ class SessionController(
         // preview trying to pause a disconnected Spotify.
         val music = musicFactory().also { this.music = it }
         val playable = plan.events
-            .filter { library.hasScriptFor(it.objectId, userSettings.viewingMode) }
+            .filter { catalog.hasScriptFor(it.objectId, userSettings.viewingMode) }
             .map { it.objectId }
             .toSet()
 
@@ -309,8 +309,8 @@ class SessionController(
     /** Renders the next cue's audio ahead of time so its moment isn't spent waiting on the network. */
     private suspend fun prefetch(event: SkyEvent?, userSettings: UserSettings) {
         val next = event ?: return
-        val script = library.scriptFor(next.objectId, next.kind, userSettings.viewingMode) ?: return
-        scope.launch { synthesizer.prefetch(script.scriptId, SCRIPT_REVISION, userSettings.voiceConfig) }
+        val script = catalog.scriptFor(next.objectId, next.kind, userSettings.viewingMode) ?: return
+        scope.launch { synthesizer.prefetch(script.id, script.revision, userSettings.voiceConfig) }
     }
 
     /**
@@ -336,7 +336,7 @@ class SessionController(
 
     /** Returns true if a clip actually played, which is what makes the night's history meaningful. */
     private suspend fun narrate(event: SkyEvent, userSettings: UserSettings): Boolean {
-        val script: NarrationScript = library.scriptFor(
+        val script: ScriptMeta = catalog.scriptFor(
             event.objectId,
             event.kind,
             userSettings.viewingMode,
@@ -347,8 +347,8 @@ class SessionController(
 
         // Synthesis happens before audio focus is taken: ducking the music for the seconds it takes
         // to call Google would put a hole in the bed with nothing in it.
-        val audio = synthesizer.audioFor(script.scriptId, SCRIPT_REVISION, userSettings.voiceConfig).getOrElse { error ->
-            Log.w(TAG, "Could not synthesise ${script.sourceName}", error)
+        val audio = synthesizer.audioFor(script.id, script.revision, userSettings.voiceConfig).getOrElse { error ->
+            Log.w(TAG, "Could not synthesise ${script.id}", error)
             _state.update { current ->
                 if (current is SessionState.Running) {
                     current.copy(lastError = (error as? TtsException)?.userMessage ?: error.message)
@@ -446,14 +446,5 @@ class SessionController(
          */
         const val LATE_CUE_GRACE_MILLIS = 10 * 60_000L
 
-        /**
-         * Script revision, for the audio cache key.
-         *
-         * Fixed at 1 while the app still reads scripts from bundled assets — a bundled script
-         * cannot change without a new build, so its revision cannot either. Stage 3 replaces this
-         * with the revision `listScripts` reports, which is what makes editing a script in
-         * Firestore drop only that script's cached audio.
-         */
-        const val SCRIPT_REVISION = 1
     }
 }

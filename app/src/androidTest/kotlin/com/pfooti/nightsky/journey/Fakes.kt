@@ -5,6 +5,9 @@ import com.pfooti.nightsky.account.Account
 import com.pfooti.nightsky.account.Accounts
 import com.pfooti.nightsky.account.SignInResult
 import com.pfooti.nightsky.music.MusicController
+import com.pfooti.nightsky.narration.ScriptMeta
+import com.pfooti.nightsky.sky.SkyCatalog
+import com.pfooti.nightsky.sky.ViewingMode
 import com.pfooti.nightsky.tts.SpeechApi
 import com.pfooti.nightsky.tts.Spoken
 import com.pfooti.nightsky.tts.TtsVoice
@@ -45,6 +48,9 @@ class FakeSpeechApi(private val audio: ByteArray) : SpeechApi {
     /** Set to make the next synthesis fail, for testing the "carry on with the night" path. */
     @Volatile var failNext: Boolean = false
 
+    /** Set to imitate a first run with no network, where the catalogue cannot be fetched. */
+    @Volatile var failListScripts: Boolean = false
+
     val callCount: Int get() = calls.get()
 
     override suspend fun synthesize(scriptId: String, voice: TtsVoiceConfig): Spoken {
@@ -57,6 +63,28 @@ class FakeSpeechApi(private val audio: ByteArray) : SpeechApi {
         }
         // Echoing the request back is what the real server does, so the cache behaves the same.
         return Spoken(audio, "item=$scriptId|${voice.signature}")
+    }
+
+    /**
+     * Claims a sleep script for every object in the catalogue.
+     *
+     * Derived from `SkyCatalog` rather than hardcoded, so it cannot drift as objects are added and
+     * a journey never fails because the night happened to plan an object the fake forgot. The real
+     * corpus is smaller; what matters here is that *something* is narratable whatever the sky does.
+     */
+    override suspend fun listScripts(languageCode: String): List<ScriptMeta> {
+        if (failListScripts) error("no network")
+        return SkyCatalog.ALL.map { obj ->
+            ScriptMeta(
+                id = "${obj.id}__sleep__any__01",
+                objectId = obj.id,
+                mode = ViewingMode.SLEEP,
+                kind = null,
+                variant = "01",
+                tags = listOf("dreamy"),
+                revision = 1,
+            )
+        }
     }
 
     override suspend fun listVoices(provider: String, languageCode: String): List<TtsVoice> =

@@ -9,7 +9,9 @@ import com.pfooti.nightsky.AppContainer
 import com.pfooti.nightsky.session.ResolvedSite
 import com.pfooti.nightsky.sky.NightPlan
 import com.pfooti.nightsky.sky.SkyEvent
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -42,9 +44,17 @@ class SessionViewModel(private val container: AppContainer) : ViewModel() {
      * Object ids with a script for the current mode, so the UI can mark the cues that will pass in
      * silence. Mode-dependent: a stargazing script is no use to someone with their eyes shut.
      */
-    val narratedObjectIds: StateFlow<Set<String>> = container.settings.settings
-        .map { container.library.narratedObjectIds(it.viewingMode) }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptySet())
+    /**
+     * Combined with the catalogue, not just settings.
+     *
+     * Derived from settings alone this was computed once — while the catalogue was still empty on
+     * first launch — and never recomputed when it arrived, so every cue read "no narration yet"
+     * over a corpus that had downloaded perfectly well.
+     */
+    val narratedObjectIds: StateFlow<Set<String>> =
+        combine(container.settings.settings, container.catalog.scripts) { settings, _ ->
+            container.catalog.narratedObjectIds(settings.viewingMode)
+        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptySet())
 
     /** Who the narration will be synthesised for. Null only if signed out, which the gate prevents. */
     val accountLabel: String? get() = container.accounts.current.value?.label
@@ -58,7 +68,33 @@ class SessionViewModel(private val container: AppContainer) : ViewModel() {
         .map { it.clockOffsetHours }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0)
 
+    /** Empty until narration has been downloaded at least once. Never seeded from the APK. */
+    val catalogScripts = container.catalog.scripts
+    val catalogError = container.catalog.lastError
+
+    private val _syncing = MutableStateFlow(false)
+    val syncingCatalog: StateFlow<Boolean> = _syncing.asStateFlow()
+
+    /**
+     * Reads the cached catalogue, then tries to refresh it.
+     *
+     * Cache first so a night can be planned immediately on a normal launch; refresh after so a new
+     * script appears without a release. A failed refresh leaves the cache alone — losing a night's
+     * narration to a timed-out request would be worse than running on a slightly stale list.
+     */
+    fun syncCatalog() {
+        viewModelScope.launch {
+            _syncing.value = true
+            container.catalog.load()
+            val language = container.settings.settings.first().ttsLanguageCode
+            container.catalog.refresh(language)
+            _syncing.value = false
+            refreshPreview()
+        }
+    }
+
     init {
+        syncCatalog()
         refreshPreview()
         // Shifting the clock changes what tonight even means, so re-plan instead of leaving a
         // stale timeline on screen until someone happens to hit Refresh.

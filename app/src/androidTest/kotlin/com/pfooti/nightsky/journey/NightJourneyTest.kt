@@ -50,7 +50,7 @@ class NightJourneyTest {
     fun a_cue_synthesises_speaks_and_releases() = runBlocking {
         harness.start()
         val plan = harness.planTonight()
-        val first = plan.events.first { harness.container.library.hasScriptFor(it.objectId, MODE_SLEEP) }
+        val first = plan.events.first { harness.container.catalog.hasScriptFor(it.objectId, MODE_SLEEP) }
 
         // Stand just before the cue so the session has almost nothing to wait for.
         harness.standJustBefore(first.timeUtcMillis, millisBefore = 1_500)
@@ -96,7 +96,7 @@ class NightJourneyTest {
     fun pausing_stops_the_clip_and_resuming_carries_on() = runBlocking {
         harness.start()
         val plan = harness.planTonight()
-        val first = plan.events.first { harness.container.library.hasScriptFor(it.objectId, MODE_SLEEP) }
+        val first = plan.events.first { harness.container.catalog.hasScriptFor(it.objectId, MODE_SLEEP) }
 
         harness.standJustBefore(first.timeUtcMillis, millisBefore = 1_500)
         harness.container.sessionController.start()
@@ -120,7 +120,7 @@ class NightJourneyTest {
     fun in_pause_mode_the_bed_is_stopped_around_the_cue_and_restarted_after() = runBlocking {
         harness.start { it.copy(musicUnderNarration = MusicUnderNarration.PAUSE) }
         val plan = harness.planTonight()
-        val first = plan.events.first { harness.container.library.hasScriptFor(it.objectId, MODE_SLEEP) }
+        val first = plan.events.first { harness.container.catalog.hasScriptFor(it.objectId, MODE_SLEEP) }
 
         harness.standJustBefore(first.timeUtcMillis, millisBefore = 1_500)
         harness.container.sessionController.start()
@@ -139,7 +139,7 @@ class NightJourneyTest {
     fun a_failed_synthesis_does_not_end_the_night() = runBlocking {
         harness.start()
         val plan = harness.planTonight()
-        val first = plan.events.first { harness.container.library.hasScriptFor(it.objectId, MODE_SLEEP) }
+        val first = plan.events.first { harness.container.catalog.hasScriptFor(it.objectId, MODE_SLEEP) }
 
         harness.speech.failNext = true
         harness.standJustBefore(first.timeUtcMillis, millisBefore = 1_500)

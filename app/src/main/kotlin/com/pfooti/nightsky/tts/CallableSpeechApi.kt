@@ -4,6 +4,9 @@ import android.util.Base64
 import com.google.firebase.functions.FirebaseFunctions
 import com.google.firebase.functions.FirebaseFunctionsException
 import com.pfooti.nightsky.BuildConfig
+import com.pfooti.nightsky.narration.ScriptMeta
+import com.pfooti.nightsky.narration.toKindOrNull
+import com.pfooti.nightsky.narration.toModeOrNull
 import kotlinx.coroutines.tasks.await
 
 /**
@@ -63,6 +66,24 @@ class CallableSpeechApi : SpeechApi {
                 languageCodes = (entry["languageCodes"] as? List<*>)?.filterIsInstance<String>()
                     ?: listOf(languageCode),
                 gender = entry["ssmlGender"] as? String ?: "UNSPECIFIED",
+            )
+        }
+    }
+
+    override suspend fun listScripts(languageCode: String): List<ScriptMeta> {
+        val result = call("listScripts", mapOf("language" to languageCode))
+        val scripts = result["scripts"] as? List<*> ?: return emptyList()
+        return scripts.filterIsInstance<Map<*, *>>().mapNotNull { entry ->
+            val id = entry["id"] as? String ?: return@mapNotNull null
+            ScriptMeta(
+                id = id,
+                objectId = entry["objectId"] as? String ?: "",
+                mode = (entry["mode"] as? String).toModeOrNull(),
+                kind = (entry["kind"] as? String).toKindOrNull(),
+                variant = entry["variant"] as? String ?: "01",
+                tags = (entry["tags"] as? List<*>)?.filterIsInstance<String>().orEmpty(),
+                // Callables hand numbers back as Double or Integer depending on the value.
+                revision = (entry["revision"] as? Number)?.toInt() ?: 1,
             )
         }
     }

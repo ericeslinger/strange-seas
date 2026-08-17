@@ -8,6 +8,7 @@ import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.test.core.app.ActivityScenario
@@ -87,7 +88,7 @@ class UiJourneyTest {
 
         val plan = harness.planTonight()
         val cue = plan.events.first {
-            harness.container.library.hasScriptFor(it.objectId, SLEEP)
+            harness.container.catalog.hasScriptFor(it.objectId, SLEEP)
         }.displayName
         awaitText(cue)
 
@@ -160,6 +161,18 @@ class UiJourneyTest {
         compose.onNodeWithText("Sign out").performClick()
 
         awaitText("Narrated Night Sky")
+    }
+
+    @Test
+    fun a_first_run_with_no_network_says_so_rather_than_showing_an_empty_sky() {
+        harness.startWithNoNarration()
+        launch()
+
+        awaitText("No narration downloaded yet")
+        compose.onNodeWithText("Download narration").assertExists()
+        // The distinction that matters: not an empty timeline, which would read as a sky with
+        // nothing in it rather than an app that has not finished setting itself up.
+        compose.onNodeWithText("Long-press a cue to hear it now.").assertDoesNotExist()
     }
 
     @Test

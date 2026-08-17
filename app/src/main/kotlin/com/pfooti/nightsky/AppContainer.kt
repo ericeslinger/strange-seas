@@ -11,7 +11,7 @@ import com.pfooti.nightsky.music.MusicAuthorizer
 import com.pfooti.nightsky.music.MusicController
 import com.pfooti.nightsky.music.MusicControllers
 import com.pfooti.nightsky.narration.NarrationPlayer
-import com.pfooti.nightsky.narration.NarrationScriptLibrary
+import com.pfooti.nightsky.narration.ScriptCatalog
 import com.pfooti.nightsky.tts.CallableSpeechApi
 import com.pfooti.nightsky.tts.SpeechApi
 import com.pfooti.nightsky.tts.NarrationSynthesizer
@@ -62,7 +62,7 @@ class AppContainer(
 
     val settings by lazy { SettingsRepository(context) }
     val history by lazy { NarrationHistoryStore(context) }
-    val library by lazy { NarrationScriptLibrary(context.assets) }
+    val catalog by lazy { ScriptCatalog(context, ttsClient) }
 
     /**
      * Speech comes from the Cloud Function proxy. Nothing here holds a Google credential any more —
@@ -104,7 +104,7 @@ class AppContainer(
             engine = engine,
             settings = settings,
             history = history,
-            library = library,
+            catalog = catalog,
             synthesizer = synthesizer,
             player = player,
             focus = focus,

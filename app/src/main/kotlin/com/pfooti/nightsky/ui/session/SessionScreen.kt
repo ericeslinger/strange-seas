@@ -78,6 +78,9 @@ fun SessionScreen(
     val narratedIds by viewModel.narratedObjectIds.collectAsStateWithLifecycle()
     val clockOffsetHours by viewModel.clockOffsetHours.collectAsStateWithLifecycle()
     val previewNarration by viewModel.previewNarration.collectAsStateWithLifecycle()
+    val catalogScripts by viewModel.catalogScripts.collectAsStateWithLifecycle()
+    val catalogError by viewModel.catalogError.collectAsStateWithLifecycle()
+    val syncingCatalog by viewModel.syncingCatalog.collectAsStateWithLifecycle()
     val context = LocalContext.current
 
     val permissionLauncher = rememberLauncherForActivityResult(
@@ -153,6 +156,19 @@ fun SessionScreen(
             }
 
             Spacer(Modifier.height(20.dp))
+
+            // Nothing can be narrated until the catalogue has been fetched once. Said plainly
+            // rather than shown as an empty timeline, which would look like a sky with nothing in
+            // it — the app deliberately ships no bundled snapshot, so this is a real, if rare,
+            // first-run state.
+            if (catalogScripts.isEmpty()) {
+                NoNarrationYet(
+                    syncing = syncingCatalog,
+                    error = catalogError,
+                    onRetry = viewModel::syncCatalog,
+                )
+                return@Column
+            }
 
             val plan = (sessionState as? SessionState.Running)?.plan
                 ?: (preview as? PreviewState.Ready)?.plan
@@ -394,6 +410,34 @@ private fun EventRow(
             )
             is PreviewNarration.Speaking -> TextButton(onClick = onCancelPreview) { Text("Stop") }
             else -> Unit
+        }
+    }
+}
+
+/** First run with no connection: the one state where the app genuinely has nothing to say. */
+@Composable
+private fun NoNarrationYet(syncing: Boolean, error: String?, onRetry: () -> Unit) {
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Spacer(Modifier.height(24.dp))
+        Text("No narration downloaded yet", style = MaterialTheme.typography.titleMedium)
+        Text(
+            "The words are kept on the server rather than in the app, so the first run needs a " +
+                "connection. After that it works from what has been downloaded.",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+        )
+        if (syncing) {
+            CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
+        } else {
+            Button(onClick = onRetry) { Text("Download narration") }
+        }
+        error?.let {
+            Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
         }
     }
 }

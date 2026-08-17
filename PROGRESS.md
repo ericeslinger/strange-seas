@@ -22,10 +22,9 @@ narration in over an ambient music bed at each cue. Verified working end to end 
 | Sign-in | Google via Credential Manager; a dev path against the Auth emulator. |
 | Server side | **Deployed and proven end to end.** See §4. |
 
-**Not yet true of it:** there is no subscription, and the app still reads its *scripts* from
-bundled assets — it sends the script id it finds there, and the server resolves that id in
-Firestore. Stages 1 and 2 are done (sign-in, speech through the proxy); stage 3 moves script
-selection onto the server's metadata.
+**Not yet true of it:** there is no subscription and no spend metering. All three wiring stages
+are done — sign-in, speech through the proxy, and scripts from Firestore. The app bundles no
+scripts and holds no credential.
 
 **No credential ships in the app any more.** Verified against the built APK: no service-account
 file, and no `ServiceAccountAuth` class in the dex.
@@ -81,6 +80,19 @@ forwarded to the headphones and quietens everything.
 
 So `MusicUnderNarration` offers **Duck** or **Pause**, and nothing in between. Raising baseline
 narration volume is the only other lever, and it does work in practice.
+
+### A fresh install with no network says so, and ships no fallback corpus
+
+Scripts are fetched, cached to disk, and **never bundled**. So a first run with no connectivity has
+genuinely nothing to say, and the Tonight screen says exactly that with a retry, rather than
+showing an empty timeline that would read as a sky with nothing in it.
+
+A bundled snapshot was considered and rejected: it would trade a clear one-off message for a
+subtler failure where the app narrates a corpus that no longer matches the server. The case is rare
+anyway — the app was just downloaded from the Play Store.
+
+A failed *refresh* is different from a failed *first fetch*: it leaves the cache alone, because
+losing a night's narration to a timed-out request would be worse than a slightly stale list.
 
 ### The app requests a script *id*, never text
 
@@ -157,9 +169,9 @@ Everything above the launch line blocks shipping.
 2. **Cozy/humanising audio** — breath, fingernail tapping, a whispered register. Likely an
    "add ASMR triggers" toggle. Nothing adult or risqué. Probably mixed locally in ExoPlayer rather
    than baked into synthesis, so toggling does not re-bill every clip.
-3. **Scripts in Firestore** rather than compiled into the APK. Server half is done (§4); the app
-   still reads `content/scripts/` from assets.
-4. **Ship no extractable credential.** Currently violated — see §5.
+3. ~~**Scripts in Firestore**~~ — done. The app holds metadata only and fetches it on launch;
+   `content/scripts/` is still where they are authored, and `tools/seed_scripts.py` publishes them.
+4. ~~**Ship no extractable credential**~~ — done. See §5.
 5. **Paid-user gating**: Firebase Auth + per-user monthly spend ceiling, set so subscription revenue
    covers hosting, fees and tax with margin.
 6. **Cache synthesis** by script fingerprint + render signature into a storage bucket. Deferred

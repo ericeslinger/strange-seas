@@ -63,6 +63,13 @@ class JourneyHarness {
         application.replaceContainer(container)
 
         runBlocking {
+            // Clear first: the catalogue persists to disk, so without this a test meant to see a
+            // first run would quietly read the previous test's cache and never reach the state it
+            // is about.
+            container.catalog.clear()
+            // The catalogue is fetched, never bundled — so a journey has to fetch it too, from the
+            // fake. Without this every night plans correctly and then has nothing to say.
+            container.catalog.refresh("en-US")
             container.history.clear()
             container.synthesizer.clearCache()
             container.settings.update {
@@ -79,6 +86,17 @@ class JourneyHarness {
                 )
             }
         }
+    }
+
+    /**
+     * Signed in, but the narration catalogue could not be fetched — a first run with no network.
+     *
+     * The app ships no bundled scripts, so this is a real state a user can meet, and the only one
+     * where the app genuinely has nothing to say.
+     */
+    fun startWithNoNarration(settings: (UserSettings) -> UserSettings = { it }) {
+        speech.failListScripts = true
+        start(settings)
     }
 
     /** Same as [start], but nobody is signed in — for exercising the gate itself. */

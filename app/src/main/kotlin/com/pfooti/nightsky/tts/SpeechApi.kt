@@ -1,5 +1,7 @@
 package com.pfooti.nightsky.tts
 
+import com.pfooti.nightsky.narration.ScriptMeta
+
 /** One voice as reported by the API, plus the bits the settings screen wants to group by. */
 data class TtsVoice(
     val name: String,
@@ -81,6 +83,14 @@ interface SpeechApi {
 
     /** The voices a provider offers, so the picker is not a hardcoded list. */
     suspend fun listVoices(provider: String, languageCode: String): List<TtsVoice>
+
+    /**
+     * What narration exists, metadata only.
+     *
+     * Never the words: the app chooses a script and asks for it by id, and the text stays on the
+     * server. See [com.pfooti.nightsky.narration.ScriptCatalog].
+     */
+    suspend fun listScripts(languageCode: String): List<ScriptMeta>
 }
 
 /**
