@@ -115,6 +115,25 @@ mean unbounded cache keys, unbounded cost, and a way to make the narrator say th
 The app picks a name (`narration`, `sleep`, `whisper`); the server owns the words and can retune
 them without an app release.
 
+### Gemini-TTS is the voice; Chirp is the fallback; ElevenLabs is out
+
+Settled by listening, 2026-08-16, on one script through every provider and control available.
+
+- **Gemini-TTS won clearly.** A prose instruction is the only control that actually changes how a
+  line is read, and the readings were better than anything else. It is the default provider.
+- **Chirp 3 HD stays as a fallback** — cheaper and steadier, worth having if Gemini's bill or
+  availability becomes a problem — but it has *no* expressive control beyond `speakingRate`.
+- **Chirp's pause markup does not work.** It reads "[pause]" aloud, brackets and all. This was
+  briefly mistaken for the tags working, because the extra words made the clip 10 seconds longer
+  and duration was read as evidence. Only listening settles this kind of question. If it is ever
+  wanted, `input.markup` is a different field from `input.text` and is the likeliest explanation.
+- **ElevenLabs was dropped.** Good but not enough better to justify the cost and a second
+  credential, and several of its voices were poor. The one thing it was uniquely suited to — an
+  ASMR register — is a feature not being built. The implementation is in git history.
+
+Gemini has no `speakingRate` at all, so pace lives in the prompt. That is why style presets are
+server-side: they are the only pace control there is, and they can be retuned without an app build.
+
 ### Speed is quantised to 2 decimals
 
 Not a nicety — a cost control. As an arbitrary float, `speed` is an unbounded cache-buster:
@@ -145,8 +164,37 @@ Everything above the launch line blocks shipping.
 7. **Hard cap on TTS spend.** See §6 — GCP has no true billing cap and this needs care.
 8. **Tests, front end and back.** Nothing is tested above the unit level today. See §7.
 
+### Script variety and how scripts get written
+
+Backlog, but the direction to build toward. Listening to a night made the gap obvious: there is one
+register, and the same objects are up night after night, so a regular listener hears the same
+things said the same way.
+
+**Multiple script *types* per object**, not just multiple variants:
+
+| Type | Sounds like |
+|---|---|
+| historical | "first recorded in 1823 by…" |
+| scientific | "seventy-three light years out — about a twentieth of a parsec…" |
+| informative | "a gas cloud forming stars, rather than the remnant of a dying one" |
+| dreamy | the register the current scripts are written in |
+
+Types are a filter (a listener picks what they like) *and* a variety axis (don't repeat a type too
+often). They also loosen the narration/music ratio: two or three scripts about one object can be
+spread across a night rather than played back to back, so an object being up again is not a
+repeat.
+
+**How they get written** is expected to be its own system rather than hand-authoring: research
+agents (history, science, pop culture), writing agents, fact- and grammar-checking agents, and
+finally style-shift agents that render the same researched content into planetarium and sleep
+versions. Nothing here is needed yet, but choices should not foreclose it — in particular, a script
+document should be able to carry its *type* and its provenance, not just its words.
+
 ### After launch
 
+- **Offline.** Narration is fetched and cached per cue; a cold cache with no connectivity means
+  silence, which is acceptable for now. The real fix is downloading a night's audio ahead of time —
+  and it is only half a fix without the listener's Spotify playlist being available offline too.
 - **Media card / control surface.** The system card is Spotify's, so earbud play/pause reaches
   Spotify rather than the narration. Worst case is two apps to control; the worst *moment* is
   restarting narration at 3am. At minimum the app and notification should carry play/pause state.
@@ -179,7 +227,7 @@ verified end to end on 2026-08-16**. Firestore holds the corpus. Nothing in the 
 | Firestore rules | **Deny all client access.** Only the Admin SDK reads it. |
 | Functions | `synthesize`, `listScripts`, `listVoices`, `listStyles` — all ACTIVE in `us-central1` |
 | Android apps | `com.pfooti.nightsky` and `.debug` registered; debug carries SHA-1 and SHA-256 |
-| Secret | `ELEVENLABS_API_KEY` exists holding the sentinel `unset-placeholder` |
+| Secret | `ELEVENLABS_API_KEY` exists but is unreferenced — safe to delete |
 | Artifact cleanup | Images older than 3 days are deleted, so builds do not accumulate cost |
 | Users | **Zero.** No sign-in provider is enabled yet. |
 
@@ -217,11 +265,15 @@ listening decision:
 
 | Provider | Endpoint | Auth | Notes |
 |---|---|---|---|
-| `chirp` | Cloud TTS `v1/text:synthesize` | ADC | `speakingRate` honoured. Markup uncertain (§6). |
-| `gemini` | **The same endpoint** | ADC | `input.prompt` + `voice.model_name`. **Ignores `speakingRate`** — pace is something you ask the prompt for. **Requires `aiplatform.googleapis.com`**, which the Cloud TTS docs do not mention; without it you get a 403 naming "Agent Platform API". |
-| `elevenlabs` | `api.elevenlabs.io` | `ELEVENLABS_API_KEY` secret | Returns raw audio, not JSON; base64-encoded in the function so all providers return one shape. **Untested** — the secret still holds a placeholder. |
+| `gemini` | Cloud TTS `v1/text:synthesize` | ADC | **The default.** `input.prompt` + `voice.model_name`. **Ignores `speakingRate`** — pace is something you ask the prompt for. **Requires `aiplatform.googleapis.com`**, which the Cloud TTS docs do not mention; without it you get a 403 naming "Agent Platform API". |
+| `chirp` | The same endpoint | ADC | Fallback. `speakingRate` and no other control. Pause markup does **not** work through `input.text` — it is read aloud. |
 
-All three return base64 MP3 so the app has one decoding path.
+Both return base64 MP3 so the app has one decoding path. `listVoices` filters the shared Cloud TTS
+catalogue by provider: Gemini's voices are single words (`Leda`, `Charon`, 30 of them with genders),
+every other family is hyphenated (`en-US-Chirp3-HD-Leda`).
+
+ElevenLabs was removed after the listening test — see §2. `ELEVENLABS_API_KEY` still exists in
+Secret Manager and is no longer referenced; delete it whenever.
 
 ### Seeding
 
@@ -291,12 +343,6 @@ all gitignored; this was verified before the last commit.
 ---
 
 ## 6. Open questions
-
-**Does Chirp 3 HD honour SSML?** Google's docs claim SSML support for synchronous requests, but the
-only markup documented as *behaving* is the pause tags — and even those "might occasionally be
-disregarded". Independent research suggests pauses are all that works. Settle this by listening
-before designing script generation around it; with all three providers now one parameter apart,
-that is a cheap experiment.
 
 **How to cap TTS spend.** GCP has **no hard billing cap**. Budgets are alerts. The only mechanism
 that truly stops spend is Budget → Pub/Sub → a function that detaches the billing account, which is

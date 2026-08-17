@@ -135,7 +135,7 @@ describe("listScripts", () => {
 
 describe("synthesize", () => {
   it("returns fixture audio without calling any provider", async () => {
-    for (const provider of ["chirp", "gemini", "elevenlabs"]) {
+    for (const provider of ["gemini", "chirp"]) {
       const r = await call("synthesize", {
         item: SCRIPT_ID,
         language: "en-US",

@@ -1,20 +1,22 @@
 /**
- * The speech providers under evaluation, behind one interface.
+ * The speech providers, behind one interface.
  *
- * Three are wired up because they fail differently and it is not yet obvious which is worth paying
- * for: Chirp 3 HD is cheap and steady, Gemini-TTS is directed by a prose instruction rather than
- * markup, and ElevenLabs is markedly more expensive but reportedly better. Which survives is a
- * listening decision, so the job here is to make swapping between them a parameter rather than a
- * rewrite.
+ * The listening test settled this. **Gemini-TTS is the product voice**: it is directed by a prose
+ * instruction, which turns out to be the only control that actually changes how a line is read.
+ * Chirp 3 HD stays as a fallback — it is cheaper and steadier, and worth having if Gemini's bill or
+ * availability ever becomes a problem — but it has no expressive control at all.
  *
- * Everything returns base64 MP3, whatever the provider's native format, so the app has exactly one
- * decoding path and the on-device cache stays small.
+ * ElevenLabs was evaluated and dropped. It sounded good but not enough better to justify the cost
+ * and a second credential, and the one thing it was uniquely good at (an ASMR register) is a
+ * feature that is not being built yet. The implementation is in git history if that changes.
+ *
+ * Both return base64 MP3 so the app has exactly one decoding path and the on-disk cache stays small.
  */
 import { HttpsError } from "firebase-functions/v2/https";
 import { GoogleAuth } from "google-auth-library";
 import { FIXTURE_MP3_BASE64 } from "./fixture-audio";
 
-export type ProviderId = "chirp" | "gemini" | "elevenlabs";
+export type ProviderId = "gemini" | "chirp";
 
 /** What the app asked for, already validated. */
 export interface VoiceRequest {
@@ -26,10 +28,6 @@ export interface VoiceRequest {
   style?: string;
   /** Gemini only: which TTS model. */
   model?: string;
-  /** ElevenLabs only. */
-  stability?: number;
-  similarityBoost?: number;
-  styleExaggeration?: number;
 }
 
 export interface Rendered {
@@ -40,7 +38,6 @@ export interface Rendered {
 
 const CLOUD_TTS = "https://texttospeech.googleapis.com/v1/text:synthesize";
 const CLOUD_TTS_VOICES = "https://texttospeech.googleapis.com/v1/voices";
-const ELEVEN_TTS = "https://api.elevenlabs.io/v1/text-to-speech";
 const SCOPE = "https://www.googleapis.com/auth/cloud-platform";
 
 const auth = new GoogleAuth({ scopes: [SCOPE] });
@@ -57,9 +54,19 @@ export const GEMINI_STYLES: Record<string, string> = {
   narration:
     "Read the following as a planetarium narrator: unhurried, warm, and certain, with the " +
     "quiet authority of someone describing something they love. Let the sentences breathe.",
+  /**
+   * Retuned after listening. The first version asked for "long, easy pauses" and got a reading
+   * that was almost too slow to stay with — so the pauses are no longer asked for explicitly and
+   * the direction is about warmth and descent rather than pace.
+   */
   sleep:
-    "Read the following to someone who is falling asleep. Slow, soft, and low, growing gentler " +
-    "toward the end. Never bright or emphatic. Long, easy pauses between thoughts.",
+    "Read the following to someone who is drifting off. Low, soft, and calm, easing gently " +
+    "downward toward the end. Never bright or emphatic, but keep it moving — do not draw it out.",
+  /**
+   * Named for what it is asked for, not what it delivers: it does not literally whisper, it drops
+   * into a slower, lower register. That reading was the favourite in the listening test, so it
+   * stays as written and keeps its name.
+   */
   whisper:
     "Read the following in a soft whisper, close and intimate, as though not wanting to wake " +
     "anyone else in the room. Keep it slow and breathy throughout.",
@@ -67,19 +74,6 @@ export const GEMINI_STYLES: Record<string, string> = {
 
 export const DEFAULT_GEMINI_MODEL = "gemini-2.5-flash-tts";
 export const DEFAULT_GEMINI_STYLE = "sleep";
-
-/**
- * Whether a secret is really configured.
- *
- * The secret has to exist for deployment to succeed even when the provider is unused, so it is
- * created holding this sentinel. Recognising it means an unconfigured ElevenLabs says so plainly
- * rather than sending a placeholder to their API and reporting a puzzling 401.
- */
-export const UNSET_SECRET = "unset-placeholder";
-
-function isUnset(value: string): boolean {
-  return !value || value.trim().length === 0 || value === UNSET_SECRET;
-}
 
 async function googleToken(): Promise<string> {
   const client = await auth.getClient();
@@ -109,12 +103,13 @@ function fail(provider: string, status: number, detail: string): never {
 }
 
 /**
- * Chirp 3: HD, through Cloud TTS.
+ * Chirp 3: HD, through Cloud TTS. The fallback, not the product voice.
  *
- * Note on markup: Google documents SSML as supported for synchronous Chirp 3 requests, but the
- * pause tags (`[pause]`, `[pause short]`, `[pause long]`) are the part that is documented to be
- * honoured — and even those "might occasionally be disregarded". Treat anything richer as
- * unverified until it has been listened to.
+ * It has no expressive control whatsoever — `speakingRate` and nothing else. Its documented pause
+ * markup does **not** work through `input.text`: a listening test found it reads "[pause]" out
+ * loud, word and brackets, which inflates the duration and looks from the outside like the pause
+ * being honoured. If it is ever wanted, try `input.markup` instead of `input.text`; that is a
+ * different field and is the likeliest explanation.
  */
 async function chirp(text: string, req: VoiceRequest): Promise<Rendered> {
   const body = {
@@ -179,56 +174,6 @@ async function gemini(text: string, req: VoiceRequest): Promise<Rendered> {
 }
 
 /**
- * ElevenLabs.
- *
- * The only provider needing a credential of its own, which is precisely why it can only live here:
- * an API key in the app would be the same mistake the service-account key was.
- */
-async function elevenlabs(text: string, req: VoiceRequest, apiKey: string): Promise<Rendered> {
-  if (isUnset(apiKey)) {
-    throw new HttpsError(
-      "failed-precondition",
-      "ElevenLabs is not configured. Set the real key with: " +
-        "firebase functions:secrets:set ELEVENLABS_API_KEY"
-    );
-  }
-  const model = req.model ?? "eleven_multilingual_v2";
-  const settings = {
-    stability: req.stability ?? 0.5,
-    similarity_boost: req.similarityBoost ?? 0.75,
-    style: req.styleExaggeration ?? 0,
-    speed: req.speed,
-    use_speaker_boost: true,
-  };
-
-  const response = await fetch(
-    `${ELEVEN_TTS}/${encodeURIComponent(req.voice)}?output_format=mp3_44100_128`,
-    {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "xi-api-key": apiKey },
-      body: JSON.stringify({ text, model_id: model, voice_settings: settings }),
-    }
-  );
-  if (!response.ok) fail("ElevenLabs", response.status, await response.text());
-
-  // Unlike the Google endpoints this returns the audio itself rather than JSON, so it is encoded
-  // here to keep the response shape identical across providers.
-  const audio = Buffer.from(await response.arrayBuffer());
-  return {
-    audioBase64: audio.toString("base64"),
-    signature: {
-      provider: "elevenlabs",
-      voice: req.voice,
-      model,
-      speed: req.speed,
-      stability: settings.stability,
-      similarity: settings.similarity_boost,
-      style: settings.style,
-    },
-  };
-}
-
-/**
  * The voices the emulator pretends each provider offers.
  *
  * Deliberately small and stable. Real catalogues change as providers add voices, which would make
@@ -242,10 +187,6 @@ const FIXTURE_VOICES: Record<ProviderId, unknown[]> = {
   gemini: [
     { name: "Charon", languageCodes: ["en-US"], ssmlGender: "MALE" },
     { name: "Leda", languageCodes: ["en-US"], ssmlGender: "FEMALE" },
-  ],
-  elevenlabs: [
-    { voice_id: "fixture-voice-1", name: "Fixture One" },
-    { voice_id: "fixture-voice-2", name: "Fixture Two" },
   ],
 };
 
@@ -282,49 +223,41 @@ function fixture(req: VoiceRequest): Rendered {
   };
 }
 
-export async function synthesizeWith(
-  text: string,
-  req: VoiceRequest,
-  elevenLabsKey: string
-): Promise<Rendered> {
+export async function synthesizeWith(text: string, req: VoiceRequest): Promise<Rendered> {
   if (IS_EMULATOR) return fixture(req);
   switch (req.provider) {
-    case "chirp":
-      return chirp(text, req);
     case "gemini":
       return gemini(text, req);
-    case "elevenlabs":
-      return elevenlabs(text, req, elevenLabsKey);
+    case "chirp":
+      return chirp(text, req);
     default:
       throw new HttpsError("invalid-argument", `Unknown provider: ${req.provider}`);
   }
 }
 
 /** The voices each provider offers, so the settings screen can rebuild its pickers per provider. */
-export async function voicesFor(
-  provider: ProviderId,
-  language: string,
-  elevenLabsKey: string
-): Promise<unknown[]> {
+export async function voicesFor(provider: ProviderId, language: string): Promise<unknown[]> {
   // A fixed catalogue offline, so the settings screen has something to render and a test that
   // picks "the second voice" means the same thing on every run.
   if (IS_EMULATOR) return FIXTURE_VOICES[provider] ?? [];
 
-  if (provider === "elevenlabs") {
-    if (isUnset(elevenLabsKey)) return [];
-    const response = await fetch("https://api.elevenlabs.io/v1/voices", {
-      headers: { "xi-api-key": elevenLabsKey },
-    });
-    if (!response.ok) fail("ElevenLabs", response.status, await response.text());
-    const body = (await response.json()) as { voices?: unknown[] };
-    return body.voices ?? [];
-  }
-
-  // Chirp and Gemini voices both come from the Cloud TTS catalogue; the caller filters by family.
   const response = await fetch(`${CLOUD_TTS_VOICES}?languageCode=${encodeURIComponent(language)}`, {
     headers: { Authorization: `Bearer ${await googleToken()}` },
   });
   const raw = await response.text();
   if (!response.ok) fail("Cloud TTS", response.status, raw);
-  return (JSON.parse(raw) as { voices?: unknown[] }).voices ?? [];
+  const all = (JSON.parse(raw) as { voices?: VoiceListing[] }).voices ?? [];
+
+  // Both providers are served by the same endpoint, so the caller's choice has to be honoured here
+  // or the picker offers voices that provider cannot speak. Gemini's are single words —
+  // "Leda", "Charon" — while every other family is hyphenated: "en-US-Chirp3-HD-Leda".
+  return provider === "gemini"
+    ? all.filter((v) => !v.name.includes("-"))
+    : all.filter((v) => v.name.includes("Chirp3-HD"));
+}
+
+interface VoiceListing {
+  name: string;
+  languageCodes?: string[];
+  ssmlGender?: string;
 }

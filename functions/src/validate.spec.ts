@@ -49,8 +49,8 @@ describe("item", () => {
 });
 
 describe("provider", () => {
-  it("accepts exactly the three that are wired up", () => {
-    for (const provider of ["chirp", "gemini", "elevenlabs"]) {
+  it("accepts exactly the two that are wired up", () => {
+    for (const provider of ["gemini", "chirp"]) {
       const resolved = resolveVoice({ provider, voice: "x" }, EN);
       expect(resolved.provider).toBe(provider);
     }
@@ -58,8 +58,12 @@ describe("provider", () => {
 
   it("rejects anything else", () => {
     rejects(() => resolveVoice({ provider: "openai", voice: "x" }, EN), "unknown provider");
-    rejects(() => resolveVoice({ voice: "x" }, EN), "missing provider");
+    rejects(() => resolveVoice({ provider: "elevenlabs", voice: "x" }, EN), "a dropped provider");
     rejects(() => resolveVoice({ provider: 1, voice: "x" }, EN), "non-string provider");
+  });
+
+  it("defaults to gemini, which is the product voice", () => {
+    expect(resolveVoice({ voice: "Leda" }, EN).provider).toBe("gemini");
   });
 });
 
@@ -126,17 +130,6 @@ describe("gemini style", () => {
 
   it("is optional", () => {
     expect(resolveVoice({ provider: "gemini", voice: "Leda" }, EN).style).toBeUndefined();
-  });
-});
-
-describe("elevenlabs knobs", () => {
-  it("default and clamp to 0..1", () => {
-    const v = resolveVoice({ provider: "elevenlabs", voice: "abc" }, EN);
-    expect(v.stability).toBe(0.5);
-    expect(v.similarityBoost).toBe(0.75);
-    expect(v.styleExaggeration).toBe(0);
-    rejects(() => resolveVoice({ provider: "elevenlabs", voice: "a", stability: 2 }, EN), "range");
-    rejects(() => resolveVoice({ provider: "elevenlabs", voice: "a", stability: -1 }, EN), "range");
   });
 });
 

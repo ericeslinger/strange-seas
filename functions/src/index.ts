@@ -13,7 +13,6 @@
  */
 import { onCall, HttpsError, CallableRequest } from "firebase-functions/v2/https";
 import { setGlobalOptions } from "firebase-functions/v2";
-import { defineSecret } from "firebase-functions/params";
 import { initializeApp } from "firebase-admin/app";
 import { getFirestore } from "firebase-admin/firestore";
 import { GEMINI_STYLES, ProviderId, synthesizeWith, voicesFor } from "./providers";
@@ -23,9 +22,6 @@ initializeApp();
 setGlobalOptions({ region: "us-central1", maxInstances: 10 });
 
 const db = getFirestore();
-
-/** Only read when the ElevenLabs provider is actually used. */
-const ELEVENLABS_API_KEY = defineSecret("ELEVENLABS_API_KEY");
 
 /** Firestore collection holding the narration corpus. One document per script variant. */
 const SCRIPTS = "scripts";
@@ -67,7 +63,7 @@ function requireCaller(request: CallableRequest): string {
  * and because a server-side choice would make the audio non-deterministic and so uncacheable.
  */
 export const synthesize = onCall(
-  { timeoutSeconds: 120, secrets: [ELEVENLABS_API_KEY] },
+  { timeoutSeconds: 120 },
   async (request) => {
     requireCaller(request);
     const language = requireLanguage(request.data);
@@ -90,7 +86,7 @@ export const synthesize = onCall(
       throw new HttpsError("failed-precondition", `Script ${item} has no text.`);
     }
 
-    const rendered = await synthesizeWith(text, voice, ELEVENLABS_API_KEY.value());
+    const rendered = await synthesizeWith(text, voice);
 
     return {
       audioContent: rendered.audioBase64,
@@ -136,7 +132,7 @@ export const listScripts = onCall(async (request) => {
  * changes. Each provider names and parameterises voices differently, which is the whole reason the
  * picker cannot be static.
  */
-export const listVoices = onCall({ secrets: [ELEVENLABS_API_KEY] }, async (request) => {
+export const listVoices = onCall(async (request) => {
   requireCaller(request);
   const language = requireLanguage(request.data);
   const provider = request.data?.provider;
@@ -146,7 +142,7 @@ export const listVoices = onCall({ secrets: [ELEVENLABS_API_KEY] }, async (reque
       `provider must be one of: ${PROVIDERS.join(", ")}.`
     );
   }
-  const voices = await voicesFor(provider as ProviderId, language, ELEVENLABS_API_KEY.value());
+  const voices = await voicesFor(provider as ProviderId, language);
   return { provider, language, voices };
 });
 

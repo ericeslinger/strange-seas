@@ -8,7 +8,11 @@
 import { HttpsError } from "firebase-functions/v2/https";
 import { GEMINI_STYLES, ProviderId, VoiceRequest } from "./providers";
 
-export const PROVIDERS: ProviderId[] = ["chirp", "gemini", "elevenlabs"];
+/** Gemini first: it is the default, and the order is what a picker shows. */
+export const PROVIDERS: ProviderId[] = ["gemini", "chirp"];
+
+/** What a request gets when it does not say. */
+export const DEFAULT_PROVIDER: ProviderId = "gemini";
 
 /** Google's documented range. Outside it we reject rather than clamp silently. */
 export const MIN_SPEED = 0.25;
@@ -62,6 +66,7 @@ export function boundedNumber(
 }
 
 export function requireProvider(value: unknown): ProviderId {
+  if (value === undefined || value === null) return DEFAULT_PROVIDER;
   if (typeof value !== "string" || !PROVIDERS.includes(value as ProviderId)) {
     throw new HttpsError(
       "invalid-argument",
@@ -116,8 +121,5 @@ export function resolveVoice(raw: unknown, language: string): VoiceRequest {
     speed,
     style: style as string | undefined,
     model: model as string | undefined,
-    stability: boundedNumber(params.stability, 0.5, 0, 1, "voiceParams.stability"),
-    similarityBoost: boundedNumber(params.similarityBoost, 0.75, 0, 1, "voiceParams.similarityBoost"),
-    styleExaggeration: boundedNumber(params.styleExaggeration, 0, 0, 1, "voiceParams.styleExaggeration"),
   };
 }
