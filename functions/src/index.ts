@@ -16,13 +16,8 @@ import { setGlobalOptions } from "firebase-functions/v2";
 import { defineSecret } from "firebase-functions/params";
 import { initializeApp } from "firebase-admin/app";
 import { getFirestore } from "firebase-admin/firestore";
-import {
-  GEMINI_STYLES,
-  ProviderId,
-  VoiceRequest,
-  synthesizeWith,
-  voicesFor,
-} from "./providers";
+import { GEMINI_STYLES, ProviderId, synthesizeWith, voicesFor } from "./providers";
+import { PROVIDERS, requireItem, requireLanguage, resolveVoice } from "./validate";
 
 initializeApp();
 setGlobalOptions({ region: "us-central1", maxInstances: 10 });
@@ -45,21 +40,15 @@ const SCRIPTS = "scripts";
  */
 const ENFORCE_APP_CHECK = false;
 
-const PROVIDERS: ProviderId[] = ["chirp", "gemini", "elevenlabs"];
-const MIN_SPEED = 0.25;
-const MAX_SPEED = 2.0;
-
-/**
- * Speed is quantised, and this is a cost control rather than a nicety.
- *
- * Left as an arbitrary float it is an unbounded cache-buster: 0.9000001 and 0.9000002 are distinct
- * requests, so a retry loop could bill an unlimited number of syntheses against a fixed catalogue.
- * Two decimals is far finer than anyone can hear and makes the reachable request space finite.
- */
-const SPEED_DECIMALS = 2;
-
 const DEFAULT_LANGUAGE = "en-US";
 
+/**
+ * Every caller must be a signed-in account.
+ *
+ * With new sign-ups disabled in the console this is the whole access-control story for now, so it
+ * is checked before anything that costs money. [ENFORCE_APP_CHECK] explains when that stops being
+ * enough.
+ */
 function requireCaller(request: CallableRequest): string {
   if (!request.auth?.uid) {
     throw new HttpsError("unauthenticated", "Sign in to synthesise narration.");
@@ -68,81 +57,6 @@ function requireCaller(request: CallableRequest): string {
     throw new HttpsError("failed-precondition", "App Check token missing.");
   }
   return request.auth.uid;
-}
-
-/** The caller's language. Required, because serving the wrong language is worse than failing. */
-function requireLanguage(data: unknown): string {
-  const language = (data as { language?: unknown })?.language;
-  if (typeof language !== "string" || language.trim().length === 0) {
-    throw new HttpsError("invalid-argument", "language is required (for example 'en-US').");
-  }
-  return language;
-}
-
-function number(value: unknown, fallback: number, min: number, max: number, name: string): number {
-  if (value === undefined || value === null) return fallback;
-  if (typeof value !== "number" || !Number.isFinite(value)) {
-    throw new HttpsError("invalid-argument", `${name} must be a number.`);
-  }
-  if (value < min || value > max) {
-    throw new HttpsError("invalid-argument", `${name} must be between ${min} and ${max}.`);
-  }
-  return value;
-}
-
-/**
- * Validates what the app asked for.
- *
- * Every provider's parameters are checked here rather than inside each provider, so that nothing
- * unvalidated can reach a paid API — and so the set of billable request shapes stays enumerable.
- */
-function resolveVoice(raw: unknown, language: string): VoiceRequest {
-  if (!raw || typeof raw !== "object") {
-    throw new HttpsError("invalid-argument", "voiceParams is required.");
-  }
-  const params = raw as Record<string, unknown>;
-
-  const provider = params.provider;
-  if (typeof provider !== "string" || !PROVIDERS.includes(provider as ProviderId)) {
-    throw new HttpsError(
-      "invalid-argument",
-      `voiceParams.provider must be one of: ${PROVIDERS.join(", ")}.`
-    );
-  }
-
-  const voice = params.voice;
-  if (typeof voice !== "string" || voice.trim().length === 0 || voice.length > 128) {
-    throw new HttpsError("invalid-argument", "voiceParams.voice is required.");
-  }
-
-  const speed = Number(
-    number(params.speed, 1.0, MIN_SPEED, MAX_SPEED, "voiceParams.speed").toFixed(SPEED_DECIMALS)
-  );
-
-  const style = params.style;
-  if (style !== undefined && (typeof style !== "string" || !(style in GEMINI_STYLES))) {
-    throw new HttpsError(
-      "invalid-argument",
-      `voiceParams.style must be one of: ${Object.keys(GEMINI_STYLES).join(", ")}.`
-    );
-  }
-
-  const model = params.model;
-  if (model !== undefined && (typeof model !== "string" || model.length > 64)) {
-    throw new HttpsError("invalid-argument", "voiceParams.model must be a short string.");
-  }
-
-  return {
-    provider: provider as ProviderId,
-    voice,
-    language,
-    speed,
-    style: style as string | undefined,
-    model: model as string | undefined,
-    stability: number(params.stability, 0.5, 0, 1, "voiceParams.stability"),
-    similarityBoost: number(params.similarityBoost, 0.75, 0, 1, "voiceParams.similarityBoost"),
-    styleExaggeration: number(params.styleExaggeration, 0, 0, 1, "voiceParams.styleExaggeration"),
-  };
 }
 
 /**
@@ -158,10 +72,7 @@ export const synthesize = onCall(
     requireCaller(request);
     const language = requireLanguage(request.data);
 
-    const item = request.data?.item;
-    if (typeof item !== "string" || item.trim().length === 0) {
-      throw new HttpsError("invalid-argument", "item (a script id) is required.");
-    }
+    const item = requireItem(request.data);
     const voice = resolveVoice(request.data?.voiceParams, language);
 
     const snapshot = await db.collection(SCRIPTS).doc(item).get();
