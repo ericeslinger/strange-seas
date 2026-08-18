@@ -1,0 +1,9 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noUnusedLocals": false,
+    "noImplicitReturns": false
+  },
+  "include": ["src"],
+  "exclude": []
+}

@@ -32,6 +32,14 @@ functions/node_modules/
 functions/lib/
 .firebase/
 
+# npm workspace (the admin console — see frontend/PLAN.md).
+node_modules/
+packages/*/dist/
+packages/*/lib/
+packages/*/*.tsbuildinfo
+packages/e2e/test-results/
+packages/e2e/playwright-report/
+
 # google-services.json IS committed. It carries no secrets: the client API key is restricted by
 # package name and signing certificate, and Firestore rules are the real access control. This repo
 # is private in any case. Committing it keeps a fresh clone buildable — the google-services plugin
@@ -43,3 +51,6 @@ functions/lib/
 firebase-debug.log
 firestore-debug.log
 ui-debug.log
+
+# Angular CLI build cache.
+packages/admin-frontend/.angular/

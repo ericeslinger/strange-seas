@@ -1,0 +1,78 @@
+import { z } from 'zod';
+
+import { IsoTimestamp, Uid } from './common.js';
+import { ScriptTag } from './scripts.js';
+
+// The scriptwriting harness (frontend/PLAN.md §8/M11). Runs are jobs, not
+// requests: startScriptRun creates agentRuns/{runId} and returns; a Firestore
+// trigger executes the stages and updates the doc; the console subscribes.
+// Nothing an agent writes reaches a listener without a human pressing publish —
+// the pipeline produces DRAFT VERSIONS only, carrying full provenance.
+
+export const LlmProvider = z.enum(['anthropic', 'gemini']);
+export type LlmProvider = z.infer<typeof LlmProvider>;
+
+export const AgentStageName = z.enum([
+  'researcher',
+  'writer',
+  'fact-checker',
+  'proofreader',
+  'tone-shift-sleep',
+  'tone-shift-stargazing',
+]);
+export type AgentStageName = z.infer<typeof AgentStageName>;
+
+export const AgentStage = z.object({
+  name: AgentStageName,
+  status: z.enum(['pending', 'running', 'done', 'error']),
+  /** The stage's full output — the run doc is the audit trail for a bad batch. */
+  output: z.string().optional(),
+  /** Fact-checker only: claims it could not verify against the catalog. */
+  flags: z.array(z.string()).optional(),
+  inputTokens: z.number().int().optional(),
+  outputTokens: z.number().int().optional(),
+  startedAt: IsoTimestamp.optional(),
+  finishedAt: IsoTimestamp.optional(),
+  error: z.string().optional(),
+});
+export type AgentStage = z.infer<typeof AgentStage>;
+
+/** agentRuns/{runId} */
+export const AgentRun = z.object({
+  objectId: z.string().min(1),
+  tag: ScriptTag,
+  provider: LlmProvider,
+  model: z.string().min(1).max(100),
+  /** The overall prompt exactly as edited and sent — what produced this run. */
+  prompt: z.string().min(1),
+  /** Version of the in-repo stage prompts the worker used. */
+  promptVersion: z.string(),
+  status: z.enum(['queued', 'running', 'done', 'error']),
+  stages: z.array(AgentStage),
+  /** The scripts whose drafts this run wrote, once done. */
+  resultScriptIds: z.array(z.string()),
+  totalInputTokens: z.number().int(),
+  totalOutputTokens: z.number().int(),
+  createdAt: IsoTimestamp,
+  createdBy: Uid,
+  finishedAt: IsoTimestamp.optional(),
+  error: z.string().optional(),
+});
+export type AgentRun = z.infer<typeof AgentRun>;
+
+export const StartScriptRunRequest = z.object({
+  objectId: z.string().min(1).max(100),
+  tag: ScriptTag.exclude(['preview']),
+  provider: LlmProvider,
+  model: z.string().min(1).max(100),
+  prompt: z.string().min(1).max(20_000),
+  /** Variant for the produced script ids — 'a1' keeps agent drafts apart from hand-written '01'. */
+  variant: z.string().regex(/^[a-z0-9]{1,10}$/i).default('a1'),
+});
+export type StartScriptRunRequest = z.infer<typeof StartScriptRunRequest>;
+
+export const StartScriptRunResponse = z.object({
+  ok: z.literal(true),
+  runId: z.string(),
+});
+export type StartScriptRunResponse = z.infer<typeof StartScriptRunResponse>;

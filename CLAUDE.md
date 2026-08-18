@@ -12,6 +12,10 @@ searches, and that choice is load-bearing.
 ./gradlew :sky:test          # fast, no Android SDK needed — run this for any engine change
 ./gradlew :app:assembleDebug # needs ANDROID_HOME with platform 37
 ./gradlew :sky:previewNights -Pnights=14   # eyeball the scheduler's output
+npm run gate                 # the console/functions side: build + every test + spec typecheck.
+                             # There is no CI (deliberate, solo dev) — run this before committing
+                             # any change under packages/ or functions/.
+npm run e2e                  # Playwright journeys; owns its own emulators on separate ports
 ```
 
 `:sky` is deliberately Android-free. Keep it that way: anything that needs a `Context` belongs in
@@ -33,8 +37,10 @@ searches, and that choice is load-bearing.
 - **Twilight uses unrefracted altitude, object positions use refracted.** Mixing them shifts dusk by
   a couple of minutes. `SkyEngine.sunAltitude` is the unrefracted one.
 - **Narration is wired by front matter, not filename.** A script only plays if its `id` matches a
-  `SkyObject.id` in `SkyCatalog`; renaming a catalog id orphans it silently.
-  `python tools/render_tts.py --dry-run` is the only check for this — run it after touching either.
+  `SkyObject.id` in `SkyCatalog`; renaming a catalog id orphans it silently. The admin console's
+  Health panel is the standing check (it reads `packages/schema/src/catalog.json` — regenerate
+  with `./gradlew :sky:exportCatalog` after any catalog change and commit the result).
+  `python tools/render_tts.py --dry-run` still works for the git mirror.
 - **`mode` is a hard filter on scripts.** A `stargazing` script must never be read to someone in
   sleep mode. Sleep is the default mode, so a new object needs a `mode: sleep` script to be heard
   at all.

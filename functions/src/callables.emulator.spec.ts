@@ -168,6 +168,27 @@ describe("synthesize", () => {
     expect(r.result.rendered.revision).toBe(3);
   });
 
+  it("meters the synthesis against the caller (usage/{uid})", async () => {
+    // The seeded script was synthesised several times above by this same signed-in
+    // user; the month doc must show it. Exact counts would couple this test to its
+    // siblings, so assert presence and shape instead.
+    const decoded = JSON.parse(
+      Buffer.from(idToken.split(".")[1], "base64url").toString()
+    ) as { user_id: string };
+    const url =
+      `http://${FIRESTORE}/v1/projects/${PROJECT}/databases/(default)/documents/usage/` +
+      `${decoded.user_id}/months/${new Date().toISOString().slice(0, 7)}`;
+    const response = await fetch(url, { headers: { Authorization: "Bearer owner" } });
+    expect(response.ok, "expected a usage month doc for the caller").toBe(true);
+    const doc = (await response.json()) as any;
+    expect(Number(doc.fields.characters.integerValue)).toBeGreaterThan(0);
+    expect(Number(doc.fields.requests.integerValue)).toBeGreaterThan(0);
+    const touched = doc.fields.scriptsTouched.arrayValue.values.map(
+      (v: any) => v.stringValue
+    );
+    expect(touched).toContain(SCRIPT_ID);
+  });
+
   it("refuses a script that does not exist", async () => {
     const r = await call("synthesize", {
       item: "no-such-script",
@@ -184,6 +205,120 @@ describe("synthesize", () => {
       voiceParams: { provider: "openai", voice: "x" },
     });
     expect(r.error?.status).toBe("INVALID_ARGUMENT");
+  });
+});
+
+describe("synthesize through a cluster", () => {
+  /** Writes a cluster doc the way the admin console's callable would. */
+  async function seedCluster(id: string, fields: Record<string, unknown>) {
+    const url =
+      `http://${FIRESTORE}/v1/projects/${PROJECT}/databases/(default)/documents/voiceClusters/${id}`;
+    const body = {
+      fields: Object.fromEntries(
+        Object.entries(fields).map(([k, v]) => [
+          k,
+          typeof v === "number" ? { doubleValue: v } : { stringValue: String(v) },
+        ])
+      ),
+    };
+    const response = await fetch(url, {
+      method: "PATCH",
+      headers: { Authorization: "Bearer owner", "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    expect(response.ok, `cluster seed failed: ${await response.text()}`).toBe(true);
+  }
+
+  it("resolves the register server-side, and the name never reaches the cache key", async () => {
+    await seedCluster("deep-field", {
+      label: "Deep field",
+      description: "sleep register",
+      provider: "gemini",
+      voiceName: "Leda",
+      promptText: "Low and soft, for the emulator.",
+    });
+    const r = await call("synthesize", {
+      item: SCRIPT_ID,
+      language: "en-US",
+      voiceParams: { cluster: "deep-field" },
+    });
+    expect(r.result?.audioContent, JSON.stringify(r.error)).toBeTruthy();
+    // Resolved values, not the name: this is what makes a remap invalidate
+    // caches instead of serving the old voice off disk forever (PROGRESS §2).
+    expect(r.result.rendered.provider).toBe("gemini");
+    expect(r.result.rendered.voice).toBe("Leda");
+    expect(typeof r.result.rendered.promptHash).toBe("string");
+    expect(JSON.stringify(r.result.rendered)).not.toContain("deep-field");
+  });
+
+  it("a remapped cluster changes the signature — the cache invalidation story", async () => {
+    const before = await call("synthesize", {
+      item: SCRIPT_ID, language: "en-US", voiceParams: { cluster: "deep-field" },
+    });
+    await seedCluster("deep-field", {
+      label: "Deep field",
+      description: "sleep register",
+      provider: "gemini",
+      voiceName: "Charon",
+      promptText: "Slower, lower, remapped.",
+    });
+    const after = await call("synthesize", {
+      item: SCRIPT_ID, language: "en-US", voiceParams: { cluster: "deep-field" },
+    });
+    expect(after.result.rendered.voice).toBe("Charon");
+    expect(after.result.rendered.promptHash).not.toBe(before.result.rendered.promptHash);
+  });
+
+  it("a chirp cluster carries its quantised rate", async () => {
+    await seedCluster("close", {
+      label: "Close",
+      description: "chirp register",
+      provider: "chirp",
+      voiceName: "en-US-Chirp3-HD-Leda",
+      speakingRate: 0.85,
+    });
+    const r = await call("synthesize", {
+      item: SCRIPT_ID, language: "en-US", voiceParams: { cluster: "close" },
+    });
+    expect(r.result?.rendered.provider, JSON.stringify(r.error)).toBe("chirp");
+    expect(r.result.rendered.speed).toBe(0.85);
+  });
+
+  it("refuses an unknown register and a register mixed with explicit knobs", async () => {
+    const unknown = await call("synthesize", {
+      item: SCRIPT_ID, language: "en-US", voiceParams: { cluster: "attenborough" },
+    });
+    expect(unknown.error?.status).toBe("INVALID_ARGUMENT");
+
+    const mixed = await call("synthesize", {
+      item: SCRIPT_ID, language: "en-US", voiceParams: { cluster: "close", voice: "Leda" },
+    });
+    expect(mixed.error?.status).toBe("INVALID_ARGUMENT");
+  });
+
+  it("an unseeded register is a server-state error, not a caller error", async () => {
+    const r = await call("synthesize", {
+      item: SCRIPT_ID, language: "en-US", voiceParams: { cluster: "fieldnote" },
+    });
+    expect(r.error?.status).toBe("FAILED_PRECONDITION");
+  });
+});
+
+describe("listClusters", () => {
+  it("refuses an anonymous caller", async () => {
+    const r = await call("listClusters", {}, null);
+    expect(r.error?.status).toBe("UNAUTHENTICATED");
+  });
+
+  it("returns registers by name and never the provider mapping", async () => {
+    const r = await call("listClusters", {});
+    const clusters = r.result?.clusters as { id: string; label: string }[];
+    const deepField = clusters.find((c) => c.id === "deep-field");
+    expect(deepField?.label).toBe("Deep field");
+    // The mapping is the server's business — a settings screen naming a
+    // provider voice becomes a lie the day that voice is withdrawn.
+    expect(JSON.stringify(r.result)).not.toContain("Charon");
+    expect(JSON.stringify(r.result)).not.toContain("voiceName");
   });
 });
 

@@ -1,0 +1,55 @@
+import { Injectable, inject } from '@angular/core';
+import { httpsCallable } from 'firebase/functions';
+
+import {
+  CreateScriptRequest,
+  OkResponse,
+  PreviewSynthesisRequest,
+  PreviewSynthesisResponse,
+  PublishResponse,
+  PublishScriptRequest,
+  RollbackScriptRequest,
+  SaveDraftRequest,
+  SetAdminGrantRequest,
+  SetScriptEnabledRequest,
+  StartScriptRunRequest,
+  StartScriptRunResponse,
+  UpdateConfigLimitsRequest,
+  UpdateScriptMetadataRequest,
+  UpsertVoiceClusterRequest,
+  VersionResponse,
+} from '@nightsky/schema';
+
+import { FIREBASE_FUNCTIONS } from './firebase.providers';
+
+/**
+ * The typed door to @nightsky/admin-functions. Every write the console makes
+ * goes through here; request and response types come from the schema package,
+ * never redeclared (PLAN §4).
+ */
+@Injectable({ providedIn: 'root' })
+export class BackendService {
+  private readonly functions = inject(FIREBASE_FUNCTIONS);
+
+  private call<Req, Res>(name: string) {
+    const callable = httpsCallable<Req, Res>(this.functions, name);
+    return async (data: Req): Promise<Res> => (await callable(data)).data;
+  }
+
+  readonly setAdminGrant = this.call<SetAdminGrantRequest, OkResponse>('setAdminGrant');
+  readonly createScript = this.call<CreateScriptRequest, VersionResponse>('createScript');
+  readonly saveDraft = this.call<SaveDraftRequest, VersionResponse>('saveDraft');
+  readonly publishScript = this.call<PublishScriptRequest, PublishResponse>('publishScript');
+  readonly rollbackScript = this.call<RollbackScriptRequest, PublishResponse>('rollbackScript');
+  readonly updateScriptMetadata =
+    this.call<UpdateScriptMetadataRequest, OkResponse>('updateScriptMetadata');
+  readonly setScriptEnabled = this.call<SetScriptEnabledRequest, OkResponse>('setScriptEnabled');
+  readonly upsertVoiceCluster =
+    this.call<UpsertVoiceClusterRequest, OkResponse>('upsertVoiceCluster');
+  readonly previewSynthesis =
+    this.call<PreviewSynthesisRequest, PreviewSynthesisResponse>('previewSynthesis');
+  readonly updateConfigLimits =
+    this.call<UpdateConfigLimitsRequest, OkResponse>('updateConfigLimits');
+  readonly startScriptRun =
+    this.call<StartScriptRunRequest, StartScriptRunResponse>('startScriptRun');
+}

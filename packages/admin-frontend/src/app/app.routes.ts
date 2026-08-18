@@ -1,0 +1,28 @@
+import { Routes } from '@angular/router';
+
+import { adminGuard } from './admin.guard';
+import { AuditionPage } from './audition.page';
+import { ClustersPage } from './clusters.page';
+import { HealthPage } from './health.page';
+import { LockedPage } from './locked.page';
+import { NewScriptPage } from './new-script.page';
+import { ScriptEditorPage } from './script-editor.page';
+import { ScriptsPage } from './scripts.page';
+import { SignInPage } from './sign-in.page';
+import { SpendPage } from './spend.page';
+import { WriterPage } from './writer.page';
+
+export const routes: Routes = [
+  { path: '', pathMatch: 'full', redirectTo: 'scripts' },
+  { path: 'sign-in', component: SignInPage },
+  { path: 'locked', component: LockedPage },
+  { path: 'scripts', component: ScriptsPage, canActivate: [adminGuard] },
+  { path: 'health', component: HealthPage, canActivate: [adminGuard] },
+  { path: 'voices', component: ClustersPage, canActivate: [adminGuard] },
+  { path: 'audition', component: AuditionPage, canActivate: [adminGuard] },
+  { path: 'spend', component: SpendPage, canActivate: [adminGuard] },
+  { path: 'writer', component: WriterPage, canActivate: [adminGuard] },
+  { path: 'scripts/new', component: NewScriptPage, canActivate: [adminGuard] },
+  { path: 'scripts/:id', component: ScriptEditorPage, canActivate: [adminGuard] },
+  { path: '**', redirectTo: 'scripts' },
+];

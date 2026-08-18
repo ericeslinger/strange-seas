@@ -13,6 +13,21 @@
       "predeploy": [
         "\"$RESOURCE_DIR/node_modules/.bin/tsc\" -p \"$RESOURCE_DIR\""
       ]
+    },
+    {
+      "source": "packages/admin-functions",
+      "codebase": "admin",
+      "runtime": "nodejs22",
+      "ignore": [
+        "node_modules",
+        ".git",
+        "*.log",
+        "**/*.spec.*"
+      ],
+      "predeploy": [
+        "\"./node_modules/.bin/tsc\" --noEmit -p \"$RESOURCE_DIR\"",
+        "\"./node_modules/.bin/esbuild\" \"$RESOURCE_DIR/src/index.ts\" --bundle --platform=node --format=esm --target=node22 \"--outfile=$RESOURCE_DIR/lib/index.js\" \"--external:firebase-admin\" \"--external:firebase-admin/*\" \"--external:firebase-functions\" \"--external:firebase-functions/*\""
+      ]
     }
   ],
   "emulators": {
@@ -25,6 +40,9 @@
     "firestore": {
       "port": 8080
     },
+    "storage": {
+      "port": 9299
+    },
     "ui": {
       "enabled": true,
       "port": 4000
@@ -33,5 +51,18 @@
   },
   "firestore": {
     "rules": "firestore.rules"
+  },
+  "storage": {
+    "rules": "storage.rules"
+  },
+  "hosting": {
+    "public": "packages/admin-frontend/dist/console/browser",
+    "ignore": ["firebase.json", "**/.*", "**/node_modules/**"],
+    "rewrites": [
+      {
+        "source": "**",
+        "destination": "/index.html"
+      }
+    ]
   }
 }
