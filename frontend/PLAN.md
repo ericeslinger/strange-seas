@@ -1,527 +1,394 @@
-# The control plane
+# The control plane — execution plan and handoff
 
-A plan, not an implementation. An admin console for the narration corpus, the voice mappings, TTS
-experimentation, spend monitoring and AI-assisted scriptwriting.
+The admin console for the narration corpus: scripts, voice clusters, audition, spend, and the
+scriptwriting harness. This file is the **live handoff document** — if a session resets, read this
+top to bottom and you can continue. The design rationale survives below (§4–§10); the state of the
+work is §1; anything Eric still needs to decide is §11.
 
-Status: **draft for review.** Nothing here is built. Decisions that survive review move to
-`PROGRESS.md` §2; this document stays as the plan.
+Working branch: `claude/admin-console`. Commit on green gate at each milestone.
+
+How to verify the current state at any time:
+
+```sh
+npm run gate          # at the repo root: build + every test + every spec typecheck
+npm run e2e           # Playwright journeys (owns its own emulators; see §9)
+```
 
 ---
 
-## 1. What this is
+## 1. Live status ledger
 
-One authenticated web app, reachable by a handful of named people, that owns everything about the
-corpus that is currently a python script, a text editor, or nothing at all:
+Update this table (and the notes under it) in the same commit as the work. It is the handoff.
 
-- **Write and edit scripts**, with versions, a publish gate and rollback.
-- **Map voice clusters** (`fieldnote`, `far-country`, …) onto real provider voices, style prompts
-  and pacing — the thing `PROGRESS.md` §2 says the server owns.
-- **Audition synthesis**: one-off TTS with arbitrary parameters and a custom system prompt, saved
-  to Cloud Storage, for deciding what a change actually sounds like.
-- **Watch spend and abuse** per user.
-- **Run the scriptwriting agents** and review what they produce.
+| #   | Milestone                                                                | State       |
+| --- | ------------------------------------------------------------------------ | ----------- |
+| M0  | This document; branch created                                            | **done**    |
+| M1  | npm workspace root + `@nightsky/schema` (zod, tests, gate green)         | not started |
+| M2  | `@nightsky/admin-functions`: auth, `setAdminGrant`, boundary spec, rules, bootstrap script | not started |
+| M3  | `@nightsky/console` skeleton: sign-in, admin guard, shell, read-only scripts list | not started |
+| M4  | `@nightsky/e2e`: emulator script, ADMIN + INTRUDER personas, intruder journey | not started |
+| M5  | Script versioning data model + callables + corpus migration tool          | not started |
+| M6  | Console scripts UI: list/filter/search, editor, versions, diff, publish/rollback | not started |
+| M7  | Corpus health panel + `:sky:exportCatalog` + git-mirror export tool       | not started |
+| M8  | Voice clusters: collection, seed, edit UI, history                        | not started |
+| M9  | Audition: `previewSynthesis`, daily cap, storage, audit; audition + bulk UI | not started |
+| M10 | Metering in `functions/` + spend & abuse panel + warnings                 | not started |
+| M11 | Scriptwriting harness: runs, worker, provider interface, review UI        | not started |
 
-### What it is not
+Phase mapping (from the original plan): phase 1 = M1–M4, phase 2 = M5–M7, phase 3 = M8–M9,
+phase 4 = M10, phase 5 = M11. Each phase boundary is a natural stopping point.
+
+### Session notes (newest first)
+
+- **2026-08-17** — Plan reviewed by Eric; all open questions answered and folded into §3.
+  Branch created. Nothing built yet.
+
+---
+
+## 2. What this is
+
+One authenticated web app, reachable by a handful of named people (today: one, Eric), that owns
+everything about the corpus that is currently a python script, a text editor, or nothing at all:
+script authoring with versions/publish/rollback, voice-cluster mapping, one-off TTS audition,
+spend monitoring, and the scriptwriting agents.
+
+**It is the highest-privilege surface in the system.** The phone app deliberately cannot ask for
+arbitrary speech (it requests a script *id*, never text — `PROGRESS.md` §2). The audition endpoint
+breaks that rule on purpose, for admins only. That is why authorization (M2) comes before anything
+worth locking.
 
 Not a general admin panel for the Android app, not user support tooling, and not a place where a
 change reaches a listener without a human pressing publish.
 
-**It is also the highest-privilege surface in the system.** The phone app is deliberately unable to
-ask for arbitrary speech (`PROGRESS.md` §2 — the app requests a script *id*, never text). The
-audition feature in §7 breaks that rule on purpose, for admins only. That single endpoint is why
-the authorization work in §4 comes before anything else worth having.
+---
+
+## 3. Decisions (settled — do not re-litigate without Eric)
+
+All previously-open questions have been answered by Eric (2026-08-17):
+
+1. **Firestore is the source of truth for script text.** `tools/seed_scripts.py` becomes
+   import-only (run once as migration). A new export tool writes published versions back to
+   `content/scripts/` so git holds a readable mirror (M7).
+2. **Keep `nextVersionId`.** Both pointers on version docs. The forward pointer is written exactly
+   once — by the callable that creates version N+1 — onto version N. That is the single sanctioned
+   exception to version-doc immutability; the *text* of a version never changes.
+3. **No rules generation from zod; no client writes to Firestore, ever.** Every mutation goes
+   through a callable that validates with zod. `firestore.rules` stays hand-written and tiny:
+   admins read admin collections, nobody writes anything.
+4. **Audition spend is tracked separately but it is all one budget** (Eric's credit card). Both
+   numbers need warning thresholds surfaced in the console (M10).
+5. **Scriptwriting prompts and model selection live in the Angular UI.** The overall prompt is a
+   markdown file in the repo, built into the app, pre-filled into an editable textarea before each
+   run. Model dropdown seeded with reasonable current values (Claude + Gemini); API keys are
+   function secrets (`ANTHROPIC_API_KEY`, `GEMINI_API_KEY`). Check current model ids against the
+   claude-api reference when building M11 — do not trust memory.
+6. **Directory is `packages/admin-frontend`**, package name `@nightsky/console`.
+7. **npm workspace root next to the Gradle root is fine.** `functions/` stays where it is (not a
+   workspace member) — the asymmetry with `packages/admin-functions` is accepted.
+8. **One boolean claim.** `admin: true`, no `roles[]` — one admin today, maybe two someday.
+   Role granularity is explicitly deferred and probably never needed.
+
+Plus the load-bearing decisions carried from the draft:
+
+- **A second functions codebase** (`packages/admin-functions`, codebase `admin` in
+  `firebase.json`): separate service account (audition + storage + AI access never granted to the
+  app's `synthesize`), separate deploy cadence, separate App Check posture, separate min-instances.
+- **Reads direct, writes through callables.** The console reads Firestore directly (rules gate on
+  the admin claim) so lists stay live; every mutation is a zod-validated admin callable.
+- **The revision trap** (§6) — `revision` means *the words changed*, and only the publish callable
+  may write it.
+- **Skip Algolia/Typesense.** Full-text search is client-side over the loaded corpus; revisit
+  above ~5k scripts or 20 MB.
 
 ---
 
-## 2. Conventions, borrowed from hubbub-club
+## 4. Conventions, borrowed from hubbub-club (`~/code/hubbub-club`)
 
-Read as: this is how the code should look, taken from a repo that already works this way.
+Copy the shapes, not the code. Verified against the actual repo:
 
 | Convention | What it means here |
-|---|---|
-| **npm workspaces monorepo** | `packages/*` with `schema`, `admin-functions`, `frontend`, `e2e` |
-| **A shared `schema` package** | zod lives in exactly one place, built to `dist`, imported by both the Angular app and the functions. Types are never redeclared on one side |
-| **Angular, standalone, zoneless** | v22, signals (`signal` / `computed` / `input` / `effect`), inline `template:`, new control flow (`@if` / `@for` / `@switch` / `@empty`). No zone.js, no NgModules |
-| **Flat `src/app/`** | `thing.page.ts`, `thing.component.ts`, `thing.service.ts`, each with a co-located `.spec.ts`. No feature-folder nesting |
-| **Firebase via InjectionTokens** | `provideFirebase()` returning tokens for app/auth/functions/firestore, emulator wiring behind `isDevMode()`, ports in one `emulator-ports.ts` |
-| **A typed `BackendService`** | one class wrapping `httpsCallable`, request and response types imported from `schema` |
-| **vitest everywhere** | frontend through `@angular/build:unit-test`, functions directly. Not Karma, not Jasmine |
-| **`typecheck:spec` per package** | tests are typechecked separately via `tsconfig.spec.json` |
-| **A `gate` script** | build + every test + every spec typecheck, one command, the thing CI runs |
-| **Playwright journeys** | `workers: 1`, `fullyParallel: false`, **no `webServer` block** — a shell script owns emulator startup and teardown. Fixed personas with hardcoded uids so journeys can navigate directly |
-| **Doc comments cite the plan** | hubbub's components carry `§15.7-3`-style references to DESIGN.md. Same here, against this file |
+| --- | --- |
+| npm workspaces monorepo | root `package.json`, `workspaces: ["packages/*"]` |
+| `@nightsky/schema` | zod v4 in exactly one place, `tsc` build to `dist`, imported by console and functions; types never redeclared |
+| Angular v22, standalone, zoneless | signals, inline `template:`, `@if`/`@for`/`@switch`/`@empty`, no zone.js, no NgModules |
+| Flat `src/app/` | `thing.page.ts`, `thing.component.ts`, `thing.service.ts`, co-located `.spec.ts` |
+| Firebase via InjectionTokens | `firebase.providers.ts` returning tokens for app/auth/functions/firestore/storage; emulator wiring behind `isDevMode()`; ports in `emulator-ports.ts` with an `emulator-ports.e2e.ts` fileReplacement for the e2e build |
+| Typed `BackendService` | one class wrapping `httpsCallable`, req/res types from `@nightsky/schema` |
+| vitest everywhere | frontend through `@angular/build:unit-test`; functions directly. Never Karma/Jasmine |
+| `typecheck:spec` per package | `tsc -p tsconfig.spec.json --noEmit` |
+| root `gate` script | build + every test + every spec typecheck; also runs `functions/` unit tests |
+| Playwright journeys | `workers: 1`, `fullyParallel: false`, **no `webServer`** — `scripts/e2e.sh` owns emulators, on its **own ports** (`firebase.e2e.json`) so dev and e2e coexist |
+| Doc comments cite the plan | `§6`-style references to this file |
 
-One thing not borrowed: hubbub is on Postgres via Data Connect. We are on Firestore, so its
-`fakeClient` SQL harness does not transfer. The emulator-based specs already in `functions/` are the
-model instead.
+Not borrowed: hubbub's Postgres `fakeClient` harness (we are on Firestore — the emulator specs in
+`functions/` are the model) and its esbuild bundling (plain `tsc` like `functions/`, unless a
+dependency forces bundling).
+
+**Known traps, inherited:**
+
+- The predeploy hook must invoke `tsc` via `$RESOURCE_DIR/node_modules/.bin/tsc` directly, never
+  `npm run build` — `firebase deploy` runs scripts through dash and dies with
+  `/bin/sh: 0: Illegal option --`. `firebase.json` already does this for `functions/`; the admin
+  codebase entry must copy it.
+- `functions/` emulator specs run with `--config ../firebase.json`; adding the admin codebase to
+  that file means those specs will try to load both codebases. Verify `functions/` tests still
+  pass in M2 (the admin source may need to exist and compile before any emulator run).
 
 ---
 
-## 3. Layout
+## 5. Layout
 
 ```
-frontend/            ← this plan
 packages/
-  schema/            @nightsky/schema — zod + shared types
-  admin-functions/   @nightsky/admin-functions — a second Firebase codebase
-  frontend/          @nightsky/console — the Angular app
+  schema/            @nightsky/schema — zod + shared types (+ generated catalog.json from M7)
+  admin-functions/   @nightsky/admin-functions — Firebase codebase "admin"
+  admin-frontend/    @nightsky/console — the Angular app
   e2e/               @nightsky/e2e — Playwright journeys
-functions/           unchanged: the phone app's callables
+functions/           unchanged: the phone app's callables (touched only in M10 for metering)
+scripts/             e2e.sh and friends (repo root; new)
+tools/               bootstrap_admin.mjs, migrate_corpus.mjs, export_scripts.mjs (new, node);
+                     seed_scripts.py demoted to import-only
 ```
 
-A wrinkle worth deciding early: this repo is a Gradle build at the root (`app`, `sky`,
-`astronomy`) with `functions/` bolted on. Adding an npm workspace root means a `package.json` at
-the top level next to `settings.gradle.kts`. That works, but it means `npm test` at the root and
-`./gradlew test` at the root mean different things. See §12.
-
-### A separate functions codebase — yes, and here is why
-
-`firebase.json` already uses the array form with `codebase: "default"`, so a second entry costs
-nothing structurally:
+`firebase.json` gains:
 
 ```jsonc
 "functions": [
-  { "source": "functions",                 "codebase": "default" },
-  { "source": "packages/admin-functions",  "codebase": "admin" }
-]
+  { "source": "functions", "codebase": "default", ... },
+  { "source": "packages/admin-functions", "codebase": "admin",
+    "predeploy": ["\"$RESOURCE_DIR/node_modules/.bin/tsc\" -p \"$RESOURCE_DIR\""] }
+],
+"storage": { "rules": "storage.rules" },
+"hosting": { "site": "narrated-night-sky-admin", "public": "packages/admin-frontend/dist/...", ... }
 ```
 
-The reasons it is worth doing, in order of how much they matter:
-
-1. **Separate service accounts.** The admin functions need Cloud Storage write, Vertex/Anthropic
-   access and Firestore write. The app's `synthesize` needs none of those. One codebase means one
-   runtime identity with the union of both, which quietly widens what a bug in `synthesize` can do.
-2. **Separate deploy cadence.** Console work should not redeploy the endpoint that sleeping people
-   depend on.
-3. **Separate App Check posture.** `ENFORCE_APP_CHECK` is off with a written trigger
-   (`PROGRESS.md` §2). Turning it on for the phone app should not require solving reCAPTCHA for a
-   browser console, and vice versa.
-4. **Separate min-instances.** The console can be cold. `synthesize` at 2am should not be.
-
-**The predeploy trap carries over.** `PROGRESS.md` §4 records that the predeploy hook must invoke
-`tsc` directly rather than through `npm run build`, because `firebase deploy` runs npm scripts
-through dash and it dies with `/bin/sh: 0: Illegal option --`. New codebase, same trap, and it will
-cost the same confusing hour if it is not written into the config from the start.
+plus a `firebase.e2e.json` with shifted emulator ports for the journey suite.
 
 ---
 
-## 4. Authorization — build this first
-
-The console is worth building only if the lock works. So the lock is phase one, with its tests,
-before there is anything behind it.
-
-### The grant
-
-- **Enforcement** is a Firebase Auth **custom claim**: `admin: true`, plus a `roles: string[]` for
-  later granularity.
-- **The record** is `adminGrants/{uid}`: who, granted by whom, when, why. Firestore, admin-readable.
-- One callable, `setAdminGrant`, writes both. Nothing else ever sets the claim.
-
-Sign-ups are already disabled in this project (`PROGRESS.md` §2), so an admin account is a
-pre-created Google account like any other. That is consistent, and it means there is no self-signup
-path to defend.
-
-### Three things about custom claims that bite
-
-1. **Bootstrap.** Nobody can grant themselves the first claim. The first admin must be set
-   out-of-band with the Admin SDK — a small script in `tools/`, run once, documented. This is the
-   same shape as the existing "sign in once *before* disabling sign-ups, or you lock yourself out
-   of your own project" note, and it deserves the same warning.
-2. **Revocation is not instant.** A claim lives in the ID token and does not change until the token
-   refreshes — up to an hour. For a tool whose job includes responding to abuse, "you are locked
-   out within the hour" is not good enough. So `setAdminGrant` on revoke also calls
-   `revokeRefreshTokens(uid)`, and write-path callables re-read `adminGrants/{uid}` rather than
-   trusting the claim alone. Reads may trust the claim; writes verify.
-3. **The claim is in a token the browser holds.** It is not a secret. It gates the server, and the
-   UI merely reflects it.
-
-### Three layers, and which ones are actually load-bearing
-
-| Layer | Enforces | Tested by |
-|---|---|---|
-| Firestore rules | non-admins cannot read admin collections; **no client writes anything** | rules tests (§9) |
-| Callable guards | every admin callable checks the claim *before* looking at the payload | boundary spec (§9) |
-| Angular route guard | a non-admin sees a locked screen instead of a broken page | journey test |
-
-Only the first two are security. The third is manners. The tests should say so.
-
-### Reads direct, writes through callables
-
-The console reads Firestore directly — gated by rules on the claim — so lists stay live without a
-pass-through callable per view. Every mutation goes through an admin callable that validates with
-zod and writes with the Admin SDK.
-
-This keeps the current `firestore.rules` posture nearly intact. Today it denies everything to
-everyone. It becomes: deny everything to everyone **except** admin reads on admin collections.
-Client writes stay at `if false`, permanently, for every collection.
-
----
-
-## 5. The data model
+## 6. The data model
 
 ### Scripts and versions
 
-Versions are separate documents, as sketched. A head doc plus an immutable version subcollection:
-
 ```
-scripts/{scriptId}
-  objectId, mode, kind, tags[], title, language
-  publishedVersionId, draftVersionId, latestVersion (int)
-  revision (int)                    ← the app-facing cache key component
+scripts/{scriptId}                  ← head doc; KEEPS today's app-facing fields
+  // app-facing (what functions/ synthesize + listScripts read today — unchanged):
+  text            ← copy of the PUBLISHED version's text
+  objectId, mode, kind, variant, tags[], lang, enabled, revision (int)
+  // console-facing (new):
+  title, publishedVersionId, draftVersionId, latestVersion (int)
   createdAt/By, updatedAt/By
 
 scripts/{scriptId}/versions/{versionId}
-  text, version (int), prevVersionId
+  text, version (int), prevVersionId, nextVersionId   ← forward pointer written once, by the
+                                                        callable creating version N+1 (§3.2)
   authorKind: 'human' | 'agent', agentRunId?, model?, promptVersion?
   createdAt/By, notes
 ```
 
-**Why a subcollection rather than an array on the head doc:** a Firestore document has a 1 MiB
-ceiling and a 20,000 index-entry limit. A script accumulating versions in an array works fine until
-it silently does not. A subcollection has no such bound and keeps list queries cheap.
+**Compatibility is the design**: the head doc keeps exactly the shape `functions/` reads today
+(`text`, `revision`, `enabled`, `lang`, …), so the phone path never changes. Publishing copies the
+version's text onto the head and bumps `revision`. The subcollection is purely console-facing.
 
-**Version documents are immutable.** An edit creates a new version and moves the head pointer. This
-is what makes rollback trivial and audit honest.
-
-**On `nextVersionId`:** the sketch asks for pointers in both directions. Backwards is free — written
-once at creation, never touched again. Forwards is not: setting `nextVersionId` on version N when
-N+1 is created means writing to a document we just called immutable, and it can go stale in ways an
-ordered query never can. Since `version` is a monotonic integer, "next" is
-`orderBy('version').startAfter(n).limit(1)`. **Recommendation: keep `prevVersionId`, drop
-`nextVersionId`.** Open question in §12 if you want both anyway.
+Versions are a subcollection (1 MiB doc ceiling; arrays silently stop scaling) and immutable
+(rollback trivial, audit honest) except the once-written `nextVersionId`.
 
 ### The revision trap — the most important paragraph here
 
-The phone caches synthesised audio under `scriptId | revision | renderSignature`
-(`PROGRESS.md` §2). Therefore:
-
-> `revision` means **the words changed**. It does not mean the document changed.
-
-Publish a new version, bump `revision`, and every device re-synthesises the new text. Fix a typo in
-the `title`, or add a tag, and `revision` must **not** move — otherwise every device on earth
-re-bills the whole corpus for a metadata edit. Getting this backwards is expensive in one direction
-and silently wrong in the other, and neither failure is visible from the console.
-
-The publish callable owns this. Nothing else may write `revision`.
+The phone caches audio under `scriptId | revision | renderSignature`. Therefore **`revision` means
+the words changed**, not the document changed. Publish → bump; metadata edit (title, tags) → must
+NOT bump, or every device re-bills the corpus for a typo fix. Only the publish/rollback callable
+writes `revision`. Rollback is a publish (revision bumps again), not an undo.
 
 ### Draft, publish, rollback
 
-`listScripts` must only ever see published versions. The app is read by sleeping people; an
-uncommitted sentence must not reach them.
-
-- Editing writes a draft version and moves `draftVersionId`. The app sees nothing.
-- Publishing sets `publishedVersionId`, bumps `revision`, writes an audit entry.
-- Rollback sets `publishedVersionId` to an earlier version and bumps `revision` again. It is a
-  publish, not an undo — the corpus moves forward even when the words move back.
+`listScripts` only ever sees head-doc text = published text. Editing writes a new version doc and
+moves `draftVersionId`; the app sees nothing. Publishing moves `publishedVersionId`, copies text to
+head, bumps `revision`, writes audit. Rollback points `publishedVersionId` at an older version and
+does the same.
 
 ### Voice clusters
 
 ```
-voiceClusters/{clusterId}       // 'fieldnote' | 'deep-field' | 'far-country' | 'close'
-  label, description
-  provider, voiceName, stylePresetId | promptText
-  speakingRate?, updatedAt/By
+voiceClusters/{clusterId}           // 'fieldnote' | 'deep-field' | 'far-country' | 'close'
+  label, description, provider, voiceName, stylePresetId | promptText, speakingRate?, updatedAt/By
+voiceClusters/{clusterId}/history/{entryId}    // prior values, who, when — "what did far-country
+                                               // sound like last month" is a real question
 ```
 
-The console edits these; `synthesize` resolves cluster → parameters. The render signature is
-computed from the **resolved** values, never the cluster name — already booked in `PROGRESS.md` §2,
-and it is what makes a remapping invalidate cache correctly instead of serving the old voice off
-disk forever.
+Render signature is computed from **resolved** values, never the cluster name (`PROGRESS.md` §2).
+The console shows a cache-orphan estimate before saving a remap — a remap has a bill attached.
 
-The console should show, before saving, roughly how many cached clips a remap will orphan. Changing
-`far-country` is a decision with a bill attached and the UI should say so.
-
-### Spend
+### Spend, audit
 
 ```
-usage/{uid}/months/{YYYY-MM}
-  characters, requests, estimatedCostUsd, byProvider{}
-  updatedAt
+usage/{uid}/months/{YYYY-MM}        characters, requests, estimatedCostUsd, byProvider{}, updatedAt
+adminUsage/{uid}/days/{YYYY-MM-DD}  auditionCharacters, requests   ← the daily audition cap reads this
+auditLog/{entryId}                  actorUid, action, target, before?, after?, at
+adminGrants/{uid}                   grantedBy, grantedAt, reason, revoked?
+agentRuns/{runId}                   status, stages[], model, promptVersion, tokenSpend, outputs
 ```
 
-Incremented transactionally inside `synthesize`. **This does not exist yet** — per-user metering is
-`PROGRESS.md` §3 launch blocker 5. The console cannot display spend that nobody records. See §12.
-
-### Audit log
-
-```
-auditLog/{entryId}
-  actorUid, action, target, before?, after?, at
-```
-
-Append-only, admin-read, never client-write. Every publish, rollback, grant change, cluster remap
-and audition. Without it, "who changed this and when" is unanswerable, and an admin console with
-publish power and no audit trail is the kind of thing you regret exactly once.
+`usage` is written transactionally inside `functions/` `synthesize` (M10 — does not exist yet).
+`auditLog` is append-only, admin-read, written by every publish/rollback/grant/remap/audition.
 
 ---
 
-## 6. Zod, and the security-rules question
+## 7. Authorization (M2 — build first)
 
-The shared `schema` package is the single definition of every document and every callable payload.
-Both ends import it; neither redeclares it.
+- **Enforcement**: custom claim `admin: true`. **Record**: `adminGrants/{uid}`. One callable,
+  `setAdminGrant`, writes both; nothing else ever sets the claim.
+- **Bootstrap**: nobody can grant the first claim. `tools/bootstrap_admin.mjs` (Admin SDK, ADC),
+  run once per environment, documented in §10. Works against the auth emulator too (e2e seed uses
+  the same code path).
+- **Revocation is not instant** (claims live in ID tokens up to an hour): revoke also calls
+  `revokeRefreshTokens(uid)`, and **write-path callables re-read `adminGrants/{uid}`** rather than
+  trusting the claim. Reads may trust the claim; writes verify.
+- Three layers: Firestore rules (admin reads only, no client writes — security), callable guards
+  (claim before payload — security), Angular route guard (manners). The tests say which is which.
 
-**On generating `.rules` from zod:** worth being blunt about what is possible. Rules are a separate
-language with no JavaScript runtime, so zod cannot execute there — any such tool is a *code
-generator*, and it can only emit what rules can express: required keys, primitive types, string
-length bounds, enum membership, field immutability. Refinements, cross-field logic and anything
-async do not survive the translation.
-
-Which leads somewhere useful: **under §4, no client writes to Firestore at all.** Every mutation
-goes through a callable that validates with zod at the door. If nothing client-side can write, there
-is no write path for generated rules to protect, and the generator is solving a problem we chose not
-to have.
-
-**Recommendation: skip rules generation.** Write `firestore.rules` by hand — it stays about fifteen
-lines, all of the form "admins read this, nobody writes anything" — and put the effort into the
-boundary spec, which tests the door that actually exists. Revisit only if a collection ever needs
-direct client writes. Flagged in §12 because it is a deliberate reversal of the sketch.
+`requireAdmin(request)` in admin-functions: unauthenticated → `unauthenticated`; no claim →
+`permission-denied`; then zod-parse payload → `invalid-argument`. In that order, always, so the
+boundary spec's three rows hold for every callable.
 
 ---
 
-## 7. Features
+## 8. Features, by milestone
 
-### 7.1 Scripts — CRUD, search, and the checks
+### M5–M6 — scripts
 
-- List: title, object, mode, kind, tags, published state, updated-at, version count. Filter by mode
-  and tag, sort by any column.
-- **Full-text search across the whole body.** Firestore has no native full-text search. The corpus
-  is 26 scripts / ~26k characters today and plausibly a few thousand at maturity, so the right
-  answer is to load published text into memory and filter client-side — instant, free, no index to
-  keep, no second vendor. Revisit above roughly 5k scripts or 20 MB. Explicitly **not** reaching for
-  Algolia or Typesense for a corpus that fits in a browser tab.
-- Editor: monospace body, front-matter fields as real form controls, character count and an
-  estimated synthesis cost per voice.
-- **Diff between any two versions.** Essential once agents are writing drafts — reviewing an AI
-  rewrite without a diff is not reviewing.
-- Publish, rollback, and a visible published-vs-draft state on every row.
+Callables: `createScript`, `saveDraft`, `publishScript`, `rollbackScript`, `updateScriptMetadata`
+(no revision bump — enforced and tested), `setScriptEnabled`, `setAdminGrant` (from M2). Console:
+list (filter by mode/tag, sort, published-vs-draft state per row, client-side full-text search over
+loaded text), editor (monospace body, front-matter as real form controls, char count, estimated
+cost per voice), version history with diff between any two versions (small in-repo LCS diff — no
+heavyweight dependency), publish/rollback with confirmation. `language` treated as a real field
+throughout even while only `en-US` exists.
 
-### 7.2 Corpus health — replacing `render_tts.py --dry-run`
+Migration: `tools/migrate_corpus.mjs` — for each existing `scripts/{id}` head doc, create
+`versions/1` from its current text, set pointers (`publishedVersionId = draftVersionId = 1`,
+`latestVersion = 1`), leave `text`/`revision` untouched. Idempotent. Run against emulator in tests
+and once against prod at deploy time.
 
-Narration is wired by front matter, not filename: a script plays only if its `id` matches a
-`SkyObject.id` in `SkyCatalog`, and renaming a catalog id orphans scripts silently. Today
-`python tools/render_tts.py --dry-run` is the only check that this still holds.
+### M7 — corpus health + catalog + mirror
 
-The console should own it, as a standing panel rather than a command someone remembers to run:
+- `./gradlew :sky:exportCatalog` — JavaExec task (model: `previewNights`) printing/writing
+  `SkyCatalog.ALL` as JSON to `packages/schema/src/catalog.json`, generated-but-committed with a
+  header. `@nightsky/schema` exports it typed; console and admin-functions both import it (the
+  fact-checker needs it too).
+- Health panel: **orphaned scripts** (objectId not in catalog), **silent objects** (catalog object
+  with no `sleep`-mode script — sleep is the default and `mode` is a hard filter, so these are
+  never heard by anyone), unpublished drafts older than N days, coverage by mode/kind/tag.
+- `tools/export_scripts.mjs`: published versions → `content/scripts/*.md` (front matter + body,
+  same format), so git mirrors the corpus. Run manually or from CI; document in §10.
+- Retire `render_tts.py --dry-run` as "the only check" (update `CLAUDE.md`/`PROGRESS.md` notes).
 
-- **Orphaned scripts** — `objectId` not present in the catalog.
-- **Silent objects** — catalog objects with no `sleep`-mode script. Sleep is the default mode and
-  `mode` is a hard filter, so an object without one is never heard by anyone. This is the failure
-  that looks like nothing at all.
-- **Unpublished drafts older than N days.**
-- Coverage by mode, kind and register.
+### M8–M9 — clusters and audition
 
-This needs the catalog, which lives in Kotlin. Add a `:sky` task that exports `SkyCatalog` to JSON
-(`./gradlew :sky:exportCatalog`) and publish it alongside the console. Small task, unlocks the whole
-panel, and it gives the AI harness in §7.5 something to fact-check against.
+- Seed the four clusters from today's `GEMINI_STYLES` + defaults; edit UI with history and
+  cache-orphan estimate; inline preview via audition.
+- `previewSynthesis({ scriptId? | rawText?, clusterId? | voiceParams, stylePromptOverride? })` →
+  synthesises via the same Cloud TTS REST calls as `functions/src/providers.ts` (duplicated into
+  admin-functions deliberately — separate codebase, separate identity), writes
+  `previews/{uid}/{previewId}.mp3` to Storage, returns a signed URL + fully resolved parameters.
+  Guards: admin claim + grant re-read; **per-admin daily character cap** vs `adminUsage`; audit
+  entry with resolved params. `storage.rules`: `previews/{uid}/**` readable by that uid/admins,
+  writable by nobody (Admin SDK only). 30-day lifecycle rule is a console-side human step (§10).
+- Bulk audition: one script × every cluster, or one cluster × N scripts, rendered into a
+  comparison page with players side by side.
+- Fixture path: like `functions/`, `FUNCTIONS_EMULATOR` returns the canned MP3 so emulator specs
+  and journeys never reach Cloud TTS.
 
-### 7.3 Voice cluster mapping
+### M10 — metering, spend, warnings
 
-Edit the four clusters. Show current mapping, edit provider/voice/style/pace, preview inline via
-§7.4, and show the cache-orphan estimate before saving. Diff and history on the same versioning
-idea as scripts, because "what did `far-country` sound like last month" is a question that will get
-asked.
+- In `functions/` `synthesize`: transactional increment of `usage/{uid}/months/{YYYY-MM}`
+  (characters, requests, estimatedCostUsd, byProvider). This is launch blocker 5 and lands in the
+  default codebase.
+- Console: per-user table (this month + last, sparkline), abuse signals (chars/day, requests/hour,
+  distinct-scripts ÷ corpus-size, admin audition spend), warning thresholds. Thresholds live in
+  `config/limits` (a Firestore doc, edited in the console) with sensible defaults; crossing one
+  shows a banner. (Email/push alerts are out of scope for now — flagged in §11.)
 
-### 7.4 Audition — the sharp one
+### M11 — scriptwriting harness
 
-`previewSynthesis({ scriptId? | rawText?, voiceParams, systemPrompt? })` → mp3 into
-`previews/{uid}/{previewId}.mp3`, returns a signed URL and the fully resolved parameters.
-
-This is the only endpoint in the system that will speak arbitrary text with arbitrary instructions.
-That is the point of it, and it is why:
-
-- It lives in the admin codebase, behind the admin claim, and is never reachable by the app's
-  service account.
-- It has a **per-admin daily character cap**, enforced server-side and separate from user quota.
-- Storage rules restrict `previews/{uid}/**` to that uid plus admins.
-- A lifecycle rule deletes previews after 30 days. Auditions are for listening to, not for keeping.
-- Every call writes an audit entry with the resolved parameters, so an expensive afternoon is
-  explicable afterwards.
-
-Also worth having: **bulk audition** — the same script through every cluster, or one cluster across
-ten scripts, rendered into a comparison page. That is what the listening test that settled
-Gemini-vs-Chirp actually needed, and it was done by hand.
-
-### 7.5 The scriptwriting harness
-
-A pipeline producing **draft versions only**. Nothing an agent writes reaches a listener without a
-human pressing publish.
-
-```
-researcher → writer → fact-checker → proofreader → ┬→ tone-shifter (eyes open)
-                                                   └→ tone-shifter (eyes closed)
-```
-
-- **Provider-agnostic** behind an interface, mirroring `functions/src/providers.ts`. Claude or
-  Gemini selectable per run. The interface is the point; which model wins is a listening decision
-  like the TTS one was.
-- **The fact-checker is not optional and is not the proofreader.** The product's entire claim is
-  that a cue is true. A proofreader catches grammar; it will happily pass "seventy-three light
-  years" being wrong by a factor of ten. Give this stage the catalog row for the object (§7.2) and
-  require every numeric claim to be either verified against it or flagged for human check.
-- **Tone-shifting last, from one researched body.** This is already the direction in
-  `PROGRESS.md` §3 — the same content rendered into registers — and it means research cost is paid
-  once per object rather than once per script.
-- **Runs are jobs, not requests.** Six agent stages will outlast any sensible client timeout, and a
-  browser should not hold a connection for minutes. So: `startScriptRun` creates
-  `agentRuns/{runId}` and returns immediately; a worker (Cloud Tasks, or a Firestore trigger on the
-  run doc) executes stages and updates status; the console subscribes to the doc and shows live
-  progress. Anything else will work in testing and time out in use.
-- The run doc records model, prompt version, token spend and every intermediate output — so a good
-  script can be traced back to what produced it, and a bad batch can be found by its run.
-- **Agent prompts live in the repo**, versioned in git, because they are code. Style presets stay
-  in Firestore, because they are tuning. That line is worth holding.
-
-This satisfies the requirement already written into `PROGRESS.md` §3: *"a script document should be
-able to carry its type and its provenance, not just its words."*
-
-### 7.6 Spend and abuse
-
-Per-user table: characters, requests, estimated cost, this month and last. Sparkline per user.
-
-Signals worth surfacing, given that requests are bounded to (existing script × validated voice) so
-the exposure is spend and enumeration rather than content:
-
-| Signal | Why it matters |
-|---|---|
-| characters/day per user | the actual bill |
-| requests/hour | automation, not a person sleeping |
-| distinct scripts touched / corpus size | approaching 1.0 is someone pulling the whole corpus |
-| repeated failed auth per uid | credential stuffing against a known small account set |
-| admin audition spend | the unmetered faucet in §7.4, watched like everything else |
-
-### 7.7 Logging and crash reporting
-
-Link out; do not rebuild. But be precise about what is where, because there is no single pane:
-
-- **Crashlytics** covers the Android app. Its own console. A link.
-- **Cloud Logging** covers both functions codebases. A link, pre-filtered per codebase.
-- The **Angular console itself** is neither. It needs its own error reporting —
-  `provideBrowserGlobalErrorListeners()` plus a callable that writes to Cloud Logging is enough.
-
----
-
-## 8. Build order
-
-Deliberately not feature-first. The lock, then the thing worth locking.
-
-| Phase | Contents | Done when |
-|---|---|---|
-| **1** | Workspace, `schema`, auth + claims + bootstrap script, admin codebase skeleton, hosting, one read-only page | A non-admin cannot reach a route or invoke a callable, and tests prove it |
-| **2** | Scripts CRUD, versioning, publish/rollback, search, diff, corpus health | The python dry-run check is retired |
-| **3** | Voice clusters, audition, bulk audition | The next listening test is run from the console, not by hand |
-| **4** | Metering (in `functions/`, a launch blocker anyway), then spend + abuse | Per-user spend is visible before launch, not after |
-| **5** | Scriptwriting harness | An agent-written draft reaches review |
+- `startScriptRun` creates `agentRuns/{runId}` and returns; a Firestore `onDocumentCreated`
+  trigger executes stages (researcher → writer → fact-checker → proofreader → tone-shifter ×2) and
+  updates the doc; the console subscribes and shows live progress. Runs are jobs, not requests.
+- Provider-agnostic interface (Claude / Gemini via REST, secrets `ANTHROPIC_API_KEY`,
+  `GEMINI_API_KEY`), model chosen per run in the UI.
+- The **fact-checker is not the proofreader**: it gets the catalog row (M7) and must verify or
+  flag every numeric claim.
+- Output is **draft versions only** (`authorKind: 'agent'`, run id, model, promptVersion), review
+  happens in the M6 diff UI, and a human presses publish.
+- Stage prompts: versioned markdown in the repo under `packages/admin-frontend/public/prompts/`,
+  pre-filled into an editable textarea per run (Eric's answer in §3.5). The run records the final
+  prompt text actually used.
 
 ---
 
 ## 9. Testing
 
-Following hubbub's shape, with one addition.
-
-**`schema`** — vitest. Every zod schema accepts a known-good document and rejects each way it can be
-malformed.
-
-**`admin-functions`** — vitest units, plus emulator specs in the existing style, plus the important
-one:
-
-> **`boundary.spec.ts`** — table-driven over the entire callable surface. hubbub asserts two things
-> per callable (anonymous → `unauthenticated`; garbage payload → `invalid-argument`, proving auth is
-> checked before the payload is even read). We need **three**, because we have a role:
->
-> 1. anonymous → `unauthenticated`
-> 2. signed in, no admin claim → `permission-denied`
-> 3. admin, garbage payload → `invalid-argument`
->
-> And, exactly as hubbub does it, an assertion that **the table is the export set** — comparing
-> against `Object.keys(adminFunctions)` with an explicit allowlist for anything non-callable. That
-> line is what makes the guarantee durable: a new admin callable fails the suite until someone
-> writes down what it does when a stranger calls it.
-
-**Rules tests** — `@firebase/rules-unit-testing`: non-admin read denied, admin read allowed, client
-write denied on every collection including as an admin.
-
-**`frontend`** — vitest through `@angular/build:unit-test`. TestBed, stub services holding signals,
-`fixture.componentRef.setInput`, `whenStable()` + `detectChanges()`.
-
-**`e2e`** — Playwright, `workers: 1`, no `webServer` block, a shell script owning emulator startup.
-Personas with fixed uids: `ADMIN`, and **`INTRUDER` — signed in, no grant.** The intruder journey is
-the one that matters:
-
-- every admin route redirects to a locked screen
-- a callable invoked **directly from the browser context**, bypassing the UI entirely, returns
-  `permission-denied`
-- a direct Firestore read from the browser is denied
-
-That last pair is the requirement stated plainly: not just that the UI hides things, but that
-there is nothing to reach.
-
-Plus a `gate` script — build, all tests, all spec typechecks — and CI that runs it.
+- **schema**: vitest — every schema accepts a known-good doc and rejects each malformation.
+- **admin-functions**: vitest units + emulator specs (`emulators:exec`, `functions/` style), and
+  **`boundary.spec.ts`** — table-driven over the whole surface, three rows per callable
+  (anonymous → `unauthenticated`; signed-in non-admin → `permission-denied`; admin + garbage →
+  `invalid-argument`), plus the hubbub export-set assertion: the table `.sort()`-equals
+  `Object.keys(adminFunctions)` minus an explicit allowlist, so a new callable fails the suite
+  until its boundary behaviour is written down. Use hubbub's `runCallable`/`expectHttpsError`
+  helper shape.
+- **rules**: `@firebase/rules-unit-testing` — non-admin read denied, admin read allowed, client
+  write denied on every collection *including as admin*.
+- **console**: vitest via `@angular/build:unit-test`; TestBed, stub services holding signals,
+  `fixture.componentRef.setInput`, `whenStable()` + `detectChanges()`.
+- **e2e**: Playwright, `workers: 1`, no `webServer`; `scripts/e2e.sh` owns emulators on e2e-only
+  ports. Personas with fixed uids: `ADMIN`, and `INTRUDER` (signed in, no grant). The intruder
+  journey is the one that matters: every admin route → locked screen; a callable invoked directly
+  from the browser context returns `permission-denied`; a direct Firestore read is denied. Not
+  just that the UI hides things — that there is nothing to reach.
+- Root `gate` = build + all of the above except e2e + `functions/` unit tests. CI runs gate; e2e
+  runs pre-push/CI (wire into `hooks/` once it exists and is stable).
 
 ---
 
-## 10. Deployment
+## 10. Deployment and the needs-a-human list
 
-- Hosting: a dedicated site (`narrated-night-sky-admin`), SPA rewrites, deployed from CI.
-- Firebase Hosting has **no IP allowlist**. The bundle is public; the lock is server-side. Nothing
-  secret may be in the JS, and the console must be safe to have indexed.
-- Functions: the `admin` codebase, deployed separately, with its own service account.
-- Emulator development works the same way it already does for the phone app (`10.0.2.2` note in
-  `PROGRESS.md` §8 is Android-specific; a browser on the same machine just uses `localhost`).
+Nothing below blocks local development (everything runs against emulators). Eric's checklist for
+going live, in order:
 
----
+1. **Run the bootstrap grant** once: `node tools/bootstrap_admin.mjs <uid-or-email>` with ADC
+   against prod. (Your Google account must already exist — sign-ups are disabled, accounts are
+   pre-created.)
+2. **Enable Cloud Storage** for the project (console → Storage → Get started) — previews bucket.
+   Then add the 30-day lifecycle rule on `previews/` (console or `gsutil lifecycle`).
+3. **Create the hosting site** `narrated-night-sky-admin` (or approve the name; it only needs to
+   exist before first `firebase deploy --only hosting`).
+4. **Set secrets** when M11 lands: `firebase functions:secrets:set ANTHROPIC_API_KEY` /
+   `GEMINI_API_KEY`.
+5. **Deploy**: `firebase deploy --only functions:admin,firestore:rules,storage,hosting`.
+6. **Run the corpus migration** once: `node tools/migrate_corpus.mjs` (prod flag).
+7. Optionally: a dedicated service account for the admin codebase (`--service-account` /
+   `serviceAccount` in the codebase config) so the two codebases stop sharing the default compute
+   identity — the reason the codebase is separate at all.
 
-## 11. Things not in the sketch that I think you need
-
-Ordered by what hurts most if skipped.
-
-1. **A publish gate.** The sketch says CRUD. CRUD on a live corpus means a half-written sentence
-   reaches someone asleep. Draft/publish/rollback is §5.
-2. **Audit log.** Publish power with no record of who used it.
-3. **The `revision` semantics.** Bump it wrongly in either direction and you either re-bill the
-   whole corpus or serve stale audio forever. §5.
-4. **Corpus health checks.** The silent-object case — a catalog object with no `sleep` script is
-   never heard by anyone, and nothing anywhere currently says so. §7.2.
-5. **Catalog export from `:sky`.** Needed by health checks and by the fact-checker. Small, blocking
-   both.
-6. **A cap on audition spend.** §7.4 is an unmetered TTS faucet held by a human who is
-   experimenting, which is exactly when nobody is watching the meter.
-7. **Metering has to exist first.** §7.6 displays data that nothing currently writes.
-8. **Bootstrap and revocation.** The first grant, and making the last one stick within the hour. §4.
-9. **`language` is required everywhere** in the existing callables. The console must treat it as a
-   real field from the start, even while only `en-US` exists, or retrofitting it means touching
-   every document.
-10. **Cost estimate before synthesis.** The seed tool already counts characters; showing the bill
-    before pressing the button is nearly free.
-11. **A "what changed for phones" view.** After a publish, which devices will re-synthesise what.
-    Makes the revision rule visible instead of theoretical.
+Hosting has no IP allowlist; the bundle is public and must be safe to index. The lock is
+server-side only.
 
 ---
 
-## 12. Open questions
+## 11. Open questions for Eric
 
-**The big one — where does script text live?**
-`content/scripts/` plus `tools/seed_scripts.py` currently authors the corpus in git. If the console
-edits Firestore, there are two sources of truth and they will diverge within a week. Three ways out:
+Live list — answered items move to §3.
 
-- **Firestore becomes SoT.** `seed_scripts.py` becomes import-only, run once. Git keeps history of
-  everything except the words. Simplest, and it is what an admin console implies.
-- **Git stays SoT.** The console is read-only for text and edits go through PRs. Safest, keeps
-  review, but it makes the editor and the whole AI harness pointless.
-- **Firestore is SoT with an export job** writing published versions back to `content/scripts/` on a
-  schedule, so git holds a readable mirror. Best of both, one more moving part.
-
-My recommendation is the third, but it is a real decision and everything in §5 assumes an answer.
-
-**Others:**
-
-- **`nextVersionId`** — keep the forward pointer, or derive it from ordered `version` (§5)?
-- **Rules generation from zod** — the recommendation in §6 is to skip it entirely because nothing
-  client-side writes. Agree, or is direct client write wanted somewhere?
-- **Does audition spend count against the same budget** as production synthesis, or its own line?
-- **Which model writes the scripts by default**, and do we run both and diff?
-- **`frontend/` as a directory name** — `app/` is also a frontend, and this will be four npm
-  packages rather than one. `console/` may age better. Cheap to change now, annoying later.
-- **npm workspace root next to the Gradle root** (§3) — acceptable, or should the whole thing live
-  under one subdirectory so `npm` and `gradle` never share a working directory?
-- **How many admins, realistically?** If the answer stays "one or two", `roles[]` is speculative and
-  a single boolean claim is the whole model.
+1. **Warning delivery for spend thresholds (M10):** a banner in the console only, or do you also
+   want an email/push when a threshold trips while you're not looking at the console? (Banner-only
+   is what's planned; anything active needs a delivery channel and probably a scheduled function.)
+2. **Cluster resolution in the phone path:** `PROGRESS.md` §2 books "the app names a register, the
+   server owns the voice", but `functions/` `synthesize` still takes explicit `voiceParams` from
+   the app. Adding `voiceParams: { cluster: 'far-country' }` support to `synthesize` (additive,
+   backwards-compatible) would complete that story and make cluster remaps real for phones — but
+   it touches the codebase sleeping people depend on. Do it as part of M8, or leave for a separate
+   deliberate change? (Planned: leave it out unless you say otherwise; the console edits clusters
+   and auditions through them either way.)
+3. **Hosting site name** `narrated-night-sky-admin` — fine?
+4. **CI:** there is no CI config in this repo today. Want a GitHub Actions workflow running
+   `npm run gate` (and optionally e2e) added as part of this work, or is that separate?
