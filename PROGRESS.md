@@ -6,6 +6,13 @@ has been decided, and why**. Written so a session with no prior context can pick
 Last updated: 2026-08-17 (three decisions added to §2: postures, greyscale, voice registers).
 Server deployed and proven end to end — see §4.
 
+**The admin console now exists** (branch `claude/admin-console`, all five phases built and tested):
+scripts with versions/publish/rollback, corpus health, voice clusters, audition, spend metering +
+panel, and the scriptwriting harness. Its handoff document is `frontend/PLAN.md` — read that for
+everything console-side, including the deploy checklist of human steps. Firestore is now the
+source of truth for script text; `content/scripts/` is a git mirror written by
+`tools/export_scripts.mjs`, and `tools/seed_scripts.py` is import-only.
+
 ---
 
 ## 1. What the app does today
@@ -218,7 +225,9 @@ Everything above the launch line blocks shipping.
    `content/scripts/` is still where they are authored, and `tools/seed_scripts.py` publishes them.
 4. ~~**Ship no extractable credential**~~ — done. See §5.
 5. **Paid-user gating**: Firebase Auth + per-user monthly spend ceiling, set so subscription revenue
-   covers hosting, fees and tax with margin.
+   covers hosting, fees and tax with margin. *Half done:* `synthesize` now records per-user spend
+   (`usage/{uid}/months` + `/days`, `functions/src/metering.ts`) and the admin console displays it
+   with warning thresholds; the enforcement ceiling still needs building and will read those docs.
 6. **Cache synthesis** by script fingerprint + render signature into a storage bucket. Deferred
    until the Chirp bill justifies it; preliminary maths says it is affordable even for an 8-hour
    all-night listener.
