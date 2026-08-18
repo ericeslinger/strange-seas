@@ -38,6 +38,20 @@ val previewArgs: List<String> =
     listOf("lat", "lon", "nights", "zone", "hours", "minAlt", "magLimit", "maxEvents", "start", "mode")
         .mapNotNull { key -> (project.findProperty(key) as String?)?.let { "--$key=$it" } }
 
+/**
+ * Writes SkyCatalog as JSON into the schema package, where the admin console's
+ * corpus-health panel and the scriptwriting fact-checker import it (see
+ * frontend/PLAN.md §8/M7). The output is generated but committed — run this
+ * after any catalog change and commit the result.
+ */
+tasks.register<JavaExec>("exportCatalog") {
+    group = "application"
+    description = "Export SkyCatalog to packages/schema/src/catalog.json for the admin console"
+    mainClass.set("com.pfooti.nightsky.sky.ExportCatalog")
+    classpath = sourceSets["main"].runtimeClasspath
+    args = listOf("--out=${rootProject.projectDir}/packages/schema/src/catalog.json")
+}
+
 tasks.register<JavaExec>("previewNights") {
     group = "application"
     description = "Print the narration schedule for the next N nights (-Plat -Plon -Pnights -Pzone -Phours -Pmode)"

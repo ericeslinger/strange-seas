@@ -6,4 +6,5 @@
 export * from './common.js';
 export * from './admin.js';
 export * from './audit.js';
+export * from './catalog.js';
 export * from './scripts.js';

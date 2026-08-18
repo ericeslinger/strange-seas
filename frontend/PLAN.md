@@ -29,7 +29,7 @@ Update this table (and the notes under it) in the same commit as the work. It is
 | M4  | `@nightsky/e2e`: emulator script, ADMIN + INTRUDER personas, intruder journey | **done**    |
 | M5  | Script versioning data model + callables + corpus migration tool          | **done**    |
 | M6  | Console scripts UI: list/filter/search, editor, versions, diff, publish/rollback | **done**    |
-| M7  | Corpus health panel + `:sky:exportCatalog` + git-mirror export tool       | not started |
+| M7  | Corpus health panel + `:sky:exportCatalog` + git-mirror export tool       | **done**    |
 | M8  | Voice clusters: collection, seed, edit UI, history                        | not started |
 | M9  | Audition: `previewSynthesis`, daily cap, storage, audit; audition + bulk UI | not started |
 | M10 | Metering in `functions/` + spend & abuse panel + warnings                 | not started |
@@ -40,6 +40,16 @@ phase 4 = M10, phase 5 = M11. Each phase boundary is a natural stopping point.
 
 ### Session notes (newest first)
 
+- **2026-08-17 (M7)** — **Phase 2 done**; the python dry-run is retired as "the only check"
+  (CLAUDE.md updated). `./gradlew :sky:exportCatalog` writes `packages/schema/src/catalog.json`
+  (55 objects, generated-but-committed, hand-rolled JSON — no serialization plugin);
+  `@nightsky/schema` re-exports it typed as `CATALOG`/`CATALOG_BY_ID` for both the console and the
+  future fact-checker. The Health panel computes: silent objects (no published+enabled script with
+  mode sleep|any — mode:any counts for sleep), orphaned scripts, stale drafts (>7 days), never
+  published, plus a coverage table. `computeHealth()` is pure and heavily spec'd.
+  `tools/export_scripts.mjs` mirrors published scripts → `content/scripts/` (verified round-trip
+  against the emulator; reports strays, never deletes; skips the seeder-generated `preview` doc;
+  `--out=` for dry runs).
 - **2026-08-17 (M6)** — Scripts UI complete: list with mode/tag filters and client-side full-text
   search (reaches script bodies), per-row state (live / draft ahead / never published / disabled /
   unmigrated), a New-script page composing ids by the `object__mode__kind__variant` convention,

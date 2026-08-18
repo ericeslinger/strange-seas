@@ -33,8 +33,10 @@ searches, and that choice is load-bearing.
 - **Twilight uses unrefracted altitude, object positions use refracted.** Mixing them shifts dusk by
   a couple of minutes. `SkyEngine.sunAltitude` is the unrefracted one.
 - **Narration is wired by front matter, not filename.** A script only plays if its `id` matches a
-  `SkyObject.id` in `SkyCatalog`; renaming a catalog id orphans it silently.
-  `python tools/render_tts.py --dry-run` is the only check for this — run it after touching either.
+  `SkyObject.id` in `SkyCatalog`; renaming a catalog id orphans it silently. The admin console's
+  Health panel is the standing check (it reads `packages/schema/src/catalog.json` — regenerate
+  with `./gradlew :sky:exportCatalog` after any catalog change and commit the result).
+  `python tools/render_tts.py --dry-run` still works for the git mirror.
 - **`mode` is a hard filter on scripts.** A `stargazing` script must never be read to someone in
   sleep mode. Sleep is the default mode, so a new object needs a `mode: sleep` script to be heard
   at all.
