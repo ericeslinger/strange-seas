@@ -2,9 +2,9 @@
 #
 # The slow gate: nothing reaches the remote unless the journeys pass.
 #
-# Commit on green unit tests, push on green journeys — that is the habit this enforces. It needs an
-# Android emulator attached, because the journey suite drives the real app; a physical phone works
-# too but is slower and less reproducible.
+# Commit on green unit tests, push on green journeys — that is the habit this enforces. The journey
+# half needs an Android emulator attached, because it drives the real app; a physical phone works
+# too but is slower and less reproducible. That half is currently stood down — see APP_PARKED below.
 #
 #   git push --no-verify      to skip, deliberately
 #   NIGHTSKY_SKIP_HOOKS=1     to skip everywhere
@@ -12,15 +12,26 @@ set -uo pipefail
 
 [ "${NIGHTSKY_SKIP_HOOKS:-}" = "1" ] && exit 0
 
+# :app is parked while backend storage and the admin plane are reworked, and its journey suite does
+# not currently build — see the top of PROGRESS.md. Gating pushes on it would block every push on a
+# thing that is meant to be broken, which trains the habit of reaching for --no-verify and quietly
+# costs the backend specs their gate too. So the android half stands down and the rest keeps working.
+#
+# Set to 0 when the app pass begins. That is the whole of unparking this hook.
+APP_PARKED=1
+
 cd "$(git rev-parse --show-toplevel)"
 
 echo "pre-push:"
 
-# Refusing rather than skipping. "No device, so no journeys ran" silently pushing is the exact
-# failure this hook exists to prevent.
-devices=$(adb devices 2>/dev/null | awk 'NR>1 && $2=="device" {print $1}')
-if [ -z "$devices" ]; then
-  cat >&2 <<'MSG'
+if [ "$APP_PARKED" = "1" ]; then
+  echo "  android journeys SKIPPED — :app is parked (PROGRESS.md)"
+else
+  # Refusing rather than skipping. "No device, so no journeys ran" silently pushing is the exact
+  # failure this hook exists to prevent.
+  devices=$(adb devices 2>/dev/null | awk 'NR>1 && $2=="device" {print $1}')
+  if [ -z "$devices" ]; then
+    cat >&2 <<'MSG'
   no Android device attached, so the journey suite cannot run.
 
   Start one:   ~/Android/Sdk/emulator/emulator -avd nightsky -no-window -gpu swiftshader_indirect &
@@ -28,17 +39,18 @@ if [ -z "$devices" ]; then
 
   Push blocked. Use 'git push --no-verify' if you mean it.
 MSG
-  exit 1
-fi
+    exit 1
+  fi
 
-count=$(echo "$devices" | wc -l)
-if [ "$count" -gt 1 ]; then
-  # Gradle picks arbitrarily among several, which makes a failure hard to reproduce.
-  echo "  more than one device attached; pin one with 'nsdev' (sets ANDROID_SERIAL):" >&2
-  echo "$devices" | sed 's/^/    /' >&2
-  [ -n "${ANDROID_SERIAL:-}" ] || exit 1
+  count=$(echo "$devices" | wc -l)
+  if [ "$count" -gt 1 ]; then
+    # Gradle picks arbitrarily among several, which makes a failure hard to reproduce.
+    echo "  more than one device attached; pin one with 'nsdev' (sets ANDROID_SERIAL):" >&2
+    echo "$devices" | sed 's/^/    /' >&2
+    [ -n "${ANDROID_SERIAL:-}" ] || exit 1
+  fi
+  echo "  device: ${ANDROID_SERIAL:-$devices}"
 fi
-echo "  device: ${ANDROID_SERIAL:-$devices}"
 
 # Fail fast on a busy port. `emulators:exec` cannot start on one, and its own error names the port
 # without saying what is holding it — usually an orphaned Firestore JVM whose parent was killed,
@@ -79,7 +91,10 @@ if [ -d functions/node_modules ]; then
 else
   echo "  backend emulator specs skipped (functions/node_modules missing)"
 fi
-run "android journey tests" ./gradlew --quiet :app:connectedDebugAndroidTest
+
+if [ "$APP_PARKED" != "1" ]; then
+  run "android journey tests" ./gradlew --quiet :app:connectedDebugAndroidTest
+fi
 
 if [ "$fail" -ne 0 ]; then
   echo

@@ -26,10 +26,11 @@ actually wanted long-term rather than to whatever the API happened to look like 
 
 What this means in practice:
 
-- **`git push` is blocked by `hooks/pre-push`**, which runs `:app:connectedDebugAndroidTest` and
-  refuses on failure. That hook was written when the app was the product; it is currently guarding
-  a thing that is meant to be broken. Push with `NIGHTSKY_SKIP_HOOKS=1 git push`, which the hook
-  documents, or `--no-verify`.
+- **`hooks/pre-push` stands its android half down** via `APP_PARKED=1` at the top of the hook. The
+  backend emulator specs still gate every push; only `:app:connectedDebugAndroidTest` is skipped.
+  This is deliberate rather than a blanket `--no-verify` habit — a hook that must be bypassed to
+  push is a hook that stops gating the things that *do* still work. Unparking is flipping that one
+  line back to `0`; both paths are exercised and the unparked one is unchanged.
 - **A red `:app` build says nothing about the change you just made.** Do not treat it as a signal.
   There is a real failure in it today — the dexing transform is handed a path from a checkout
   location that no longer exists (`/home/eslinger/narrated_night_sky/…` rather than

@@ -53,10 +53,10 @@ count until it is unparked. See the top of `PROGRESS.md` before you try to fix a
   and bulk auditioning.
 - **`SpotifyMusicController` is loaded reflectively** and lives in a source set that is only compiled
   when `app/libs/*.aar` exists. Never reference it by name from `src/main`.
-- **`hooks/pre-push` runs the Android journeys, which currently fail on purpose.** The app is parked
-  (`PROGRESS.md`), so the hook is guarding something meant to be broken and will block every push.
-  `NIGHTSKY_SKIP_HOOKS=1 git push` is the documented way through; the hook's own header describes
-  it. Do not repair `:app` just to get a green build — record what moved under it instead.
+- **`hooks/pre-push` skips the Android journeys while `:app` is parked.** `APP_PARKED=1` at the top
+  of the hook stands down that half only; the backend emulator specs still gate every push. Flip it
+  to `0` to unpark — do not reach for `--no-verify`, which drops the gates that still work. And do
+  not repair `:app` just to get a green build; record what moved under it instead.
 
 ## Google Cloud TTS
 
