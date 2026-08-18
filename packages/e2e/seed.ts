@@ -1,0 +1,63 @@
+/**
+ * Seeds the e2e emulator suite: the two personas and a couple of script docs.
+ * Idempotent — the suite truncates nothing, it overwrites the same fixed ids.
+ * Run by scripts/e2e.sh with the emulator env vars already pointing here.
+ */
+import { initializeApp } from 'firebase-admin/app';
+import { getAuth } from 'firebase-admin/auth';
+import { getFirestore } from 'firebase-admin/firestore';
+
+import { E2E_PORTS, PERSONAS, PROJECT } from './personas.js';
+
+process.env['FIREBASE_AUTH_EMULATOR_HOST'] ??= `127.0.0.1:${E2E_PORTS.auth}`;
+process.env['FIRESTORE_EMULATOR_HOST'] ??= `127.0.0.1:${E2E_PORTS.firestore}`;
+
+initializeApp({ projectId: PROJECT });
+const auth = getAuth();
+const db = getFirestore();
+
+async function upsertUser(persona: { uid: string; email: string; password: string }) {
+  try {
+    await auth.createUser({ uid: persona.uid, email: persona.email, password: persona.password });
+  } catch {
+    await auth.updateUser(persona.uid, { email: persona.email, password: persona.password });
+  }
+}
+
+await upsertUser(PERSONAS.ADMIN);
+await upsertUser(PERSONAS.INTRUDER);
+
+// The admin gets what tools/bootstrap_admin.mjs would write; the intruder
+// deliberately gets nothing.
+await auth.setCustomUserClaims(PERSONAS.ADMIN.uid, { admin: true });
+await auth.setCustomUserClaims(PERSONAS.INTRUDER.uid, null);
+await db.collection('adminGrants').doc(PERSONAS.ADMIN.uid).set({
+  uid: PERSONAS.ADMIN.uid,
+  grantedBy: 'bootstrap',
+  grantedAt: new Date().toISOString(),
+  reason: 'e2e seed',
+  revoked: false,
+});
+
+// A small corpus so the scripts page has rows to show.
+const scripts = [
+  { id: 'vega__sleep__any__01', objectId: 'vega', title: 'Vega' },
+  { id: 'moon__sleep__any__01', objectId: 'moon', title: 'The Moon' },
+];
+for (const s of scripts) {
+  await db.collection('scripts').doc(s.id).set({
+    id: s.id,
+    objectId: s.objectId,
+    mode: 'sleep',
+    kind: 'any',
+    variant: '01',
+    tags: ['dreamy'],
+    lang: 'en-US',
+    enabled: true,
+    revision: 1,
+    text: `A test script about ${s.title}, seeded for the journey suite.`,
+    title: s.title,
+  });
+}
+
+console.log('✓ e2e seed complete: ADMIN, INTRUDER, 2 scripts');

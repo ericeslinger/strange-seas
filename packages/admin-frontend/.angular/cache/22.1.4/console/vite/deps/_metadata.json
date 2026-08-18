@@ -1,0 +1,108 @@
+{
+  "hash": "f01e5058",
+  "configHash": "ef06e850",
+  "lockfileHash": "0a3966be",
+  "browserHash": "34465f75",
+  "optimized": {
+    "@angular/core": {
+      "src": "../../../../../../../../node_modules/@angular/core/fesm2022/core.mjs",
+      "file": "@angular_core.js",
+      "fileHash": "de657865",
+      "needsInterop": false
+    },
+    "@angular/core/rxjs-interop": {
+      "src": "../../../../../../../../node_modules/@angular/core/fesm2022/rxjs-interop.mjs",
+      "file": "@angular_core_rxjs-interop.js",
+      "fileHash": "2c7a8223",
+      "needsInterop": false
+    },
+    "@angular/forms": {
+      "src": "../../../../../../../../node_modules/@angular/forms/fesm2022/forms.mjs",
+      "file": "@angular_forms.js",
+      "fileHash": "e2ea99c4",
+      "needsInterop": false
+    },
+    "@angular/platform-browser": {
+      "src": "../../../../../../../../node_modules/@angular/platform-browser/fesm2022/platform-browser.mjs",
+      "file": "@angular_platform-browser.js",
+      "fileHash": "88fb5369",
+      "needsInterop": false
+    },
+    "@angular/router": {
+      "src": "../../../../../../../../node_modules/@angular/router/fesm2022/router.mjs",
+      "file": "@angular_router.js",
+      "fileHash": "9ca66c8d",
+      "needsInterop": false
+    },
+    "firebase/app": {
+      "src": "../../../../../../../../node_modules/firebase/app/dist/esm/index.esm.js",
+      "file": "firebase_app.js",
+      "fileHash": "613379c5",
+      "needsInterop": false
+    },
+    "firebase/auth": {
+      "src": "../../../../../../../../node_modules/firebase/auth/dist/esm/index.esm.js",
+      "file": "firebase_auth.js",
+      "fileHash": "be509f77",
+      "needsInterop": false
+    },
+    "firebase/firestore": {
+      "src": "../../../../../../../../node_modules/firebase/firestore/dist/esm/index.esm.js",
+      "file": "firebase_firestore.js",
+      "fileHash": "ac555a7c",
+      "needsInterop": false
+    },
+    "firebase/functions": {
+      "src": "../../../../../../../../node_modules/firebase/functions/dist/esm/index.esm.js",
+      "file": "firebase_functions.js",
+      "fileHash": "7f4bbf47",
+      "needsInterop": false
+    },
+    "rxjs": {
+      "src": "../../../../../../../../node_modules/rxjs/dist/esm5/index.js",
+      "file": "rxjs.js",
+      "fileHash": "4920c625",
+      "needsInterop": false
+    },
+    "rxjs/operators": {
+      "src": "../../../../../../../../node_modules/rxjs/dist/esm5/operators/index.js",
+      "file": "rxjs_operators.js",
+      "fileHash": "3b08c9fc",
+      "needsInterop": false
+    }
+  },
+  "chunks": {
+    "_resource-chunk-C1FK411J": {
+      "file": "_resource-chunk-C1FK411J.js",
+      "isDynamicEntry": false
+    },
+    "common-tDp7ZeiK": {
+      "file": "common-tDp7ZeiK.js",
+      "isDynamicEntry": false
+    },
+    "core-AmV7m-YB": {
+      "file": "core-AmV7m-YB.js",
+      "isDynamicEntry": false
+    },
+    "esm5-Dyoi45KS": {
+      "file": "esm5-Dyoi45KS.js",
+      "isDynamicEntry": false
+    },
+    "index.esm-OiReVqwl": {
+      "file": "index.esm-OiReVqwl.js",
+      "isDynamicEntry": false
+    },
+    "operators-Df0yHDgm": {
+      "file": "operators-Df0yHDgm.js",
+      "isDynamicEntry": false
+    },
+    "platform-browser-72Mt1Rx4": {
+      "file": "platform-browser-72Mt1Rx4.js",
+      "isDynamicEntry": false
+    },
+    "zipWith-CwUt9U5u": {
+      "file": "zipWith-CwUt9U5u.js",
+      "isDynamicEntry": false
+    }
+  }
+}

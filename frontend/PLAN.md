@@ -26,7 +26,7 @@ Update this table (and the notes under it) in the same commit as the work. It is
 | M1  | npm workspace root + `@nightsky/schema` (zod, tests, gate green)         | **done**    |
 | M2  | `@nightsky/admin-functions`: auth, `setAdminGrant`, boundary spec, rules, bootstrap script | **done**    |
 | M3  | `@nightsky/console` skeleton: sign-in, admin guard, shell, read-only scripts list | **done**    |
-| M4  | `@nightsky/e2e`: emulator script, ADMIN + INTRUDER personas, intruder journey | not started |
+| M4  | `@nightsky/e2e`: emulator script, ADMIN + INTRUDER personas, intruder journey | **done**    |
 | M5  | Script versioning data model + callables + corpus migration tool          | not started |
 | M6  | Console scripts UI: list/filter/search, editor, versions, diff, publish/rollback | not started |
 | M7  | Corpus health panel + `:sky:exportCatalog` + git-mirror export tool       | not started |
@@ -40,6 +40,13 @@ phase 4 = M10, phase 5 = M11. Each phase boundary is a natural stopping point.
 
 ### Session notes (newest first)
 
+- **2026-08-17 (M4)** — Playwright journeys land; **phase 1 is done**: a non-admin cannot reach a
+  route or invoke a callable, and tests prove it at every layer. `scripts/e2e.sh` owns the stack
+  on e2e-only ports (`firebase.e2e.json`: auth 9199 / functions 5101 / firestore 8180); personas
+  ADMIN + INTRUDER seeded by `packages/e2e/seed.ts` with fixed uids. The intruder journey checks
+  routes → locked screen, a raw callable from the browser → PERMISSION_DENIED, a raw Firestore
+  REST read → 403. The sign-in page's dev block became an email+password form (prefilled with the
+  test-admin creds) so journeys sign in as any persona through the real UI. 7/7 green.
 - **2026-08-17 (M3)** — Angular 22 console (`packages/admin-frontend`, package `@nightsky/console`)
   landed: sign-in page (Google + emulator test user — the auth emulator can't do OAuth, same as
   the phone), `adminGuard` (waits out 'resolving' rather than flashing a verdict), shell with nav,
