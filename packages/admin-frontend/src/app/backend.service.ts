@@ -14,12 +14,15 @@ import {
   SaveDraftRequest,
   SetAdminGrantRequest,
   SetScriptEnabledRequest,
+  StartScriptBatchRequest,
+  StartScriptBatchResponse,
   StartScriptRunRequest,
   StartScriptRunResponse,
   UpdateConfigLimitsRequest,
   UpdatePipelineRequest,
   UpdatePipelineResponse,
   UpdateScriptMetadataRequest,
+  UpdateScriptgenDefaultsRequest,
   UpsertScriptTypeRequest,
   UpsertVoiceClusterRequest,
   VersionResponse,
@@ -62,4 +65,8 @@ export class BackendService {
   readonly upsertScriptType = this.call<UpsertScriptTypeRequest, OkResponse>('upsertScriptType');
   readonly updatePipeline =
     this.call<UpdatePipelineRequest, UpdatePipelineResponse>('updatePipeline');
+  readonly startScriptBatch =
+    this.call<StartScriptBatchRequest, StartScriptBatchResponse>('startScriptBatch');
+  readonly updateScriptgenDefaults =
+    this.call<UpdateScriptgenDefaultsRequest, OkResponse>('updateScriptgenDefaults');
 }

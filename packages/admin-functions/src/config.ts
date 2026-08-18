@@ -8,9 +8,11 @@ import { onCall } from 'firebase-functions/v2/https';
 
 import {
   PipelineSpec,
+  ScriptgenDefaults,
   UpdateConfigLimitsRequest,
   UpdatePipelineRequest,
   UpdatePipelineResponse,
+  UpdateScriptgenDefaultsRequest,
 } from '@nightsky/schema';
 
 import { PIPELINE_CONFIG_DOC } from './pipeline.js';
@@ -69,4 +71,29 @@ export const updatePipeline = onCall(async (request) => {
   });
   const response: UpdatePipelineResponse = { ok: true, version };
   return response;
+});
+
+/** What "accept defaults" means for a batch (M17): provider, model, variant. */
+export const updateScriptgenDefaults = onCall(async (request) => {
+  const actor = requireAdmin(request);
+  const payload = parseRequest(UpdateScriptgenDefaultsRequest, request.data);
+  await requireLiveGrant(actor);
+
+  const ref = getFirestore().collection('config').doc('scriptgen');
+  const before = (await ref.get()).data();
+  const doc: ScriptgenDefaults = {
+    ...payload,
+    updatedAt: new Date().toISOString(),
+    updatedBy: actor,
+  };
+  await ref.set(ScriptgenDefaults.parse(doc));
+
+  await writeAudit({
+    actorUid: actor,
+    action: 'config.updateScriptgen',
+    target: 'config/scriptgen',
+    before: before && { provider: before['provider'], model: before['model'], variant: before['variant'] },
+    after: { provider: payload.provider, model: payload.model, variant: payload.variant },
+  });
+  return { ok: true as const };
 });

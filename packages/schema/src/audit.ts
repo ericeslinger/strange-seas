@@ -20,6 +20,8 @@ export const AuditAction = z.enum([
   'agentRun.start',
   'scriptType.upsert',
   'pipeline.update',
+  'agentRun.startBatch',
+  'config.updateScriptgen',
 ]);
 export type AuditAction = z.infer<typeof AuditAction>;
 

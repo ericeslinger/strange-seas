@@ -53,6 +53,8 @@ export const AgentRun = z.object({
   pipeline: PipelineSpec.optional(),
   /** The type's prompt addendum as it stood at run creation. */
   typePrompt: z.string().optional(),
+  /** Set when the run was created by startScriptBatch (M17); groups the console view. */
+  batchId: z.string().optional(),
   status: z.enum(['queued', 'running', 'done', 'error']),
   stages: z.array(AgentStage),
   /** The scripts whose drafts this run wrote, once done. */
@@ -105,3 +107,42 @@ export const ListLlmModelsResponse = z.object({
   errors: z.array(z.object({ provider: LlmProvider, message: z.string() })),
 });
 export type ListLlmModelsResponse = z.infer<typeof ListLlmModelsResponse>;
+
+// M17 (PLAN §8): the "M4 go" flow. One callable fans an object out into one
+// run per enabled type, defaults coming from config/scriptgen so the only
+// thing a human has to supply is the object.
+
+/** config/scriptgen — what "accept defaults" means. */
+export const ScriptgenDefaults = z.object({
+  provider: LlmProvider,
+  model: z.string().min(1).max(100),
+  /** Variant for batch-produced script ids; 'a1' unless retuned. */
+  variant: z.string().regex(/^[a-z0-9]{1,10}$/i),
+  updatedAt: IsoTimestamp,
+  updatedBy: Uid,
+});
+export type ScriptgenDefaults = z.infer<typeof ScriptgenDefaults>;
+
+export const UpdateScriptgenDefaultsRequest = ScriptgenDefaults.omit({
+  updatedAt: true,
+  updatedBy: true,
+});
+export type UpdateScriptgenDefaultsRequest = z.infer<typeof UpdateScriptgenDefaultsRequest>;
+
+export const StartScriptBatchRequest = z.object({
+  objectId: z.string().min(1).max(100),
+  /** Omitted: every enabled type, in sort order. */
+  types: z.array(ScriptTag).min(1).max(20).optional(),
+  /** Omitted: config/scriptgen. */
+  provider: LlmProvider.optional(),
+  model: z.string().min(1).max(100).optional(),
+  variant: z.string().regex(/^[a-z0-9]{1,10}$/i).optional(),
+});
+export type StartScriptBatchRequest = z.infer<typeof StartScriptBatchRequest>;
+
+export const StartScriptBatchResponse = z.object({
+  ok: z.literal(true),
+  batchId: z.string(),
+  runIds: z.array(z.string()),
+});
+export type StartScriptBatchResponse = z.infer<typeof StartScriptBatchResponse>;

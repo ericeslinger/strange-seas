@@ -2,7 +2,7 @@ import { Component, computed, effect, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 
-import { CATALOG, DEFAULT_PIPELINE, LlmModelInfo, LlmProvider } from '@nightsky/schema';
+import { CATALOG, DEFAULT_PIPELINE, LlmModelInfo, LlmProvider, ScriptgenDefaults } from '@nightsky/schema';
 
 import { BackendService } from './backend.service';
 import { PipelineService } from './pipeline.service';
@@ -25,6 +25,33 @@ import { RunsService } from './runs.service';
       is handed the catalog row; anything it cannot verify is flagged on the run.
     </p>
 
+    <section class="card go">
+      <h3>Generate scripts</h3>
+      <div class="row">
+        <label>Object
+          <select name="batchObjectId" [(ngModel)]="batchObjectId">
+            @for (object of catalog; track object.id) {
+              <option [value]="object.id">{{ object.id }} — {{ object.displayName }}</option>
+            }
+          </select>
+        </label>
+        <button class="primary" (click)="startBatch()" [disabled]="busy()">
+          Generate all types
+        </button>
+        <span class="quiet">
+          {{ scriptTypes.enabledTypes().length }} enabled types ·
+          @if (defaults()) { {{ defaults()!.provider }} / {{ defaults()!.model }} · variant {{ defaults()!.variant }} }
+          @else { no defaults saved — set them in the Pipeline panel }
+        </span>
+      </div>
+      @if (batchError()) { <p class="error">{{ batchError() }}</p> }
+      @if (batchStarted()) {
+        <p class="quiet">Batch started — the runs appear below as the worker takes them.</p>
+      }
+    </section>
+
+    <details class="advanced">
+      <summary>Single run, all knobs — for finding out which models do best</summary>
     <section class="card">
       <div class="grid">
         <label>Object
@@ -73,12 +100,14 @@ import { RunsService } from './runs.service';
         @if (error()) { <span class="error">{{ error() }}</span> }
       </div>
     </section>
+    </details>
 
     <h3>Runs</h3>
     @for (run of runs.runs(); track run.id) {
       <section class="card">
         <div class="bar">
           <span class="mono">{{ run.objectId }} · {{ run.tag }}</span>
+          @if (run.batchId) { <span class="chip batch" title="started by a batch">batch {{ run.batchId.slice(0, 6) }}</span> }
         <span class="quiet">{{ run.provider }} · {{ run.model }}</span>
           <span [class]="'status ' + run.status">{{ run.status }}</span>
           <span class="quiet">{{ run.createdAt.slice(0, 16).replace('T', ' ') }}</span>
@@ -135,6 +164,11 @@ import { RunsService } from './runs.service';
     .chip.done { border-color: var(--ok); color: var(--ok); }
     .chip.running { border-color: var(--accent); color: var(--accent); }
     .chip.error { border-color: var(--danger); color: var(--danger); }
+    .chip.batch { font-size: 0.8rem; opacity: 0.8; }
+    .go .row { align-items: end; }
+    .go label { display: grid; gap: 0.15rem; }
+    .advanced { margin-top: 1rem; }
+    .advanced summary { cursor: pointer; color: var(--accent); margin-bottom: 0.5rem; }
     pre { white-space: pre-wrap; background: var(--bg); border: 1px solid var(--line);
           border-radius: 6px; padding: 0.6rem; }
   `,
@@ -153,6 +187,10 @@ export class WriterPage {
   protected readonly modelListNote = signal<string | null>(null);
 
   protected readonly objectId = signal(CATALOG[0]?.id ?? '');
+  protected readonly batchObjectId = signal(CATALOG[0]?.id ?? '');
+  protected readonly defaults = signal<ScriptgenDefaults | null>(null);
+  protected readonly batchError = signal<string | null>(null);
+  protected readonly batchStarted = signal(false);
   protected readonly tag = signal<string>('dreamy');
   private tagTouched = false;
   protected readonly modelChoice = signal('custom');
@@ -196,6 +234,10 @@ export class WriterPage {
       (err: unknown) =>
         this.modelListNote.set(err instanceof Error ? err.message : String(err)),
     );
+    void this.pipeline.loadDefaults().then(
+      (defaults) => this.defaults.set(defaults),
+      () => undefined,
+    );
     // The overall prompt is the saved pipeline's (M16), or the default's; the
     // textarea is where a human disagrees with it for one run.
     void this.pipeline.load().then(
@@ -216,6 +258,20 @@ export class WriterPage {
 
   protected flagsOf(run: { stages: { name: string; flags?: string[] }[] }): string[] {
     return run.stages.find((s) => s.name === 'fact-checker')?.flags ?? [];
+  }
+
+  protected async startBatch(): Promise<void> {
+    this.busy.set(true);
+    this.batchError.set(null);
+    this.batchStarted.set(false);
+    try {
+      await this.backend.startScriptBatch({ objectId: this.batchObjectId() });
+      this.batchStarted.set(true);
+    } catch (err) {
+      this.batchError.set(err instanceof Error ? err.message : String(err));
+    } finally {
+      this.busy.set(false);
+    }
   }
 
   protected async start(): Promise<void> {

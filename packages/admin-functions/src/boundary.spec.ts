@@ -31,6 +31,8 @@ const CALLABLES: [string, AnyCallable][] = [
   ['listLlmModels', adminFunctions.listLlmModels],
   ['upsertScriptType', adminFunctions.upsertScriptType],
   ['updatePipeline', adminFunctions.updatePipeline],
+  ['startScriptBatch', adminFunctions.startScriptBatch],
+  ['updateScriptgenDefaults', adminFunctions.updateScriptgenDefaults],
 ];
 
 describe.each(CALLABLES)('%s boundary', (_name, fn) => {

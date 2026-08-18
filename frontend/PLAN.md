@@ -41,13 +41,26 @@ the handoff.
 | M14 | `listLlmModels` — live model enumeration (Anthropic API + Vertex publisher list) → UI      | **done** |
 | M15 | Script types as data: `scriptTypes/` collection, edit UI, schema relaxed to slugs          | **done** |
 | M16 | Pipeline as data: editable stage prompts + overall prompt in `config/scriptPipeline`       | **done** |
-| M17 | The "M4 go" flow: `startScriptBatch`, scriptgen defaults, one run per enabled type         | planned  |
+| M17 | The "M4 go" flow: `startScriptBatch`, scriptgen defaults, one run per enabled type         | **done** |
 
 Phase mapping (from the original plan): phase 1 = M1–M4, phase 2 = M5–M7, phase
 3 = M8–M9, phase 4 = M10, phase 5 = M11. Each phase boundary is a natural
 stopping point.
 
 ### Session notes (newest first)
+
+- **2026-08-18 (M13–M17 built)** — All five milestones landed, one commit each,
+  gate + admin emulator suite green throughout; the new scriptgen e2e journey
+  (Pipeline defaults → Writer "Generate all types" on m42 → 5 typed runs done)
+  passes with the other eight. Worth knowing: the run doc now carries its
+  resolved `PipelineSpec` whole — that, not the config doc, is the provenance
+  record; `promptVersion` values are `pipeline@v{N}`, `default@v1`, or
+  `request-override` (version 0 marks an override spec). The per-run pipeline
+  override is API-only by design; the Writer's textarea covers the common
+  one-run disagreement. `scriptwriter.md` is gone — the house style lives in
+  `DEFAULT_PIPELINE.overallPrompt`. Batch runs write variant from
+  `config/scriptgen` (seed 'a1'), so batch drafts land on the same script ids
+  run after run, stacking versions, which is what the review diff wants.
 
 - **2026-08-18 (planning, M13–M17)** — Console merged to `main`; `:app` parked
   (top of `PROGRESS.md`). Eric set the scriptgen design goals: functions-only
@@ -727,7 +740,9 @@ Eric's checklist for going live, in order:
 5. **Deploy** (build the console first: `npm run build`):
    `firebase deploy --only functions:admin,firestore:rules,storage,hosting`.
 6. **Run the corpus migration** once: `node tools/migrate_corpus.mjs` (prod
-   flag), then `node tools/seed_clusters.mjs`.
+   flag), then `node tools/seed_clusters.mjs`, then
+   `node tools/seed_script_types.mjs` (M15 — the type registry; gap-filling,
+   never stomps console edits).
 7. ~~Optionally: a dedicated service account for the admin codebase~~ — no
    longer optional and no longer a human step in code terms: M13 sets
    `serviceAccount` in the admin codebase. The human half is item 4b.

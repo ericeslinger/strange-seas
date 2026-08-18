@@ -23,6 +23,13 @@ class TypesStub {
 
 class PipelineStub {
   load = vi.fn(async () => null); // no saved spec: prefill falls to the default
+  loadDefaults = vi.fn(async () => ({
+    provider: 'anthropic',
+    model: 'claude-opus-5',
+    variant: 'a1',
+    updatedAt: '2026-08-18T12:00:00.000Z',
+    updatedBy: 'u1',
+  }));
 }
 
 class RunsStub {
@@ -51,6 +58,7 @@ const doneRun: RunRow = {
 describe('WriterPage', () => {
   let backend: {
     startScriptRun: ReturnType<typeof vi.fn>;
+    startScriptBatch: ReturnType<typeof vi.fn>;
     listLlmModels: ReturnType<typeof vi.fn>;
   };
   let runs: RunsStub;
@@ -58,6 +66,7 @@ describe('WriterPage', () => {
   beforeEach(() => {
     backend = {
       startScriptRun: vi.fn(async () => ({ ok: true, runId: 'run-9' })),
+      startScriptBatch: vi.fn(async () => ({ ok: true, batchId: 'b-1', runIds: ['r1', 'r2'] })),
       // The enumerated list (decision 14) — first entry becomes the default.
       listLlmModels: vi.fn(async () => ({
         models: [
@@ -90,6 +99,24 @@ describe('WriterPage', () => {
   it('prefills the prompt from the default pipeline when nothing is saved', async () => {
     const fixture = await render();
     expect(fixture.componentInstance['prompt']()).toBe(DEFAULT_PIPELINE.overallPrompt);
+  });
+
+  it('the quick flow needs only the object — defaults do the rest', async () => {
+    const fixture = await render();
+    const page = fixture.componentInstance;
+    page['batchObjectId'].set('m4');
+    await page['startBatch']();
+    expect(backend.startScriptBatch).toHaveBeenCalledWith({ objectId: 'm4' });
+    expect(page['batchStarted']()).toBe(true);
+  });
+
+  it('surfaces the batch refusal instead of pretending it started', async () => {
+    backend.startScriptBatch.mockRejectedValueOnce(new Error('No model defaults set'));
+    const fixture = await render();
+    const page = fixture.componentInstance;
+    await page['startBatch']();
+    expect(page['batchStarted']()).toBe(false);
+    expect(page['batchError']()).toContain('defaults');
   });
 
   it('starts a run with the selected model and the edited prompt', async () => {

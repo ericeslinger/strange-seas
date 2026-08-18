@@ -1,7 +1,13 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
-import { DEFAULT_PIPELINE, PipelineSpec, UpdatePipelineRequest } from '@nightsky/schema';
+import {
+  DEFAULT_PIPELINE,
+  LlmModelInfo,
+  LlmProvider,
+  PipelineSpec,
+  UpdatePipelineRequest,
+} from '@nightsky/schema';
 
 import { BackendService } from './backend.service';
 import { PipelineService } from './pipeline.service';
@@ -35,6 +41,25 @@ interface StageForm {
       @if (version() !== null) { Currently <span class="mono">v{{ version() }}</span>. }
       @else { No saved config yet — showing the built-in default. }
     </p>
+
+    <section class="card">
+      <h3>Batch defaults <span class="quiet">(what "Generate all types" uses)</span></h3>
+      <div class="grid3">
+        <label>Model
+          <select name="default-model" [(ngModel)]="defaultModelChoice">
+            @for (choice of models(); track choice.id) {
+              <option [value]="choice.id">{{ choice.label }} ({{ choice.provider }})</option>
+            }
+          </select>
+        </label>
+        <label>Variant <input name="default-variant" [(ngModel)]="defaultVariant" class="mono" /></label>
+        <button class="primary self-end" (click)="saveDefaults()" [disabled]="busy() || !defaultModelChoice()">
+          Save defaults
+        </button>
+      </div>
+      @if (defaultsSaved()) { <p class="quiet">Defaults saved.</p> }
+      @if (defaultsError()) { <p class="error">{{ defaultsError() }}</p> }
+    </section>
 
     <section class="card">
       <label class="prompt">Overall prompt (the house style — {{ '{' }}{{ '{' }}overallPrompt{{ '}' }}{{ '}' }})
@@ -97,6 +122,9 @@ interface StageForm {
     .spacer { flex: 1; }
     .inline { display: inline-flex; gap: 0.35rem; align-items: center; font-size: 0.9rem; }
     .grid { display: grid; grid-template-columns: repeat(2, minmax(8rem, 1fr)); gap: 0.75rem; }
+    .grid3 { display: grid; grid-template-columns: 2fr 1fr auto; gap: 0.75rem; align-items: end; }
+    .grid3 label { display: grid; gap: 0.15rem; }
+    .self-end { align-self: end; }
     .grid label, .prompt { display: grid; gap: 0.15rem; }
     .prompt { margin-top: 0.75rem; }
     textarea { font-family: var(--mono); line-height: 1.45; }
@@ -112,6 +140,12 @@ export class PipelinePage {
   protected readonly error = signal<string | null>(null);
   protected readonly version = signal<number | null>(null);
 
+  protected readonly models = signal<LlmModelInfo[]>([]);
+  protected readonly defaultModelChoice = signal('');
+  protected readonly defaultVariant = signal('a1');
+  protected readonly defaultsSaved = signal(false);
+  protected readonly defaultsError = signal<string | null>(null);
+
   protected readonly overallPrompt = signal('');
   protected readonly stages = signal<StageForm[]>([]);
   protected readonly sleepSystem = signal('');
@@ -120,6 +154,24 @@ export class PipelinePage {
   protected readonly starPrompt = signal('');
 
   constructor() {
+    void this.backend.listLlmModels({}).then(
+      (response) => {
+        this.models.set(response.models);
+        if (!this.defaultModelChoice() && response.models.length) {
+          this.defaultModelChoice.set(response.models[0].id);
+        }
+      },
+      () => undefined,
+    );
+    void this.pipeline.loadDefaults().then(
+      (defaults) => {
+        if (defaults) {
+          this.defaultModelChoice.set(defaults.model);
+          this.defaultVariant.set(defaults.variant);
+        }
+      },
+      () => undefined,
+    );
     void this.pipeline.load().then(
       (spec: PipelineSpec | null) => {
         this.fill(spec ?? DEFAULT_PIPELINE);
@@ -169,6 +221,28 @@ export class PipelinePage {
       next.splice(index + delta, 0, stage);
       return next;
     });
+  }
+
+  protected async saveDefaults(): Promise<void> {
+    this.busy.set(true);
+    this.defaultsSaved.set(false);
+    this.defaultsError.set(null);
+    try {
+      const model = this.defaultModelChoice();
+      const provider: LlmProvider | undefined = this.models().find((m) => m.id === model)
+        ?.provider;
+      if (!provider) throw new Error('Pick a model from the enumerated list.');
+      await this.backend.updateScriptgenDefaults({
+        provider,
+        model,
+        variant: this.defaultVariant().trim() || 'a1',
+      });
+      this.defaultsSaved.set(true);
+    } catch (err) {
+      this.defaultsError.set(err instanceof Error ? err.message : String(err));
+    } finally {
+      this.busy.set(false);
+    }
   }
 
   protected async save(): Promise<void> {

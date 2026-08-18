@@ -22,7 +22,12 @@ import {
   CATALOG_BY_ID,
   DEFAULT_PIPELINE,
   MODE_SHIFT_STAGES,
+  PipelineSpec,
+  ScriptTypeDoc,
   ScriptVersion,
+  ScriptgenDefaults,
+  StartScriptBatchRequest,
+  StartScriptBatchResponse,
   StartScriptRunRequest,
   StartScriptRunResponse,
 } from '@nightsky/schema';
@@ -55,7 +60,7 @@ export const startScriptRun = onCall(async (request) => {
   const typeDoc = await getFirestore().collection('scriptTypes').doc(payload.tag).get();
   const typePrompt = (typeDoc.data()?.['promptAddendum'] as string | undefined) ?? '';
 
-  const run: AgentRun = {
+  const runId = await createRunDoc({
     objectId: payload.objectId,
     tag: payload.tag,
     provider: payload.provider,
@@ -64,27 +69,14 @@ export const startScriptRun = onCall(async (request) => {
     promptVersion,
     pipeline: spec,
     typePrompt,
-    status: 'queued',
-    stages: [...spec.stages.map((stage) => stage.id), ...MODE_SHIFT_STAGES].map((name) => ({
-      name,
-      status: 'pending' as const,
-    })),
-    resultScriptIds: [],
-    totalInputTokens: 0,
-    totalOutputTokens: 0,
-    createdAt: new Date().toISOString(),
-    createdBy: actor,
-  };
-  // The variant rides alongside the schema'd fields: it names which script ids
-  // the worker will write, so it is part of the run's identity.
-  const ref = await getFirestore()
-    .collection('agentRuns')
-    .add({ ...AgentRun.parse(run), variant: payload.variant });
+    variant: payload.variant,
+    actor,
+  });
 
   await writeAudit({
     actorUid: actor,
     action: 'agentRun.start',
-    target: ref.id,
+    target: runId,
     after: {
       objectId: payload.objectId,
       tag: payload.tag,
@@ -92,7 +84,147 @@ export const startScriptRun = onCall(async (request) => {
       model: payload.model,
     },
   });
-  const response: StartScriptRunResponse = { ok: true, runId: ref.id };
+  const response: StartScriptRunResponse = { ok: true, runId };
+  return response;
+});
+
+interface NewRun {
+  objectId: string;
+  tag: string;
+  provider: 'anthropic' | 'gemini';
+  model: string;
+  prompt: string;
+  promptVersion: string;
+  pipeline: PipelineSpec;
+  typePrompt: string;
+  variant: string;
+  actor: string;
+  batchId?: string;
+}
+
+/** One queued run doc; creating it IS starting it (the trigger does the rest). */
+async function createRunDoc(params: NewRun): Promise<string> {
+  const run: AgentRun = {
+    objectId: params.objectId,
+    tag: params.tag,
+    provider: params.provider,
+    model: params.model,
+    prompt: params.prompt,
+    promptVersion: params.promptVersion,
+    pipeline: params.pipeline,
+    typePrompt: params.typePrompt,
+    ...(params.batchId ? { batchId: params.batchId } : {}),
+    status: 'queued',
+    stages: [...params.pipeline.stages.map((stage) => stage.id), ...MODE_SHIFT_STAGES].map(
+      (name) => ({ name, status: 'pending' as const }),
+    ),
+    resultScriptIds: [],
+    totalInputTokens: 0,
+    totalOutputTokens: 0,
+    createdAt: new Date().toISOString(),
+    createdBy: params.actor,
+  };
+  // The variant rides alongside the schema'd fields: it names which script ids
+  // the worker will write, so it is part of the run's identity.
+  const ref = await getFirestore()
+    .collection('agentRuns')
+    .add({ ...AgentRun.parse(run), variant: params.variant });
+  return ref.id;
+}
+
+/**
+ * The "M4 go" flow (frontend/PLAN.md §8/M17): one run per enabled type, all
+ * defaults from config — the human supplies the object and presses go. Each
+ * run is an ordinary agentRuns doc, so the worker, the live console view and
+ * the review flow are untouched; batchId is only a grouping label.
+ */
+export const startScriptBatch = onCall(async (request) => {
+  const actor = requireAdmin(request);
+  const payload = parseRequest(StartScriptBatchRequest, request.data);
+  await requireLiveGrant(actor);
+
+  if (!CATALOG_BY_ID.has(payload.objectId)) {
+    throw new HttpsError(
+      'failed-precondition',
+      `${payload.objectId} is not in the catalog — a script for it could never play.`,
+    );
+  }
+
+  const db = getFirestore();
+
+  // Defaults: explicit request values win, config/scriptgen fills the rest.
+  // No config and no explicit choice is a refusal, not a guess — decision 14
+  // retired the last hardcoded model id and this callable does not get a new one.
+  const defaultsSnapshot = await db.collection('config').doc('scriptgen').get();
+  const defaults = defaultsSnapshot.exists
+    ? ScriptgenDefaults.parse(defaultsSnapshot.data())
+    : undefined;
+  const provider = payload.provider ?? defaults?.provider;
+  const model = payload.model ?? defaults?.model;
+  const variant = payload.variant ?? defaults?.variant ?? 'a1';
+  if (!provider || !model) {
+    throw new HttpsError(
+      'failed-precondition',
+      'No model defaults set — save them in the Pipeline panel or pass provider and model.',
+    );
+  }
+
+  // The types: the named subset, or every enabled type in sort order.
+  const typesSnapshot = await db.collection('scriptTypes').orderBy('sortOrder').get();
+  const registry = typesSnapshot.docs.map((doc) => ScriptTypeDoc.parse(doc.data()));
+  const types = payload.types
+    ? payload.types.map((id) => {
+        const found = registry.find((t) => t.id === id);
+        if (!found) {
+          throw new HttpsError('failed-precondition', `${id} is not in the type registry.`);
+        }
+        return found;
+      })
+    : registry.filter((t) => t.enabled);
+  if (types.length === 0) {
+    throw new HttpsError(
+      'failed-precondition',
+      'No enabled script types — seed or enable some in the Types panel.',
+    );
+  }
+
+  // One spec for the whole batch, resolved once — a mid-batch config save
+  // must not split the batch across pipeline versions.
+  const { spec, promptVersion } = await resolvePipeline(undefined);
+
+  const batchId = db.collection('agentRuns').doc().id;
+  const runIds: string[] = [];
+  for (const type of types) {
+    runIds.push(
+      await createRunDoc({
+        objectId: payload.objectId,
+        tag: type.id,
+        provider,
+        model,
+        prompt: spec.overallPrompt,
+        promptVersion,
+        pipeline: spec,
+        typePrompt: type.promptAddendum,
+        variant,
+        actor,
+        batchId,
+      }),
+    );
+  }
+
+  await writeAudit({
+    actorUid: actor,
+    action: 'agentRun.startBatch',
+    target: batchId,
+    after: {
+      objectId: payload.objectId,
+      types: types.map((t) => t.id),
+      provider,
+      model,
+      runCount: runIds.length,
+    },
+  });
+  const response: StartScriptBatchResponse = { ok: true, batchId, runIds };
   return response;
 });
 

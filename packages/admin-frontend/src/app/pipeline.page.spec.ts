@@ -8,17 +8,33 @@ import { PipelinePage } from './pipeline.page';
 import { PipelineService } from './pipeline.service';
 
 describe('PipelinePage', () => {
-  let backend: { updatePipeline: ReturnType<typeof vi.fn> };
+  let backend: {
+    updatePipeline: ReturnType<typeof vi.fn>;
+    listLlmModels: ReturnType<typeof vi.fn>;
+    updateScriptgenDefaults: ReturnType<typeof vi.fn>;
+  };
   let load: ReturnType<typeof vi.fn>;
+  let loadDefaults: ReturnType<typeof vi.fn>;
 
   beforeEach(() => {
-    backend = { updatePipeline: vi.fn(async () => ({ ok: true, version: 2 })) };
+    backend = {
+      updatePipeline: vi.fn(async () => ({ ok: true, version: 2 })),
+      listLlmModels: vi.fn(async () => ({
+        models: [
+          { provider: 'anthropic', id: 'claude-opus-5', label: 'Claude Opus 5' },
+          { provider: 'gemini', id: 'gemini-2.5-flash', label: 'Gemini 2.5 Flash' },
+        ],
+        errors: [],
+      })),
+      updateScriptgenDefaults: vi.fn(async () => ({ ok: true })),
+    };
     load = vi.fn(async () => null);
+    loadDefaults = vi.fn(async () => null);
     TestBed.configureTestingModule({
       imports: [PipelinePage],
       providers: [
         { provide: BackendService, useValue: backend },
-        { provide: PipelineService, useValue: { load } },
+        { provide: PipelineService, useValue: { load, loadDefaults } },
       ],
     });
   });
@@ -83,6 +99,19 @@ describe('PipelinePage', () => {
     page['resetToDefault']();
     expect(page['overallPrompt']()).toBe(DEFAULT_PIPELINE.overallPrompt);
     expect(backend.updatePipeline).not.toHaveBeenCalled();
+  });
+
+  it('saves batch defaults with the provider resolved from the model list', async () => {
+    const fixture = await render();
+    const page = fixture.componentInstance;
+    page['defaultModelChoice'].set('gemini-2.5-flash');
+    page['defaultVariant'].set('a2');
+    await page['saveDefaults']();
+    expect(backend.updateScriptgenDefaults).toHaveBeenCalledWith({
+      provider: 'gemini',
+      model: 'gemini-2.5-flash',
+      variant: 'a2',
+    });
   });
 
   it('stage reorder moves a stage without losing any', async () => {
