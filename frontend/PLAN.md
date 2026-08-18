@@ -37,12 +37,32 @@ the handoff.
 | M10 | Metering in `functions/` + spend & abuse panel + warnings                                  | **done** |
 | M11 | Scriptwriting harness: runs, worker, provider interface, review UI                         | **done** |
 | M12 | Cluster resolution in the phone path (`synthesize` accepts a register) + `listClusters`    | **done** |
+| M13 | Gemini via Vertex AI + ADC on the `nightsky-admin@` identity; drop `GEMINI_API_KEY`        | planned  |
+| M14 | `listLlmModels` — live model enumeration (Anthropic API + Vertex publisher list) → UI      | planned  |
+| M15 | Script types as data: `scriptTypes/` collection, edit UI, schema relaxed to slugs          | planned  |
+| M16 | Pipeline as data: editable stage prompts + overall prompt in `config/scriptPipeline`       | planned  |
+| M17 | The "M4 go" flow: `startScriptBatch`, scriptgen defaults, one run per enabled type         | planned  |
 
 Phase mapping (from the original plan): phase 1 = M1–M4, phase 2 = M5–M7, phase
 3 = M8–M9, phase 4 = M10, phase 5 = M11. Each phase boundary is a natural
 stopping point.
 
 ### Session notes (newest first)
+
+- **2026-08-18 (planning, M13–M17)** — Console merged to `main`; `:app` parked
+  (top of `PROGRESS.md`). Eric set the scriptgen design goals: functions-only
+  model calls (never the frontend), provider + model chosen per call, models
+  enumerated by a function and rendered into the UI, the stage-prompt series
+  editable with sensible defaults, script *types* (~5–10, spanning set unknown
+  and expected to grow), and a workflow of "type M4, accept defaults, go".
+  The Gemini auth contradiction is resolved in favour of `docs/gcp-gemini.md`:
+  **Vertex AI via ADC on `nightsky-admin@`**, decision 13 below. Probed today
+  with local ADC + `x-goog-user-project`: the Vertex publisher-models list
+  returns the real catalog (26 gemini entries), so enumeration needs no curated
+  fallback — and `gemini-flash-latest` (the shipped `MODEL_CHOICES` default) is
+  an AI-Studio-only alias that does not exist on Vertex, which makes M14 a
+  correctness fix, not polish. Work planned as M13–M17, one commit per
+  milestone, this ledger updated in each.
 
 - **2026-08-17 (M12)** — Eric answered the remaining questions (§3.9-12) and
   green-lit cluster resolution in the phone path since the app isn't live:
@@ -247,6 +267,10 @@ All previously-open questions have been answered by Eric (2026-08-17):
    reasonable current values (Claude + Gemini); API keys are function secrets
    (`ANTHROPIC_API_KEY`, `GEMINI_API_KEY`). Check current model ids against the
    claude-api reference when building M11 — do not trust memory.
+   *Amended 2026-08-18 by decisions 13–15: Gemini loses its key (Vertex + ADC),
+   the model dropdown becomes live enumeration, and the stage prompts move from
+   repo markdown to editable config. The invariants stand: models are called
+   only from functions, and the run doc records exactly what was sent.*
 6. **Directory is `packages/admin-frontend`**, package name `@nightsky/console`.
 7. **npm workspace root next to the Gradle root is fine.** `functions/` stays
    where it is (not a workspace member) — the asymmetry with
@@ -274,7 +298,41 @@ Settled in review on 2026-08-17 (moved here from §11):
 12. **Model ids and pricing constants are knobs, acknowledged as approximate:**
     the Writer dropdown (`MODEL_CHOICES` in `writer.page.ts`) and the $30/1M
     TTS pricing (`cost.ts`, `metering.ts`) get refined over time rather than
-    blocking anything.
+    blocking anything. *The dropdown half is superseded by decision 14 (M14):
+    enumeration replaces the constant.*
+
+Settled 2026-08-18 (Eric's scriptgen design pass):
+
+13. **Gemini is called through Vertex AI with ADC — no API key.** The admin
+    codebase runs as `nightsky-admin@` (`serviceAccount` in
+    `setGlobalOptions`), auth is `GoogleAuth` with the cloud-platform scope —
+    the exact shape `functions/src/providers.ts` already uses for TTS. Why:
+    no new secret to store or rotate; `aiplatform.googleapis.com` is already
+    enabled; Vertex prompts are never training data (the corpus is the
+    product); agent spend and narration spend are attributed to different
+    identities; and `docs/gcp-gemini.md` + `tools/check_gemini_credentials.py`
+    already describe and verify exactly this path. Anthropic stays on
+    `ANTHROPIC_API_KEY` — there is no keyless option there. The GCP side
+    (create the SA, three project roles, two grants to Eric) is
+    `docs/gcp-gemini.md` §3, on the needs-a-human list.
+14. **Models are enumerated, not hardcoded.** `listLlmModels` (admin callable)
+    asks Anthropic (`GET /v1/models`) and Vertex (publisher models list,
+    filtered to text-capable `gemini-*`) and the Writer UI renders what comes
+    back, with the custom field kept as the escape hatch. Verified live
+    2026-08-18: the Vertex list works under plain ADC and the old hardcoded
+    default `gemini-flash-latest` is not a Vertex model id.
+15. **Script types and stage prompts are data, not code.** Types live in
+    `scriptTypes/{typeId}` (label, description, per-type prompt addendum,
+    enabled) — seeded with the current four registers plus `artistic`, edited
+    in the console, spanning set deliberately open (Eric expects 5–10 and does
+    not yet know them). The stage-prompt chain and the overall prompt live in
+    `config/scriptPipeline`, editable in a Pipeline panel; a run records the
+    resolved spec it actually used. The chain is linear and editable; the
+    sleep/stargazing fork at the end is structural (mode is a hard filter —
+    every object needs a sleep script) and its two prompts are editable too.
+    `ScriptTag` relaxes from enum to validated slug so a new type is a
+    console action, not a schema deploy — sanctioned by the parked-app state;
+    `tag` stays the wire name, "type" is the UI word.
 
 Plus the load-bearing decisions carried from the draft:
 
@@ -542,6 +600,69 @@ against prod at deploy time.
   textarea per run (Eric's answer in §3.5). The run records the final prompt
   text actually used.
 
+### M13 — Gemini via Vertex (decision 13)
+
+- `llm.ts` `callGemini` → `POST
+  https://us-central1-aiplatform.googleapis.com/v1/projects/{PROJECT}/locations/us-central1/publishers/google/models/{model}:generateContent`
+  with a `GoogleAuth` cloud-platform token (dep already present). Same
+  request/response body shape as the AI Studio endpoint — only host, path and
+  auth change. Drop `GEMINI_API_KEY` everywhere.
+- `setGlobalOptions({ serviceAccount: 'nightsky-admin@…' })` in the admin
+  codebase only. **Deploy fails until the SA exists** — gcloud steps in
+  `docs/gcp-gemini.md` §3 run first (needs-a-human list, §10).
+- Emulator fixture path untouched; unit spec pins the URL/body/auth shape so
+  the emulator's blindness to `callGemini` is covered.
+
+### M14 — model enumeration (decision 14)
+
+- `listLlmModels` admin callable: Anthropic `GET /v1/models` (key from the
+  secret; absent key → that provider reports an `error` string, not a throw)
+  + Vertex `GET /v1beta1/publishers/google/models`, filtered to text-capable
+  `gemini-*` (no `-tts`/`-image`/embedding/computer-use), mapped to
+  `{ provider, id, label }`. Emulator returns a deterministic fixture list.
+- Writer UI: dropdown from the callable, custom escape hatch stays,
+  `MODEL_CHOICES` deleted.
+
+### M15 — script types as data (decision 15)
+
+- Schema: `ScriptTag` → slug (`/^[a-z][a-z0-9-]{1,30}$/`), `ScriptTypeDoc`
+  (label, description, promptAddendum, enabled, sortOrder, audit fields),
+  `upsertScriptType` callable (audited, `upsertVoiceCluster` shape).
+- `tools/seed_script_types.mjs` seeds dreamy / historical / scientific /
+  informative / artistic. `preview` stays a special non-type.
+- Console: Types panel (clusters-page shape); Writer's register dropdown goes
+  live from `scriptTypes/`.
+
+### M16 — pipeline as data (decision 15)
+
+- `PipelineSpec = { overallPrompt, stages: [{ id, title, system, prompt,
+  factCheck? }], modeShifts: { sleep, stargazing }, version }`, templates with
+  `{{overallPrompt}} {{object}} {{catalogRow}} {{type}} {{typePrompt}}
+  {{prev}} {{<stageId>}}`. In-repo default = today's `prompts.ts` wording,
+  converted; `config/scriptPipeline` overrides it; a request-level spec
+  overrides that (advanced UI). Run doc stores the resolved spec;
+  `promptVersion` becomes `pipeline@v{N}` from the config doc.
+- Worker runs the chain linearly; a `factCheck` stage gets `parseFactCheck`
+  (flags onto the stage, corrected text flows on); the chain's final output
+  feeds both mode shifts. `AgentStageName` relaxes to slug.
+- Console: Pipeline panel — edit overall prompt, stage list (add / remove /
+  reorder / edit), mode-shift prompts; save is an audited `updatePipeline`;
+  reset-to-default button. The overall prompt moves here from
+  `public/prompts/scriptwriter.md` (the md stays as the seed text).
+
+### M17 — the "M4 go" flow
+
+- `config/scriptgen` `{ provider, model, variant }` defaults + audited
+  updater (edited from the Pipeline panel).
+- `startScriptBatch({ objectId, types?, provider?, model?, variant? })`:
+  validates the object, loads enabled types (or the subset), creates one
+  `agentRuns` doc per type sharing a `batchId` — the existing worker and live
+  UI do the rest. Defaults come from config; nothing needs typing but the
+  object.
+- Writer UI: quick card on top — object picker, "Generate all types", quiet
+  line naming the defaults; runs list groups by batch. e2e journey: pick
+  object, go, N fixture runs complete, drafts exist.
+
 ---
 
 ## 9. Testing
@@ -591,16 +712,20 @@ Eric's checklist for going live, in order:
    paste into the repo. **Verify at first deploy** that it serves real values;
    if it 404s, register a Web app in the Firebase console (Project settings →
    Your apps) and it will.
-4. **Set secrets**: `firebase functions:secrets:set ANTHROPIC_API_KEY` /
-   `GEMINI_API_KEY`.
+4. **Set secrets**: `firebase functions:secrets:set ANTHROPIC_API_KEY`.
+   (`GEMINI_API_KEY` is gone as of M13 — Gemini authenticates as the runtime
+   service account.)
+4b. **Create `nightsky-admin@` and grant it** — the gcloud block in
+   `docs/gcp-gemini.md` §3 (SA, three project roles, two grants to you), then
+   `python tools/check_gemini_credentials.py` to prove it. Must happen before
+   the first admin-codebase deploy after M13, which names that SA.
 5. **Deploy** (build the console first: `npm run build`):
    `firebase deploy --only functions:admin,firestore:rules,storage,hosting`.
 6. **Run the corpus migration** once: `node tools/migrate_corpus.mjs` (prod
    flag), then `node tools/seed_clusters.mjs`.
-7. Optionally: a dedicated service account for the admin codebase
-   (`--service-account` / `serviceAccount` in the codebase config) so the two
-   codebases stop sharing the default compute identity — the reason the codebase
-   is separate at all.
+7. ~~Optionally: a dedicated service account for the admin codebase~~ — no
+   longer optional and no longer a human step in code terms: M13 sets
+   `serviceAccount` in the admin codebase. The human half is item 4b.
 
 Hosting has no IP allowlist; the bundle is public and must be safe to index. The
 lock is server-side only.
