@@ -9,6 +9,7 @@ import { NewScriptPage } from './new-script.page';
 import { ScriptEditorPage } from './script-editor.page';
 import { ScriptsPage } from './scripts.page';
 import { SignInPage } from './sign-in.page';
+import { SpendPage } from './spend.page';
 
 export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'scripts' },
@@ -18,6 +19,7 @@ export const routes: Routes = [
   { path: 'health', component: HealthPage, canActivate: [adminGuard] },
   { path: 'voices', component: ClustersPage, canActivate: [adminGuard] },
   { path: 'audition', component: AuditionPage, canActivate: [adminGuard] },
+  { path: 'spend', component: SpendPage, canActivate: [adminGuard] },
   { path: 'scripts/new', component: NewScriptPage, canActivate: [adminGuard] },
   { path: 'scripts/:id', component: ScriptEditorPage, canActivate: [adminGuard] },
   { path: '**', redirectTo: 'scripts' },

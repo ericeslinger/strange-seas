@@ -21,6 +21,7 @@ setGlobalOptions({ region: 'us-central1', maxInstances: 4 });
 export { setAdminGrant } from './grants.js';
 export { upsertVoiceCluster } from './clusters.js';
 export { previewSynthesis } from './audition.js';
+export { updateConfigLimits } from './config.js';
 export {
   createScript,
   publishScript,

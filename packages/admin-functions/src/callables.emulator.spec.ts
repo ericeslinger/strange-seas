@@ -100,6 +100,28 @@ describe('setAdminGrant', () => {
     expect(grant.revokedBy).toBe(admin.uid);
   });
 
+  it('updateConfigLimits writes the limits doc and audits it', async () => {
+    const r = await call(
+      'updateConfigLimits',
+      { auditionDailyChars: 75_000, monthlyBudgetWarnUsd: 25 },
+      admin.idToken,
+    );
+    expect(r.result?.ok, JSON.stringify(r.error)).toBe(true);
+
+    const limits = (await db.collection('config').doc('limits').get()).data();
+    expect(limits?.['auditionDailyChars']).toBe(75_000);
+    expect(limits?.['updatedBy']).toBe(admin.uid);
+
+    const audit = await db
+      .collection('auditLog')
+      .where('action', '==', 'config.updateLimits')
+      .get();
+    expect(audit.size).toBeGreaterThan(0);
+
+    // Leave no cap behind for the audition suite's own cap tests.
+    await db.collection('config').doc('limits').delete();
+  });
+
   it('refuses self-revocation', async () => {
     const r = await call(
       'setAdminGrant',

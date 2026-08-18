@@ -168,6 +168,27 @@ describe("synthesize", () => {
     expect(r.result.rendered.revision).toBe(3);
   });
 
+  it("meters the synthesis against the caller (usage/{uid})", async () => {
+    // The seeded script was synthesised several times above by this same signed-in
+    // user; the month doc must show it. Exact counts would couple this test to its
+    // siblings, so assert presence and shape instead.
+    const decoded = JSON.parse(
+      Buffer.from(idToken.split(".")[1], "base64url").toString()
+    ) as { user_id: string };
+    const url =
+      `http://${FIRESTORE}/v1/projects/${PROJECT}/databases/(default)/documents/usage/` +
+      `${decoded.user_id}/months/${new Date().toISOString().slice(0, 7)}`;
+    const response = await fetch(url, { headers: { Authorization: "Bearer owner" } });
+    expect(response.ok, "expected a usage month doc for the caller").toBe(true);
+    const doc = (await response.json()) as any;
+    expect(Number(doc.fields.characters.integerValue)).toBeGreaterThan(0);
+    expect(Number(doc.fields.requests.integerValue)).toBeGreaterThan(0);
+    const touched = doc.fields.scriptsTouched.arrayValue.values.map(
+      (v: any) => v.stringValue
+    );
+    expect(touched).toContain(SCRIPT_ID);
+  });
+
   it("refuses a script that does not exist", async () => {
     const r = await call("synthesize", {
       item: "no-such-script",

@@ -16,6 +16,7 @@ export const AuditAction = z.enum([
   'script.setEnabled',
   'cluster.update',
   'audition',
+  'config.updateLimits',
   'agentRun.start',
 ]);
 export type AuditAction = z.infer<typeof AuditAction>;

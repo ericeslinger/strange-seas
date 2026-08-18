@@ -11,7 +11,7 @@ import {
   initializeTestEnvironment,
   type RulesTestEnvironment,
 } from '@firebase/rules-unit-testing';
-import { doc, getDoc, setDoc } from 'firebase/firestore';
+import { collectionGroup, doc, getDoc, getDocs, query, setDoc } from 'firebase/firestore';
 import { afterAll, beforeAll, describe, it } from 'vitest';
 
 // Its own project id so this suite's data can never collide with the callable
@@ -75,6 +75,20 @@ describe.each(ADMIN_READABLE)('%s', (path) => {
   it('is not writable even by an admin', async () => {
     const ctx = env.authenticatedContext('admin-uid', { admin: true });
     await assertFails(setDoc(doc(ctx.firestore(), path), { sneaky: true }));
+  });
+});
+
+// The Spend panel's collection-group queries (months, days) authorize against a
+// group pattern, not the per-path rules — so they get their own proof.
+describe.each(['months', 'days'])('collectionGroup(%s)', (group) => {
+  it('is queryable by an admin', async () => {
+    const ctx = env.authenticatedContext('admin-uid', { admin: true });
+    await assertSucceeds(getDocs(query(collectionGroup(ctx.firestore(), group))));
+  });
+
+  it('is refused for a signed-in non-admin', async () => {
+    const ctx = env.authenticatedContext('user-uid');
+    await assertFails(getDocs(query(collectionGroup(ctx.firestore(), group))));
   });
 });
 

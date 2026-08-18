@@ -10,3 +10,4 @@ export * from './catalog.js';
 export * from './audition.js';
 export * from './clusters.js';
 export * from './scripts.js';
+export * from './usage.js';

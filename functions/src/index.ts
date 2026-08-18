@@ -15,6 +15,7 @@ import { onCall, HttpsError, CallableRequest } from "firebase-functions/v2/https
 import { setGlobalOptions } from "firebase-functions/v2";
 import { initializeApp } from "firebase-admin/app";
 import { getFirestore } from "firebase-admin/firestore";
+import { meterSafely } from "./metering";
 import { GEMINI_STYLES, ProviderId, synthesizeWith, voicesFor } from "./providers";
 import { PROVIDERS, requireItem, requireLanguage, resolveVoice } from "./validate";
 
@@ -65,7 +66,7 @@ function requireCaller(request: CallableRequest): string {
 export const synthesize = onCall(
   { timeoutSeconds: 120 },
   async (request) => {
-    requireCaller(request);
+    const uid = requireCaller(request);
     const language = requireLanguage(request.data);
 
     const item = requireItem(request.data);
@@ -87,6 +88,10 @@ export const synthesize = onCall(
     }
 
     const rendered = await synthesizeWith(text, voice);
+
+    // After the synthesis, so a failed request is never billed to the user; the
+    // admin console's Spend panel reads what this writes (frontend/PLAN.md §8/M10).
+    await meterSafely(db, uid, voice.provider, item, text.length);
 
     return {
       audioContent: rendered.audioBase64,

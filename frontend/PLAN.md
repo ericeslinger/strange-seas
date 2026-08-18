@@ -32,7 +32,7 @@ Update this table (and the notes under it) in the same commit as the work. It is
 | M7  | Corpus health panel + `:sky:exportCatalog` + git-mirror export tool       | **done**    |
 | M8  | Voice clusters: collection, seed, edit UI, history                        | **done**    |
 | M9  | Audition: `previewSynthesis`, daily cap, storage, audit; audition + bulk UI | **done**    |
-| M10 | Metering in `functions/` + spend & abuse panel + warnings                 | not started |
+| M10 | Metering in `functions/` + spend & abuse panel + warnings                 | **done**    |
 | M11 | Scriptwriting harness: runs, worker, provider interface, review UI        | not started |
 
 Phase mapping (from the original plan): phase 1 = M1–M4, phase 2 = M5–M7, phase 3 = M8–M9,
@@ -40,6 +40,18 @@ phase 4 = M10, phase 5 = M11. Each phase boundary is a natural stopping point.
 
 ### Session notes (newest first)
 
+- **2026-08-17 (M10)** — **Phase 4 done.** `functions/src/metering.ts`: synthesize now meters
+  usage/{uid}/months + /days by atomic increments AFTER a successful synthesis (a failed request
+  is never billed; metering failures fail-open with a log — narration at 2am must not break on an
+  observability write). `scriptsTouched` arrayUnion on the month doc feeds the corpus-fraction
+  signal. This is the recording half of launch blocker 5; the enforcement ceiling still needs
+  building and will read these docs. Spend panel: per-user rows (month chars/requests/cost, last
+  month, today, corpus %, audition-today), warnings from `config/limits`
+  (`monthlyBudgetWarnUsd`, `perUserMonthlyWarnUsd` — warn-only, since GCP has no real billing
+  cap), and the audition cap edited in the same card via `updateConfigLimits` (audited).
+  firestore.rules gained collection-group read rules for months/days (a collectionGroup query
+  authorizes against the group pattern, not the parent path — the per-path rules alone don't
+  admit it), with rules-spec proof.
 - **2026-08-17 (M9)** — **Phase 3 done.** `previewSynthesis` (admin codebase only): script-or-raw
   text × cluster-or-explicit params, optional style-prompt override; characters are reserved
   against the per-admin daily cap in a transaction BEFORE synthesis (`config/limits
