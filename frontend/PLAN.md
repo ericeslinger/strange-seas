@@ -324,6 +324,14 @@ emulator specs in `functions/` are the model) and its esbuild bundling (plain
   admin codebase to that file means those specs will try to load both codebases.
   Verify `functions/` tests still pass in M2 (the admin source may need to exist
   and compile before any emulator run).
+- **`@nightsky/schema` must not appear in admin-functions' package.json at all**
+  — not even devDependencies. Cloud Build runs `npm install` (devDeps included)
+  against the deployed package.json and 404s on anything registry-less
+  (`'@nightsky/schema@*' is not in this registry`). The import still resolves
+  locally through the workspace symlink in root node_modules, and esbuild
+  bundles it into lib/index.js, so the cloud never needs it. This is hubbub's
+  arrangement too (its backend never declares `@overstory/schema`); it bit at
+  first deploy, 2026-08-18.
 
 ---
 
