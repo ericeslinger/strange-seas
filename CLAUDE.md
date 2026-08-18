@@ -12,6 +12,10 @@ searches, and that choice is load-bearing.
 ./gradlew :sky:test          # fast, no Android SDK needed — run this for any engine change
 ./gradlew :app:assembleDebug # needs ANDROID_HOME with platform 37
 ./gradlew :sky:previewNights -Pnights=14   # eyeball the scheduler's output
+npm run gate                 # the console/functions side: build + every test + spec typecheck.
+                             # There is no CI (deliberate, solo dev) — run this before committing
+                             # any change under packages/ or functions/.
+npm run e2e                  # Playwright journeys; owns its own emulators on separate ports
 ```
 
 `:sky` is deliberately Android-free. Keep it that way: anything that needs a `Context` belongs in

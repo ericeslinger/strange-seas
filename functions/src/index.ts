@@ -15,6 +15,7 @@ import { onCall, HttpsError, CallableRequest } from "firebase-functions/v2/https
 import { setGlobalOptions } from "firebase-functions/v2";
 import { initializeApp } from "firebase-admin/app";
 import { getFirestore } from "firebase-admin/firestore";
+import { CLUSTER_IDS, requestedCluster, resolveCluster } from "./clusters";
 import { meterSafely } from "./metering";
 import { GEMINI_STYLES, ProviderId, synthesizeWith, voicesFor } from "./providers";
 import { PROVIDERS, requireItem, requireLanguage, resolveVoice } from "./validate";
@@ -70,7 +71,13 @@ export const synthesize = onCall(
     const language = requireLanguage(request.data);
 
     const item = requireItem(request.data);
-    const voice = resolveVoice(request.data?.voiceParams, language);
+    // Two ways to name a voice: a register — `voiceParams: { cluster: "far-country" }` —
+    // resolved server-side from the console-tuned mapping (the intended path once
+    // the app switches), or the explicit parameters the app sends today.
+    const clusterId = requestedCluster(request.data?.voiceParams);
+    const voice = clusterId
+      ? await resolveCluster(db, clusterId, language)
+      : resolveVoice(request.data?.voiceParams, language);
 
     const snapshot = await db.collection(SCRIPTS).doc(item).get();
     if (!snapshot.exists) {
@@ -152,6 +159,25 @@ export const listVoices = onCall(async (request) => {
   }
   const voices = await voicesFor(provider as ProviderId, language);
   return { provider, language, voices };
+});
+
+/**
+ * The registers the app may name — id, label and description only. The
+ * provider/voice mapping deliberately stays server-side: it is the console's to
+ * tune, and a setting that names a provider voice becomes a lie the day that
+ * voice is withdrawn (PROGRESS §2).
+ */
+export const listClusters = onCall(async (request) => {
+  requireCaller(request);
+  const snapshot = await db.collection("voiceClusters").get();
+  const byId = new Map(snapshot.docs.map((doc) => [doc.id, doc.data()]));
+  return {
+    clusters: CLUSTER_IDS.filter((id) => byId.has(id)).map((id) => ({
+      id,
+      label: byId.get(id)?.label ?? id,
+      description: byId.get(id)?.description ?? "",
+    })),
+  };
 });
 
 /** The style presets Gemini-TTS can be asked for, so the settings screen need not hardcode them. */

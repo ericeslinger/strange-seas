@@ -178,6 +178,11 @@ style presets above; it just extends from the prompt to the voice selection.
 There is still no narrator persona. What is named is the *register* — how a thing is said, not who
 is saying it.
 
+*Server side implemented (2026-08-17):* `synthesize` accepts `voiceParams: { cluster: "far-country" }`
+and resolves the console-tuned mapping itself; `listClusters` serves the register names. The app
+still sends explicit voiceParams today — switching its settings UI to registers is pending app
+work, and both paths coexist until then.
+
 Two consequences worth writing down. The cluster name must **not** reach the cache key: resolve to
 a voice and style first, then hash, or a remapped cluster keeps serving the old voice off disk. And
 no cluster may be named after a real broadcaster, however well the shorthand works in conversation —

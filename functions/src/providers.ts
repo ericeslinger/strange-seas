@@ -12,6 +12,8 @@
  *
  * Both return base64 MP3 so the app has exactly one decoding path and the on-disk cache stays small.
  */
+import { createHash } from "node:crypto";
+
 import { HttpsError } from "firebase-functions/v2/https";
 import { GoogleAuth } from "google-auth-library";
 import { FIXTURE_MP3_BASE64 } from "./fixture-audio";
@@ -28,6 +30,12 @@ export interface VoiceRequest {
   style?: string;
   /** Gemini only: which TTS model. */
   model?: string;
+  /**
+   * Gemini only: a full prompt in place of a named style — the cluster path
+   * (clusters.ts), where the admin console owns the wording. Never settable by
+   * the app directly; resolveVoice does not read it.
+   */
+  promptOverride?: string;
 }
 
 export interface Rendered {
@@ -138,7 +146,7 @@ async function chirp(text: string, req: VoiceRequest): Promise<Rendered> {
  */
 async function gemini(text: string, req: VoiceRequest): Promise<Rendered> {
   const styleKey = req.style ?? DEFAULT_GEMINI_STYLE;
-  const prompt = GEMINI_STYLES[styleKey];
+  const prompt = req.promptOverride ?? GEMINI_STYLES[styleKey];
   if (!prompt) {
     throw new HttpsError(
       "invalid-argument",
@@ -168,9 +176,22 @@ async function gemini(text: string, req: VoiceRequest): Promise<Rendered> {
       voice: req.voice,
       language: req.language,
       model,
-      style: styleKey,
+      // The cluster path carries free prompt text, so the signature carries its
+      // hash: different wording must be a different cache entry, and the words
+      // themselves are too long for a key the phone stores per clip.
+      ...(req.promptOverride
+        ? { promptHash: promptHash(req.promptOverride) }
+        : { style: styleKey }),
     },
   };
+}
+
+/**
+ * Cache-key stand-in for a free-text prompt. 16 hex chars of SHA-256 — a
+ * collision here means one wrong-styled cached clip, not a security boundary.
+ */
+export function promptHash(prompt: string): string {
+  return createHash("sha256").update(prompt).digest("hex").slice(0, 16);
 }
 
 /**
@@ -216,7 +237,13 @@ function fixture(req: VoiceRequest): Rendered {
       voice: req.voice,
       language: req.language,
       speed: req.speed,
-      ...(req.style ? { style: req.style } : {}),
+      // Mirrors the real providers: a cluster's free prompt shows up as its
+      // hash, so tests can assert the cluster name never reaches the cache key.
+      ...(req.promptOverride
+        ? { promptHash: promptHash(req.promptOverride) }
+        : req.style
+          ? { style: req.style }
+          : {}),
       ...(req.model ? { model: req.model } : {}),
       fixture: 1,
     },

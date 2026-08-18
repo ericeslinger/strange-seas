@@ -36,12 +36,28 @@ the handoff.
 | M9  | Audition: `previewSynthesis`, daily cap, storage, audit; audition + bulk UI                | **done** |
 | M10 | Metering in `functions/` + spend & abuse panel + warnings                                  | **done** |
 | M11 | Scriptwriting harness: runs, worker, provider interface, review UI                         | **done** |
+| M12 | Cluster resolution in the phone path (`synthesize` accepts a register) + `listClusters`    | **done** |
 
 Phase mapping (from the original plan): phase 1 = M1–M4, phase 2 = M5–M7, phase
 3 = M8–M9, phase 4 = M10, phase 5 = M11. Each phase boundary is a natural
 stopping point.
 
 ### Session notes (newest first)
+
+- **2026-08-17 (M12)** — Eric answered the remaining questions (§3.9-12) and
+  green-lit cluster resolution in the phone path since the app isn't live:
+  `functions/` `synthesize` now takes `voiceParams: { cluster: "deep-field" }`
+  as an alternative to explicit params — resolved from `voiceClusters/` at
+  request time, refusing a register mixed with explicit knobs (the server owns
+  the mapping) and failing precondition on an unseeded register. Gemini
+  clusters carry free prompt text, so `VoiceRequest` gained `promptOverride`
+  and the render signature carries `promptHash` (16 hex of SHA-256) instead of
+  a style name — the emulator spec proves the cluster NAME never appears in
+  `rendered` and that a remap changes the signature (the cache-invalidation
+  story from PROGRESS §2). `listClusters` (default codebase, any signed-in
+  caller) returns id/label/description and deliberately not the mapping.
+  App-side work (settings UI naming registers instead of voices) is the phone's
+  to do whenever; both paths coexist until then.
 
 - **2026-08-17 (M11)** — **Phase 5 done — all milestones complete.**
   `startScriptRun` creates `agentRuns/{runId}` (object must be in the catalog or
@@ -238,6 +254,27 @@ All previously-open questions have been answered by Eric (2026-08-17):
 8. **One boolean claim.** `admin: true`, no `roles[]` — one admin today, maybe
    two someday. Role granularity is explicitly deferred and probably never
    needed.
+
+Settled in review on 2026-08-17 (moved here from §11):
+
+9. **Spend warnings are a console banner only** for now; a more interruptive
+   alert (email/push) is a follow-up, not part of this build.
+10. **The app names a register; the server resolves it — implemented.** Since
+    the app is not live yet, `functions/` `synthesize` now accepts
+    `voiceParams: { cluster: "far-country" }` (the four evocative names are the
+    app-facing vocabulary), resolves the console-tuned mapping server-side, and
+    computes the render signature from the RESOLVED values — a free-prompt
+    cluster contributes a `promptHash`, and the cluster name never reaches the
+    cache key (tested). `listClusters` returns id/label/description only. The
+    explicit voiceParams path still works; the phone app switches to registers
+    whenever its settings UI is reworked.
+11. **No CI.** Solo dev; the discipline is "run `npm run gate` before
+    committing" (now written into CLAUDE.md). Revisit if a second contributor
+    appears.
+12. **Model ids and pricing constants are knobs, acknowledged as approximate:**
+    the Writer dropdown (`MODEL_CHOICES` in `writer.page.ts`) and the $30/1M
+    TTS pricing (`cost.ts`, `metering.ts`) get refined over time rather than
+    blocking anything.
 
 Plus the load-bearing decisions carried from the draft:
 
@@ -546,8 +583,8 @@ Eric's checklist for going live, in order:
    paste into the repo. **Verify at first deploy** that it serves real values;
    if it 404s, register a Web app in the Firebase console (Project settings →
    Your apps) and it will.
-4. **Set secrets**:
-   `firebase functions:secrets:set ANTHROPIC_API_KEY` / `GEMINI_API_KEY`.
+4. **Set secrets**: `firebase functions:secrets:set ANTHROPIC_API_KEY` /
+   `GEMINI_API_KEY`.
 5. **Deploy** (build the console first: `npm run build`):
    `firebase deploy --only functions:admin,firestore:rules,storage,hosting`.
 6. **Run the corpus migration** once: `node tools/migrate_corpus.mjs` (prod
@@ -566,38 +603,5 @@ lock is server-side only.
 
 Live list — answered items move to §3.
 
-1. **Warning delivery for spend thresholds (M10):** a banner in the console
-   only, or do you also want an email/push when a threshold trips while you're
-   not looking at the console? (Banner-only is what's planned; anything active
-   needs a delivery channel and probably a scheduled function.)
-
-banner only for now, we'll figure out a more interruptive alert as a follow up.
-
-2. **Cluster resolution in the phone path:** `PROGRESS.md` §2 books "the app
-   names a register, the server owns the voice", but `functions/` `synthesize`
-   still takes explicit `voiceParams` from the app. Adding
-   `voiceParams: { cluster: 'far-country' }` support to `synthesize` (additive,
-   backwards-compatible) would complete that story and make cluster remaps real
-   for phones — but it touches the codebase sleeping people depend on. Do it as
-   part of M8, or leave for a separate deliberate change? (Planned: leave it out
-   unless you say otherwise; the console edits clusters and auditions through
-   them either way.)
-
-This is the plan for right now, since the app isn't live yet. So, instead of
-"gemini-tts-leda" etc as voices, I'll wand "far-country" and other evocative
-names exposed on the app, and then controls in the admin web interface to
-fine-tune (and audition) the TTS that actually generates "far-country".
-
-3. ~~**Hosting site name**~~ — answered: the default site (`narrated-night-sky.web.app`).
-4. **CI:** there is no CI config in this repo today. Want a GitHub Actions
-   workflow running `npm run gate` (and optionally e2e) added as part of this
-   work, or is that separate?
-5. **Model ids in the Writer dropdown:** Claude entries are current
-   (`claude-opus-5`, `claude-sonnet-5`); the Gemini entry is a guess
-   (`gemini-flash-latest`). Verify against Google's catalogue, or just type the
-   right id into the custom-model field — the dropdown is a UI constant in
-   `writer.page.ts` (`MODEL_CHOICES`), one line to change.
-6. **Pricing constants** (`cost.ts` in the console, `metering.ts` in functions/)
-   are ballpark $30/1M chars for both TTS providers — fine for relative
-   displays, worth checking against the price sheet before trusting the dollar
-   figures.
+Nothing open right now — everything raised so far is answered and folded into
+§3 (items 9-12 are the 2026-08-17 review batch).
