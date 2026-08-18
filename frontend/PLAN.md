@@ -23,7 +23,7 @@ Update this table (and the notes under it) in the same commit as the work. It is
 | #   | Milestone                                                                | State       |
 | --- | ------------------------------------------------------------------------ | ----------- |
 | M0  | This document; branch created                                            | **done**    |
-| M1  | npm workspace root + `@nightsky/schema` (zod, tests, gate green)         | not started |
+| M1  | npm workspace root + `@nightsky/schema` (zod, tests, gate green)         | **done**    |
 | M2  | `@nightsky/admin-functions`: auth, `setAdminGrant`, boundary spec, rules, bootstrap script | not started |
 | M3  | `@nightsky/console` skeleton: sign-in, admin guard, shell, read-only scripts list | not started |
 | M4  | `@nightsky/e2e`: emulator script, ADMIN + INTRUDER personas, intruder journey | not started |
@@ -40,6 +40,12 @@ phase 4 = M10, phase 5 = M11. Each phase boundary is a natural stopping point.
 
 ### Session notes (newest first)
 
+- **2026-08-17 (M1)** — Workspace root + `@nightsky/schema` landed. Schemas so far: common
+  vocabulary, `AdminGrant`/`SetAdminGrantRequest`, `AuditEntry`, `ScriptHead`/`ScriptVersion`
+  (timestamps are ISO strings written by callables — no serverTimestamp sentinel, see
+  `common.ts` header). Root `gate` runs schema build+tests+spec-typecheck and `functions/`
+  unit tests; extend it as packages land. npm's allow-scripts feature is active — new deps
+  with install scripts need an `allowScripts` entry in the root package.json.
 - **2026-08-17** — Plan reviewed by Eric; all open questions answered and folded into §3.
   Branch created. Nothing built yet.
 

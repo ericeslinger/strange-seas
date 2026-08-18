@@ -1,0 +1,9 @@
+// The single definition of every document and every callable payload
+// (frontend/PLAN.md §4): zod lives here, built to dist, imported by both
+// @nightsky/console and @nightsky/admin-functions. Types are never redeclared
+// on one side.
+
+export * from './common.js';
+export * from './admin.js';
+export * from './audit.js';
+export * from './scripts.js';

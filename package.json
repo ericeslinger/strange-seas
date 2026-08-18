@@ -1,0 +1,22 @@
+{
+  "name": "narrated-night-sky",
+  "version": "0.0.0",
+  "private": true,
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "build": "npm run build -w @nightsky/schema",
+    "build:schema": "npm run build -w @nightsky/schema",
+    "gate": "npm run build && npm run test -w @nightsky/schema && npm run typecheck:spec -w @nightsky/schema && npm --prefix functions run test:unit",
+    "e2e": "bash scripts/e2e.sh"
+  },
+  "devDependencies": {
+    "firebase-tools": "^15.27.0",
+    "prettier": "^3.8.1"
+  },
+  "allowScripts": {
+    "google-logging-utils@1.2.0": true,
+    "protobufjs@7.6.5": true
+  }
+}
