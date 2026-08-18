@@ -21,6 +21,10 @@ npm run e2e                  # Playwright journeys; owns its own emulators on se
 `:sky` is deliberately Android-free. Keep it that way: anything that needs a `Context` belongs in
 `:app`.
 
+**`:app` is parked right now and its journey suite does not build** — deliberately, while the
+backend and admin plane are reworked. `npm run gate` and `./gradlew :sky:test` are the gates that
+count until it is unparked. See the top of `PROGRESS.md` before you try to fix an `:app` failure.
+
 ## Things that will bite
 
 - **Do not apply `org.jetbrains.kotlin.android`.** AGP 9 has built-in Kotlin support for Android
@@ -49,6 +53,10 @@ npm run e2e                  # Playwright journeys; owns its own emulators on se
   and bulk auditioning.
 - **`SpotifyMusicController` is loaded reflectively** and lives in a source set that is only compiled
   when `app/libs/*.aar` exists. Never reference it by name from `src/main`.
+- **`hooks/pre-push` runs the Android journeys, which currently fail on purpose.** The app is parked
+  (`PROGRESS.md`), so the hook is guarding something meant to be broken and will block every push.
+  `NIGHTSKY_SKIP_HOOKS=1 git push` is the documented way through; the hook's own header describes
+  it. Do not repair `:app` just to get a green build — record what moved under it instead.
 
 ## Google Cloud TTS
 

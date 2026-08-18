@@ -3,15 +3,43 @@
 A handoff document. `CLAUDE.md` says how to work in this repo; this says **where the work is, what
 has been decided, and why**. Written so a session with no prior context can pick up.
 
-Last updated: 2026-08-17 (three decisions added to §2: postures, greyscale, voice registers).
-Server deployed and proven end to end — see §4.
+Last updated: 2026-08-18 (admin console merged to `main`; the app is parked — read the next
+section before touching it). Server deployed and proven end to end — see §4.
 
-**The admin console now exists** (branch `claude/admin-console`, all five phases built and tested):
-scripts with versions/publish/rollback, corpus health, voice clusters, audition, spend metering +
-panel, and the scriptwriting harness. Its handoff document is `frontend/PLAN.md` — read that for
+**The admin console now exists** (merged to `main`, all five phases built and tested): scripts
+with versions/publish/rollback, corpus health, voice clusters, audition, spend metering + panel,
+and the scriptwriting harness. Its handoff document is `frontend/PLAN.md` — read that for
 everything console-side, including the deploy checklist of human steps. Firestore is now the
 source of truth for script text; `content/scripts/` is a git mirror written by
 `tools/export_scripts.mjs`, and `tools/seed_scripts.py` is import-only.
+
+## The Android app is deliberately stale
+
+**`:app` is parked, and its journey suite does not currently build.** This is a chosen state, not a
+regression, and it will stay that way for a while.
+
+The work is in the admin plane: backend storage and the admin surface are both being reworked, and
+that will move the callable API and the emulator wiring underneath the app. Fixing `:app` to match
+an interface that is still changing would mean fixing it repeatedly. So the app holds still at what
+it was, and once the backend settles it gets a single deliberate pass — updating it to what is
+actually wanted long-term rather than to whatever the API happened to look like on the way through.
+
+What this means in practice:
+
+- **`git push` is blocked by `hooks/pre-push`**, which runs `:app:connectedDebugAndroidTest` and
+  refuses on failure. That hook was written when the app was the product; it is currently guarding
+  a thing that is meant to be broken. Push with `NIGHTSKY_SKIP_HOOKS=1 git push`, which the hook
+  documents, or `--no-verify`.
+- **A red `:app` build says nothing about the change you just made.** Do not treat it as a signal.
+  There is a real failure in it today — the dexing transform is handed a path from a checkout
+  location that no longer exists (`/home/eslinger/narrated_night_sky/…` rather than
+  `/home/eslinger/code/…`), surviving a config-cache clear and `--no-build-cache`. It is a stale
+  Gradle daemon or transforms-cache entry, not a source problem, and it is not worth chasing until
+  the app pass begins.
+- **`npm run gate` is the gate that counts** while this lasts — that plus `./gradlew :sky:test`,
+  which is Android-free and still meaningful. `:sky` is *not* parked; the engine is fine.
+- **Do not quietly repair the app** to make a build go green. When the API shifts under it, record
+  what shifted; the app pass will consume that list.
 
 ---
 
