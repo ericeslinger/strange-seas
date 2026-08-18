@@ -40,6 +40,9 @@
     "firestore": {
       "port": 8080
     },
+    "storage": {
+      "port": 9299
+    },
     "ui": {
       "enabled": true,
       "port": 4000
@@ -48,6 +51,9 @@
   },
   "firestore": {
     "rules": "firestore.rules"
+  },
+  "storage": {
+    "rules": "storage.rules"
   },
   "hosting": {
     "site": "narrated-night-sky-admin",

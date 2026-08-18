@@ -4859,4 +4859,39 @@ var SetScriptEnabledRequest = object({
 	enabled: boolean()
 });
 //#endregion
-export { AdminGrant, AuditAction, AuditEntry, CATALOG, CATALOG_BY_ID, CreateScriptRequest, IsoTimestamp, Language, MAX_SCRIPT_TEXT, OkResponse, PublishResponse, PublishScriptRequest, RollbackScriptRequest, SaveDraftRequest, ScriptHead, ScriptId, ScriptKind, ScriptMode, ScriptTag, ScriptVersion, SetAdminGrantRequest, SetScriptEnabledRequest, Uid, UpdateScriptMetadataRequest, UpsertVoiceClusterRequest, VersionResponse, VoiceCluster, VoiceClusterHistoryEntry, VoiceClusterId, VoiceProvider };
+//#region ../schema/dist/audition.js
+/** Explicit voice parameters, for experiments outside the four clusters. */
+var PreviewVoiceParams = object({
+	provider: VoiceProvider,
+	voice: string().min(1).max(128),
+	/** Chirp only; gemini has no rate — pace lives in the prompt. */
+	speed: number().min(.25).max(2).optional(),
+	promptText: string().max(2e3).optional()
+});
+var PreviewSynthesisRequest = object({
+	/** Exactly one of scriptId / rawText. */
+	scriptId: ScriptId.optional(),
+	rawText: string().min(1).max(MAX_SCRIPT_TEXT).optional(),
+	/** Exactly one of clusterId / voiceParams. */
+	clusterId: VoiceClusterId.optional(),
+	voiceParams: PreviewVoiceParams.optional(),
+	/** With clusterId: hear this prompt instead of the cluster's saved one. */
+	stylePromptOverride: string().max(2e3).optional()
+}).refine((d) => d.scriptId != null !== (d.rawText != null), { message: "exactly one of scriptId or rawText" }).refine((d) => d.clusterId != null !== (d.voiceParams != null), { message: "exactly one of clusterId or voiceParams" });
+var PreviewSynthesisResponse = object({
+	ok: literal(true),
+	audioBase64: string(),
+	/** What was actually rendered — resolved values, never the cluster name. */
+	resolved: object({
+		provider: VoiceProvider,
+		voice: string(),
+		promptText: string().nullable(),
+		speed: number().nullable(),
+		characters: number().int()
+	}),
+	/** Where the mp3 was archived, or null if Storage was unavailable. */
+	previewPath: string().nullable(),
+	remainingDailyChars: number().int()
+});
+//#endregion
+export { AdminGrant, AuditAction, AuditEntry, CATALOG, CATALOG_BY_ID, CreateScriptRequest, IsoTimestamp, Language, MAX_SCRIPT_TEXT, OkResponse, PreviewSynthesisRequest, PreviewSynthesisResponse, PreviewVoiceParams, PublishResponse, PublishScriptRequest, RollbackScriptRequest, SaveDraftRequest, ScriptHead, ScriptId, ScriptKind, ScriptMode, ScriptTag, ScriptVersion, SetAdminGrantRequest, SetScriptEnabledRequest, Uid, UpdateScriptMetadataRequest, UpsertVoiceClusterRequest, VersionResponse, VoiceCluster, VoiceClusterHistoryEntry, VoiceClusterId, VoiceProvider };

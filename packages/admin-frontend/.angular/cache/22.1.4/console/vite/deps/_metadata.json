@@ -1,79 +1,79 @@
 {
-  "hash": "a00a5a60",
+  "hash": "972686cb",
   "configHash": "770f8aef",
-  "lockfileHash": "0a3966be",
-  "browserHash": "c3608d74",
+  "lockfileHash": "631d5cec",
+  "browserHash": "85e4ede7",
   "optimized": {
     "@angular/core": {
       "src": "../../../../../../../../node_modules/@angular/core/fesm2022/core.mjs",
       "file": "@angular_core.js",
-      "fileHash": "ab36dc9a",
+      "fileHash": "3e1689ed",
       "needsInterop": false
     },
     "@angular/core/rxjs-interop": {
       "src": "../../../../../../../../node_modules/@angular/core/fesm2022/rxjs-interop.mjs",
       "file": "@angular_core_rxjs-interop.js",
-      "fileHash": "9d311148",
+      "fileHash": "9ad24979",
       "needsInterop": false
     },
     "@angular/forms": {
       "src": "../../../../../../../../node_modules/@angular/forms/fesm2022/forms.mjs",
       "file": "@angular_forms.js",
-      "fileHash": "f73a3f27",
+      "fileHash": "41dba734",
       "needsInterop": false
     },
     "@angular/platform-browser": {
       "src": "../../../../../../../../node_modules/@angular/platform-browser/fesm2022/platform-browser.mjs",
       "file": "@angular_platform-browser.js",
-      "fileHash": "135923d7",
+      "fileHash": "e16240fd",
       "needsInterop": false
     },
     "@angular/router": {
       "src": "../../../../../../../../node_modules/@angular/router/fesm2022/router.mjs",
       "file": "@angular_router.js",
-      "fileHash": "42c8a774",
+      "fileHash": "c6f05f23",
       "needsInterop": false
     },
     "@nightsky/schema": {
       "src": "../../../../../../../schema/dist/index.js",
       "file": "@nightsky_schema.js",
-      "fileHash": "6bc8082c",
+      "fileHash": "8799c8a2",
       "needsInterop": false
     },
     "firebase/app": {
       "src": "../../../../../../../../node_modules/firebase/app/dist/esm/index.esm.js",
       "file": "firebase_app.js",
-      "fileHash": "d7dd27f0",
+      "fileHash": "ab8e8c36",
       "needsInterop": false
     },
     "firebase/auth": {
       "src": "../../../../../../../../node_modules/firebase/auth/dist/esm/index.esm.js",
       "file": "firebase_auth.js",
-      "fileHash": "61fef1dc",
+      "fileHash": "f209dcf2",
       "needsInterop": false
     },
     "firebase/firestore": {
       "src": "../../../../../../../../node_modules/firebase/firestore/dist/esm/index.esm.js",
       "file": "firebase_firestore.js",
-      "fileHash": "cd6bac0b",
+      "fileHash": "256307d4",
       "needsInterop": false
     },
     "firebase/functions": {
       "src": "../../../../../../../../node_modules/firebase/functions/dist/esm/index.esm.js",
       "file": "firebase_functions.js",
-      "fileHash": "fa96d5cf",
+      "fileHash": "1eeb7d58",
       "needsInterop": false
     },
     "rxjs": {
       "src": "../../../../../../../../node_modules/rxjs/dist/esm5/index.js",
       "file": "rxjs.js",
-      "fileHash": "fde7da60",
+      "fileHash": "1bae6dbf",
       "needsInterop": false
     },
     "rxjs/operators": {
       "src": "../../../../../../../../node_modules/rxjs/dist/esm5/operators/index.js",
       "file": "rxjs_operators.js",
-      "fileHash": "e2e5e8dc",
+      "fileHash": "320c1bb6",
       "needsInterop": false
     }
   },

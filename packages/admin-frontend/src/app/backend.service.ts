@@ -4,6 +4,8 @@ import { httpsCallable } from 'firebase/functions';
 import {
   CreateScriptRequest,
   OkResponse,
+  PreviewSynthesisRequest,
+  PreviewSynthesisResponse,
   PublishResponse,
   PublishScriptRequest,
   RollbackScriptRequest,
@@ -41,4 +43,6 @@ export class BackendService {
   readonly setScriptEnabled = this.call<SetScriptEnabledRequest, OkResponse>('setScriptEnabled');
   readonly upsertVoiceCluster =
     this.call<UpsertVoiceClusterRequest, OkResponse>('upsertVoiceCluster');
+  readonly previewSynthesis =
+    this.call<PreviewSynthesisRequest, PreviewSynthesisResponse>('previewSynthesis');
 }

@@ -1,0 +1,18 @@
+rules_version = '2';
+
+// Same posture as firestore.rules: the Admin SDK (which bypasses rules) does all
+// writing; the browser may only read audition archives, and only as an admin.
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Audition archives (frontend/PLAN.md §8/M9). A 30-day lifecycle rule on
+    // previews/ is set in the console, not here — auditions are for listening
+    // to, not for keeping.
+    match /previews/{uid}/{file=**} {
+      allow read: if request.auth != null && request.auth.token.admin == true;
+      allow write: if false;
+    }
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -18,7 +18,7 @@ cd "$(dirname "$0")/.."
 PROJECT="narrated-night-sky"
 
 # --- preflight: only OUR ports matter — a dev stack on 9099/5001/8080/4200 is fine.
-for port in 9199 5101 8180 4602 4603 9319 9519 4300; do
+for port in 9199 5101 8180 9599 4602 4603 9319 9519 4300; do
   if lsof -iTCP:"$port" -sTCP:LISTEN -t >/dev/null 2>&1; then
     echo "✗ e2e port $port is already in use — another e2e run in flight?" >&2
     exit 1
@@ -34,7 +34,7 @@ npm --prefix functions run build
 EMU_LOG="$(mktemp -t nightsky-e2e-emulators.XXXXXX.log)"
 NG_LOG="$(mktemp -t nightsky-e2e-ng.XXXXXX.log)"
 echo "→ starting emulators (log: $EMU_LOG)"
-setsid npx firebase emulators:start --only auth,functions,firestore \
+setsid npx firebase emulators:start --only auth,functions,firestore,storage \
   --config firebase.e2e.json \
   --project "$PROJECT" >"$EMU_LOG" 2>&1 &
 EMU_PGID=$!

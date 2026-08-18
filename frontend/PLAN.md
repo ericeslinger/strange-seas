@@ -31,7 +31,7 @@ Update this table (and the notes under it) in the same commit as the work. It is
 | M6  | Console scripts UI: list/filter/search, editor, versions, diff, publish/rollback | **done**    |
 | M7  | Corpus health panel + `:sky:exportCatalog` + git-mirror export tool       | **done**    |
 | M8  | Voice clusters: collection, seed, edit UI, history                        | **done**    |
-| M9  | Audition: `previewSynthesis`, daily cap, storage, audit; audition + bulk UI | not started |
+| M9  | Audition: `previewSynthesis`, daily cap, storage, audit; audition + bulk UI | **done**    |
 | M10 | Metering in `functions/` + spend & abuse panel + warnings                 | not started |
 | M11 | Scriptwriting harness: runs, worker, provider interface, review UI        | not started |
 
@@ -40,6 +40,19 @@ phase 4 = M10, phase 5 = M11. Each phase boundary is a natural stopping point.
 
 ### Session notes (newest first)
 
+- **2026-08-17 (M9)** — **Phase 3 done.** `previewSynthesis` (admin codebase only): script-or-raw
+  text × cluster-or-explicit params, optional style-prompt override; characters are reserved
+  against the per-admin daily cap in a transaction BEFORE synthesis (`config/limits
+  .auditionDailyChars`, default 100k); the mp3 is archived best-effort to
+  `previews/{uid}/…` (storage.rules: admin read, no client writes; a missing prod bucket doesn't
+  eat the audio — previewPath comes back null); every call audits its resolved parameters.
+  TTS code is a deliberate minimal duplicate of functions/providers.ts (separate codebase =
+  separate identity; sharing would couple what the split decouples), with the same
+  `FUNCTIONS_EMULATOR` fixture so no test can spend money. The Audition page renders a scripts ×
+  registers matrix of players (the bulk comparison the Gemini-vs-Chirp test needed), sequential
+  calls, cost + remaining-cap readouts. Storage emulator added to both firebase configs
+  (dev 9299 / e2e 9599). Still needed in prod before this works there: enable Storage +
+  lifecycle rule (§10).
 - **2026-08-17 (M8)** — Voice clusters: `VoiceCluster` schema (gemini needs `promptText` — its
   only control; chirp gets `speakingRate`), `upsertVoiceCluster` keeps the replaced value in a
   timestamp-keyed history subcollection, the Voices page edits all four registers with a
