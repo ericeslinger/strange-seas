@@ -30,8 +30,9 @@ import { parseRequest, requireAdmin, requireLiveGrant } from './guards.js';
 import { callLlm } from './llm.js';
 import { PROMPT_VERSION, STAGE_PROMPTS, StageContext, parseFactCheck } from './prompts.js';
 
+// Anthropic only — Gemini authenticates as the runtime service account
+// through Vertex (llm.ts / PLAN §3, decision 13).
 const ANTHROPIC_API_KEY = defineSecret('ANTHROPIC_API_KEY');
-const GEMINI_API_KEY = defineSecret('GEMINI_API_KEY');
 
 export const startScriptRun = onCall(async (request) => {
   const actor = requireAdmin(request);
@@ -178,7 +179,7 @@ export const agentRunWorker = onDocumentCreated(
   {
     document: 'agentRuns/{runId}',
     timeoutSeconds: 540,
-    secrets: [ANTHROPIC_API_KEY, GEMINI_API_KEY],
+    secrets: [ANTHROPIC_API_KEY],
   },
   async (event) => {
     const snapshot = event.data;

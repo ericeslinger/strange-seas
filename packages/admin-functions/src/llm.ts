@@ -4,11 +4,19 @@
  * interface is the point; which model writes better scripts is a listening
  * decision that will change over time, so the console picks per run.
  *
- * Keys are function secrets (ANTHROPIC_API_KEY / GEMINI_API_KEY); in the
- * emulator the fixture path answers instead, so no test can spend a cent.
+ * Auth is deliberately asymmetric (PLAN §3, decision 13). Anthropic is a
+ * function secret (ANTHROPIC_API_KEY) because there is no keyless option.
+ * Gemini goes through Vertex AI with ADC — the runtime service account
+ * (nightsky-admin@, set in index.ts), the same GoogleAuth shape the TTS proxy
+ * uses — so there is no second key to store, rotate or leak, and Vertex
+ * prompts are never training data. docs/gcp-gemini.md is the setup doc;
+ * tools/check_gemini_credentials.py proves the IAM side.
+ *
+ * In the emulator the fixture path answers instead, so no test can spend a cent.
  */
 import Anthropic from '@anthropic-ai/sdk';
 import { HttpsError } from 'firebase-functions/v2/https';
+import { GoogleAuth } from 'google-auth-library';
 
 import { LlmProvider } from '@nightsky/schema';
 
@@ -28,7 +36,43 @@ export interface LlmResponse {
   outputTokens: number;
 }
 
-const GEMINI_ORIGIN = 'https://generativelanguage.googleapis.com';
+/**
+ * Everything Vertex stays in us-central1, matching setGlobalOptions and
+ * Firestore. The location appears in the hostname AND the path; getting one
+ * right and the other wrong is a 404 that looks like a missing model.
+ */
+export const VERTEX_LOCATION = 'us-central1';
+
+/** The Vertex generateContent URL — exported pure so the spec can pin it. */
+export function vertexGenerateContentUrl(project: string, model: string): string {
+  return (
+    `https://${VERTEX_LOCATION}-aiplatform.googleapis.com/v1/projects/${project}` +
+    `/locations/${VERTEX_LOCATION}/publishers/google/models/` +
+    `${encodeURIComponent(model)}:generateContent`
+  );
+}
+
+/** The request body Vertex and AI Studio share — exported pure for the spec. */
+export function geminiRequestBody(request: LlmRequest): object {
+  return {
+    systemInstruction: { parts: [{ text: request.system }] },
+    contents: [{ role: 'user', parts: [{ text: request.prompt }] }],
+    generationConfig: { maxOutputTokens: request.maxTokens ?? 4096 },
+  };
+}
+
+// Lazy so importing this module (specs, emulator) never touches ADC.
+let auth: GoogleAuth | undefined;
+async function vertexToken(): Promise<{ token: string; project: string }> {
+  auth ??= new GoogleAuth({ scopes: ['https://www.googleapis.com/auth/cloud-platform'] });
+  const project = await auth.getProjectId();
+  const client = await auth.getClient();
+  const token = await client.getAccessToken();
+  if (!token.token) {
+    throw new HttpsError('internal', 'Could not obtain a Google access token for Vertex.');
+  }
+  return { token: token.token, project };
+}
 
 function fixtureReply(request: LlmRequest): LlmResponse {
   // Deterministic and format-tolerant: contains the fact-checker's sections so
@@ -75,30 +119,17 @@ async function callAnthropic(request: LlmRequest): Promise<LlmResponse> {
 }
 
 async function callGemini(request: LlmRequest): Promise<LlmResponse> {
-  const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey) {
-    throw new HttpsError(
-      'failed-precondition',
-      'GEMINI_API_KEY is not set — firebase functions:secrets:set GEMINI_API_KEY.',
-    );
-  }
-  const response = await fetch(
-    `${GEMINI_ORIGIN}/v1beta/models/${encodeURIComponent(request.model)}:generateContent`,
-    {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: request.system }] },
-        contents: [{ role: 'user', parts: [{ text: request.prompt }] }],
-        generationConfig: { maxOutputTokens: request.maxTokens ?? 4096 },
-      }),
-    },
-  );
+  const { token, project } = await vertexToken();
+  const response = await fetch(vertexGenerateContentUrl(project, request.model), {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+    body: JSON.stringify(geminiRequestBody(request)),
+  });
   const raw = await response.text();
   if (!response.ok) {
     throw new HttpsError(
       response.status === 429 ? 'resource-exhausted' : 'internal',
-      `Gemini returned ${response.status}: ${raw.slice(0, 400)}`,
+      `Vertex returned ${response.status}: ${raw.slice(0, 400)}`,
     );
   }
   const body = JSON.parse(raw) as {
@@ -108,7 +139,7 @@ async function callGemini(request: LlmRequest): Promise<LlmResponse> {
   const text = (body.candidates?.[0]?.content?.parts ?? [])
     .map((part) => part.text ?? '')
     .join('');
-  if (!text) throw new HttpsError('internal', 'Gemini returned no text.');
+  if (!text) throw new HttpsError('internal', 'Vertex returned no text.');
   return {
     text,
     inputTokens: body.usageMetadata?.promptTokenCount ?? 0,

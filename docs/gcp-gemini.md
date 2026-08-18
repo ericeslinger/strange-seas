@@ -5,9 +5,11 @@ adding a credential to a project whose whole architecture is built on not having
 
 Budget about ten minutes.
 
-Written 2026-08-17 against the current Vertex AI docs. **Unlike `docs/gcp-tts.md`, none of this has
-been run end to end yet** — it is assembled from the documentation and from what is already true of
-this project, not from a confirmed fresh setup. Fix it in place the first time it is wrong.
+Written 2026-08-17 against the current Vertex AI docs. **The code side is wired as of M13**
+(`packages/admin-functions/src/llm.ts` calls Vertex with ADC; `index.ts` names `nightsky-admin@`
+as the runtime identity), and the publisher-models list endpoint was confirmed live with plain
+ADC on 2026-08-18. The GCP side — §3's account and grants — has still not been run end to end;
+fix this document in place the first time it is wrong.
 
 ---
 
@@ -140,7 +142,7 @@ curl -sX POST \
 
 ## 5. Wire it into the functions
 
-In the admin codebase, not the app's:
+**Done as of M13** — kept for the shape of the thing. In the admin codebase, not the app's:
 
 ```ts
 setGlobalOptions({

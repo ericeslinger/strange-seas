@@ -16,7 +16,15 @@ import { setGlobalOptions } from 'firebase-functions/v2';
 if (getApps().length === 0) {
   initializeApp();
 }
-setGlobalOptions({ region: 'us-central1', maxInstances: 4 });
+setGlobalOptions({
+  region: 'us-central1',
+  maxInstances: 4,
+  // The identity this codebase runs as (PLAN §3, decision 13): Vertex, Firestore
+  // and Storage rights live here and never on the app codebase's default
+  // identity. The SA must exist before the first deploy that names it —
+  // docs/gcp-gemini.md §3 is the gcloud block. The emulator ignores this.
+  serviceAccount: 'nightsky-admin@narrated-night-sky.iam.gserviceaccount.com',
+});
 
 export { setAdminGrant } from './grants.js';
 export { upsertVoiceCluster } from './clusters.js';
