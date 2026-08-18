@@ -33,13 +33,30 @@ Update this table (and the notes under it) in the same commit as the work. It is
 | M8  | Voice clusters: collection, seed, edit UI, history                        | **done**    |
 | M9  | Audition: `previewSynthesis`, daily cap, storage, audit; audition + bulk UI | **done**    |
 | M10 | Metering in `functions/` + spend & abuse panel + warnings                 | **done**    |
-| M11 | Scriptwriting harness: runs, worker, provider interface, review UI        | not started |
+| M11 | Scriptwriting harness: runs, worker, provider interface, review UI        | **done**    |
 
 Phase mapping (from the original plan): phase 1 = M1–M4, phase 2 = M5–M7, phase 3 = M8–M9,
 phase 4 = M10, phase 5 = M11. Each phase boundary is a natural stopping point.
 
 ### Session notes (newest first)
 
+- **2026-08-17 (M11)** — **Phase 5 done — all milestones complete.** `startScriptRun` creates
+  `agentRuns/{runId}` (object must be in the catalog or no tokens are spent) and returns; the
+  `agentRunWorker` Firestore trigger runs researcher → writer → fact-checker → proofreader →
+  tone-shift ×2, updating the doc stage by stage. The fact-checker gets the catalog row and
+  replies in a CORRECTED SCRIPT / FLAGS format (`parseFactCheck` is lenient — a malformed reply
+  keeps the script and drops no work); its flags surface on the run and in the Writer UI. Output:
+  two agent-authored DRAFTS (`{object}__{mode}__any__{variant}`, default variant `a1` to stay
+  clear of hand-written `01`), created disabled if new — the emulator spec proves nothing gets
+  published and the v1→v2 pointer chain holds for agent drafts. Stage prompts live in
+  `admin-functions/src/prompts.ts` (`PROMPT_VERSION`, recorded on every run + version); the
+  overall prompt is `packages/admin-frontend/public/prompts/scriptwriter.md`, prefilled into the
+  Writer page's textarea and recorded verbatim on the run. LLMs: `@anthropic-ai/sdk` (default
+  `claude-opus-5`) + Gemini REST behind one interface; secrets `ANTHROPIC_API_KEY` /
+  `GEMINI_API_KEY`; emulator fixture answers instead so no test spends. The Gemini model id in
+  `MODEL_CHOICES` (`gemini-flash-latest`) should be verified against Google's current catalogue
+  (§11). The boundary export-set assertion now allowlists `agentRunWorker` (a trigger, not a
+  callable).
 - **2026-08-17 (M10)** — **Phase 4 done.** `functions/src/metering.ts`: synthesize now meters
   usage/{uid}/months + /days by atomic increments AFTER a successful synthesis (a failed request
   is never billed; metering failures fail-open with a log — narration at 2am must not break on an
@@ -491,3 +508,10 @@ Live list — answered items move to §3.
 3. **Hosting site name** `narrated-night-sky-admin` — fine?
 4. **CI:** there is no CI config in this repo today. Want a GitHub Actions workflow running
    `npm run gate` (and optionally e2e) added as part of this work, or is that separate?
+5. **Model ids in the Writer dropdown:** Claude entries are current (`claude-opus-5`,
+   `claude-sonnet-5`); the Gemini entry is a guess (`gemini-flash-latest`). Verify against
+   Google's catalogue, or just type the right id into the custom-model field — the dropdown is a
+   UI constant in `writer.page.ts` (`MODEL_CHOICES`), one line to change.
+6. **Pricing constants** (`cost.ts` in the console, `metering.ts` in functions/) are ballpark
+   $30/1M chars for both TTS providers — fine for relative displays, worth checking against the
+   price sheet before trusting the dollar figures.

@@ -4236,6 +4236,195 @@ var SetAdminGrantRequest = object({
 	reason: string().min(1).max(1e3)
 });
 //#endregion
+//#region ../schema/dist/scripts.js
+/** The narration event kind a script is written for (matches the :sky engine's vocabulary). */
+var ScriptKind = _enum([
+	"any",
+	"rising",
+	"culminating",
+	"descending"
+]);
+/**
+* A script's register — both a listener filter and a variety axis. 'preview' is
+* the one non-register: the audition line the settings screen plays, which lives
+* in the corpus so the proxy will speak it, but is not narration.
+*/
+var ScriptTag = _enum([
+	"dreamy",
+	"historical",
+	"scientific",
+	"informative",
+	"preview"
+]);
+/** scripts/{scriptId} — the head document. */
+var ScriptHead = object({
+	id: ScriptId,
+	/** Empty only for the special `preview` doc, which belongs to no sky object. */
+	objectId: string().max(100),
+	mode: ScriptMode,
+	kind: ScriptKind,
+	variant: string().min(1).max(10),
+	tags: array(ScriptTag),
+	lang: Language,
+	enabled: boolean(),
+	/** The phone's cache-key component. Written only by publish/rollback. */
+	revision: number().int().min(1),
+	/** Copy of the published version's text — what synthesize reads. */
+	text: string().min(1),
+	title: string().min(1).max(300),
+	publishedVersionId: string().nullable(),
+	draftVersionId: string().nullable(),
+	latestVersion: number().int().min(0),
+	createdAt: IsoTimestamp,
+	createdBy: Uid,
+	updatedAt: IsoTimestamp,
+	updatedBy: Uid
+});
+/**
+* scripts/{scriptId}/versions/{versionId} — immutable, with one sanctioned exception:
+* `nextVersionId` is written exactly once, by the callable that creates version N+1,
+* onto version N (PLAN §3.2). The text of a version never changes; an edit is a new
+* version and a head-pointer move. That is what makes rollback trivial and audit honest.
+*/
+var ScriptVersion = object({
+	text: string().min(1),
+	version: number().int().min(1),
+	prevVersionId: string().nullable(),
+	nextVersionId: string().nullable(),
+	authorKind: _enum(["human", "agent"]),
+	agentRunId: string().optional(),
+	model: string().optional(),
+	promptVersion: string().optional(),
+	createdAt: IsoTimestamp,
+	createdBy: Uid,
+	notes: string().max(2e3).optional()
+});
+/** The words are the ceiling Cloud TTS accepts per request; nothing near it exists today. */
+var MAX_SCRIPT_TEXT = 2e4;
+var CreateScriptRequest = object({
+	id: ScriptId,
+	objectId: string().max(100),
+	mode: ScriptMode,
+	kind: ScriptKind,
+	variant: string().min(1).max(10),
+	tags: array(ScriptTag),
+	lang: Language,
+	title: string().min(1).max(300),
+	text: string().min(1).max(MAX_SCRIPT_TEXT),
+	notes: string().max(2e3).optional()
+});
+var SaveDraftRequest = object({
+	id: ScriptId,
+	text: string().min(1).max(MAX_SCRIPT_TEXT),
+	notes: string().max(2e3).optional()
+});
+var VersionResponse = object({
+	ok: literal(true),
+	versionId: string(),
+	version: number().int()
+});
+/** No versionId = publish the current draft. */
+var PublishScriptRequest = object({
+	id: ScriptId,
+	versionId: string().optional()
+});
+/** Rollback is a publish of an earlier version, never an undo (PLAN §6). */
+var RollbackScriptRequest = object({
+	id: ScriptId,
+	versionId: string()
+});
+var PublishResponse = object({
+	ok: literal(true),
+	publishedVersionId: string(),
+	/** Bumped: every device re-synthesises this script. The point, and the bill. */
+	revision: number().int()
+});
+/**
+* Metadata only — MUST NOT touch `revision` or `text` (the revision trap, §6).
+* The words change through saveDraft + publish, nowhere else.
+*/
+var UpdateScriptMetadataRequest = object({
+	id: ScriptId,
+	title: string().min(1).max(300).optional(),
+	objectId: string().max(100).optional(),
+	mode: ScriptMode.optional(),
+	kind: ScriptKind.optional(),
+	variant: string().min(1).max(10).optional(),
+	tags: array(ScriptTag).optional()
+});
+var SetScriptEnabledRequest = object({
+	id: ScriptId,
+	enabled: boolean()
+});
+//#endregion
+//#region ../schema/dist/agent.js
+var LlmProvider = _enum(["anthropic", "gemini"]);
+var AgentStageName = _enum([
+	"researcher",
+	"writer",
+	"fact-checker",
+	"proofreader",
+	"tone-shift-sleep",
+	"tone-shift-stargazing"
+]);
+var AgentStage = object({
+	name: AgentStageName,
+	status: _enum([
+		"pending",
+		"running",
+		"done",
+		"error"
+	]),
+	/** The stage's full output — the run doc is the audit trail for a bad batch. */
+	output: string().optional(),
+	/** Fact-checker only: claims it could not verify against the catalog. */
+	flags: array(string()).optional(),
+	inputTokens: number().int().optional(),
+	outputTokens: number().int().optional(),
+	startedAt: IsoTimestamp.optional(),
+	finishedAt: IsoTimestamp.optional(),
+	error: string().optional()
+});
+/** agentRuns/{runId} */
+var AgentRun = object({
+	objectId: string().min(1),
+	tag: ScriptTag,
+	provider: LlmProvider,
+	model: string().min(1).max(100),
+	/** The overall prompt exactly as edited and sent — what produced this run. */
+	prompt: string().min(1),
+	/** Version of the in-repo stage prompts the worker used. */
+	promptVersion: string(),
+	status: _enum([
+		"queued",
+		"running",
+		"done",
+		"error"
+	]),
+	stages: array(AgentStage),
+	/** The scripts whose drafts this run wrote, once done. */
+	resultScriptIds: array(string()),
+	totalInputTokens: number().int(),
+	totalOutputTokens: number().int(),
+	createdAt: IsoTimestamp,
+	createdBy: Uid,
+	finishedAt: IsoTimestamp.optional(),
+	error: string().optional()
+});
+var StartScriptRunRequest = object({
+	objectId: string().min(1).max(100),
+	tag: ScriptTag.exclude(["preview"]),
+	provider: LlmProvider,
+	model: string().min(1).max(100),
+	prompt: string().min(1).max(2e4),
+	/** Variant for the produced script ids — 'a1' keeps agent drafts apart from hand-written '01'. */
+	variant: string().regex(/^[a-z0-9]{1,10}$/i).default("a1")
+});
+var StartScriptRunResponse = object({
+	ok: literal(true),
+	runId: string()
+});
+//#endregion
 //#region ../schema/dist/audit.js
 var AuditAction = _enum([
 	"grant.set",
@@ -4247,6 +4436,7 @@ var AuditAction = _enum([
 	"script.setEnabled",
 	"cluster.update",
 	"audition",
+	"config.updateLimits",
 	"agentRun.start"
 ]);
 /** auditLog/{entryId} */
@@ -4738,127 +4928,6 @@ var UpsertVoiceClusterRequest = VoiceCluster.omit({
 	updatedBy: true
 });
 //#endregion
-//#region ../schema/dist/scripts.js
-/** The narration event kind a script is written for (matches the :sky engine's vocabulary). */
-var ScriptKind = _enum([
-	"any",
-	"rising",
-	"culminating",
-	"descending"
-]);
-/**
-* A script's register — both a listener filter and a variety axis. 'preview' is
-* the one non-register: the audition line the settings screen plays, which lives
-* in the corpus so the proxy will speak it, but is not narration.
-*/
-var ScriptTag = _enum([
-	"dreamy",
-	"historical",
-	"scientific",
-	"informative",
-	"preview"
-]);
-/** scripts/{scriptId} — the head document. */
-var ScriptHead = object({
-	id: ScriptId,
-	/** Empty only for the special `preview` doc, which belongs to no sky object. */
-	objectId: string().max(100),
-	mode: ScriptMode,
-	kind: ScriptKind,
-	variant: string().min(1).max(10),
-	tags: array(ScriptTag),
-	lang: Language,
-	enabled: boolean(),
-	/** The phone's cache-key component. Written only by publish/rollback. */
-	revision: number().int().min(1),
-	/** Copy of the published version's text — what synthesize reads. */
-	text: string().min(1),
-	title: string().min(1).max(300),
-	publishedVersionId: string().nullable(),
-	draftVersionId: string().nullable(),
-	latestVersion: number().int().min(0),
-	createdAt: IsoTimestamp,
-	createdBy: Uid,
-	updatedAt: IsoTimestamp,
-	updatedBy: Uid
-});
-/**
-* scripts/{scriptId}/versions/{versionId} — immutable, with one sanctioned exception:
-* `nextVersionId` is written exactly once, by the callable that creates version N+1,
-* onto version N (PLAN §3.2). The text of a version never changes; an edit is a new
-* version and a head-pointer move. That is what makes rollback trivial and audit honest.
-*/
-var ScriptVersion = object({
-	text: string().min(1),
-	version: number().int().min(1),
-	prevVersionId: string().nullable(),
-	nextVersionId: string().nullable(),
-	authorKind: _enum(["human", "agent"]),
-	agentRunId: string().optional(),
-	model: string().optional(),
-	promptVersion: string().optional(),
-	createdAt: IsoTimestamp,
-	createdBy: Uid,
-	notes: string().max(2e3).optional()
-});
-/** The words are the ceiling Cloud TTS accepts per request; nothing near it exists today. */
-var MAX_SCRIPT_TEXT = 2e4;
-var CreateScriptRequest = object({
-	id: ScriptId,
-	objectId: string().max(100),
-	mode: ScriptMode,
-	kind: ScriptKind,
-	variant: string().min(1).max(10),
-	tags: array(ScriptTag),
-	lang: Language,
-	title: string().min(1).max(300),
-	text: string().min(1).max(MAX_SCRIPT_TEXT),
-	notes: string().max(2e3).optional()
-});
-var SaveDraftRequest = object({
-	id: ScriptId,
-	text: string().min(1).max(MAX_SCRIPT_TEXT),
-	notes: string().max(2e3).optional()
-});
-var VersionResponse = object({
-	ok: literal(true),
-	versionId: string(),
-	version: number().int()
-});
-/** No versionId = publish the current draft. */
-var PublishScriptRequest = object({
-	id: ScriptId,
-	versionId: string().optional()
-});
-/** Rollback is a publish of an earlier version, never an undo (PLAN §6). */
-var RollbackScriptRequest = object({
-	id: ScriptId,
-	versionId: string()
-});
-var PublishResponse = object({
-	ok: literal(true),
-	publishedVersionId: string(),
-	/** Bumped: every device re-synthesises this script. The point, and the bill. */
-	revision: number().int()
-});
-/**
-* Metadata only — MUST NOT touch `revision` or `text` (the revision trap, §6).
-* The words change through saveDraft + publish, nowhere else.
-*/
-var UpdateScriptMetadataRequest = object({
-	id: ScriptId,
-	title: string().min(1).max(300).optional(),
-	objectId: string().max(100).optional(),
-	mode: ScriptMode.optional(),
-	kind: ScriptKind.optional(),
-	variant: string().min(1).max(10).optional(),
-	tags: array(ScriptTag).optional()
-});
-var SetScriptEnabledRequest = object({
-	id: ScriptId,
-	enabled: boolean()
-});
-//#endregion
 //#region ../schema/dist/audition.js
 /** Explicit voice parameters, for experiments outside the four clusters. */
 var PreviewVoiceParams = object({
@@ -4894,4 +4963,40 @@ var PreviewSynthesisResponse = object({
 	remainingDailyChars: number().int()
 });
 //#endregion
-export { AdminGrant, AuditAction, AuditEntry, CATALOG, CATALOG_BY_ID, CreateScriptRequest, IsoTimestamp, Language, MAX_SCRIPT_TEXT, OkResponse, PreviewSynthesisRequest, PreviewSynthesisResponse, PreviewVoiceParams, PublishResponse, PublishScriptRequest, RollbackScriptRequest, SaveDraftRequest, ScriptHead, ScriptId, ScriptKind, ScriptMode, ScriptTag, ScriptVersion, SetAdminGrantRequest, SetScriptEnabledRequest, Uid, UpdateScriptMetadataRequest, UpsertVoiceClusterRequest, VersionResponse, VoiceCluster, VoiceClusterHistoryEntry, VoiceClusterId, VoiceProvider };
+//#region ../schema/dist/usage.js
+/** usage/{uid}/months/{YYYY-MM} — the bill. */
+var UsageMonth = object({
+	characters: number().int().min(0),
+	requests: number().int().min(0),
+	estimatedCostUsd: number().min(0),
+	byProvider: record(string(), object({
+		characters: number().int().min(0),
+		requests: number().int().min(0)
+	})).optional(),
+	/** Distinct scripts ÷ corpus size approaching 1.0 = someone pulling the corpus. */
+	scriptsTouched: array(string()).optional(),
+	updatedAt: IsoTimestamp
+});
+/** usage/{uid}/days/{YYYY-MM-DD} — the abuse signal. */
+var UsageDay = object({
+	characters: number().int().min(0),
+	requests: number().int().min(0),
+	estimatedCostUsd: number().min(0),
+	updatedAt: IsoTimestamp
+});
+/**
+* config/limits — thresholds the console warns at, and the audition cap the
+* server enforces. All one budget in the end (Eric's credit card); audition is
+* tracked separately but warned about alongside everything else (PLAN §3.4).
+*/
+var ConfigLimits = object({
+	/** Enforced server-side per admin per day (previewSynthesis). */
+	auditionDailyChars: number().int().min(0).optional(),
+	/** Console warning threshold: total estimated cost this month, all users. */
+	monthlyBudgetWarnUsd: number().min(0).optional(),
+	/** Console warning threshold: any single user's estimated cost this month. */
+	perUserMonthlyWarnUsd: number().min(0).optional()
+});
+var UpdateConfigLimitsRequest = ConfigLimits;
+//#endregion
+export { AdminGrant, AgentRun, AgentStage, AgentStageName, AuditAction, AuditEntry, CATALOG, CATALOG_BY_ID, ConfigLimits, CreateScriptRequest, IsoTimestamp, Language, LlmProvider, MAX_SCRIPT_TEXT, OkResponse, PreviewSynthesisRequest, PreviewSynthesisResponse, PreviewVoiceParams, PublishResponse, PublishScriptRequest, RollbackScriptRequest, SaveDraftRequest, ScriptHead, ScriptId, ScriptKind, ScriptMode, ScriptTag, ScriptVersion, SetAdminGrantRequest, SetScriptEnabledRequest, StartScriptRunRequest, StartScriptRunResponse, Uid, UpdateConfigLimitsRequest, UpdateScriptMetadataRequest, UpsertVoiceClusterRequest, UsageDay, UsageMonth, VersionResponse, VoiceCluster, VoiceClusterHistoryEntry, VoiceClusterId, VoiceProvider };

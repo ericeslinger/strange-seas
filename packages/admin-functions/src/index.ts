@@ -22,6 +22,7 @@ export { setAdminGrant } from './grants.js';
 export { upsertVoiceCluster } from './clusters.js';
 export { previewSynthesis } from './audition.js';
 export { updateConfigLimits } from './config.js';
+export { agentRunWorker, startScriptRun } from './agent.js';
 export {
   createScript,
   publishScript,

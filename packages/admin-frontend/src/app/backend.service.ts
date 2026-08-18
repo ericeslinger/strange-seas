@@ -12,6 +12,8 @@ import {
   SaveDraftRequest,
   SetAdminGrantRequest,
   SetScriptEnabledRequest,
+  StartScriptRunRequest,
+  StartScriptRunResponse,
   UpdateConfigLimitsRequest,
   UpdateScriptMetadataRequest,
   UpsertVoiceClusterRequest,
@@ -48,4 +50,6 @@ export class BackendService {
     this.call<PreviewSynthesisRequest, PreviewSynthesisResponse>('previewSynthesis');
   readonly updateConfigLimits =
     this.call<UpdateConfigLimitsRequest, OkResponse>('updateConfigLimits');
+  readonly startScriptRun =
+    this.call<StartScriptRunRequest, StartScriptRunResponse>('startScriptRun');
 }

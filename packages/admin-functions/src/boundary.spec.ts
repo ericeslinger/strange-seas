@@ -27,6 +27,7 @@ const CALLABLES: [string, AnyCallable][] = [
   ['upsertVoiceCluster', adminFunctions.upsertVoiceCluster],
   ['previewSynthesis', adminFunctions.previewSynthesis],
   ['updateConfigLimits', adminFunctions.updateConfigLimits],
+  ['startScriptRun', adminFunctions.startScriptRun],
 ];
 
 describe.each(CALLABLES)('%s boundary', (_name, fn) => {
@@ -52,7 +53,11 @@ describe.each(CALLABLES)('%s boundary', (_name, fn) => {
 describe('the callable surface', () => {
   it('is exactly the deployed export set (names are frozen)', () => {
     expect(CALLABLES.map(([name]) => name).sort()).toEqual(
-      Object.keys(adminFunctions).sort(),
+      Object.keys(adminFunctions)
+        // agentRunWorker is a Firestore trigger, not a typed callable — its
+        // boundary is "only startScriptRun can create the doc it fires on".
+        .filter((name) => name !== 'agentRunWorker')
+        .sort(),
     );
   });
 });
