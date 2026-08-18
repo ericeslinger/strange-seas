@@ -31,6 +31,7 @@ export { upsertVoiceCluster } from './clusters.js';
 export { previewSynthesis } from './audition.js';
 export { updateConfigLimits } from './config.js';
 export { agentRunWorker, startScriptRun } from './agent.js';
+export { listLlmModels } from './models.js';
 export {
   createScript,
   publishScript,

@@ -3,6 +3,8 @@ import { httpsCallable } from 'firebase/functions';
 
 import {
   CreateScriptRequest,
+  ListLlmModelsRequest,
+  ListLlmModelsResponse,
   OkResponse,
   PreviewSynthesisRequest,
   PreviewSynthesisResponse,
@@ -52,4 +54,6 @@ export class BackendService {
     this.call<UpdateConfigLimitsRequest, OkResponse>('updateConfigLimits');
   readonly startScriptRun =
     this.call<StartScriptRunRequest, StartScriptRunResponse>('startScriptRun');
+  readonly listLlmModels =
+    this.call<ListLlmModelsRequest, ListLlmModelsResponse>('listLlmModels');
 }

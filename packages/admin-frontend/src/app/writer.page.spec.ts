@@ -33,12 +33,25 @@ const doneRun: RunRow = {
 };
 
 describe('WriterPage', () => {
-  let backend: { startScriptRun: ReturnType<typeof vi.fn> };
+  let backend: {
+    startScriptRun: ReturnType<typeof vi.fn>;
+    listLlmModels: ReturnType<typeof vi.fn>;
+  };
   let http: HttpTestingController;
   let runs: RunsStub;
 
   beforeEach(() => {
-    backend = { startScriptRun: vi.fn(async () => ({ ok: true, runId: 'run-9' })) };
+    backend = {
+      startScriptRun: vi.fn(async () => ({ ok: true, runId: 'run-9' })),
+      // The enumerated list (decision 14) — first entry becomes the default.
+      listLlmModels: vi.fn(async () => ({
+        models: [
+          { provider: 'anthropic', id: 'claude-opus-5', label: 'Claude Opus 5' },
+          { provider: 'gemini', id: 'gemini-2.5-flash', label: 'Gemini 2.5 Flash' },
+        ],
+        errors: [],
+      })),
+    };
     TestBed.configureTestingModule({
       imports: [WriterPage],
       providers: [

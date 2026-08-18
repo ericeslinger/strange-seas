@@ -38,7 +38,7 @@ the handoff.
 | M11 | Scriptwriting harness: runs, worker, provider interface, review UI                         | **done** |
 | M12 | Cluster resolution in the phone path (`synthesize` accepts a register) + `listClusters`    | **done** |
 | M13 | Gemini via Vertex AI + ADC on the `nightsky-admin@` identity; drop `GEMINI_API_KEY`        | **done** |
-| M14 | `listLlmModels` — live model enumeration (Anthropic API + Vertex publisher list) → UI      | planned  |
+| M14 | `listLlmModels` — live model enumeration (Anthropic API + Vertex publisher list) → UI      | **done** |
 | M15 | Script types as data: `scriptTypes/` collection, edit UI, schema relaxed to slugs          | planned  |
 | M16 | Pipeline as data: editable stage prompts + overall prompt in `config/scriptPipeline`       | planned  |
 | M17 | The "M4 go" flow: `startScriptBatch`, scriptgen defaults, one run per enabled type         | planned  |

@@ -3,21 +3,10 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 
-import { CATALOG, LlmProvider, ScriptTag } from '@nightsky/schema';
+import { CATALOG, LlmModelInfo, LlmProvider, ScriptTag } from '@nightsky/schema';
 
 import { BackendService } from './backend.service';
 import { RunsService } from './runs.service';
-
-/**
- * Models offered by default (PLAN §3.5): easy knobs, expected to change over
- * time, so the list is a UI constant and the custom field takes anything.
- * Verify Gemini ids against Google's current catalogue before relying on them.
- */
-export const MODEL_CHOICES: { provider: LlmProvider; model: string; label: string }[] = [
-  { provider: 'anthropic', model: 'claude-opus-5', label: 'Claude Opus 5' },
-  { provider: 'anthropic', model: 'claude-sonnet-5', label: 'Claude Sonnet 5' },
-  { provider: 'gemini', model: 'gemini-flash-latest', label: 'Gemini Flash (latest)' },
-];
 
 /**
  * The scriptwriting harness (PLAN §8/M11): edit the overall prompt, pick a
@@ -54,11 +43,12 @@ export const MODEL_CHOICES: { provider: LlmProvider; model: string; label: strin
         </label>
         <label>Model
           <select name="model" [(ngModel)]="modelChoice">
-            @for (choice of modelChoices; track choice.model) {
-              <option [value]="choice.model">{{ choice.label }}</option>
+            @for (choice of models(); track choice.id) {
+              <option [value]="choice.id">{{ choice.label }} ({{ choice.provider }})</option>
             }
             <option value="custom">custom…</option>
           </select>
+          @if (modelListNote()) { <span class="quiet">{{ modelListNote() }}</span> }
         </label>
         @if (modelChoice() === 'custom') {
           <label>Provider
@@ -76,7 +66,8 @@ export const MODEL_CHOICES: { provider: LlmProvider; model: string; label: strin
         <textarea name="prompt" rows="10" [(ngModel)]="prompt"></textarea>
       </label>
       <div class="row">
-        <button class="primary" (click)="start()" [disabled]="busy() || !prompt().trim()">
+        <button class="primary" (click)="start()"
+          [disabled]="busy() || !prompt().trim() || !selected().model">
           Start run
         </button>
         @if (error()) { <span class="error">{{ error() }}</span> }
@@ -154,11 +145,15 @@ export class WriterPage {
   private readonly http = inject(HttpClient);
 
   protected readonly catalog = CATALOG;
-  protected readonly modelChoices = MODEL_CHOICES;
+
+  // Enumerated live (decision 14): the dropdown shows what the providers
+  // actually serve; a provider whose listing failed is a note, not a blank UI.
+  protected readonly models = signal<LlmModelInfo[]>([]);
+  protected readonly modelListNote = signal<string | null>(null);
 
   protected readonly objectId = signal(CATALOG[0]?.id ?? '');
   protected readonly tag = signal<Exclude<ScriptTag, 'preview'>>('dreamy');
-  protected readonly modelChoice = signal(MODEL_CHOICES[0].model);
+  protected readonly modelChoice = signal('custom');
   protected readonly customProvider = signal<LlmProvider>('anthropic');
   protected readonly customModel = signal('');
   protected readonly variant = signal('a1');
@@ -167,17 +162,32 @@ export class WriterPage {
   protected readonly error = signal<string | null>(null);
 
   protected readonly selected = computed<{ provider: LlmProvider; model: string }>(() => {
-    if (this.modelChoice() === 'custom') {
+    const fromList = this.models().find((c) => c.id === this.modelChoice());
+    if (this.modelChoice() === 'custom' || !fromList) {
       return { provider: this.customProvider(), model: this.customModel().trim() };
     }
-    const choice = MODEL_CHOICES.find((c) => c.model === this.modelChoice())!;
-    return { provider: choice.provider, model: choice.model };
+    return { provider: fromList.provider, model: fromList.id };
   });
 
   constructor() {
     this.runs.subscribe();
     // The prompt is code-adjacent and lives in the repo; the textarea is where
     // a human disagrees with it for one run.
+    void this.backend.listLlmModels({}).then(
+      (response) => {
+        this.models.set(response.models);
+        if (this.modelChoice() === 'custom' && response.models.length) {
+          this.modelChoice.set(response.models[0].id);
+        }
+        if (response.errors.length) {
+          this.modelListNote.set(
+            response.errors.map((e) => `${e.provider} list unavailable: ${e.message}`).join(' · '),
+          );
+        }
+      },
+      (err: unknown) =>
+        this.modelListNote.set(err instanceof Error ? err.message : String(err)),
+    );
     this.http.get('prompts/scriptwriter.md', { responseType: 'text' }).subscribe({
       next: (text) => {
         if (!this.prompt().trim()) this.prompt.set(text);

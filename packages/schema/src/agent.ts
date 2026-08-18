@@ -76,3 +76,24 @@ export const StartScriptRunResponse = z.object({
   runId: z.string(),
 });
 export type StartScriptRunResponse = z.infer<typeof StartScriptRunResponse>;
+
+// M14 (PLAN §3, decision 14): models are enumerated, not hardcoded. The
+// console renders what the providers actually serve today; a retired model
+// disappears from the dropdown instead of 404ing a run.
+
+export const ListLlmModelsRequest = z.strictObject({});
+export type ListLlmModelsRequest = z.infer<typeof ListLlmModelsRequest>;
+
+export const LlmModelInfo = z.object({
+  provider: LlmProvider,
+  id: z.string().min(1).max(100),
+  label: z.string().min(1).max(200),
+});
+export type LlmModelInfo = z.infer<typeof LlmModelInfo>;
+
+export const ListLlmModelsResponse = z.object({
+  models: z.array(LlmModelInfo),
+  /** Per-provider fetch failures; the other provider's list still renders. */
+  errors: z.array(z.object({ provider: LlmProvider, message: z.string() })),
+});
+export type ListLlmModelsResponse = z.infer<typeof ListLlmModelsResponse>;

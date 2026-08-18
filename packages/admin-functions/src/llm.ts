@@ -63,7 +63,8 @@ export function geminiRequestBody(request: LlmRequest): object {
 
 // Lazy so importing this module (specs, emulator) never touches ADC.
 let auth: GoogleAuth | undefined;
-async function vertexToken(): Promise<{ token: string; project: string }> {
+/** An ADC token as the runtime identity, plus the project it belongs to. */
+export async function vertexToken(): Promise<{ token: string; project: string }> {
   auth ??= new GoogleAuth({ scopes: ['https://www.googleapis.com/auth/cloud-platform'] });
   const project = await auth.getProjectId();
   const client = await auth.getClient();

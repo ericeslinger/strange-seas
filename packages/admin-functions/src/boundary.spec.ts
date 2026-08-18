@@ -28,6 +28,7 @@ const CALLABLES: [string, AnyCallable][] = [
   ['previewSynthesis', adminFunctions.previewSynthesis],
   ['updateConfigLimits', adminFunctions.updateConfigLimits],
   ['startScriptRun', adminFunctions.startScriptRun],
+  ['listLlmModels', adminFunctions.listLlmModels],
 ];
 
 describe.each(CALLABLES)('%s boundary', (_name, fn) => {
