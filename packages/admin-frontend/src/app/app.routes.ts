@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 
 import { adminGuard } from './admin.guard';
+import { ClustersPage } from './clusters.page';
 import { HealthPage } from './health.page';
 import { LockedPage } from './locked.page';
 import { NewScriptPage } from './new-script.page';
@@ -14,6 +15,7 @@ export const routes: Routes = [
   { path: 'locked', component: LockedPage },
   { path: 'scripts', component: ScriptsPage, canActivate: [adminGuard] },
   { path: 'health', component: HealthPage, canActivate: [adminGuard] },
+  { path: 'voices', component: ClustersPage, canActivate: [adminGuard] },
   { path: 'scripts/new', component: NewScriptPage, canActivate: [adminGuard] },
   { path: 'scripts/:id', component: ScriptEditorPage, canActivate: [adminGuard] },
   { path: '**', redirectTo: 'scripts' },

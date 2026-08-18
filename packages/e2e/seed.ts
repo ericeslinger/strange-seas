@@ -79,4 +79,24 @@ for (const s of scripts) {
   });
 }
 
-console.log('✓ e2e seed complete: ADMIN, INTRUDER, 2 scripts');
+// The four registers, so the Voices page has something to edit.
+const clusters = [
+  { id: 'fieldnote', label: 'Fieldnote', voiceName: 'Charon' },
+  { id: 'deep-field', label: 'Deep field', voiceName: 'Leda' },
+  { id: 'far-country', label: 'Far country', voiceName: 'Orus' },
+  { id: 'close', label: 'Close', voiceName: 'Aoede' },
+];
+for (const c of clusters) {
+  await db.collection('voiceClusters').doc(c.id).set({
+    id: c.id,
+    label: c.label,
+    description: `${c.label} register, seeded for journeys`,
+    provider: 'gemini',
+    voiceName: c.voiceName,
+    promptText: 'Read gently, for the journey suite.',
+    updatedAt: now,
+    updatedBy: 'seed',
+  });
+}
+
+console.log('✓ e2e seed complete: ADMIN, INTRUDER, 2 scripts, 4 clusters');

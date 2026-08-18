@@ -12,6 +12,7 @@ import { SessionService } from './session.service';
       @if (session.state() === 'admin') {
         <nav>
           <a routerLink="/scripts" routerLinkActive="active">Scripts</a>
+          <a routerLink="/voices" routerLinkActive="active">Voices</a>
           <a routerLink="/health" routerLinkActive="active">Health</a>
         </nav>
         <span class="who quiet">

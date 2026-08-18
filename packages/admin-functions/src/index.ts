@@ -19,6 +19,7 @@ if (getApps().length === 0) {
 setGlobalOptions({ region: 'us-central1', maxInstances: 4 });
 
 export { setAdminGrant } from './grants.js';
+export { upsertVoiceCluster } from './clusters.js';
 export {
   createScript,
   publishScript,

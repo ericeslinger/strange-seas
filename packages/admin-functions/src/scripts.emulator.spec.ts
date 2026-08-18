@@ -3,35 +3,16 @@
  * metadata → rollback, with the revision trap asserted at every step —
  * `revision` moves on publish/rollback and NEVER on anything else.
  */
-import { getApps, initializeApp } from 'firebase-admin/app';
-import { getAuth } from 'firebase-admin/auth';
-import { getFirestore } from 'firebase-admin/firestore';
 import { beforeAll, describe, expect, it } from 'vitest';
 
 import { ScriptHead, ScriptVersion } from '@nightsky/schema';
 
-const PROJECT = 'narrated-night-sky';
-const FUNCTIONS = process.env.FUNCTIONS_EMULATOR_ORIGIN ?? 'http://127.0.0.1:5001';
-const AUTH = process.env.FIREBASE_AUTH_EMULATOR_HOST ?? '127.0.0.1:9099';
-const base = `${FUNCTIONS}/${PROJECT}/us-central1`;
-
-process.env.FIREBASE_AUTH_EMULATOR_HOST ??= '127.0.0.1:9099';
-process.env.FIRESTORE_EMULATOR_HOST ??= '127.0.0.1:8080';
-if (getApps().length === 0) {
-  initializeApp({ projectId: PROJECT });
-}
-const db = getFirestore();
+import { call as rawCall, createAccount, db, makeAdmin } from './testing/emulator.js';
 
 let idToken = '';
-let adminUid = '';
 
 async function call(name: string, data: unknown): Promise<any> {
-  const response = await fetch(`${base}/${name}`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${idToken}` },
-    body: JSON.stringify({ data }),
-  });
-  return response.json();
+  return rawCall(name, data, idToken);
 }
 
 const SCRIPT_ID = 'lifecycle__sleep__any__01';
@@ -60,33 +41,9 @@ async function version(id: string) {
 }
 
 beforeAll(async () => {
-  const email = `lifecycle-admin-${Date.now()}@example.com`;
-  const signUp = await fetch(
-    `http://${AUTH}/identitytoolkit.googleapis.com/v1/accounts:signUp?key=any`,
-    {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, password: 'password123', returnSecureToken: true }),
-    },
-  ).then((r) => r.json() as any);
-  adminUid = signUp.localId;
-  await getAuth().setCustomUserClaims(adminUid, { admin: true });
-  await db.collection('adminGrants').doc(adminUid).set({
-    uid: adminUid,
-    grantedBy: 'spec',
-    grantedAt: new Date().toISOString(),
-    reason: 'lifecycle spec',
-    revoked: false,
-  });
-  const signIn = await fetch(
-    `http://${AUTH}/identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=any`,
-    {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, password: 'password123', returnSecureToken: true }),
-    },
-  ).then((r) => r.json() as any);
-  idToken = signIn.idToken;
+  const admin = await createAccount('lifecycle-admin');
+  await makeAdmin(admin);
+  idToken = admin.idToken;
 
   await db.recursiveDelete(db.collection('scripts').doc(SCRIPT_ID));
 });

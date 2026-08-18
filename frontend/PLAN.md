@@ -30,7 +30,7 @@ Update this table (and the notes under it) in the same commit as the work. It is
 | M5  | Script versioning data model + callables + corpus migration tool          | **done**    |
 | M6  | Console scripts UI: list/filter/search, editor, versions, diff, publish/rollback | **done**    |
 | M7  | Corpus health panel + `:sky:exportCatalog` + git-mirror export tool       | **done**    |
-| M8  | Voice clusters: collection, seed, edit UI, history                        | not started |
+| M8  | Voice clusters: collection, seed, edit UI, history                        | **done**    |
 | M9  | Audition: `previewSynthesis`, daily cap, storage, audit; audition + bulk UI | not started |
 | M10 | Metering in `functions/` + spend & abuse panel + warnings                 | not started |
 | M11 | Scriptwriting harness: runs, worker, provider interface, review UI        | not started |
@@ -40,6 +40,15 @@ phase 4 = M10, phase 5 = M11. Each phase boundary is a natural stopping point.
 
 ### Session notes (newest first)
 
+- **2026-08-17 (M8)** — Voice clusters: `VoiceCluster` schema (gemini needs `promptText` — its
+  only control; chirp gets `speakingRate`), `upsertVoiceCluster` keeps the replaced value in a
+  timestamp-keyed history subcollection, the Voices page edits all four registers with a
+  cache-orphan confirm (estimate = enabled+published script count × per-device cost) and a
+  history disclosure. `tools/seed_clusters.mjs` seeds starting values (prompts from the winning
+  listening-test presets; voices Charon/Leda/Orus/Aoede as retune-by-ear defaults) and never
+  overwrites tuning. Emulator-spec boilerplate factored into `src/testing/emulator.ts`.
+  NOT yet done: `functions/` `synthesize` still takes explicit voiceParams — cluster resolution in
+  the phone path is deliberately left out pending Eric's answer (§11.2).
 - **2026-08-17 (M7)** — **Phase 2 done**; the python dry-run is retired as "the only check"
   (CLAUDE.md updated). `./gradlew :sky:exportCatalog` writes `packages/schema/src/catalog.json`
   (55 objects, generated-but-committed, hand-rolled JSON — no serialization plugin);

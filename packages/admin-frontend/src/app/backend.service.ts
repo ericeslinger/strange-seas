@@ -11,6 +11,7 @@ import {
   SetAdminGrantRequest,
   SetScriptEnabledRequest,
   UpdateScriptMetadataRequest,
+  UpsertVoiceClusterRequest,
   VersionResponse,
 } from '@nightsky/schema';
 
@@ -38,4 +39,6 @@ export class BackendService {
   readonly updateScriptMetadata =
     this.call<UpdateScriptMetadataRequest, OkResponse>('updateScriptMetadata');
   readonly setScriptEnabled = this.call<SetScriptEnabledRequest, OkResponse>('setScriptEnabled');
+  readonly upsertVoiceCluster =
+    this.call<UpsertVoiceClusterRequest, OkResponse>('upsertVoiceCluster');
 }

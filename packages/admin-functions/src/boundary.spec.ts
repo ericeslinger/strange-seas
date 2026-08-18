@@ -24,6 +24,7 @@ const CALLABLES: [string, AnyCallable][] = [
   ['rollbackScript', adminFunctions.rollbackScript],
   ['updateScriptMetadata', adminFunctions.updateScriptMetadata],
   ['setScriptEnabled', adminFunctions.setScriptEnabled],
+  ['upsertVoiceCluster', adminFunctions.upsertVoiceCluster],
 ];
 
 describe.each(CALLABLES)('%s boundary', (_name, fn) => {
