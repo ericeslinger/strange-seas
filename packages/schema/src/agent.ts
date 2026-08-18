@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { IsoTimestamp, Uid } from './common.js';
+import { PipelineSpec, StageId, UpdatePipelineRequest } from './pipeline.js';
 import { ScriptTag } from './scripts.js';
 
 // The scriptwriting harness (frontend/PLAN.md §8/M11). Runs are jobs, not
@@ -12,15 +13,16 @@ import { ScriptTag } from './scripts.js';
 export const LlmProvider = z.enum(['anthropic', 'gemini']);
 export type LlmProvider = z.infer<typeof LlmProvider>;
 
-export const AgentStageName = z.enum([
-  'researcher',
-  'writer',
-  'fact-checker',
-  'proofreader',
-  'tone-shift-sleep',
-  'tone-shift-stargazing',
-]);
+/**
+ * Stage names come from the pipeline spec (M16) plus the two fixed mode-shift
+ * stages, so this is a slug, not an enum — the run doc's stages mirror
+ * whatever spec the run resolved.
+ */
+export const AgentStageName = z.string().regex(/^[a-z][a-z0-9-]{1,40}$/);
 export type AgentStageName = z.infer<typeof AgentStageName>;
+
+/** The two structural stages appended after the editable chain. */
+export const MODE_SHIFT_STAGES = ['tone-shift-sleep', 'tone-shift-stargazing'] as const;
 
 export const AgentStage = z.object({
   name: AgentStageName,
@@ -45,8 +47,12 @@ export const AgentRun = z.object({
   model: z.string().min(1).max(100),
   /** The overall prompt exactly as edited and sent — what produced this run. */
   prompt: z.string().min(1),
-  /** Version of the in-repo stage prompts the worker used. */
+  /** 'pipeline@v{N}' from config, or 'request-override' (M16); 'stage-prompts@1' on old runs. */
   promptVersion: z.string(),
+  /** The resolved spec this run executed (M16). Absent only on pre-M16 runs. */
+  pipeline: PipelineSpec.optional(),
+  /** The type's prompt addendum as it stood at run creation. */
+  typePrompt: z.string().optional(),
   status: z.enum(['queued', 'running', 'done', 'error']),
   stages: z.array(AgentStage),
   /** The scripts whose drafts this run wrote, once done. */
@@ -68,6 +74,8 @@ export const StartScriptRunRequest = z.object({
   prompt: z.string().min(1).max(20_000),
   /** Variant for the produced script ids — 'a1' keeps agent drafts apart from hand-written '01'. */
   variant: z.string().regex(/^[a-z0-9]{1,10}$/i).default('a1'),
+  /** Advanced (M16): a one-run spec, outranking config/scriptPipeline. Recorded on the run. */
+  pipeline: UpdatePipelineRequest.optional(),
 });
 export type StartScriptRunRequest = z.infer<typeof StartScriptRunRequest>;
 

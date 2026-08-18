@@ -6,6 +6,7 @@ import { ClustersPage } from './clusters.page';
 import { HealthPage } from './health.page';
 import { LockedPage } from './locked.page';
 import { NewScriptPage } from './new-script.page';
+import { PipelinePage } from './pipeline.page';
 import { ScriptEditorPage } from './script-editor.page';
 import { ScriptsPage } from './scripts.page';
 import { SignInPage } from './sign-in.page';
@@ -24,6 +25,7 @@ export const routes: Routes = [
   { path: 'spend', component: SpendPage, canActivate: [adminGuard] },
   { path: 'writer', component: WriterPage, canActivate: [adminGuard] },
   { path: 'types', component: TypesPage, canActivate: [adminGuard] },
+  { path: 'pipeline', component: PipelinePage, canActivate: [adminGuard] },
   { path: 'scripts/new', component: NewScriptPage, canActivate: [adminGuard] },
   { path: 'scripts/:id', component: ScriptEditorPage, canActivate: [adminGuard] },
   { path: '**', redirectTo: 'scripts' },

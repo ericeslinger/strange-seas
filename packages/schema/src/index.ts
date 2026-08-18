@@ -12,3 +12,4 @@ export * from './audition.js';
 export * from './clusters.js';
 export * from './scripts.js';
 export * from './usage.js';
+export * from './pipeline.js';

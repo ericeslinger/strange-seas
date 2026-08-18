@@ -40,7 +40,7 @@ the handoff.
 | M13 | Gemini via Vertex AI + ADC on the `nightsky-admin@` identity; drop `GEMINI_API_KEY`        | **done** |
 | M14 | `listLlmModels` — live model enumeration (Anthropic API + Vertex publisher list) → UI      | **done** |
 | M15 | Script types as data: `scriptTypes/` collection, edit UI, schema relaxed to slugs          | **done** |
-| M16 | Pipeline as data: editable stage prompts + overall prompt in `config/scriptPipeline`       | planned  |
+| M16 | Pipeline as data: editable stage prompts + overall prompt in `config/scriptPipeline`       | **done** |
 | M17 | The "M4 go" flow: `startScriptBatch`, scriptgen defaults, one run per enabled type         | planned  |
 
 Phase mapping (from the original plan): phase 1 = M1–M4, phase 2 = M5–M7, phase
@@ -647,8 +647,13 @@ against prod at deploy time.
   feeds both mode shifts. `AgentStageName` relaxes to slug.
 - Console: Pipeline panel — edit overall prompt, stage list (add / remove /
   reorder / edit), mode-shift prompts; save is an audited `updatePipeline`;
-  reset-to-default button. The overall prompt moves here from
-  `public/prompts/scriptwriter.md` (the md stays as the seed text).
+  reset-to-default button. The overall prompt moved here from
+  `public/prompts/scriptwriter.md`; the md file is DELETED — its text now
+  lives verbatim in `DEFAULT_PIPELINE.overallPrompt`, so there is one copy.
+  The per-run spec override exists at the API level (`StartScriptRunRequest
+  .pipeline`, emulator-tested); the Writer UI deliberately does not surface
+  it — the Pipeline panel is the editor, the Writer's textarea covers the
+  common one-run disagreement (the overall prompt).
 
 ### M17 — the "M4 go" flow
 

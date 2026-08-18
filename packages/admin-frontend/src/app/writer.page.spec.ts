@@ -1,12 +1,13 @@
-import { provideHttpClient } from '@angular/common/http';
-import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { computed, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { vi } from 'vitest';
 
+import { DEFAULT_PIPELINE } from '@nightsky/schema';
+
 import { BackendService } from './backend.service';
 import { ScriptTypesService } from './script-types.service';
+import { PipelineService } from './pipeline.service';
 import { RunRow, RunsService } from './runs.service';
 import { WriterPage } from './writer.page';
 
@@ -18,6 +19,10 @@ class TypesStub {
   enabledTypes = computed(() => this.types().filter((t) => t.enabled));
   loading = signal(false);
   subscribe = vi.fn();
+}
+
+class PipelineStub {
+  load = vi.fn(async () => null); // no saved spec: prefill falls to the default
 }
 
 class RunsStub {
@@ -48,7 +53,6 @@ describe('WriterPage', () => {
     startScriptRun: ReturnType<typeof vi.fn>;
     listLlmModels: ReturnType<typeof vi.fn>;
   };
-  let http: HttpTestingController;
   let runs: RunsStub;
 
   beforeEach(() => {
@@ -67,29 +71,25 @@ describe('WriterPage', () => {
       imports: [WriterPage],
       providers: [
         provideRouter([]),
-        provideHttpClient(),
-        provideHttpClientTesting(),
         { provide: RunsService, useClass: RunsStub },
+        { provide: PipelineService, useClass: PipelineStub },
         { provide: ScriptTypesService, useClass: TypesStub },
         { provide: BackendService, useValue: backend },
       ],
     });
-    http = TestBed.inject(HttpTestingController);
     runs = TestBed.inject(RunsService) as unknown as RunsStub;
   });
 
   async function render() {
     const fixture = TestBed.createComponent(WriterPage);
     await fixture.whenStable();
-    http.expectOne('prompts/scriptwriter.md').flush('The house style prompt.');
-    await fixture.whenStable();
     fixture.detectChanges();
     return fixture;
   }
 
-  it('prefills the prompt from the repo asset', async () => {
+  it('prefills the prompt from the default pipeline when nothing is saved', async () => {
     const fixture = await render();
-    expect(fixture.componentInstance['prompt']()).toBe('The house style prompt.');
+    expect(fixture.componentInstance['prompt']()).toBe(DEFAULT_PIPELINE.overallPrompt);
   });
 
   it('starts a run with the selected model and the edited prompt', async () => {

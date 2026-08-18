@@ -6,7 +6,14 @@
 import { getFirestore } from 'firebase-admin/firestore';
 import { onCall } from 'firebase-functions/v2/https';
 
-import { UpdateConfigLimitsRequest } from '@nightsky/schema';
+import {
+  PipelineSpec,
+  UpdateConfigLimitsRequest,
+  UpdatePipelineRequest,
+  UpdatePipelineResponse,
+} from '@nightsky/schema';
+
+import { PIPELINE_CONFIG_DOC } from './pipeline.js';
 
 import { writeAudit } from './audit.js';
 import { parseRequest, requireAdmin, requireLiveGrant } from './guards.js';
@@ -28,4 +35,38 @@ export const updateConfigLimits = onCall(async (request) => {
     after: { ...payload },
   });
   return { ok: true as const };
+});
+
+/**
+ * The pipeline spec, console-edited (M16, decision 15). The version bump is
+ * transactional — two saves cannot share a number — and every run stamps the
+ * version it resolved, so "which wording produced this batch" stays answerable.
+ */
+export const updatePipeline = onCall(async (request) => {
+  const actor = requireAdmin(request);
+  const payload = parseRequest(UpdatePipelineRequest, request.data);
+  await requireLiveGrant(actor);
+
+  const ref = getFirestore().collection('config').doc(PIPELINE_CONFIG_DOC);
+  const now = new Date().toISOString();
+  const { before, version } = await getFirestore().runTransaction(async (tx) => {
+    const snapshot = await tx.get(ref);
+    const previous = snapshot.exists ? snapshot.data() : undefined;
+    const nextVersion = ((previous?.['version'] as number | undefined) ?? 1) + 1;
+    const spec: PipelineSpec = { ...payload, version: nextVersion };
+    tx.set(ref, { ...PipelineSpec.parse(spec), updatedAt: now, updatedBy: actor });
+    return { before: previous, version: nextVersion };
+  });
+
+  await writeAudit({
+    actorUid: actor,
+    action: 'pipeline.update',
+    target: PIPELINE_CONFIG_DOC,
+    // Whole specs are too big for an audit row; the config doc history is the
+    // run docs themselves, each carrying its resolved spec.
+    before: before && { version: before['version'], stageIds: (before['stages'] as { id: string }[])?.map((s) => s.id) },
+    after: { version, stageIds: payload.stages.map((s) => s.id) },
+  });
+  const response: UpdatePipelineResponse = { ok: true, version };
+  return response;
 });

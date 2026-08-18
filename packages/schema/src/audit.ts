@@ -19,6 +19,7 @@ export const AuditAction = z.enum([
   'config.updateLimits',
   'agentRun.start',
   'scriptType.upsert',
+  'pipeline.update',
 ]);
 export type AuditAction = z.infer<typeof AuditAction>;
 

@@ -47,13 +47,13 @@ describe('AgentRun', () => {
     expect(AgentRun.safeParse(run).success).toBe(true);
   });
 
-  it('rejects an unknown stage name', () => {
+  it('rejects a malformed stage name — the set is open (M16), the shape is not', () => {
     const run = {
       ...request,
       variant: 'a1',
       promptVersion: 'v',
       status: 'running',
-      stages: [{ name: 'vibes-checker', status: 'running' }],
+      stages: [{ name: 'Not A Stage', status: 'running' }],
       resultScriptIds: [],
       totalInputTokens: 0,
       totalOutputTokens: 0,

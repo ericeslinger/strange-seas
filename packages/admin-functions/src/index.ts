@@ -29,7 +29,7 @@ setGlobalOptions({
 export { setAdminGrant } from './grants.js';
 export { upsertVoiceCluster } from './clusters.js';
 export { previewSynthesis } from './audition.js';
-export { updateConfigLimits } from './config.js';
+export { updateConfigLimits, updatePipeline } from './config.js';
 export { agentRunWorker, startScriptRun } from './agent.js';
 export { listLlmModels } from './models.js';
 export { upsertScriptType } from './script-types.js';

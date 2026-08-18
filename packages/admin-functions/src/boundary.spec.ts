@@ -30,6 +30,7 @@ const CALLABLES: [string, AnyCallable][] = [
   ['startScriptRun', adminFunctions.startScriptRun],
   ['listLlmModels', adminFunctions.listLlmModels],
   ['upsertScriptType', adminFunctions.upsertScriptType],
+  ['updatePipeline', adminFunctions.updatePipeline],
 ];
 
 describe.each(CALLABLES)('%s boundary', (_name, fn) => {

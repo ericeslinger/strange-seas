@@ -1,0 +1,181 @@
+import { z } from 'zod';
+
+// The scriptwriting pipeline as data (frontend/PLAN.md §8/M16, decision 15).
+// The stage chain and its prompts were code (admin-functions prompts.ts);
+// Eric expects the workflow to change as he learns what produces good
+// scripts, so the chain is now an editable spec: config/scriptPipeline
+// overrides this default, a per-run override outranks both, and every run
+// records the resolved spec it actually used — the audit trail idiom.
+//
+// The chain is linear and editable. The sleep/stargazing fork at the end is
+// STRUCTURAL: mode is a hard filter and every object needs a sleep script,
+// so the fork cannot be edited away — only its two prompts can.
+
+/** A stage id — also its template placeholder name, so no collisions with the built-ins. */
+export const StageId = z
+  .string()
+  .regex(/^[a-z][a-z0-9-]{1,40}$/, 'a stage id is a lowercase slug')
+  .refine(
+    (id) => !['overallPrompt', 'object', 'catalogRow', 'type', 'typePrompt', 'prev'].includes(id),
+    { message: 'this name is a built-in template variable' },
+  );
+export type StageId = z.infer<typeof StageId>;
+
+/**
+ * One stage: two templates over {{overallPrompt}}, {{object}}, {{catalogRow}},
+ * {{type}}, {{typePrompt}}, {{prev}} (the previous stage's output) and
+ * {{<stageId>}} (any earlier stage's output by name).
+ */
+export const PipelineStageSpec = z.object({
+  id: StageId,
+  title: z.string().min(1).max(100),
+  system: z.string().min(1).max(20_000),
+  prompt: z.string().min(1).max(20_000),
+  /**
+   * A fact-check stage's reply is parsed as CORRECTED SCRIPT / FLAGS; the
+   * corrected text is what flows on, the flags land on the run.
+   */
+  factCheck: z.boolean().optional(),
+});
+export type PipelineStageSpec = z.infer<typeof PipelineStageSpec>;
+
+/** The mode fork: same variables as a stage, {{prev}} is the chain's final output. */
+export const ModeShiftSpec = z.object({
+  system: z.string().min(1).max(20_000),
+  prompt: z.string().min(1).max(20_000),
+});
+export type ModeShiftSpec = z.infer<typeof ModeShiftSpec>;
+
+export const PipelineSpec = z.object({
+  /** The house style — voice, audience, register-independent rules. */
+  overallPrompt: z.string().min(1).max(20_000),
+  stages: z
+    .array(PipelineStageSpec)
+    .min(1)
+    .max(12)
+    .refine((stages) => new Set(stages.map((s) => s.id)).size === stages.length, {
+      message: 'stage ids must be unique',
+    }),
+  modeShifts: z.object({ sleep: ModeShiftSpec, stargazing: ModeShiftSpec }),
+  /**
+   * Bumped by updatePipeline on every save (first save = 2; the built-in
+   * default is 1). 0 means a one-run request override — never a saved config.
+   */
+  version: z.number().int().min(0),
+});
+export type PipelineSpec = z.infer<typeof PipelineSpec>;
+
+export const UpdatePipelineRequest = PipelineSpec.omit({ version: true });
+export type UpdatePipelineRequest = z.infer<typeof UpdatePipelineRequest>;
+
+export const UpdatePipelineResponse = z.object({
+  ok: z.literal(true),
+  version: z.number().int(),
+});
+export type UpdatePipelineResponse = z.infer<typeof UpdatePipelineResponse>;
+
+/**
+ * The default spec — the M11 stage prompts, converted to templates. This is
+ * the fallback when config/scriptPipeline does not exist, and what the
+ * console's reset button restores. Version 1 by definition; saves start at 2.
+ */
+export const DEFAULT_PIPELINE: PipelineSpec = {
+  // The house style, verbatim from prompts/scriptwriter.md — the seed text.
+  overallPrompt:
+    'You are writing narration for Narrated Night Sky, a sleep app that narrates the\n' +
+    'real sky above the listener. A quiet voice reads your words over ambient music,\n' +
+    'to someone lying in bed with their eyes closed, or occasionally to someone\n' +
+    'standing outside looking up.\n' +
+    '\n' +
+    'House style:\n' +
+    '\n' +
+    '- Second person, present tense, unhurried. The listener is addressed gently and\n' +
+    '  never instructed to do anything effortful.\n' +
+    '- Every claim must be true. Distances, dates, magnitudes, discovery credits —\n' +
+    '  all of it. Wonder comes from the facts being real, never from exaggeration.\n' +
+    '- Numbers are spoken, so write them the way a narrator would say them:\n' +
+    '  "twenty-five years of travelling at the speed of light", not "25 ly".\n' +
+    '- No lists, no headings, no markup — flowing paragraphs separated by blank\n' +
+    '  lines. A blank line is a breath.\n' +
+    '- The object is doing what it always does, indifferent to us; that indifference\n' +
+    '  is restful, not bleak. Let things go on without the listener.\n' +
+    '- Do not mention the app, the narrator, the music, or these instructions.\n' +
+    '- 150 to 200 words. End on something that can be let go of.',
+  stages: [
+    {
+      id: 'researcher',
+      title: 'Researcher',
+      system:
+        '{{overallPrompt}}\n\nYou are the RESEARCHER stage of a narration pipeline. ' +
+        'Produce concise, factual research notes — not prose for listeners.',
+      prompt:
+        'Research {{object}} for a {{type}}-register narration.\n\n' +
+        'Register notes: {{typePrompt}}\n\n' +
+        'Catalog row (authoritative for identity and magnitude):\n{{catalogRow}}\n\n' +
+        'List 10-15 verifiable facts relevant to the {{type}} register: distances, ' +
+        'discovery history, physical nature, cultural notes as fits the register. ' +
+        'Give a source-quality hint per fact (well-established / approximate / uncertain). ' +
+        'Numbers must be the currently accepted values.',
+    },
+    {
+      id: 'writer',
+      title: 'Writer',
+      system:
+        '{{overallPrompt}}\n\nYou are the WRITER stage. Write narration prose only — ' +
+        'no headings, no markdown, no stage directions.',
+      prompt:
+        'Using these research notes, write a narration script about {{object}} in the ' +
+        '{{type}} register, 150-200 words, in flowing paragraphs separated by blank lines. ' +
+        'Second person, present tense, calm.\n\nRegister notes: {{typePrompt}}\n\n' +
+        'Research notes:\n{{researcher}}',
+    },
+    {
+      id: 'fact-checker',
+      title: 'Fact-checker',
+      system:
+        'You are the FACT-CHECKER stage — not the proofreader. The product’s entire ' +
+        'claim is that a cue is true. Verify every factual and numeric claim; a wrong ' +
+        'order of magnitude read to a trusting listener is the worst failure this ' +
+        'pipeline can produce.',
+      prompt:
+        'Check every claim in this script against the catalog row and research notes. ' +
+        'Correct anything wrong. Anything you cannot verify, flag.\n\n' +
+        'Catalog row (authoritative):\n{{catalogRow}}\n\n' +
+        'Research notes:\n{{researcher}}\n\nScript:\n{{prev}}\n\n' +
+        'Reply in exactly this format:\nCORRECTED SCRIPT:\n<the full corrected script>\n' +
+        'FLAGS:\n<one unverified-or-corrected claim per line, or "none">',
+      factCheck: true,
+    },
+    {
+      id: 'proofreader',
+      title: 'Proofreader',
+      system:
+        '{{overallPrompt}}\n\nYou are the PROOFREADER stage. Grammar, rhythm and ' +
+        'read-aloud flow only — do not change any facts or numbers. Output prose only.',
+      prompt:
+        'Polish this script for being read aloud slowly. Fix grammar, smooth awkward ' +
+        'rhythm, keep the register. Return only the polished script.\n\n{{prev}}',
+    },
+  ],
+  modeShifts: {
+    sleep: {
+      system:
+        '{{overallPrompt}}\n\nYou are the TONE-SHIFTER for the eyes-closed (sleep) ' +
+        'version. The listener is drifting off and will not look at the sky. Output prose only.',
+      prompt:
+        'Rework this script for someone falling asleep: no instructions to look at ' +
+        'anything, no bright imperatives, sentences that ease downward, keep every fact ' +
+        'exactly as it is. 150-200 words.\n\n{{prev}}',
+    },
+    stargazing: {
+      system:
+        '{{overallPrompt}}\n\nYou are the TONE-SHIFTER for the eyes-open (stargazing) ' +
+        'version. The listener is outside, looking up. Output prose only.',
+      prompt:
+        'Rework this script for someone at a telescope or looking up: it may direct the ' +
+        'eye, may assume the object is visible now, keeps wonder awake rather than easing ' +
+        'to sleep, keeps every fact exactly as it is. 150-200 words.\n\n{{prev}}',
+    },
+  },
+  version: 1,
+};

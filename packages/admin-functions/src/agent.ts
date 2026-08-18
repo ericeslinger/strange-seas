@@ -1,10 +1,11 @@
 /**
- * The scriptwriting harness (frontend/PLAN.md §8/M11).
+ * The scriptwriting harness (frontend/PLAN.md §8/M11, pipeline-as-data M16).
  *
- * Runs are jobs, not requests: six model stages outlast any sensible client
- * timeout, so startScriptRun creates the run doc and returns, and the Firestore
- * trigger below executes researcher → writer → fact-checker → proofreader →
- * tone-shifter ×2, updating the doc as it goes. The console subscribes.
+ * Runs are jobs, not requests: the model stages outlast any sensible client
+ * timeout, so startScriptRun resolves the pipeline spec (request override →
+ * config/scriptPipeline → default), stamps it on the run doc and returns; the
+ * Firestore trigger below executes the recorded chain, then the two fixed
+ * mode shifts, updating the doc as it goes. The console subscribes.
  *
  * The output is DRAFT VERSIONS ONLY — created disabled if the script is new,
  * carrying authorKind 'agent' and the run id — reviewed in the editor's diff
@@ -18,8 +19,9 @@ import { HttpsError, onCall } from 'firebase-functions/v2/https';
 import {
   AgentRun,
   AgentStage,
-  AgentStageName,
   CATALOG_BY_ID,
+  DEFAULT_PIPELINE,
+  MODE_SHIFT_STAGES,
   ScriptVersion,
   StartScriptRunRequest,
   StartScriptRunResponse,
@@ -28,7 +30,7 @@ import {
 import { writeAudit } from './audit.js';
 import { parseRequest, requireAdmin, requireLiveGrant } from './guards.js';
 import { callLlm } from './llm.js';
-import { PROMPT_VERSION, STAGE_PROMPTS, StageContext, parseFactCheck } from './prompts.js';
+import { parseFactCheck, renderTemplate, resolvePipeline } from './pipeline.js';
 
 // Anthropic only — Gemini authenticates as the runtime service account
 // through Vertex (llm.ts / PLAN §3, decision 13).
@@ -47,18 +49,26 @@ export const startScriptRun = onCall(async (request) => {
     );
   }
 
+  const { spec, promptVersion } = await resolvePipeline(payload.pipeline);
+  // The type's addendum as it stands NOW — recorded so a later retune of the
+  // registry cannot rewrite what this run was steered by.
+  const typeDoc = await getFirestore().collection('scriptTypes').doc(payload.tag).get();
+  const typePrompt = (typeDoc.data()?.['promptAddendum'] as string | undefined) ?? '';
+
   const run: AgentRun = {
     objectId: payload.objectId,
     tag: payload.tag,
     provider: payload.provider,
     model: payload.model,
     prompt: payload.prompt,
-    promptVersion: PROMPT_VERSION,
+    promptVersion,
+    pipeline: spec,
+    typePrompt,
     status: 'queued',
-    stages: (
-      ['researcher', 'writer', 'fact-checker', 'proofreader',
-        'tone-shift-sleep', 'tone-shift-stargazing'] as AgentStageName[]
-    ).map((name) => ({ name, status: 'pending' as const })),
+    stages: [...spec.stages.map((stage) => stage.id), ...MODE_SHIFT_STAGES].map((name) => ({
+      name,
+      status: 'pending' as const,
+    })),
     resultScriptIds: [],
     totalInputTokens: 0,
     totalOutputTokens: 0,
@@ -95,7 +105,7 @@ async function writeAgentDraft(
   scriptId: string,
   meta: { objectId: string; mode: 'sleep' | 'stargazing'; tag: string; variant: string },
   text: string,
-  provenance: { runId: string; model: string },
+  provenance: { runId: string; model: string; promptVersion: string },
 ): Promise<void> {
   const db = getFirestore();
   const head = db.collection('scripts').doc(scriptId);
@@ -110,7 +120,7 @@ async function writeAgentDraft(
       authorKind: 'agent',
       agentRunId: provenance.runId,
       model: provenance.model,
-      promptVersion: PROMPT_VERSION,
+      promptVersion: provenance.promptVersion,
       createdAt: now,
       createdBy: `agentRun:${provenance.runId}`,
     };
@@ -195,24 +205,36 @@ export const agentRunWorker = onDocumentCreated(
     let totalOut = 0;
 
     const catalogObject = CATALOG_BY_ID.get(run.objectId);
-    const ctx: StageContext = {
+    // Pre-M16 queued docs carry no spec; the default is what they would have run.
+    const spec = run.pipeline ?? DEFAULT_PIPELINE;
+
+    // The template variables: built-ins plus every finished stage by id, plus
+    // {{prev}} — whatever flowed out of the stage before (a fact-check stage
+    // contributes its CORRECTED text, not its raw reply).
+    const vars: Record<string, string> = {
       overallPrompt: run.prompt,
+      object: catalogObject?.displayName ?? run.objectId,
       catalogRow: JSON.stringify(catalogObject),
-      objectDisplayName: catalogObject?.displayName ?? run.objectId,
-      tag: run.tag,
+      type: run.tag,
+      typePrompt: run.typePrompt ?? '',
+      prev: '',
     };
 
     const update = (fields: Record<string, unknown>) => ref.update({ ...fields });
     const runStage = async (
-      name: AgentStageName,
-      make: () => { system: string; prompt: string },
+      name: string,
+      templates: { system: string; prompt: string },
     ): Promise<string> => {
       const stage = stages.find((s) => s.name === name)!;
       stage.status = 'running';
       stage.startedAt = new Date().toISOString();
       await update({ status: 'running', stages });
 
-      const reply = await callLlm(run.provider, { ...make(), model: run.model });
+      const reply = await callLlm(run.provider, {
+        system: renderTemplate(templates.system, vars),
+        prompt: renderTemplate(templates.prompt, vars),
+        model: run.model,
+      });
       stage.status = 'done';
       stage.output = reply.text;
       stage.inputTokens = reply.inputTokens;
@@ -225,29 +247,27 @@ export const agentRunWorker = onDocumentCreated(
     };
 
     try {
-      const research = await runStage('researcher', () => STAGE_PROMPTS.researcher(ctx));
-      const draft = await runStage('writer', () => STAGE_PROMPTS.writer(ctx, research));
+      for (const stageSpec of spec.stages) {
+        const reply = await runStage(stageSpec.id, stageSpec);
+        let flowed = reply;
+        if (stageSpec.factCheck) {
+          const { script: corrected, flags } = parseFactCheck(reply);
+          stages.find((s) => s.name === stageSpec.id)!.flags = flags;
+          await update({ stages });
+          flowed = corrected;
+        }
+        vars[stageSpec.id] = flowed;
+        vars['prev'] = flowed;
+      }
 
-      const checked = await runStage('fact-checker', () =>
-        STAGE_PROMPTS.factChecker(ctx, draft, research),
-      );
-      const { script: corrected, flags } = parseFactCheck(checked);
-      stages.find((s) => s.name === 'fact-checker')!.flags = flags;
-      await update({ stages });
-
-      const polished = await runStage('proofreader', () =>
-        STAGE_PROMPTS.proofreader(ctx, corrected),
-      );
-      const sleep = await runStage('tone-shift-sleep', () =>
-        STAGE_PROMPTS.toneShiftSleep(ctx, polished),
-      );
-      const stargazing = await runStage('tone-shift-stargazing', () =>
-        STAGE_PROMPTS.toneShiftStargazing(ctx, polished),
-      );
+      // Both shifts fork from the same chain output — runStage reads vars but
+      // never writes them, so {{prev}} is the chain's final text for each.
+      const sleep = await runStage('tone-shift-sleep', spec.modeShifts.sleep);
+      const stargazing = await runStage('tone-shift-stargazing', spec.modeShifts.stargazing);
 
       const sleepId = `${run.objectId}__sleep__any__${variant}`;
       const stargazingId = `${run.objectId}__stargazing__any__${variant}`;
-      const provenance = { runId, model: run.model };
+      const provenance = { runId, model: run.model, promptVersion: run.promptVersion };
       await writeAgentDraft(
         sleepId,
         { objectId: run.objectId, mode: 'sleep', tag: run.tag, variant },

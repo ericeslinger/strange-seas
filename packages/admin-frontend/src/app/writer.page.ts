@@ -1,11 +1,11 @@
-import { HttpClient } from '@angular/common/http';
 import { Component, computed, effect, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 
-import { CATALOG, LlmModelInfo, LlmProvider } from '@nightsky/schema';
+import { CATALOG, DEFAULT_PIPELINE, LlmModelInfo, LlmProvider } from '@nightsky/schema';
 
 import { BackendService } from './backend.service';
+import { PipelineService } from './pipeline.service';
 import { ScriptTypesService } from './script-types.service';
 import { RunsService } from './runs.service';
 
@@ -62,7 +62,7 @@ import { RunsService } from './runs.service';
         <label>Variant <input name="variant" [(ngModel)]="variant" class="mono" /></label>
       </div>
       <label class="prompt">Overall prompt
-        <span class="quiet">(prefilled from prompts/scriptwriter.md — edit freely, the run records what was sent)</span>
+        <span class="quiet">(prefilled from the saved pipeline — edit freely, the run records what was sent)</span>
         <textarea name="prompt" rows="10" [(ngModel)]="prompt"></textarea>
       </label>
       <div class="row">
@@ -142,8 +142,8 @@ import { RunsService } from './runs.service';
 export class WriterPage {
   protected readonly runs = inject(RunsService);
   protected readonly scriptTypes = inject(ScriptTypesService);
+  private readonly pipeline = inject(PipelineService);
   private readonly backend = inject(BackendService);
-  private readonly http = inject(HttpClient);
 
   protected readonly catalog = CATALOG;
 
@@ -196,12 +196,18 @@ export class WriterPage {
       (err: unknown) =>
         this.modelListNote.set(err instanceof Error ? err.message : String(err)),
     );
-    this.http.get('prompts/scriptwriter.md', { responseType: 'text' }).subscribe({
-      next: (text) => {
-        if (!this.prompt().trim()) this.prompt.set(text);
+    // The overall prompt is the saved pipeline's (M16), or the default's; the
+    // textarea is where a human disagrees with it for one run.
+    void this.pipeline.load().then(
+      (spec) => {
+        if (!this.prompt().trim()) {
+          this.prompt.set((spec ?? DEFAULT_PIPELINE).overallPrompt);
+        }
       },
-      error: () => this.error.set('Could not load prompts/scriptwriter.md.'),
-    });
+      () => {
+        if (!this.prompt().trim()) this.prompt.set(DEFAULT_PIPELINE.overallPrompt);
+      },
+    );
   }
 
   protected tagTouchedByUser(): void {

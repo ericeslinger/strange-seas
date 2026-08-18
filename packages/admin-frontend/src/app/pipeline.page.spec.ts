@@ -1,0 +1,99 @@
+import { TestBed } from '@angular/core/testing';
+import { vi } from 'vitest';
+
+import { DEFAULT_PIPELINE } from '@nightsky/schema';
+
+import { BackendService } from './backend.service';
+import { PipelinePage } from './pipeline.page';
+import { PipelineService } from './pipeline.service';
+
+describe('PipelinePage', () => {
+  let backend: { updatePipeline: ReturnType<typeof vi.fn> };
+  let load: ReturnType<typeof vi.fn>;
+
+  beforeEach(() => {
+    backend = { updatePipeline: vi.fn(async () => ({ ok: true, version: 2 })) };
+    load = vi.fn(async () => null);
+    TestBed.configureTestingModule({
+      imports: [PipelinePage],
+      providers: [
+        { provide: BackendService, useValue: backend },
+        { provide: PipelineService, useValue: { load } },
+      ],
+    });
+  });
+
+  async function render() {
+    const fixture = TestBed.createComponent(PipelinePage);
+    await fixture.whenStable();
+    fixture.detectChanges();
+    return fixture;
+  }
+
+  it('shows the default spec when nothing is saved yet', async () => {
+    const fixture = await render();
+    const page = fixture.componentInstance;
+    expect(page['version']()).toBeNull();
+    expect(page['stages']().map((s) => s.id)).toEqual([
+      'researcher',
+      'writer',
+      'fact-checker',
+      'proofreader',
+    ]);
+    expect(page['overallPrompt']()).toBe(DEFAULT_PIPELINE.overallPrompt);
+  });
+
+  it('shows the saved spec and its version when one exists', async () => {
+    load.mockResolvedValueOnce({
+      ...DEFAULT_PIPELINE,
+      overallPrompt: 'Saved style.',
+      version: 4,
+    });
+    const fixture = await render();
+    const page = fixture.componentInstance;
+    expect(page['version']()).toBe(4);
+    expect(page['overallPrompt']()).toBe('Saved style.');
+  });
+
+  it('saves the edited spec and adopts the server version', async () => {
+    const fixture = await render();
+    const page = fixture.componentInstance;
+    page['overallPrompt'].set('New house style.');
+    await page['save']();
+    expect(backend.updatePipeline).toHaveBeenCalledWith(
+      expect.objectContaining({ overallPrompt: 'New house style.' }),
+    );
+    expect(page['version']()).toBe(2);
+    expect(page['saved']()).toBe(true);
+  });
+
+  it('refuses a duplicate stage id client-side, before any callable', async () => {
+    const fixture = await render();
+    const page = fixture.componentInstance;
+    page['stages'].update((stages) => [...stages, { ...stages[0] }]);
+    await page['save']();
+    expect(backend.updatePipeline).not.toHaveBeenCalled();
+    expect(page['error']()).toBeTruthy();
+  });
+
+  it('reset restores the default without saving', async () => {
+    load.mockResolvedValueOnce({ ...DEFAULT_PIPELINE, overallPrompt: 'Saved.', version: 3 });
+    const fixture = await render();
+    const page = fixture.componentInstance;
+    page['resetToDefault']();
+    expect(page['overallPrompt']()).toBe(DEFAULT_PIPELINE.overallPrompt);
+    expect(backend.updatePipeline).not.toHaveBeenCalled();
+  });
+
+  it('stage reorder moves a stage without losing any', async () => {
+    const fixture = await render();
+    const page = fixture.componentInstance;
+    page['move'](0, 1);
+    expect(page['stages']().map((s) => s.id)).toEqual([
+      'writer',
+      'researcher',
+      'fact-checker',
+      'proofreader',
+    ]);
+  });
+});

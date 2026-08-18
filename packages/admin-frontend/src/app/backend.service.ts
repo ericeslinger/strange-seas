@@ -17,6 +17,8 @@ import {
   StartScriptRunRequest,
   StartScriptRunResponse,
   UpdateConfigLimitsRequest,
+  UpdatePipelineRequest,
+  UpdatePipelineResponse,
   UpdateScriptMetadataRequest,
   UpsertScriptTypeRequest,
   UpsertVoiceClusterRequest,
@@ -58,4 +60,6 @@ export class BackendService {
   readonly listLlmModels =
     this.call<ListLlmModelsRequest, ListLlmModelsResponse>('listLlmModels');
   readonly upsertScriptType = this.call<UpsertScriptTypeRequest, OkResponse>('upsertScriptType');
+  readonly updatePipeline =
+    this.call<UpdatePipelineRequest, UpdatePipelineResponse>('updatePipeline');
 }

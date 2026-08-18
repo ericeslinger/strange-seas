@@ -6,7 +6,7 @@
  */
 import { beforeAll, describe, expect, it } from 'vitest';
 
-import { AgentRun, ScriptHead, ScriptVersion } from '@nightsky/schema';
+import { AgentRun, DEFAULT_PIPELINE, ScriptHead, ScriptVersion } from '@nightsky/schema';
 
 import { Account, call, createAccount, db, makeAdmin } from './testing/emulator.js';
 
@@ -111,5 +111,57 @@ describe('startScriptRun', () => {
     const v1 = (await db.collection('scripts').doc(`${OBJECT}__sleep__any__e2`)
       .collection('versions').doc('v1').get()).data();
     expect(v1?.['nextVersionId']).toBe('v2');
+  });
+});
+
+describe('startScriptRun with a one-run pipeline override (M16)', () => {
+  it('executes the override chain and records it on the run', async () => {
+    await db.recursiveDelete(db.collection('scripts').doc(`${OBJECT}__sleep__any__e3`));
+    await db.recursiveDelete(db.collection('scripts').doc(`${OBJECT}__stargazing__any__e3`));
+
+    const override = {
+      overallPrompt: 'Two stages only, for the spec.',
+      stages: [
+        {
+          id: 'drafter',
+          title: 'Drafter',
+          system: '{{overallPrompt}} You draft.',
+          prompt: 'Draft a script about {{object}} in the {{type}} register.',
+        },
+        {
+          id: 'checker',
+          title: 'Checker',
+          system: 'You check.',
+          prompt: 'Check this: {{drafter}}',
+          factCheck: true,
+        },
+      ],
+      modeShifts: DEFAULT_PIPELINE.modeShifts,
+    };
+    const r = await call(
+      'startScriptRun',
+      {
+        objectId: OBJECT, tag: 'historical', provider: 'anthropic',
+        model: 'claude-opus-5', prompt: 'Two stages only, for the spec.',
+        variant: 'e3', pipeline: override,
+      },
+      admin.idToken,
+    );
+    expect(r.result?.ok, JSON.stringify(r.error)).toBe(true);
+
+    const run = await waitForRun(r.result.runId);
+    expect(run.status).toBe('done');
+    expect(run.promptVersion).toBe('request-override');
+    expect(run.stages.map((s) => s.name)).toEqual([
+      'drafter', 'checker', 'tone-shift-sleep', 'tone-shift-stargazing',
+    ]);
+    // The recorded spec is the override, so the run is self-describing.
+    expect(run.pipeline?.stages.map((s) => s.id)).toEqual(['drafter', 'checker']);
+    // The fixture reply carries the CORRECTED SCRIPT/FLAGS sections; a
+    // factCheck stage parses them rather than flowing the raw reply on.
+    expect(run.stages.find((s) => s.name === 'checker')?.flags).toEqual([]);
+    expect(run.resultScriptIds).toEqual([
+      `${OBJECT}__sleep__any__e3`, `${OBJECT}__stargazing__any__e3`,
+    ]);
   });
 });
