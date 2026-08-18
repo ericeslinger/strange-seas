@@ -5,15 +5,16 @@ import { Firestore, connectFirestoreEmulator, getFirestore } from 'firebase/fire
 import { Functions, connectFunctionsEmulator, getFunctions } from 'firebase/functions';
 
 import { EMULATOR_PORTS } from './emulator-ports';
-import { firebaseConfig } from './firebase.config';
 
 export const FIREBASE_APP = new InjectionToken<FirebaseApp>('FIREBASE_APP');
 export const FIREBASE_AUTH = new InjectionToken<Auth>('FIREBASE_AUTH');
 export const FIREBASE_FUNCTIONS = new InjectionToken<Functions>('FIREBASE_FUNCTIONS');
 export const FIREBASE_FIRESTORE = new InjectionToken<Firestore>('FIREBASE_FIRESTORE');
 
-// In dev builds, point every SDK at the local emulator suite (ports from firebase.json).
-export function provideFirebase(): Provider[] {
+// In dev builds, point every SDK at the local emulator suite (ports from
+// firebase.json). The config comes from main.ts — Hosting's reserved URL in
+// prod, the committed placeholders in dev.
+export function provideFirebase(firebaseConfig: Record<string, string>): Provider[] {
   return [
     { provide: FIREBASE_APP, useFactory: () => initializeApp(firebaseConfig) },
     {

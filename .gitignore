@@ -51,3 +51,6 @@ packages/e2e/playwright-report/
 firebase-debug.log
 firestore-debug.log
 ui-debug.log
+
+# Angular CLI build cache.
+packages/admin-frontend/.angular/
