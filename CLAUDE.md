@@ -54,6 +54,20 @@ granting it errors. None is needed: a service account in a project with the API 
 with no policy binding at all (confirmed). If a stricter org policy refuses it,
 `roles/serviceusage.serviceUsageConsumer` is the narrow fix. Details in `docs/gcp-tts.md`.
 
+## Gemini for scriptwriting
+
+Different API, different auth, **different service account** — `docs/gcp-gemini.md`. The account
+that calls Cloud TTS today is the Cloud Functions gen2 default (the Compute Engine default
+account), not `nightsky-tts@`, which is dead. The scriptwriting agents get their own
+`nightsky-admin@` identity so a bug in `synthesize` cannot reach the model API.
+
+Vertex AI, not an AI Studio key: `aiplatform.googleapis.com` is already enabled and this way
+nothing new has to be stored. `python tools/check_gemini_credentials.py` impersonates the service
+account and translates each of the usual IAM failures into the command that fixes it.
+
+**Never name a model in the app or in a stored setting.** Model ids are retired on Google's
+schedule; the pipeline names a role and resolves it to a model server-side, exactly as voices work.
+
 ## Testing
 
 `UserSettings.clockOffsetHours` shifts the app's "now" so a session can be run in daylight. The
