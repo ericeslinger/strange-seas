@@ -99,4 +99,11 @@ for (const c of clusters) {
   });
 }
 
-console.log('✓ e2e seed complete: ADMIN, INTRUDER, 2 scripts, 4 clusters');
+// The script-type registry (M15), from the canonical seed — the Writer and
+// Types journeys need real rows.
+const { SCRIPT_TYPE_SEED } = await import('@nightsky/schema');
+for (const t of SCRIPT_TYPE_SEED) {
+  await db.collection('scriptTypes').doc(t.id).set({ ...t, updatedAt: now, updatedBy: 'seed' });
+}
+
+console.log('✓ e2e seed complete: ADMIN, INTRUDER, 2 scripts, 4 clusters, 5 types');

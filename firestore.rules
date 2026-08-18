@@ -59,6 +59,12 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // The script-type registry (M15) — the open set behind the tag slugs.
+    match /scriptTypes/{typeId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+
     // Console-edited limits and thresholds (edited through a callable like everything else).
     match /config/{docId} {
       allow read: if isAdmin();

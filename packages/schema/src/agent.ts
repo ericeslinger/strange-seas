@@ -62,7 +62,7 @@ export type AgentRun = z.infer<typeof AgentRun>;
 
 export const StartScriptRunRequest = z.object({
   objectId: z.string().min(1).max(100),
-  tag: ScriptTag.exclude(['preview']),
+  tag: ScriptTag.refine((t) => t !== 'preview', { message: "'preview' is not a script type" }),
   provider: LlmProvider,
   model: z.string().min(1).max(100),
   prompt: z.string().min(1).max(20_000),

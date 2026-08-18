@@ -16,12 +16,101 @@ export const ScriptKind = z.enum(['any', 'rising', 'culminating', 'descending'])
 export type ScriptKind = z.infer<typeof ScriptKind>;
 
 /**
- * A script's register — both a listener filter and a variety axis. 'preview' is
- * the one non-register: the audition line the settings screen plays, which lives
- * in the corpus so the proxy will speak it, but is not narration.
+ * A script's type — both a listener filter and a variety axis. Eric calls this
+ * a "type" in the UI; `tag` stays the wire name. A validated slug rather than
+ * an enum (PLAN §3, decision 15): the spanning set is deliberately open
+ * (~5-10 expected, unknown today), lives in `scriptTypes/{typeId}`, and
+ * growing it is a console action, not a schema deploy. 'preview' is the one
+ * non-type: the audition line the settings screen plays, which lives in the
+ * corpus so the proxy will speak it, but is not narration.
  */
-export const ScriptTag = z.enum(['dreamy', 'historical', 'scientific', 'informative', 'preview']);
+export const ScriptTag = z
+  .string()
+  .regex(/^[a-z][a-z0-9-]{1,30}$/, 'a type is a lowercase slug, e.g. "historical"');
 export type ScriptTag = z.infer<typeof ScriptTag>;
+
+/** scriptTypes/{typeId} — the editable registry behind the slug. */
+export const ScriptTypeDoc = z.object({
+  id: ScriptTag,
+  label: z.string().min(1).max(100),
+  description: z.string().max(500),
+  /**
+   * Appended to the overall prompt for runs of this type — the per-type steer
+   * ("centre the physics" vs "centre the people"). The pipeline substitutes it
+   * as {{typePrompt}} (M16).
+   */
+  promptAddendum: z.string().max(4000),
+  /** Disabled types keep their scripts but drop out of dropdowns and batches. */
+  enabled: z.boolean(),
+  sortOrder: z.number().int(),
+  updatedAt: IsoTimestamp,
+  updatedBy: Uid,
+});
+export type ScriptTypeDoc = z.infer<typeof ScriptTypeDoc>;
+
+export const UpsertScriptTypeRequest = ScriptTypeDoc.omit({
+  updatedAt: true,
+  updatedBy: true,
+}).refine((t) => t.id !== 'preview', { message: "'preview' is not a script type" });
+export type UpsertScriptTypeRequest = z.infer<typeof UpsertScriptTypeRequest>;
+
+/**
+ * The starting registry (decision 15): the four registers the corpus already
+ * uses, plus 'artistic', which Eric named. Seeded by tools/seed_script_types.mjs
+ * and the e2e seed; only ever a starting point — the console owns the set.
+ */
+export const SCRIPT_TYPE_SEED: UpsertScriptTypeRequest[] = [
+  {
+    id: 'dreamy',
+    label: 'Dreamy',
+    description: 'Images over information; the sky as something half-remembered.',
+    promptAddendum:
+      'Favour imagery over facts. Let wonder carry the script; numbers appear only when they ' +
+      'deepen the image. The listener should feel the scale more than learn it.',
+    enabled: true,
+    sortOrder: 1,
+  },
+  {
+    id: 'historical',
+    label: 'Historical',
+    description: 'Discovery and the people who looked first.',
+    promptAddendum:
+      'Centre the people: who first saw this, what they thought it was, how the understanding ' +
+      'changed. Dates and names must be exact; the drama is in the looking.',
+    enabled: true,
+    sortOrder: 2,
+  },
+  {
+    id: 'scientific',
+    label: 'Scientific',
+    description: 'The physics, with current numbers.',
+    promptAddendum:
+      'Centre the mechanism: what this object is, what it is doing, and the currently accepted ' +
+      'numbers for distance, scale and age. Precision is the register; awe comes from accuracy.',
+    enabled: true,
+    sortOrder: 3,
+  },
+  {
+    id: 'informative',
+    label: 'Informative',
+    description: 'Plain orientation: what, where, why it matters.',
+    promptAddendum:
+      'Be plain and clear: what the object is, where it sits in the sky and in space, and why ' +
+      'anyone points at it. No poetry required; no jargon allowed.',
+    enabled: true,
+    sortOrder: 4,
+  },
+  {
+    id: 'artistic',
+    label: 'Artistic',
+    description: 'Colour, light and composition; metaphor with the facts intact.',
+    promptAddendum:
+      'Write painterly: colour, light, composition, texture. Metaphor is welcome as long as ' +
+      'every underlying fact stays exactly true — beauty is not a license to blur.',
+    enabled: true,
+    sortOrder: 5,
+  },
+];
 
 /** scripts/{scriptId} — the head document. */
 export const ScriptHead = z.object({

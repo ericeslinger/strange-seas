@@ -1,8 +1,10 @@
+import { computed, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { vi } from 'vitest';
 
 import { BackendService } from './backend.service';
+import { ScriptTypesService } from './script-types.service';
 import { NewScriptPage, composeScriptId } from './new-script.page';
 
 describe('composeScriptId', () => {
@@ -11,6 +13,19 @@ describe('composeScriptId', () => {
   });
 });
 
+
+class TypesStub {
+  types = signal<{ id: string; enabled: boolean }[]>([
+    { id: 'dreamy', enabled: true },
+    { id: 'historical', enabled: true },
+    { id: 'scientific', enabled: true },
+    { id: 'informative', enabled: true },
+  ]);
+  enabledTypes = computed(() => this.types().filter((t) => t.enabled));
+  loading = signal(false);
+  subscribe = vi.fn();
+}
+
 describe('NewScriptPage', () => {
   let backend: { createScript: ReturnType<typeof vi.fn> };
 
@@ -18,7 +33,8 @@ describe('NewScriptPage', () => {
     backend = { createScript: vi.fn(async () => ({ ok: true, versionId: 'v1', version: 1 })) };
     TestBed.configureTestingModule({
       imports: [NewScriptPage],
-      providers: [provideRouter([]), { provide: BackendService, useValue: backend }],
+      providers: [provideRouter([]), { provide: BackendService, useValue: backend },
+        { provide: ScriptTypesService, useClass: TypesStub }],
     });
   });
 

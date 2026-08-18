@@ -1,11 +1,12 @@
 import { HttpClient } from '@angular/common/http';
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 
-import { CATALOG, LlmModelInfo, LlmProvider, ScriptTag } from '@nightsky/schema';
+import { CATALOG, LlmModelInfo, LlmProvider } from '@nightsky/schema';
 
 import { BackendService } from './backend.service';
+import { ScriptTypesService } from './script-types.service';
 import { RunsService } from './runs.service';
 
 /**
@@ -33,12 +34,11 @@ import { RunsService } from './runs.service';
             }
           </select>
         </label>
-        <label>Register
-          <select name="tag" [(ngModel)]="tag">
-            <option value="dreamy">dreamy</option>
-            <option value="historical">historical</option>
-            <option value="scientific">scientific</option>
-            <option value="informative">informative</option>
+        <label>Type
+          <select name="tag" [(ngModel)]="tag" (ngModelChange)="tagTouchedByUser()">
+            @for (type of scriptTypes.enabledTypes(); track type.id) {
+              <option [value]="type.id">{{ type.label }}</option>
+            }
           </select>
         </label>
         <label>Model
@@ -141,6 +141,7 @@ import { RunsService } from './runs.service';
 })
 export class WriterPage {
   protected readonly runs = inject(RunsService);
+  protected readonly scriptTypes = inject(ScriptTypesService);
   private readonly backend = inject(BackendService);
   private readonly http = inject(HttpClient);
 
@@ -152,7 +153,8 @@ export class WriterPage {
   protected readonly modelListNote = signal<string | null>(null);
 
   protected readonly objectId = signal(CATALOG[0]?.id ?? '');
-  protected readonly tag = signal<Exclude<ScriptTag, 'preview'>>('dreamy');
+  protected readonly tag = signal<string>('dreamy');
+  private tagTouched = false;
   protected readonly modelChoice = signal('custom');
   protected readonly customProvider = signal<LlmProvider>('anthropic');
   protected readonly customModel = signal('');
@@ -171,6 +173,12 @@ export class WriterPage {
 
   constructor() {
     this.runs.subscribe();
+    this.scriptTypes.subscribe();
+    // Live registry (M15): default to the first enabled type once it loads.
+    effect(() => {
+      const first = this.scriptTypes.enabledTypes()[0];
+      if (first && !this.tagTouched) this.tag.set(first.id);
+    });
     // The prompt is code-adjacent and lives in the repo; the textarea is where
     // a human disagrees with it for one run.
     void this.backend.listLlmModels({}).then(
@@ -194,6 +202,10 @@ export class WriterPage {
       },
       error: () => this.error.set('Could not load prompts/scriptwriter.md.'),
     });
+  }
+
+  protected tagTouchedByUser(): void {
+    this.tagTouched = true;
   }
 
   protected flagsOf(run: { stages: { name: string; flags?: string[] }[] }): string[] {

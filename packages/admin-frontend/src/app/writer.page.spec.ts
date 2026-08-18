@@ -1,13 +1,24 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { signal } from '@angular/core';
+import { computed, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { vi } from 'vitest';
 
 import { BackendService } from './backend.service';
+import { ScriptTypesService } from './script-types.service';
 import { RunRow, RunsService } from './runs.service';
 import { WriterPage } from './writer.page';
+
+class TypesStub {
+  types = signal([
+    { id: 'dreamy', enabled: true },
+    { id: 'historical', enabled: true },
+  ]);
+  enabledTypes = computed(() => this.types().filter((t) => t.enabled));
+  loading = signal(false);
+  subscribe = vi.fn();
+}
 
 class RunsStub {
   runs = signal<RunRow[]>([]);
@@ -59,6 +70,7 @@ describe('WriterPage', () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         { provide: RunsService, useClass: RunsStub },
+        { provide: ScriptTypesService, useClass: TypesStub },
         { provide: BackendService, useValue: backend },
       ],
     });

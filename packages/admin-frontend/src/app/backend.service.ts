@@ -18,6 +18,7 @@ import {
   StartScriptRunResponse,
   UpdateConfigLimitsRequest,
   UpdateScriptMetadataRequest,
+  UpsertScriptTypeRequest,
   UpsertVoiceClusterRequest,
   VersionResponse,
 } from '@nightsky/schema';
@@ -56,4 +57,5 @@ export class BackendService {
     this.call<StartScriptRunRequest, StartScriptRunResponse>('startScriptRun');
   readonly listLlmModels =
     this.call<ListLlmModelsRequest, ListLlmModelsResponse>('listLlmModels');
+  readonly upsertScriptType = this.call<UpsertScriptTypeRequest, OkResponse>('upsertScriptType');
 }

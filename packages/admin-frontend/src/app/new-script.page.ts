@@ -4,6 +4,8 @@ import { Router, RouterLink } from '@angular/router';
 
 import { ScriptKind, ScriptMode, ScriptTag } from '@nightsky/schema';
 
+import { ScriptTypesService } from './script-types.service';
+
 import { BackendService } from './backend.service';
 
 /** The id convention the corpus already uses: object__mode__kind__variant. */
@@ -44,7 +46,7 @@ export function composeScriptId(
         <label class="wide">Title <input name="title" [(ngModel)]="title" /></label>
         <fieldset>
           <legend class="quiet">Tags</legend>
-          @for (tag of tags; track tag) {
+          @for (tag of tags(); track tag) {
             <label class="tag">
               <input type="checkbox" [checked]="selectedTags().includes(tag)" (change)="toggleTag(tag)" />
               {{ tag }}
@@ -79,7 +81,12 @@ export class NewScriptPage {
   private readonly backend = inject(BackendService);
   private readonly router = inject(Router);
 
-  protected readonly tags: ScriptTag[] = ['dreamy', 'historical', 'scientific', 'informative'];
+  private readonly scriptTypes = inject(ScriptTypesService);
+  constructor() {
+    this.scriptTypes.subscribe();
+  }
+
+  protected readonly tags = computed<ScriptTag[]>(() => this.scriptTypes.types().map((t) => t.id));
 
   protected readonly objectId = signal('');
   protected readonly mode = signal<ScriptMode>('sleep');

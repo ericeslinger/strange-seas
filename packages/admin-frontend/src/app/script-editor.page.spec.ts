@@ -1,9 +1,10 @@
-import { signal } from '@angular/core';
+import { computed, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { vi } from 'vitest';
 
 import { BackendService } from './backend.service';
+import { ScriptTypesService } from './script-types.service';
 import { CorpusService, ScriptRow, VersionRow } from './corpus.service';
 import { ScriptEditorPage } from './script-editor.page';
 
@@ -30,6 +31,19 @@ class CorpusStub {
   watchVersions = vi.fn(() => ({ versions: this.versionsSignal, stop: this.stop }));
 }
 
+
+class TypesStub {
+  types = signal<{ id: string; enabled: boolean }[]>([
+    { id: 'dreamy', enabled: true },
+    { id: 'historical', enabled: true },
+    { id: 'scientific', enabled: true },
+    { id: 'informative', enabled: true },
+  ]);
+  enabledTypes = computed(() => this.types().filter((t) => t.enabled));
+  loading = signal(false);
+  subscribe = vi.fn();
+}
+
 describe('ScriptEditorPage', () => {
   let corpus: CorpusStub;
   let backend: {
@@ -54,6 +68,7 @@ describe('ScriptEditorPage', () => {
         provideRouter([]),
         { provide: CorpusService, useClass: CorpusStub },
         { provide: BackendService, useValue: backend },
+        { provide: ScriptTypesService, useClass: TypesStub },
       ],
     });
     corpus = TestBed.inject(CorpusService) as unknown as CorpusStub;

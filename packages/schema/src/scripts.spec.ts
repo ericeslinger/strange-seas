@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
-import { ScriptHead, ScriptVersion } from './scripts.js';
+import { ScriptHead, ScriptVersion,
+  SCRIPT_TYPE_SEED,
+  UpsertScriptTypeRequest,
+} from './scripts.js';
 
 const head = {
   id: 'vega__sleep__any__01',
@@ -35,7 +38,7 @@ describe('ScriptHead', () => {
   it.each([
     ['unknown mode', { ...head, mode: 'awake' }],
     ['unknown kind', { ...head, kind: 'setting' }],
-    ['unknown tag', { ...head, tags: ['spooky'] }],
+    ['malformed tag', { ...head, tags: ['Not A Slug'] }],
     ['zero revision', { ...head, revision: 0 }],
     ['fractional revision', { ...head, revision: 1.5 }],
     ['empty text', { ...head, text: '' }],
@@ -43,6 +46,31 @@ describe('ScriptHead', () => {
     ['script id with spaces', { ...head, id: 'vega sleep' }],
   ])('rejects %s', (_name, doc) => {
     expect(ScriptHead.safeParse(doc).success).toBe(false);
+  });
+
+  it('accepts a type the enum never knew — the registry is open (decision 15)', () => {
+    expect(ScriptHead.safeParse({ ...head, tags: ['artistic'] }).success).toBe(true);
+    expect(ScriptHead.safeParse({ ...head, tags: ['mythological'] }).success).toBe(true);
+  });
+});
+
+describe('UpsertScriptTypeRequest', () => {
+  const artistic = SCRIPT_TYPE_SEED.find((t) => t.id === 'artistic')!;
+
+  it('accepts every seed entry', () => {
+    for (const entry of SCRIPT_TYPE_SEED) {
+      expect(UpsertScriptTypeRequest.safeParse(entry).success, entry.id).toBe(true);
+    }
+  });
+
+  it("refuses 'preview' — the one non-type", () => {
+    expect(UpsertScriptTypeRequest.safeParse({ ...artistic, id: 'preview' }).success).toBe(false);
+  });
+
+  it('refuses a malformed slug id', () => {
+    expect(UpsertScriptTypeRequest.safeParse({ ...artistic, id: 'Not A Slug' }).success).toBe(
+      false,
+    );
   });
 });
 

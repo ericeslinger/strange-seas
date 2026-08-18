@@ -4,12 +4,13 @@ import { RouterLink } from '@angular/router';
 
 import { ScriptKind, ScriptMode, ScriptTag } from '@nightsky/schema';
 
+import { ScriptTypesService } from './script-types.service';
+
 import { BackendService } from './backend.service';
 import { CorpusService, ScriptRow, VersionRow } from './corpus.service';
 import { estimateCostUsd } from './cost';
 import { DiffComponent } from './diff.component';
 
-const TAGS: ScriptTag[] = ['dreamy', 'historical', 'scientific', 'informative'];
 
 /**
  * The editor (PLAN §8/M6): front-matter as real form controls, a monospace
@@ -52,7 +53,7 @@ const TAGS: ScriptTag[] = ['dreamy', 'historical', 'scientific', 'informative'];
           </label>
           <fieldset>
             <legend class="quiet">Tags</legend>
-            @for (tag of tags; track tag) {
+            @for (tag of tags(); track tag) {
               <label class="tag">
                 <input
                   type="checkbox"
@@ -163,7 +164,13 @@ export class ScriptEditorPage {
 
   readonly id = input.required<string>();
 
-  protected readonly tags = TAGS;
+  private readonly scriptTypes = inject(ScriptTypesService);
+  /** The live registry (M15), plus any tag already on the doc so nothing is uncheckable. */
+  protected readonly tags = computed<ScriptTag[]>(() => {
+    const known = this.scriptTypes.types().map((t) => t.id);
+    const onDoc = this.selectedTags().filter((t) => !known.includes(t));
+    return [...known, ...onDoc];
+  });
   protected readonly busy = signal(false);
   protected readonly error = signal<string | null>(null);
   protected readonly message = signal<string | null>(null);
@@ -192,6 +199,7 @@ export class ScriptEditorPage {
   protected readonly diffTo = signal('');
 
   constructor() {
+    this.scriptTypes.subscribe();
     this.corpus.subscribe();
 
     // The route param is stable for the life of the page; start the versions
