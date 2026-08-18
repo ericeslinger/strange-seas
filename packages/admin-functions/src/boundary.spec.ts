@@ -18,6 +18,12 @@ type AnyCallable = Parameters<typeof runCallable>[0];
 
 const CALLABLES: [string, AnyCallable][] = [
   ['setAdminGrant', adminFunctions.setAdminGrant],
+  ['createScript', adminFunctions.createScript],
+  ['saveDraft', adminFunctions.saveDraft],
+  ['publishScript', adminFunctions.publishScript],
+  ['rollbackScript', adminFunctions.rollbackScript],
+  ['updateScriptMetadata', adminFunctions.updateScriptMetadata],
+  ['setScriptEnabled', adminFunctions.setScriptEnabled],
 ];
 
 describe.each(CALLABLES)('%s boundary', (_name, fn) => {

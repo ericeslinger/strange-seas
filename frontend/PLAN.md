@@ -27,7 +27,7 @@ Update this table (and the notes under it) in the same commit as the work. It is
 | M2  | `@nightsky/admin-functions`: auth, `setAdminGrant`, boundary spec, rules, bootstrap script | **done**    |
 | M3  | `@nightsky/console` skeleton: sign-in, admin guard, shell, read-only scripts list | **done**    |
 | M4  | `@nightsky/e2e`: emulator script, ADMIN + INTRUDER personas, intruder journey | **done**    |
-| M5  | Script versioning data model + callables + corpus migration tool          | not started |
+| M5  | Script versioning data model + callables + corpus migration tool          | **done**    |
 | M6  | Console scripts UI: list/filter/search, editor, versions, diff, publish/rollback | not started |
 | M7  | Corpus health panel + `:sky:exportCatalog` + git-mirror export tool       | not started |
 | M8  | Voice clusters: collection, seed, edit UI, history                        | not started |
@@ -40,6 +40,17 @@ phase 4 = M10, phase 5 = M11. Each phase boundary is a natural stopping point.
 
 ### Session notes (newest first)
 
+- **2026-08-17 (M5)** — Versioned corpus model live: `createScript` / `saveDraft` /
+  `publishScript` / `rollbackScript` / `updateScriptMetadata` / `setScriptEnabled`, all
+  transactional, all audited, all in the boundary table. Decisions made while building:
+  a new script is created `enabled: false` (invisible to listScripts) and first publish flips it
+  true; AFTER that, `enabled` belongs to setScriptEnabled alone — a deliberate disable survives a
+  publish (tested). Version doc ids are `v1`, `v2`, …; the forward pointer is written by the
+  callable creating v(n+1). `saveDraft` on an unmigrated head fails with a pointer at
+  `tools/migrate_corpus.mjs`, which was verified against the emulator over the real 27-doc corpus
+  (26 scripts + the special `preview` doc — schema now allows empty objectId and a 'preview' tag
+  for exactly that one). The lifecycle emulator spec's core assertion: metadata edits never move
+  `revision`. Migration has NOT run against prod yet (§10 step 6).
 - **2026-08-17 (M4)** — Playwright journeys land; **phase 1 is done**: a non-admin cannot reach a
   route or invoke a callable, and tests prove it at every layer. `scripts/e2e.sh` owns the stack
   on e2e-only ports (`firebase.e2e.json`: auth 9199 / functions 5101 / firestore 8180); personas

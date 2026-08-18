@@ -19,3 +19,11 @@ if (getApps().length === 0) {
 setGlobalOptions({ region: 'us-central1', maxInstances: 4 });
 
 export { setAdminGrant } from './grants.js';
+export {
+  createScript,
+  publishScript,
+  rollbackScript,
+  saveDraft,
+  setScriptEnabled,
+  updateScriptMetadata,
+} from './scripts.js';
