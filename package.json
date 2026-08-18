@@ -6,9 +6,10 @@
     "packages/*"
   ],
   "scripts": {
-    "build": "npm run build -w @nightsky/schema",
+    "build": "npm run build -w @nightsky/schema && npm run build -w @nightsky/admin-functions",
     "build:schema": "npm run build -w @nightsky/schema",
-    "gate": "npm run build && npm run test -w @nightsky/schema && npm run typecheck:spec -w @nightsky/schema && npm --prefix functions run test:unit",
+    "gate": "npm run build && npm run test -w @nightsky/schema && npm run typecheck:spec -w @nightsky/schema && npm run test -w @nightsky/admin-functions && npm run typecheck:spec -w @nightsky/admin-functions && npm --prefix functions run test:unit",
+    "test:emulator": "npm run test:emulator -w @nightsky/admin-functions && npm --prefix functions run test:emulator",
     "e2e": "bash scripts/e2e.sh"
   },
   "devDependencies": {
@@ -16,6 +17,8 @@
     "prettier": "^3.8.1"
   },
   "allowScripts": {
+    "@firebase/util@1.15.2": true,
+    "esbuild@0.28.2": true,
     "google-logging-utils@1.2.0": true,
     "protobufjs@7.6.5": true
   }

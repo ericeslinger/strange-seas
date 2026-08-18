@@ -24,7 +24,7 @@ Update this table (and the notes under it) in the same commit as the work. It is
 | --- | ------------------------------------------------------------------------ | ----------- |
 | M0  | This document; branch created                                            | **done**    |
 | M1  | npm workspace root + `@nightsky/schema` (zod, tests, gate green)         | **done**    |
-| M2  | `@nightsky/admin-functions`: auth, `setAdminGrant`, boundary spec, rules, bootstrap script | not started |
+| M2  | `@nightsky/admin-functions`: auth, `setAdminGrant`, boundary spec, rules, bootstrap script | **done**    |
 | M3  | `@nightsky/console` skeleton: sign-in, admin guard, shell, read-only scripts list | not started |
 | M4  | `@nightsky/e2e`: emulator script, ADMIN + INTRUDER personas, intruder journey | not started |
 | M5  | Script versioning data model + callables + corpus migration tool          | not started |
@@ -39,6 +39,19 @@ Phase mapping (from the original plan): phase 1 = M1–M4, phase 2 = M5–M7, ph
 phase 4 = M10, phase 5 = M11. Each phase boundary is a natural stopping point.
 
 ### Session notes (newest first)
+
+- **2026-08-17 (M2)** — Admin codebase landed: `setAdminGrant` behind the three-step boundary
+  (`guards.ts`: auth → claim → zod parse → grant re-read on writes; that order is what makes the
+  boundary spec pure-unit). `firestore.rules` now allows admin reads on the console collections,
+  writes stay `if false` for everyone — proven by `rules.emulator.spec.ts` (44 cases) and
+  `callables.emulator.spec.ts` (grant/revoke/stale-claim/self-revoke). `tools/bootstrap_admin.mjs`
+  is the first-grant/recovery path. Both emulator suites share root `firebase.json`, so each
+  `test:emulator` script builds BOTH codebases first (the emulator loads every codebase in the
+  config). Deploy predeploy for the admin codebase uses root `node_modules/.bin/{tsc,esbuild}`
+  directly — the dash/npm trap from PROGRESS §4 — and esbuild-bundles `@nightsky/schema`+zod into
+  `lib/index.js` so cloud `npm install` only needs firebase-admin/functions (the hubbub trick for
+  workspace deps). Firestore refuses explicit `undefined` field values — audit snapshots are
+  dropped when absent, not written as undefined.
 
 - **2026-08-17 (M1)** — Workspace root + `@nightsky/schema` landed. Schemas so far: common
   vocabulary, `AdminGrant`/`SetAdminGrantRequest`, `AuditEntry`, `ScriptHead`/`ScriptVersion`
