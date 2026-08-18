@@ -1,7 +1,18 @@
 import { Injectable, inject } from '@angular/core';
 import { httpsCallable } from 'firebase/functions';
 
-import { OkResponse, SetAdminGrantRequest } from '@nightsky/schema';
+import {
+  CreateScriptRequest,
+  OkResponse,
+  PublishResponse,
+  PublishScriptRequest,
+  RollbackScriptRequest,
+  SaveDraftRequest,
+  SetAdminGrantRequest,
+  SetScriptEnabledRequest,
+  UpdateScriptMetadataRequest,
+  VersionResponse,
+} from '@nightsky/schema';
 
 import { FIREBASE_FUNCTIONS } from './firebase.providers';
 
@@ -20,4 +31,11 @@ export class BackendService {
   }
 
   readonly setAdminGrant = this.call<SetAdminGrantRequest, OkResponse>('setAdminGrant');
+  readonly createScript = this.call<CreateScriptRequest, VersionResponse>('createScript');
+  readonly saveDraft = this.call<SaveDraftRequest, VersionResponse>('saveDraft');
+  readonly publishScript = this.call<PublishScriptRequest, PublishResponse>('publishScript');
+  readonly rollbackScript = this.call<RollbackScriptRequest, PublishResponse>('rollbackScript');
+  readonly updateScriptMetadata =
+    this.call<UpdateScriptMetadataRequest, OkResponse>('updateScriptMetadata');
+  readonly setScriptEnabled = this.call<SetScriptEnabledRequest, OkResponse>('setScriptEnabled');
 }

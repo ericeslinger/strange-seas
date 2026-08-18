@@ -44,8 +44,11 @@ const scripts = [
   { id: 'vega__sleep__any__01', objectId: 'vega', title: 'Vega' },
   { id: 'moon__sleep__any__01', objectId: 'moon', title: 'The Moon' },
 ];
+const now = new Date().toISOString();
 for (const s of scripts) {
-  await db.collection('scripts').doc(s.id).set({
+  const text = `A test script about ${s.title}, seeded for the journey suite.`;
+  const ref = db.collection('scripts').doc(s.id);
+  await ref.set({
     id: s.id,
     objectId: s.objectId,
     mode: 'sleep',
@@ -55,8 +58,24 @@ for (const s of scripts) {
     lang: 'en-US',
     enabled: true,
     revision: 1,
-    text: `A test script about ${s.title}, seeded for the journey suite.`,
+    text,
     title: s.title,
+    publishedVersionId: 'v1',
+    draftVersionId: 'v1',
+    latestVersion: 1,
+    createdAt: now,
+    createdBy: 'seed',
+    updatedAt: now,
+    updatedBy: 'seed',
+  });
+  await ref.collection('versions').doc('v1').set({
+    text,
+    version: 1,
+    prevVersionId: null,
+    nextVersionId: null,
+    authorKind: 'human',
+    createdAt: now,
+    createdBy: 'seed',
   });
 }
 

@@ -1,0 +1,50 @@
+import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { vi } from 'vitest';
+
+import { BackendService } from './backend.service';
+import { NewScriptPage, composeScriptId } from './new-script.page';
+
+describe('composeScriptId', () => {
+  it('follows the corpus convention', () => {
+    expect(composeScriptId('vega', 'sleep', 'any', '01')).toBe('vega__sleep__any__01');
+  });
+});
+
+describe('NewScriptPage', () => {
+  let backend: { createScript: ReturnType<typeof vi.fn> };
+
+  beforeEach(() => {
+    backend = { createScript: vi.fn(async () => ({ ok: true, versionId: 'v1', version: 1 })) };
+    TestBed.configureTestingModule({
+      imports: [NewScriptPage],
+      providers: [provideRouter([]), { provide: BackendService, useValue: backend }],
+    });
+  });
+
+  it('previews the composed id and requires object, title and body', async () => {
+    const fixture = TestBed.createComponent(NewScriptPage);
+    await fixture.whenStable();
+    const page = fixture.componentInstance;
+    expect(page['valid']()).toBe(false);
+    page['objectId'].set('m31');
+    page['title'].set('Andromeda');
+    page['body'].set('Two and a half million years of travelling.');
+    expect(page['scriptId']()).toBe('m31__sleep__any__01');
+    expect(page['valid']()).toBe(true);
+  });
+
+  it('creates the draft with the composed id and en-US', async () => {
+    const fixture = TestBed.createComponent(NewScriptPage);
+    await fixture.whenStable();
+    const page = fixture.componentInstance;
+    page['objectId'].set('m31');
+    page['title'].set('Andromeda');
+    page['body'].set('Two and a half million years of travelling.');
+    await page['create']();
+    const sent = backend.createScript.mock.calls[0][0];
+    expect(sent.id).toBe('m31__sleep__any__01');
+    expect(sent.lang).toBe('en-US');
+    expect(sent.tags).toEqual(['dreamy']);
+  });
+});

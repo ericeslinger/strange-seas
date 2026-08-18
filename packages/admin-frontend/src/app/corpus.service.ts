@@ -1,5 +1,5 @@
-import { Injectable, inject, signal } from '@angular/core';
-import { collection, onSnapshot } from 'firebase/firestore';
+import { Injectable, Signal, inject, signal } from '@angular/core';
+import { collection, onSnapshot, orderBy, query } from 'firebase/firestore';
 
 import { FIREBASE_FIRESTORE } from './firebase.providers';
 
@@ -19,9 +19,26 @@ export interface ScriptRow {
   enabled?: boolean;
   revision?: number;
   title?: string;
+  text?: string;
   publishedVersionId?: string | null;
   draftVersionId?: string | null;
+  latestVersion?: number;
   updatedAt?: string;
+  updatedBy?: string;
+}
+
+export interface VersionRow {
+  id: string;
+  text: string;
+  version: number;
+  prevVersionId: string | null;
+  nextVersionId: string | null;
+  authorKind: 'human' | 'agent';
+  agentRunId?: string;
+  model?: string;
+  createdAt: string;
+  createdBy: string;
+  notes?: string;
 }
 
 /**
@@ -58,5 +75,25 @@ export class CorpusService {
         this.error.set(err.message);
       },
     );
+  }
+
+  /**
+   * Live versions of one script, newest first. The caller owns the lifetime:
+   * call `stop()` on destroy (pages wire it to DestroyRef).
+   */
+  watchVersions(scriptId: string): { versions: Signal<VersionRow[]>; stop: () => void } {
+    const versions = signal<VersionRow[]>([]);
+    const stop = onSnapshot(
+      query(
+        collection(this.db, 'scripts', scriptId, 'versions'),
+        orderBy('version', 'desc'),
+      ),
+      (snapshot) => {
+        versions.set(
+          snapshot.docs.map((doc) => ({ ...(doc.data() as Omit<VersionRow, 'id'>), id: doc.id })),
+        );
+      },
+    );
+    return { versions: versions.asReadonly(), stop };
   }
 }

@@ -28,7 +28,7 @@ Update this table (and the notes under it) in the same commit as the work. It is
 | M3  | `@nightsky/console` skeleton: sign-in, admin guard, shell, read-only scripts list | **done**    |
 | M4  | `@nightsky/e2e`: emulator script, ADMIN + INTRUDER personas, intruder journey | **done**    |
 | M5  | Script versioning data model + callables + corpus migration tool          | **done**    |
-| M6  | Console scripts UI: list/filter/search, editor, versions, diff, publish/rollback | not started |
+| M6  | Console scripts UI: list/filter/search, editor, versions, diff, publish/rollback | **done**    |
 | M7  | Corpus health panel + `:sky:exportCatalog` + git-mirror export tool       | not started |
 | M8  | Voice clusters: collection, seed, edit UI, history                        | not started |
 | M9  | Audition: `previewSynthesis`, daily cap, storage, audit; audition + bulk UI | not started |
@@ -40,6 +40,15 @@ phase 4 = M10, phase 5 = M11. Each phase boundary is a natural stopping point.
 
 ### Session notes (newest first)
 
+- **2026-08-17 (M6)** — Scripts UI complete: list with mode/tag filters and client-side full-text
+  search (reaches script bodies), per-row state (live / draft ahead / never published / disabled /
+  unmigrated), a New-script page composing ids by the `object__mode__kind__variant` convention,
+  and the editor — front-matter form (its save says "never re-bills a device"), monospace body
+  with char count + rough cost (`cost.ts` — pricing constants are ballpark, confirm, §11),
+  versions with published/draft markers, word-level diff (`diff.ts`, in-repo LCS), publish with a
+  re-synthesis confirm that saves a dirty body first, and rollback as "publish this version".
+  e2e now includes an edit→draft→publish journey asserting the revision moves (seed writes
+  versioned heads). 8/8 journeys, gate green.
 - **2026-08-17 (M5)** — Versioned corpus model live: `createScript` / `saveDraft` /
   `publishScript` / `rollbackScript` / `updateScriptMetadata` / `setScriptEnabled`, all
   transactional, all audited, all in the boundary table. Decisions made while building:
