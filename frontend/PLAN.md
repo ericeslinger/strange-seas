@@ -25,7 +25,7 @@ Update this table (and the notes under it) in the same commit as the work. It is
 | M0  | This document; branch created                                            | **done**    |
 | M1  | npm workspace root + `@nightsky/schema` (zod, tests, gate green)         | **done**    |
 | M2  | `@nightsky/admin-functions`: auth, `setAdminGrant`, boundary spec, rules, bootstrap script | **done**    |
-| M3  | `@nightsky/console` skeleton: sign-in, admin guard, shell, read-only scripts list | not started |
+| M3  | `@nightsky/console` skeleton: sign-in, admin guard, shell, read-only scripts list | **done**    |
 | M4  | `@nightsky/e2e`: emulator script, ADMIN + INTRUDER personas, intruder journey | not started |
 | M5  | Script versioning data model + callables + corpus migration tool          | not started |
 | M6  | Console scripts UI: list/filter/search, editor, versions, diff, publish/rollback | not started |
@@ -40,6 +40,15 @@ phase 4 = M10, phase 5 = M11. Each phase boundary is a natural stopping point.
 
 ### Session notes (newest first)
 
+- **2026-08-17 (M3)** — Angular 22 console (`packages/admin-frontend`, package `@nightsky/console`)
+  landed: sign-in page (Google + emulator test user — the auth emulator can't do OAuth, same as
+  the phone), `adminGuard` (waits out 'resolving' rather than flashing a verdict), shell with nav,
+  read-only scripts list live from Firestore via `CorpusService` (rows deliberately tolerant of
+  pre-migration head docs). Session state is the pure `sessionStateOf()` so the decision table
+  specs without firebase; pages spec against class stubs holding signals (hubbub pattern).
+  Hosting config added to firebase.json (site `narrated-night-sky-admin` — must be created before
+  first deploy, §10). Dev loop: `firebase emulators:start` + `npm start` + sign in as test user +
+  `node tools/bootstrap_admin.mjs test-admin@example.com --emulator`.
 - **2026-08-17 (M2)** — Admin codebase landed: `setAdminGrant` behind the three-step boundary
   (`guards.ts`: auth → claim → zod parse → grant re-read on writes; that order is what makes the
   boundary spec pure-unit). `firestore.rules` now allows admin reads on the console collections,
