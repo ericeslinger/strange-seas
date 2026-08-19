@@ -9,7 +9,7 @@ import { SessionService, TEST_ADMIN_EMAIL, TEST_ADMIN_PASSWORD } from './session
   imports: [FormsModule],
   template: `
     <section class="card">
-      <h2>Night Sky console</h2>
+      <h2>Strange Seas console</h2>
       <p class="quiet">
         Admin console for the narration corpus. Sign-ups are disabled —
         only pre-created accounts with an admin grant get past this door.

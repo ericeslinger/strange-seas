@@ -30,7 +30,7 @@ describe('App', () => {
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();
     const el = fixture.nativeElement as HTMLElement;
-    expect(el.textContent).toContain('Night Sky console');
+    expect(el.textContent).toContain('Strange Seas console');
     expect(el.querySelector('nav')).toBeNull();
   });
 

@@ -1,6 +1,6 @@
 {
   "name": "nightsky-functions",
-  "description": "Server side for Narrated Night Sky: proxies Cloud TTS so no credential ships in the app.",
+  "description": "Server side for Strange Seas: proxies Cloud TTS so no credential ships in the app.",
   "private": true,
   "main": "lib/index.js",
   "engines": {

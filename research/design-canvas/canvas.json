@@ -1,0 +1,12 @@
+{
+  "artboards": [
+    { "file": "Main.dc.html", "x": 0, "y": 0, "w": 880, "h": 1300 },
+    { "file": "Lockups.dc.html", "x": 960, "y": 0, "w": 880, "h": 600 },
+    { "file": "Icons.dc.html", "x": 960, "y": 680, "w": 880, "h": 460 },
+    { "file": "Screen.dc.html", "x": 1920, "y": 0, "w": 390, "h": 800 }
+  ],
+  "annotations": [
+    { "id": "settled-note", "x": 0, "y": -150, "w": 320, "text": "Settled 18 Aug 2026: name, mark, palette, type.\nThe grayscale tweak on the phone screen checks the load-bearing rule — flip it and no state should become ambiguous." }
+  ],
+  "launch": { "view": "canvas" }
+}

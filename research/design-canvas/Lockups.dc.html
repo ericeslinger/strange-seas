@@ -1,0 +1,65 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Spectral:wght@400&display=swap">
+  <style>
+    body { margin: 0; background: #0A0709; -webkit-font-smoothing: antialiased; }
+    a { color: #F5A87E; } a:hover { color: #F0E7DE; }
+  </style>
+</helmet>
+<div style="width: 880px; min-height: 600px; box-sizing: border-box; background: #0A0709; padding: 56px 64px; display: flex; flex-direction: column; gap: 40px; font-family: Spectral, Georgia, serif; color: #F0E7DE">
+
+  <div style="font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 12px; font-weight: 500; letter-spacing: 0.16em; color: #9C867F">LOCKUPS</div>
+
+  <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; align-items: stretch">
+    <div style="display: flex; flex-direction: column; gap: 16px">
+      <div style="height: 180px; background: #161012; display: flex; align-items: center; justify-content: center; gap: 20px">
+        <svg viewBox="0 0 120 120" width="30" height="30" aria-hidden="true"><path d="M67.5 18.7 A42 42 0 1 0 67.5 101.3 A42 42 0 0 1 67.5 18.7 Z" fill="#F5A87E" transform="rotate(-30 60 60)"></path></svg>
+        <div style="font-family: Spectral, Georgia, serif; font-weight: 400; font-size: 32px; color: #F0E7DE">Strange Seas</div>
+      </div>
+      <div style="font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 11px; letter-spacing: 0.12em; color: #9C867F">HORIZONTAL — MARK AT CAP HEIGHT</div>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 16px">
+      <div style="height: 180px; background: #161012; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px">
+        <svg viewBox="0 0 120 120" width="52" height="52" aria-hidden="true"><path d="M67.5 18.7 A42 42 0 1 0 67.5 101.3 A42 42 0 0 1 67.5 18.7 Z" fill="#F5A87E" transform="rotate(-30 60 60)"></path></svg>
+        <div style="font-family: Spectral, Georgia, serif; font-weight: 400; font-size: 26px; color: #F0E7DE">Strange Seas</div>
+      </div>
+      <div style="font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 11px; letter-spacing: 0.12em; color: #9C867F">STACKED</div>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 16px">
+      <div style="height: 180px; background: #161012; display: flex; align-items: center; justify-content: center">
+        <svg viewBox="0 0 120 120" width="88" height="88" aria-hidden="true"><path d="M67.5 18.7 A42 42 0 1 0 67.5 101.3 A42 42 0 0 1 67.5 18.7 Z" fill="#F5A87E" transform="rotate(-30 60 60)"></path></svg>
+      </div>
+      <div style="font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 11px; letter-spacing: 0.12em; color: #9C867F">MARK ONLY — LAUNCHER, FAVICON</div>
+    </div>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 16px">
+    <div style="height: 120px; background: #221A1C; display: flex; align-items: center; justify-content: center; gap: 48px">
+      <div style="display: flex; align-items: center; gap: 16px">
+        <svg viewBox="0 0 120 120" width="24" height="24" aria-hidden="true"><path d="M67.5 18.7 A42 42 0 1 0 67.5 101.3 A42 42 0 0 1 67.5 18.7 Z" fill="#F0E7DE" transform="rotate(-30 60 60)"></path></svg>
+        <div style="font-family: Spectral, Georgia, serif; font-weight: 400; font-size: 24px; color: #F0E7DE">Strange Seas</div>
+      </div>
+      <div style="display: flex; align-items: center; gap: 16px">
+        <svg viewBox="0 0 120 120" width="24" height="24" aria-hidden="true"><path d="M67.5 18.7 A42 42 0 1 0 67.5 101.3 A42 42 0 0 1 67.5 18.7 Z" fill="#9C867F" transform="rotate(-30 60 60)"></path></svg>
+        <div style="font-family: Spectral, Georgia, serif; font-weight: 400; font-size: 24px; color: #9C867F">Strange Seas</div>
+      </div>
+    </div>
+    <div style="font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 11px; letter-spacing: 0.12em; color: #9C867F">MONO / CURRENTCOLOR — THEMED ICON LAYER, SINGLE-COLOUR USE</div>
+  </div>
+
+</div>
+</x-dc>
+<script data-dc-script data-props='{}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

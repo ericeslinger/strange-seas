@@ -52,7 +52,7 @@ fun SignInScreen(accounts: Accounts) {
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Text("Narrated Night Sky", style = MaterialTheme.typography.headlineMedium)
+        Text("Strange Seas", style = MaterialTheme.typography.headlineMedium)
         Spacer(Modifier.height(12.dp))
         Text(
             "Sign in so the narration can be synthesised for you. Nothing about the sky is stored " +

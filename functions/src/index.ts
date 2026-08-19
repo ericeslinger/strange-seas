@@ -1,5 +1,5 @@
 /**
- * Server side for Narrated Night Sky.
+ * Server side for Strange Seas.
  *
  * Exists so that no credential ships inside the app. The Android build used to carry a
  * service-account private key in `assets/`, recoverable with `unzip` and spendable against the

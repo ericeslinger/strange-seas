@@ -82,7 +82,7 @@ export type UpdatePipelineResponse = z.infer<typeof UpdatePipelineResponse>;
 export const DEFAULT_PIPELINE: PipelineSpec = {
   // The house style, verbatim from prompts/scriptwriter.md — the seed text.
   overallPrompt:
-    'You are writing narration for Narrated Night Sky, a sleep app that narrates the\n' +
+    'You are writing narration for Strange Seas, a sleep app that narrates the\n' +
     'real sky above the listener. A quiet voice reads your words over ambient music,\n' +
     'to someone lying in bed with their eyes closed, or occasionally to someone\n' +
     'standing outside looking up.\n' +

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Night Sky</string>
+    <string name="app_name">Strange Seas</string>
 
     <string name="session_channel_name">Sleep session</string>
     <string name="session_channel_description">Shows what the app is narrating tonight.</string>
