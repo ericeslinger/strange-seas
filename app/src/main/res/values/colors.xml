@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="night_background">#05070F</color>
+    <!-- The brand's `void` token — must match NightPalette.Void, or the pre-first-frame
+         window paints the wrong black and the app visibly snaps when Compose takes over. -->
+    <color name="night_background">#0A0709</color>
     <!-- The brand's `surface` token: the tile behind the crescent (research/brand.md palette). -->
     <color name="launcher_background">#161012</color>
 </resources>

@@ -5,7 +5,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import com.pfooti.nightsky.ui.NightSkyApp
-import com.pfooti.nightsky.ui.theme.NarratedNightSkyTheme
+import com.pfooti.nightsky.ui.theme.StrangeSeasTheme
 
 class MainActivity : ComponentActivity() {
 
@@ -13,7 +13,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         setContent {
-            NarratedNightSkyTheme {
+            StrangeSeasTheme {
                 NightSkyApp(container = (application as NightSkyApplication).container)
             }
         }

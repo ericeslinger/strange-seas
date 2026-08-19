@@ -7,6 +7,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.pfooti.nightsky.AppContainer
+import com.pfooti.nightsky.ui.about.AboutScreen
 import com.pfooti.nightsky.ui.account.SignInScreen
 import com.pfooti.nightsky.ui.session.SessionScreen
 import com.pfooti.nightsky.ui.settings.SettingsScreen
@@ -14,6 +15,7 @@ import com.pfooti.nightsky.ui.settings.SettingsScreen
 private object Routes {
     const val SESSION = "session"
     const val SETTINGS = "settings"
+    const val ABOUT = "about"
 }
 
 @Composable
@@ -38,7 +40,11 @@ fun NightSkyApp(container: AppContainer) {
             SettingsScreen(
                 container = container,
                 onBack = { navController.popBackStack() },
+                onAbout = { navController.navigate(Routes.ABOUT) },
             )
+        }
+        composable(Routes.ABOUT) {
+            AboutScreen(onBack = { navController.popBackStack() })
         }
     }
 }

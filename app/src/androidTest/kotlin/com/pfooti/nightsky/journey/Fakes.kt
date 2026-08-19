@@ -8,10 +8,11 @@ import com.pfooti.nightsky.music.MusicController
 import com.pfooti.nightsky.narration.ScriptMeta
 import com.pfooti.nightsky.sky.SkyCatalog
 import com.pfooti.nightsky.sky.ViewingMode
+import com.pfooti.nightsky.tts.ClusterInfo
+import com.pfooti.nightsky.tts.Registers
 import com.pfooti.nightsky.tts.SpeechApi
 import com.pfooti.nightsky.tts.Spoken
-import com.pfooti.nightsky.tts.TtsVoice
-import com.pfooti.nightsky.tts.TtsVoiceConfig
+import com.pfooti.nightsky.tts.VoiceSelection
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -39,7 +40,7 @@ import java.util.concurrent.atomic.AtomicInteger
 class FakeSpeechApi(private val audio: ByteArray) : SpeechApi {
 
     /** Script ids asked for, with the settings asked for. */
-    val requests = CopyOnWriteArrayList<Pair<String, TtsVoiceConfig>>()
+    val requests = CopyOnWriteArrayList<Pair<String, VoiceSelection>>()
     private val calls = AtomicInteger(0)
 
     /** Set to imitate a slow API — the prefetch behaviour only matters when synthesis is not free. */
@@ -53,7 +54,7 @@ class FakeSpeechApi(private val audio: ByteArray) : SpeechApi {
 
     val callCount: Int get() = calls.get()
 
-    override suspend fun synthesize(scriptId: String, voice: TtsVoiceConfig): Spoken {
+    override suspend fun synthesize(scriptId: String, voice: VoiceSelection): Spoken {
         requests += scriptId to voice
         calls.incrementAndGet()
         if (latencyMillis > 0) delay(latencyMillis)
@@ -61,8 +62,8 @@ class FakeSpeechApi(private val audio: ByteArray) : SpeechApi {
             failNext = false
             error("fake synthesis failure")
         }
-        // Echoing the request back is what the real server does, so the cache behaves the same.
-        return Spoken(audio, "item=$scriptId|${voice.signature}")
+        // A resolved signature, never the register name — same shape as the real server.
+        return Spoken(audio, "item=$scriptId|provider=fake|voice=fixture-${voice.cluster.hashCode()}")
     }
 
     /**
@@ -87,18 +88,16 @@ class FakeSpeechApi(private val audio: ByteArray) : SpeechApi {
         }
     }
 
-    override suspend fun listVoices(provider: String, languageCode: String): List<TtsVoice> =
-        if (provider == "gemini") {
-            listOf(
-                TtsVoice("Leda", listOf(languageCode), "FEMALE"),
-                TtsVoice("Charon", listOf(languageCode), "MALE"),
-            )
-        } else {
-            listOf(
-                TtsVoice("en-US-Chirp3-HD-Leda", listOf(languageCode), "FEMALE"),
-                TtsVoice("en-US-Chirp3-HD-Charon", listOf(languageCode), "MALE"),
-            )
-        }
+    /**
+     * The four registers with fixed render keys, so the synthesizer's cache behaves exactly as it
+     * does against the real server — keyed off a resolved digest, never the register name.
+     */
+    override suspend fun listClusters(languageCode: String): List<ClusterInfo> = listOf(
+        ClusterInfo(Registers.FIELDNOTE, "Fieldnote", "Warm and precise.", "fx-fieldnote-1"),
+        ClusterInfo(Registers.DEEP_FIELD, "Deep Field", "Awed and patient.", "fx-deep-field-1"),
+        ClusterInfo(Registers.FAR_COUNTRY, "Far Country", "Slower and stranger.", "fx-far-country-1"),
+        ClusterInfo(Registers.CLOSE, "Close", "A near-whisper.", "fx-close-1"),
+    )
 }
 
 /**

@@ -10,6 +10,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -121,18 +122,39 @@ class UiJourneyTest {
 
         compose.onNodeWithContentDescription("Settings").performClick()
         awaitText("Narration", substring = false)
-        compose.onNodeWithText("Astronomy").assertExists()
+        compose.onNodeWithText("Advanced").assertExists()
         compose.onNodeWithText("Music").assertExists()
 
-        // Astronomy owns the sky knobs.
-        compose.onNodeWithText("Astronomy").performClick()
-        awaitText("Falling asleep")
+        // The posture is the control above the tabs, and the register list is the narration
+        // panel's first section — both from the settled design (postures, named registers).
+        awaitText("Eyes closed")
+        compose.onNodeWithText("Eyes open").assertExists()
+        awaitText("Far Country", substring = true)
+
+        // Advanced owns the sky knobs the posture would otherwise set.
+        compose.onNodeWithText("Advanced").performClick()
+        awaitText("Ignore anything below")
 
         // Music shows the confirmed playlist rather than a raw URI.
         compose.onNodeWithText("Music").performClick()
         awaitText("Fixture Bed")
         compose.onNodeWithText("Duck the music").assertExists()
         compose.onNodeWithText("Pause it").assertExists()
+    }
+
+    @Test
+    fun about_holds_the_name_and_its_provenance() {
+        harness.start()
+        launch()
+        awaitText("Dark from")
+
+        compose.onNodeWithContentDescription("Settings").performClick()
+        awaitText("Narration", substring = false)
+        compose.onNodeWithText("About Strange Seas").performScrollTo().performClick()
+
+        // The epigraph is the name's provenance; About is its home in the app.
+        awaitText("Voyaging through strange seas", substring = true)
+        compose.onNodeWithText("A sea of stars.").assertExists()
     }
 
     @Test

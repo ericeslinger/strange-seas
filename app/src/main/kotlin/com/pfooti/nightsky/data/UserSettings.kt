@@ -3,7 +3,8 @@ package com.pfooti.nightsky.data
 import com.pfooti.nightsky.sky.NightPlanConfig
 import com.pfooti.nightsky.sky.SiteLocation
 import com.pfooti.nightsky.sky.ViewingMode
-import com.pfooti.nightsky.tts.TtsVoiceConfig
+import com.pfooti.nightsky.tts.Registers
+import com.pfooti.nightsky.tts.VoiceSelection
 
 /** Everything the user can change. Defaults describe a suburban South Bay backyard. */
 data class UserSettings(
@@ -39,17 +40,13 @@ data class UserSettings(
     /** Whether the bed ducks under a cue or stops for it. See [MusicUnderNarration]. */
     val musicUnderNarration: MusicUnderNarration = MusicUnderNarration.DUCK,
 
-    // --- voice, all live-tunable because finding the right one is the point of the prototype ---
-    /** `gemini` or `chirp`. Gemini is the product voice; Chirp is the fallback. */
-    val ttsProvider: String = TtsVoiceConfig.DEFAULT_PROVIDER,
     /**
-     * The server-side style prompt. Gemini's only pace and register control, since it ignores
-     * speaking rate entirely — which is also why it is a name rather than the prompt itself.
+     * The register narration is read in, or null to follow the posture: eyes closed gets
+     * Far Country, eyes open gets Fieldnote. An explicit pick in Advanced is how you disagree
+     * with the posture; the server owns what each register actually sounds like.
      */
-    val ttsStyle: String = TtsVoiceConfig.DEFAULT_STYLE,
-    val ttsLanguageCode: String = TtsVoiceConfig.DEFAULT_LANGUAGE,
-    val ttsVoiceName: String = TtsVoiceConfig.DEFAULT_VOICE,
-    val ttsSpeakingRate: Float = 0.9f,
+    val voiceCluster: String? = null,
+    val ttsLanguageCode: String = VoiceSelection.DEFAULT_LANGUAGE,
 
     /**
      * Testing only: hours added to real time so the whole pipeline can be exercised in daylight.
@@ -68,13 +65,17 @@ data class UserSettings(
      */
     val clockOffsetMillis: Long get() = clockOffsetHours * 3_600_000L
 
-    val voiceConfig: TtsVoiceConfig
-        get() = TtsVoiceConfig(
-            provider = ttsProvider,
+    /** The posture's default register — what a null [voiceCluster] resolves to. */
+    val postureCluster: String
+        get() = when (viewingMode) {
+            ViewingMode.SLEEP -> Registers.FAR_COUNTRY
+            ViewingMode.STARGAZING -> Registers.FIELDNOTE
+        }
+
+    val voiceSelection: VoiceSelection
+        get() = VoiceSelection(
+            cluster = voiceCluster ?: postureCluster,
             languageCode = ttsLanguageCode,
-            voiceName = ttsVoiceName,
-            style = ttsStyle,
-            speakingRate = ttsSpeakingRate,
         )
 
     fun toPlanConfig(recentlyNarratedIds: List<String>): NightPlanConfig = NightPlanConfig(

@@ -1,118 +1,103 @@
 package com.pfooti.nightsky.ui.settings
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
-import com.pfooti.nightsky.tts.TtsVoice
+import com.pfooti.nightsky.tts.ClusterInfo
+import com.pfooti.nightsky.tts.Registers
 
 /**
- * A label plus a dropdown. Material3's ExposedDropdownMenuBox would be the idiomatic control, but
- * these lists run to dozens of voices and a plain anchored menu keeps the layout predictable in a
- * scrolling settings column.
+ * The four registers, offline. Labels only — descriptions are the server's to word — so the
+ * picker still works on a night with no network, just with less to say about each choice.
+ */
+val FALLBACK_REGISTERS: List<ClusterInfo> = listOf(
+    ClusterInfo(Registers.FIELDNOTE, "Fieldnote", "", null),
+    ClusterInfo(Registers.DEEP_FIELD, "Deep Field", "", null),
+    ClusterInfo(Registers.FAR_COUNTRY, "Far Country", "", null),
+    ClusterInfo(Registers.CLOSE, "Close", "", null),
+)
+
+/** The register's display label, from the server list when it is loaded. */
+fun List<ClusterInfo>.labelFor(clusterId: String): String =
+    firstOrNull { it.id == clusterId }?.label
+        ?: FALLBACK_REGISTERS.firstOrNull { it.id == clusterId }?.label
+        ?: clusterId
+
+/**
+ * One selectable register row: radio, label, and the server's description underneath.
+ *
+ * A radio list rather than a dropdown because there are only five choices and the descriptions
+ * are the point — how a register *reads* is what someone is choosing between, and a menu would
+ * hide exactly that.
  */
 @Composable
-fun <T> PickerRow(
+fun RegisterRow(
     label: String,
-    selectedLabel: String,
-    options: List<T>,
-    optionLabel: (T) -> String,
-    onSelect: (T) -> Unit,
+    description: String,
+    selected: Boolean,
+    onSelect: () -> Unit,
     modifier: Modifier = Modifier,
-    enabled: Boolean = true,
 ) {
-    var expanded by remember { mutableStateOf(false) }
-    Column(modifier) {
-        Text(label, style = MaterialTheme.typography.bodyLarge)
-        Box {
-            OutlinedButton(
-                onClick = { expanded = true },
-                enabled = enabled && options.isNotEmpty(),
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Text(selectedLabel, maxLines = 1)
-            }
-            DropdownMenu(
-                expanded = expanded,
-                onDismissRequest = { expanded = false },
-                modifier = Modifier.heightIn(max = 360.dp),
-            ) {
-                options.forEach { option ->
-                    DropdownMenuItem(
-                        text = { Text(optionLabel(option)) },
-                        onClick = {
-                            expanded = false
-                            onSelect(option)
-                        },
-                    )
-                }
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .selectable(selected = selected, onClick = onSelect, role = Role.RadioButton)
+            .padding(vertical = 6.dp),
+        verticalAlignment = Alignment.Top,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        RadioButton(selected = selected, onClick = null)
+        Column {
+            Text(label, style = MaterialTheme.typography.bodyLarge)
+            if (description.isNotBlank()) {
+                Text(
+                    description,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
         }
     }
 }
 
-/**
- * Groups voices by model family, Chirp 3 first.
- *
- * The picker shows the family because that is the choice that actually changes the character of the
- * reading; within a family the individual names are interchangeable enough to just list.
- */
-fun List<TtsVoice>.forLanguage(languageCode: String): List<TtsVoice> =
-    filter { languageCode in it.languageCodes }
-        .sortedWith(compareByDescending<TtsVoice> { it.isChirp3 }.thenBy { it.family }.thenBy { it.shortName })
-
-/** Every English locale the API offers, so the accent list is never out of date. */
-fun List<TtsVoice>.englishLocales(): List<String> =
-    flatMap { it.languageCodes }
-        .filter { it.startsWith("en-", ignoreCase = true) }
-        .distinct()
-        .sorted()
-
-/** "en-GB" reads better as "English (United Kingdom)" in a picker. */
-fun localeLabel(code: String): String {
-    val region = code.substringAfter('-', "")
-    val name = REGION_NAMES[region.uppercase()] ?: region.uppercase()
-    return if (name.isEmpty()) code else "English — $name"
-}
-
-private val REGION_NAMES = mapOf(
-    "US" to "United States",
-    "GB" to "United Kingdom",
-    "AU" to "Australia",
-    "IN" to "India",
-    "CA" to "Canada",
-    "IE" to "Ireland",
-    "NZ" to "New Zealand",
-    "ZA" to "South Africa",
-    "SG" to "Singapore",
-    "PH" to "Philippines",
-    "NG" to "Nigeria",
-    "KE" to "Kenya",
-    "HK" to "Hong Kong",
-)
-
-/** How a voice reads in the dropdown: family first, since that is the meaningful difference. */
-fun voiceLabel(voice: TtsVoice): String =
-    "${voice.family} · ${voice.shortName}" + when (voice.gender) {
-        "MALE" -> " (m)"
-        "FEMALE" -> " (f)"
-        else -> ""
+/** The register list: "matched to posture" first, then the four registers by name. */
+@Composable
+fun RegisterList(
+    clusters: List<ClusterInfo>,
+    selectedCluster: String?,
+    postureCluster: String,
+    onSelect: (String?) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(modifier.selectableGroup()) {
+        RegisterRow(
+            label = "Matched to posture (${clusters.labelFor(postureCluster)})",
+            description = "Eyes closed gets Far Country; eyes open gets Fieldnote.",
+            selected = selectedCluster == null,
+            onSelect = { onSelect(null) },
+        )
+        clusters.forEach { cluster ->
+            RegisterRow(
+                label = cluster.label,
+                description = cluster.description,
+                selected = selectedCluster == cluster.id,
+                onSelect = { onSelect(cluster.id) },
+            )
+        }
     }
+}
 
 @Composable
 fun VoiceStatusLine(text: String, isError: Boolean = false) {

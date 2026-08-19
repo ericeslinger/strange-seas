@@ -10,8 +10,8 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import com.pfooti.nightsky.AppContainer
 import com.pfooti.nightsky.data.UserSettings
 import com.pfooti.nightsky.music.SpotifyLinks
+import com.pfooti.nightsky.tts.ClusterInfo
 import com.pfooti.nightsky.tts.TtsException
-import com.pfooti.nightsky.tts.TtsVoice
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -22,12 +22,11 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 
-/** The voice list, fetched from the API so new Google voices appear without an app change. */
-sealed interface VoiceCatalogState {
-    data object NotConfigured : VoiceCatalogState
-    data object Loading : VoiceCatalogState
-    data class Ready(val voices: List<TtsVoice>) : VoiceCatalogState
-    data class Failed(val message: String) : VoiceCatalogState
+/** The registers, fetched from the server so labels and wording change without an app release. */
+sealed interface RegisterListState {
+    data object Loading : RegisterListState
+    data class Ready(val clusters: List<ClusterInfo>) : RegisterListState
+    data class Failed(val message: String) : RegisterListState
 }
 
 /** What the "hear it" button is doing. */
@@ -63,8 +62,8 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
     val settings: StateFlow<UserSettings> = container.settings.settings
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), UserSettings())
 
-    private val _voiceCatalog = MutableStateFlow<VoiceCatalogState>(VoiceCatalogState.Loading)
-    val voiceCatalog: StateFlow<VoiceCatalogState> = _voiceCatalog.asStateFlow()
+    private val _registers = MutableStateFlow<RegisterListState>(RegisterListState.Loading)
+    val registers: StateFlow<RegisterListState> = _registers.asStateFlow()
 
     private val _preview = MutableStateFlow<VoicePreviewState>(VoicePreviewState.Idle)
     val preview: StateFlow<VoicePreviewState> = _preview.asStateFlow()
@@ -81,18 +80,18 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
     val credentialLabel: String? get() = container.accounts.current.value?.label
 
     init {
-        refreshVoices()
+        refreshRegisters()
     }
 
-    fun refreshVoices() {
+    fun refreshRegisters() {
         val client = container.ttsClient
         viewModelScope.launch {
-            _voiceCatalog.value = VoiceCatalogState.Loading
+            _registers.value = RegisterListState.Loading
             val current = container.settings.settings.first()
-            runCatching { client.listVoices(current.ttsProvider, current.ttsLanguageCode) }
-                .onSuccess { voices -> _voiceCatalog.value = VoiceCatalogState.Ready(voices) }
+            runCatching { client.listClusters(current.ttsLanguageCode) }
+                .onSuccess { clusters -> _registers.value = RegisterListState.Ready(clusters) }
                 .onFailure { error ->
-                    _voiceCatalog.value = VoiceCatalogState.Failed(
+                    _registers.value = RegisterListState.Failed(
                         (error as? TtsException)?.userMessage ?: error.message.orEmpty()
                     )
                 }
@@ -113,7 +112,7 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
         viewModelScope.launch {
             _preview.value = VoicePreviewState.Working
             val current = container.settings.settings.first()
-            container.synthesizer.audioFor(PREVIEW_SCRIPT_ID, PREVIEW_REVISION, current.voiceConfig)
+            container.synthesizer.audioFor(PREVIEW_SCRIPT_ID, PREVIEW_REVISION, current.voiceSelection)
                 .onSuccess { file ->
                     container.player.play(file, current.narrationVolume)
                     _preview.value = VoicePreviewState.Idle

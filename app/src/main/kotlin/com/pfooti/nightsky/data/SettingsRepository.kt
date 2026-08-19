@@ -39,11 +39,9 @@ class SettingsRepository(private val context: Context) {
             viewingMode = prefs[Keys.VIEWING_MODE]
                 ?.let { name -> ViewingMode.entries.firstOrNull { it.name == name } }
                 ?: defaults.viewingMode,
-            ttsProvider = prefs[Keys.TTS_PROVIDER] ?: defaults.ttsProvider,
-            ttsStyle = prefs[Keys.TTS_STYLE] ?: defaults.ttsStyle,
+            // Absent means "follow the posture" — deliberately not defaulted to a register name.
+            voiceCluster = prefs[Keys.VOICE_CLUSTER],
             ttsLanguageCode = prefs[Keys.TTS_LANGUAGE] ?: defaults.ttsLanguageCode,
-            ttsVoiceName = prefs[Keys.TTS_VOICE] ?: defaults.ttsVoiceName,
-            ttsSpeakingRate = prefs[Keys.TTS_RATE] ?: defaults.ttsSpeakingRate,
             clockOffsetHours = prefs[Keys.CLOCK_OFFSET_HOURS] ?: defaults.clockOffsetHours,
         )
     }
@@ -68,11 +66,8 @@ class SettingsRepository(private val context: Context) {
                 viewingMode = prefs[Keys.VIEWING_MODE]
                     ?.let { name -> ViewingMode.entries.firstOrNull { it.name == name } }
                     ?: UserSettings().viewingMode,
-                ttsProvider = prefs[Keys.TTS_PROVIDER] ?: UserSettings().ttsProvider,
-                ttsStyle = prefs[Keys.TTS_STYLE] ?: UserSettings().ttsStyle,
+                voiceCluster = prefs[Keys.VOICE_CLUSTER],
                 ttsLanguageCode = prefs[Keys.TTS_LANGUAGE] ?: UserSettings().ttsLanguageCode,
-                ttsVoiceName = prefs[Keys.TTS_VOICE] ?: UserSettings().ttsVoiceName,
-                ttsSpeakingRate = prefs[Keys.TTS_RATE] ?: UserSettings().ttsSpeakingRate,
                 clockOffsetHours = prefs[Keys.CLOCK_OFFSET_HOURS] ?: UserSettings().clockOffsetHours,
             )
             val updated = transform(current)
@@ -89,11 +84,10 @@ class SettingsRepository(private val context: Context) {
             prefs[Keys.NARRATION_VOLUME] = updated.narrationVolume
             prefs[Keys.MUSIC_UNDER_NARRATION] = updated.musicUnderNarration.name
             prefs[Keys.VIEWING_MODE] = updated.viewingMode.name
-            prefs[Keys.TTS_PROVIDER] = updated.ttsProvider
-            prefs[Keys.TTS_STYLE] = updated.ttsStyle
+            // Null is a real state (follow the posture), so it is a removal rather than a write.
+            updated.voiceCluster?.let { prefs[Keys.VOICE_CLUSTER] = it }
+                ?: prefs.remove(Keys.VOICE_CLUSTER)
             prefs[Keys.TTS_LANGUAGE] = updated.ttsLanguageCode
-            prefs[Keys.TTS_VOICE] = updated.ttsVoiceName
-            prefs[Keys.TTS_RATE] = updated.ttsSpeakingRate
             prefs[Keys.CLOCK_OFFSET_HOURS] = updated.clockOffsetHours
         }
     }
@@ -112,11 +106,10 @@ class SettingsRepository(private val context: Context) {
         val NARRATION_VOLUME = floatPreferencesKey("narration_volume")
         val MUSIC_UNDER_NARRATION = stringPreferencesKey("music_under_narration")
         val VIEWING_MODE = stringPreferencesKey("viewing_mode")
-        val TTS_PROVIDER = stringPreferencesKey("tts_provider")
-        val TTS_STYLE = stringPreferencesKey("tts_style")
+        // The retired tts_provider/tts_style/tts_voice/tts_speaking_rate keys may linger in old
+        // stores; nothing reads them and that is fine.
+        val VOICE_CLUSTER = stringPreferencesKey("voice_cluster")
         val TTS_LANGUAGE = stringPreferencesKey("tts_language")
-        val TTS_VOICE = stringPreferencesKey("tts_voice")
-        val TTS_RATE = floatPreferencesKey("tts_speaking_rate")
         val CLOCK_OFFSET_HOURS = intPreferencesKey("clock_offset_hours")
     }
 }

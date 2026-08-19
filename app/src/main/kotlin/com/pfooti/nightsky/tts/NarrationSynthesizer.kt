@@ -6,6 +6,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import org.json.JSONObject
 import java.io.File
 import java.security.MessageDigest
 
@@ -13,11 +14,11 @@ import java.security.MessageDigest
  * Turns a narration script into a playable audio file, synthesising it on demand and keeping the
  * result on disk.
  *
- * Audio is synthesised at runtime rather than bundled, so a voice change is audible on the next
- * cue. The cache is keyed on the script id, its revision, and the render settings the *server*
- * reports — so a night costs a handful of calls the first time and nothing after, changing a voice
- * knob transparently produces a fresh render, and editing a script in Firestore invalidates only
- * that script's audio.
+ * Audio is synthesised at runtime rather than bundled, so a register remap is audible on the next
+ * cue. The cache is keyed on the script id, its revision, and the register's *resolved* render
+ * key from `listClusters` — never the register name, so remapping `far-country` in the admin
+ * console stops the old voice being served off disk. The keys are fetched once per process and
+ * kept on disk beside the audio, so an offline night still hits the cache it filled.
  */
 class NarrationSynthesizer(
     context: Context,
@@ -38,67 +39,107 @@ class NarrationSynthesizer(
     private val locksGuard = Mutex()
 
     private suspend fun lockFor(key: String): Mutex = locksGuard.withLock {
-        // Bounded in practice by scripts x voice settings within one session; not worth evicting.
+        // Bounded in practice by scripts x registers within one session; not worth evicting.
         locks.getOrPut(key) { Mutex() }
     }
+
+    /** register id → last-known render key, mirrored to [keysFile]. Guarded by [keysGuard]. */
+    private var renderKeys: MutableMap<String, String>? = null
+    private var keysRefreshed = false
+    private val keysGuard = Mutex()
+    private val keysFile = File(cacheDir, KEYS_FILE)
 
     val isConfigured: Boolean get() = client != null
 
     /**
-     * Returns a playable file for [text] in [voice], from cache when possible.
+     * Returns a playable file for [scriptId] in [voice], from cache when possible.
      *
      * Failures come back as [Result] rather than exceptions: a missed cue should cost one silent
      * narration, not the rest of the night.
      */
-    suspend fun audioFor(scriptId: String, revision: Int, voice: TtsVoiceConfig): Result<File> {
+    suspend fun audioFor(scriptId: String, revision: Int, voice: VoiceSelection): Result<File> {
         val client = client ?: return Result.failure(IllegalStateException("Not signed in"))
 
-        // Two keys, because the server may not render exactly what was asked for. The requested
-        // key is what we can compute *before* calling, so it is what a cache hit is looked up
-        // under; the rendered key is written as an alias afterwards, so two requests that differ
-        // only in something the server normalises away still share one file.
-        val requested = cacheFile(scriptId, revision, voice.signature)
-        if (requested.exists() && requested.length() > 0) return Result.success(requested)
+        val cached = cacheFile(scriptId, revision, renderKeyFor(voice))
+        if (cached.exists() && cached.length() > 0) return Result.success(cached)
 
-        return lockFor(requested.name).withLock {
-            if (requested.exists() && requested.length() > 0) return@withLock Result.success(requested)
+        return lockFor(cached.name).withLock {
+            if (cached.exists() && cached.length() > 0) return@withLock Result.success(cached)
             runCatching {
                 val spoken = client.synthesize(scriptId, voice)
                 withContext(Dispatchers.IO) {
-                    val temporary = File(requested.absolutePath + ".part")
+                    val temporary = File(cached.absolutePath + ".part")
                     temporary.writeBytes(spoken.mp3)
                     // Rename only once the bytes are all there, so a killed process can never leave
                     // a truncated file that would then be served from cache forever.
-                    temporary.renameTo(requested)
+                    temporary.renameTo(cached)
                 }
                 Log.i(TAG, "Synthesised ${spoken.mp3.size} bytes for $scriptId (${spoken.renderedSignature})")
-                requested
+                cached
             }.onFailure { Log.w(TAG, "Synthesis failed", it) }
         }
     }
 
     /** Warms the cache without caring about the outcome — used to stay ahead of the timeline. */
-    suspend fun prefetch(scriptId: String, revision: Int, voice: TtsVoiceConfig) {
+    suspend fun prefetch(scriptId: String, revision: Int, voice: VoiceSelection) {
         audioFor(scriptId, revision, voice)
     }
 
     suspend fun clearCache() = withContext(Dispatchers.IO) {
         cacheDir.listFiles()?.forEach { it.delete() }
-        Unit
+        keysGuard.withLock {
+            renderKeys = null
+            keysRefreshed = false
+        }
     }
 
     suspend fun cacheSizeBytes(): Long = withContext(Dispatchers.IO) {
         cacheDir.listFiles()?.sumOf { it.length() } ?: 0L
     }
 
-    private fun cacheFile(scriptId: String, revision: Int, signature: String): File {
+    /**
+     * The register's resolved render key: refreshed from the server once per process, remembered
+     * on disk between processes, and — only when neither exists — the register name itself, so a
+     * first-ever run with no network still produces a usable (if remap-blind) key.
+     *
+     * A failed refresh leaves [keysRefreshed] false, so the next call tries again rather than
+     * spending the whole night on the fallback.
+     */
+    private suspend fun renderKeyFor(voice: VoiceSelection): String = keysGuard.withLock {
+        val stored = renderKeys ?: withContext(Dispatchers.IO) { loadKeys() }.also { renderKeys = it }
+        if (!keysRefreshed) {
+            client?.let { api ->
+                runCatching { api.listClusters(voice.languageCode) }
+                    .onSuccess { clusters ->
+                        keysRefreshed = true
+                        clusters.forEach { cluster -> cluster.renderKey?.let { stored[cluster.id] = it } }
+                        withContext(Dispatchers.IO) { saveKeys(stored) }
+                    }
+                    .onFailure { Log.w(TAG, "listClusters failed; using stored render keys", it) }
+            }
+        }
+        stored[voice.cluster] ?: "cluster|${voice.cluster}"
+    }
+
+    private fun loadKeys(): MutableMap<String, String> = runCatching {
+        val json = JSONObject(keysFile.readText())
+        json.keys().asSequence().associateWithTo(HashMap()) { json.getString(it) }
+    }.getOrDefault(HashMap())
+
+    private fun saveKeys(keys: Map<String, String>) {
+        runCatching { keysFile.writeText(JSONObject(keys.toMap()).toString()) }
+            .onFailure { Log.w(TAG, "Could not persist render keys", it) }
+    }
+
+    private fun cacheFile(scriptId: String, revision: Int, renderKey: String): File {
         val digest = MessageDigest.getInstance("SHA-256")
-            .digest("$scriptId|$revision|$signature".toByteArray())
+            .digest("$scriptId|$revision|$renderKey".toByteArray())
             .joinToString("") { "%02x".format(it) }
         return File(cacheDir, "$digest.mp3")
     }
 
     private companion object {
         const val TAG = "NarrationSynthesizer"
+        const val KEYS_FILE = "cluster-render-keys.json"
     }
 }

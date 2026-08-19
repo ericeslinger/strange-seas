@@ -167,7 +167,7 @@ class SessionController(
         }
 
         _preview.value = PreviewNarration.Synthesising(event)
-        val audio = synthesizer.audioFor(script.id, script.revision, userSettings.voiceConfig).getOrElse { error ->
+        val audio = synthesizer.audioFor(script.id, script.revision, userSettings.voiceSelection).getOrElse { error ->
             Log.w(TAG, "Could not synthesise preview of ${script.id}", error)
             _preview.value = PreviewNarration.Failed(
                 event,
@@ -310,7 +310,7 @@ class SessionController(
     private suspend fun prefetch(event: SkyEvent?, userSettings: UserSettings) {
         val next = event ?: return
         val script = catalog.scriptFor(next.objectId, next.kind, userSettings.viewingMode) ?: return
-        scope.launch { synthesizer.prefetch(script.id, script.revision, userSettings.voiceConfig) }
+        scope.launch { synthesizer.prefetch(script.id, script.revision, userSettings.voiceSelection) }
     }
 
     /**
@@ -347,7 +347,7 @@ class SessionController(
 
         // Synthesis happens before audio focus is taken: ducking the music for the seconds it takes
         // to call Google would put a hole in the bed with nothing in it.
-        val audio = synthesizer.audioFor(script.id, script.revision, userSettings.voiceConfig).getOrElse { error ->
+        val audio = synthesizer.audioFor(script.id, script.revision, userSettings.voiceSelection).getOrElse { error ->
             Log.w(TAG, "Could not synthesise ${script.id}", error)
             _state.update { current ->
                 if (current is SessionState.Running) {

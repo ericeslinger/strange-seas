@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Strange Seas mark: a lune of two equal circles, rotated -30° about the centre.
+     Geometry is the brand master (research/brand.md) — one solid shape, no stroke, nothing
+     else near the disc. Ember fill by default; tint at the call site for mono uses. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="120dp"
+    android:height="120dp"
+    android:viewportWidth="120"
+    android:viewportHeight="120">
+    <group
+        android:rotation="-30"
+        android:pivotX="60"
+        android:pivotY="60">
+        <path
+            android:fillColor="#F5A87E"
+            android:pathData="M67.5,18.7 A42,42 0 1 0 67.5,101.3 A42,42 0 0 1 67.5,18.7 Z" />
+    </group>
+</vector>

@@ -30,16 +30,13 @@ class CallableSpeechApi : SpeechApi {
         }
     }
 
-    override suspend fun synthesize(scriptId: String, voice: TtsVoiceConfig): Spoken {
+    override suspend fun synthesize(scriptId: String, voice: VoiceSelection): Spoken {
+        // A register and nothing else: the server refuses a cluster mixed with explicit knobs,
+        // because the mapping is its to own.
         val payload = mapOf(
             "item" to scriptId,
             "language" to voice.languageCode,
-            "voiceParams" to mapOf(
-                "provider" to voice.provider,
-                "voice" to voice.voiceName,
-                "style" to voice.style,
-                "speed" to voice.speakingRate.toDouble(),
-            ),
+            "voiceParams" to mapOf("cluster" to voice.cluster),
         )
         val result = call("synthesize", payload)
         val audio = result["audioContent"] as? String
@@ -56,16 +53,16 @@ class CallableSpeechApi : SpeechApi {
         return Spoken(Base64.decode(audio, Base64.DEFAULT), signature)
     }
 
-    override suspend fun listVoices(provider: String, languageCode: String): List<TtsVoice> {
-        val result = call("listVoices", mapOf("provider" to provider, "language" to languageCode))
-        val voices = result["voices"] as? List<*> ?: return emptyList()
-        return voices.filterIsInstance<Map<*, *>>().mapNotNull { entry ->
-            val name = entry["name"] as? String ?: return@mapNotNull null
-            TtsVoice(
-                name = name,
-                languageCodes = (entry["languageCodes"] as? List<*>)?.filterIsInstance<String>()
-                    ?: listOf(languageCode),
-                gender = entry["ssmlGender"] as? String ?: "UNSPECIFIED",
+    override suspend fun listClusters(languageCode: String): List<ClusterInfo> {
+        val result = call("listClusters", mapOf("language" to languageCode))
+        val clusters = result["clusters"] as? List<*> ?: return emptyList()
+        return clusters.filterIsInstance<Map<*, *>>().mapNotNull { entry ->
+            val id = entry["id"] as? String ?: return@mapNotNull null
+            ClusterInfo(
+                id = id,
+                label = entry["label"] as? String ?: id,
+                description = entry["description"] as? String ?: "",
+                renderKey = entry["renderKey"] as? String,
             )
         }
     }
@@ -86,13 +83,6 @@ class CallableSpeechApi : SpeechApi {
                 revision = (entry["revision"] as? Number)?.toInt() ?: 1,
             )
         }
-    }
-
-    /** The style presets the server offers, so the picker is not a copy of the server's list. */
-    suspend fun listStyles(): List<String> {
-        val result = call("listStyles", emptyMap())
-        val styles = result["styles"] as? List<*> ?: return emptyList()
-        return styles.filterIsInstance<Map<*, *>>().mapNotNull { it["id"] as? String }
     }
 
     @Suppress("UNCHECKED_CAST")

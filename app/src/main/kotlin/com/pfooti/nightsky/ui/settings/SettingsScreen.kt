@@ -69,16 +69,15 @@ import com.pfooti.nightsky.AppContainer
 import com.pfooti.nightsky.data.MusicUnderNarration
 import com.pfooti.nightsky.data.UserSettings
 import com.pfooti.nightsky.sky.ViewingMode
-import com.pfooti.nightsky.tts.TtsVoiceConfig
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SettingsScreen(container: AppContainer, onBack: () -> Unit) {
+fun SettingsScreen(container: AppContainer, onBack: () -> Unit, onAbout: () -> Unit) {
     val viewModel: SettingsViewModel = viewModel(factory = SettingsViewModel.factory(container))
     val settings by viewModel.settings.collectAsStateWithLifecycle()
-    val voiceCatalog by viewModel.voiceCatalog.collectAsStateWithLifecycle()
+    val registers by viewModel.registers.collectAsStateWithLifecycle()
     val musicLinkState by viewModel.musicLink.collectAsStateWithLifecycle()
     val account by container.accounts.current.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
@@ -113,6 +112,15 @@ fun SettingsScreen(container: AppContainer, onBack: () -> Unit) {
         },
     ) { padding ->
         Column(modifier = Modifier.fillMaxSize().padding(padding)) {
+            // The posture sits above the tabs because it is the only setting most people should
+            // ever touch — one question a person can answer about themselves, setting everything
+            // that follows from the answer. The tabs below are where you disagree with it.
+            PostureControl(
+                settings = settings,
+                onUpdate = viewModel::update,
+                modifier = Modifier.padding(horizontal = 20.dp),
+            )
+
             // Tabs rather than sub-screens: each panel is a short scroll, and settings you are
             // comparing (a voice against its volume, a playlist against how it ducks) stay one tap
             // apart instead of one navigation stack apart.
@@ -140,15 +148,15 @@ fun SettingsScreen(container: AppContainer, onBack: () -> Unit) {
                 when (SettingsTab.entries[selectedTab]) {
                     SettingsTab.NARRATION -> NarrationPanel(
                         settings = settings,
-                        voiceCatalog = voiceCatalog,
+                        registers = registers,
                         voicePreview = voicePreview,
                         credentialLabel = viewModel.credentialLabel,
                         onUpdate = viewModel::update,
                         onPreview = viewModel::previewVoice,
-                        onRetryVoices = viewModel::refreshVoices,
+                        onRetryRegisters = viewModel::refreshRegisters,
                         onClearAudioCache = viewModel::clearAudioCache,
                     )
-                    SettingsTab.ASTRONOMY -> AstronomyPanel(
+                    SettingsTab.ADVANCED -> AdvancedPanel(
                         settings = settings,
                         onUpdate = viewModel::update,
                         onClearHistory = viewModel::clearHistory,
@@ -175,13 +183,14 @@ fun SettingsScreen(container: AppContainer, onBack: () -> Unit) {
                 Spacer(Modifier.height(24.dp))
 
                 // Account sits below the panels rather than inside one: it belongs to none of
-                // narration, astronomy or music, and burying it in a tab would hide it.
+                // narration, advanced or music, and burying it in a tab would hide it.
                 HorizontalDivider()
                 SettingRow(account?.label ?: "Not signed in") {
                     OutlinedButton(onClick = { scope.launch { container.accounts.signOut() } }) {
                         Text("Sign out")
                     }
                 }
+                TextButton(onClick = onAbout) { Text("About Strange Seas") }
                 Spacer(Modifier.height(24.dp))
             }
         }
@@ -191,29 +200,69 @@ fun SettingsScreen(container: AppContainer, onBack: () -> Unit) {
 /** The three things a person actually comes to Settings to change. */
 private enum class SettingsTab(val label: String) {
     NARRATION("Narration"),
-    ASTRONOMY("Astronomy"),
+    ADVANCED("Advanced"),
     MUSIC("Music"),
+}
+
+/**
+ * Eyes closed / eyes open. Not a display toggle: each answer sets the script mode, the sky
+ * filters and the default register at once, because what a person actually knows about
+ * themselves is whether their eyes are going to be open.
+ */
+@Composable
+private fun PostureControl(
+    settings: UserSettings,
+    onUpdate: ((UserSettings) -> UserSettings) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(modifier.padding(vertical = 12.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FilterChip(
+                selected = settings.viewingMode == ViewingMode.SLEEP,
+                onClick = { onUpdate { it.copy(viewingMode = ViewingMode.SLEEP) } },
+                label = { Text("Eyes closed") },
+            )
+            FilterChip(
+                selected = settings.viewingMode == ViewingMode.STARGAZING,
+                onClick = { onUpdate { it.copy(viewingMode = ViewingMode.STARGAZING) } },
+                label = { Text("Eyes open") },
+            )
+        }
+        Text(
+            when (settings.viewingMode) {
+                ViewingMode.SLEEP ->
+                    "Nothing has to be visible — the Moon, city light and faintness stop " +
+                        "mattering, and the narration invites you outward rather than pointing."
+                ViewingMode.STARGAZING ->
+                    "Only what you could actually see: magnitude and moonlight are enforced, " +
+                        "and the narration tells you where to look."
+            },
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(top = 4.dp),
+        )
+    }
 }
 
 @Composable
 private fun NarrationPanel(
     settings: UserSettings,
-    voiceCatalog: VoiceCatalogState,
+    registers: RegisterListState,
     voicePreview: VoicePreviewState,
     credentialLabel: String?,
     onUpdate: ((UserSettings) -> UserSettings) -> Unit,
     onPreview: () -> Unit,
-    onRetryVoices: () -> Unit,
+    onRetryRegisters: () -> Unit,
     onClearAudioCache: () -> Unit,
 ) {
-    VoiceSection(
+    RegisterSection(
         settings = settings,
-        catalog = voiceCatalog,
+        state = registers,
         preview = voicePreview,
         credentialLabel = credentialLabel,
         onUpdate = onUpdate,
         onPreview = onPreview,
-        onRetry = onRetryVoices,
+        onRetry = onRetryRegisters,
     )
 
     HorizontalDivider()
@@ -231,47 +280,23 @@ private fun NarrationPanel(
         Text("Clear cached narration audio")
     }
     Text(
-        "Audio is synthesised on the phone and cached under a hash of the words and the voice " +
-            "settings, so changing a voice re-renders rather than reusing the old take.",
+        "Audio is synthesised on demand and cached under a hash of the words and the register's " +
+            "resolved voice, so a re-tuned register re-renders rather than reusing the old take.",
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
 }
 
+/**
+ * Where you go to disagree with a posture. Everything a posture sets stays individually
+ * reachable here, and nothing here is required to have a good night.
+ */
 @Composable
-private fun AstronomyPanel(
+private fun AdvancedPanel(
     settings: UserSettings,
     onUpdate: ((UserSettings) -> UserSettings) -> Unit,
     onClearHistory: () -> Unit,
 ) {
-    Text("Mode", style = MaterialTheme.typography.titleMedium)
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        FilterChip(
-            selected = settings.viewingMode == ViewingMode.SLEEP,
-            onClick = { onUpdate { it.copy(viewingMode = ViewingMode.SLEEP) } },
-            label = { Text("Falling asleep") },
-        )
-        FilterChip(
-            selected = settings.viewingMode == ViewingMode.STARGAZING,
-            onClick = { onUpdate { it.copy(viewingMode = ViewingMode.STARGAZING) } },
-            label = { Text("Looking up") },
-        )
-    }
-    Text(
-        when (settings.viewingMode) {
-            ViewingMode.SLEEP ->
-                "Nothing has to be visible — the Moon, city light and faintness stop " +
-                    "mattering, and the narration invites you outward rather than pointing."
-            ViewingMode.STARGAZING ->
-                "Only what you could actually see: magnitude and moonlight are enforced, " +
-                    "and the narration tells you where to look."
-        },
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
-
-    HorizontalDivider()
-
     SettingRow("Use my device's location") {
         Switch(
             checked = settings.useDeviceLocation,
@@ -656,86 +681,45 @@ private fun SliderSetting(
 private fun Float.roundToTenth(): String = "%.1f".format(this)
 
 /**
- * Voice, accent and pace, populated from the live `voices.list` response.
+ * The register — how the night is read, not who reads it.
  *
- * The list is fetched rather than hardcoded because Google keeps adding Chirp voices, and because
- * the whole reason narration is synthesised at runtime is to make these knobs turnable.
+ * Nothing here names a provider voice: the server owns the mapping, so a register can be
+ * re-voiced in the console without this screen becoming a lie. Labels and descriptions come
+ * from the same place, with a fixed offline fallback so the picker never disappears.
  */
 @Composable
-private fun VoiceSection(
-    settings: com.pfooti.nightsky.data.UserSettings,
-    catalog: VoiceCatalogState,
+private fun RegisterSection(
+    settings: UserSettings,
+    state: RegisterListState,
     preview: VoicePreviewState,
     credentialLabel: String?,
-    onUpdate: ((com.pfooti.nightsky.data.UserSettings) -> com.pfooti.nightsky.data.UserSettings) -> Unit,
+    onUpdate: ((UserSettings) -> UserSettings) -> Unit,
     onPreview: () -> Unit,
     onRetry: () -> Unit,
 ) {
-    when (catalog) {
-        is VoiceCatalogState.NotConfigured -> {
-            VoiceStatusLine(
-                "No Google Cloud credentials configured, so nothing can be spoken. " +
-                    "See docs/gcp-tts.md.",
-                isError = true,
-            )
-            return
-        }
+    Text("Register", style = MaterialTheme.typography.titleMedium)
 
-        is VoiceCatalogState.Loading -> {
-            VoiceStatusLine("Fetching the voice list…")
-            return
-        }
-
-        is VoiceCatalogState.Failed -> {
-            VoiceStatusLine(catalog.message, isError = true)
-            OutlinedButton(onClick = onRetry) { Text("Try again") }
-            return
-        }
-
-        is VoiceCatalogState.Ready -> Unit
+    val clusters = when (state) {
+        is RegisterListState.Ready -> state.clusters
+        else -> FALLBACK_REGISTERS
     }
 
-    val voices = (catalog as VoiceCatalogState.Ready).voices
-    val locales = voices.englishLocales()
-    val forLocale = voices.forLanguage(settings.ttsLanguageCode)
-
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        PickerRow(
-            label = "Accent",
-            selectedLabel = localeLabel(settings.ttsLanguageCode),
-            options = locales,
-            optionLabel = ::localeLabel,
-            onSelect = { locale ->
-                // The current voice belongs to the old locale, so move to that locale's best
-                // equivalent rather than leaving a name the API will reject.
-                val replacement = voices.forLanguage(locale).firstOrNull()
-                onUpdate { current ->
-                    current.copy(
-                        ttsLanguageCode = locale,
-                        ttsVoiceName = replacement?.name ?: current.ttsVoiceName,
-                    )
-                }
-            },
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        RegisterList(
+            clusters = clusters,
+            selectedCluster = settings.voiceCluster,
+            postureCluster = settings.postureCluster,
+            onSelect = { cluster -> onUpdate { it.copy(voiceCluster = cluster) } },
         )
 
-        PickerRow(
-            label = "Voice",
-            selectedLabel = forLocale.firstOrNull { it.name == settings.ttsVoiceName }
-                ?.let(::voiceLabel)
-                ?: settings.ttsVoiceName,
-            options = forLocale,
-            optionLabel = ::voiceLabel,
-            onSelect = { voice -> onUpdate { it.copy(ttsVoiceName = voice.name) } },
-        )
-
-        SliderSetting(
-            label = "Reading speed",
-            value = settings.ttsSpeakingRate,
-            valueRange = TtsVoiceConfig.MIN_SPEAKING_RATE..TtsVoiceConfig.MAX_SPEAKING_RATE,
-            steps = 34,
-            display = { "${it.roundToTenth()}×" },
-            onChange = { rate -> onUpdate { it.copy(ttsSpeakingRate = rate) } },
-        )
+        when (state) {
+            is RegisterListState.Loading -> VoiceStatusLine("Fetching the registers…")
+            is RegisterListState.Failed -> {
+                VoiceStatusLine(state.message, isError = true)
+                OutlinedButton(onClick = onRetry) { Text("Try again") }
+            }
+            is RegisterListState.Ready -> Unit
+        }
 
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             OutlinedButton(
