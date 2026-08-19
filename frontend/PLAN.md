@@ -80,8 +80,17 @@ stopping point.
   `SkyObject` kind; (b) once the catalog grows, Health's "silent objects"
   will correctly show hundreds — that list is really the scriptgen backlog
   (feed it to the M17 batch flow), so present it as backlog, not error.
-- **Cleanup (Eric, whenever):** delete the `GEMINI_API_KEY` secret (unused
-  since M13) and the dead `nightsky-tts@` service account (PROGRESS §5).
+- **N4 — Narration pre-render pipeline** (booked 2026-08-19). Observed in
+  prod: previewSynthesis via Chirp returns immediately, but **Gemini-TTS took
+  ~120s for a ~1k-character narration** — live synthesis at cue time is not
+  viable for the product voice. Needs a server-side pre-render pipeline akin
+  to script generation: render narrations ahead of time into Cloud Storage,
+  keyed by renderSignature (already the cache identity), with the app's
+  `synthesize` serving from storage before falling back to a live render.
+  Design question to settle first: which narrations to preload — per-user
+  plan-driven? global top-N objects × cluster? — so cost doesn't run away.
+- **Cleanup (Eric, whenever):** ~~delete the `GEMINI_API_KEY` secret~~ (done
+  2026-08-19) — the dead `nightsky-tts@` service account remains (PROGRESS §5).
 
 ### Session notes (newest first)
 

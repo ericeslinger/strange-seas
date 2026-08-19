@@ -9,10 +9,17 @@
  * remap in the console invalidates caches instead of serving the old voice off
  * disk forever. That consequence is load-bearing and tested.
  */
+import { createHash } from "node:crypto";
+
 import { Firestore } from "firebase-admin/firestore";
 import { HttpsError } from "firebase-functions/v2/https";
 
-import { VoiceRequest } from "./providers";
+import {
+  DEFAULT_GEMINI_MODEL,
+  DEFAULT_GEMINI_STYLE,
+  VoiceRequest,
+  promptHash,
+} from "./providers";
 import { MAX_SPEED, MIN_SPEED, SPEED_DECIMALS, boundedNumber } from "./validate";
 
 /** The four registers. Fixed vocabulary — an unknown name is a caller bug, not a lookup miss. */
@@ -48,7 +55,7 @@ export function requestedCluster(voiceParams: unknown): string | null {
 }
 
 /** What a cluster document must hold to be speakable. Written only by the admin console. */
-interface ClusterDoc {
+export interface ClusterDoc {
   provider?: string;
   voiceName?: string;
   promptText?: string;
@@ -69,7 +76,15 @@ export async function resolveCluster(
       `Cluster ${clusterId} is not configured — run tools/seed_clusters.mjs.`
     );
   }
-  const data = snapshot.data() as ClusterDoc;
+  return clusterVoiceRequest(snapshot.data() as ClusterDoc, clusterId, language);
+}
+
+/** Doc → request, shared by [resolveCluster] and listClusters (which already holds the doc). */
+export function clusterVoiceRequest(
+  data: ClusterDoc,
+  clusterId: string,
+  language: string
+): VoiceRequest {
   const provider = data.provider;
   const voice = data.voiceName;
   if ((provider !== "gemini" && provider !== "chirp") || !voice) {
@@ -90,4 +105,39 @@ export async function resolveCluster(
     speed,
     ...(provider === "gemini" && data.promptText ? { promptOverride: data.promptText } : {}),
   };
+}
+
+/**
+ * A digest of what a cluster would render as, so the app can key its audio
+ * cache off the RESOLVED mapping without synthesising anything. Built from the
+ * same fields each provider puts in its render signature — an admin remap (new
+ * voice, new prompt, new rate) or a server-side model bump changes the digest,
+ * which is exactly the invalidation the design demands: the cluster name must
+ * never be the cache key.
+ */
+export function clusterRenderKey(resolved: VoiceRequest): string {
+  const signature: Record<string, string | number> =
+    resolved.provider === "gemini"
+      ? {
+          provider: resolved.provider,
+          voice: resolved.voice,
+          language: resolved.language,
+          model: DEFAULT_GEMINI_MODEL,
+          ...(resolved.promptOverride
+            ? { promptHash: promptHash(resolved.promptOverride) }
+            : { style: DEFAULT_GEMINI_STYLE }),
+        }
+      : {
+          provider: resolved.provider,
+          voice: resolved.voice,
+          language: resolved.language,
+          speed: resolved.speed,
+        };
+  // Sorted key=value join, the same shape the app already derives from a
+  // synthesize response's `rendered` block — the two stay comparable.
+  const joined = Object.keys(signature)
+    .sort()
+    .map((key) => `${key}=${signature[key]}`)
+    .join("|");
+  return createHash("sha256").update(joined).digest("hex").slice(0, 16);
 }

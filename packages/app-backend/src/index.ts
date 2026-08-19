@@ -15,7 +15,13 @@ import { onCall, HttpsError, CallableRequest } from "firebase-functions/v2/https
 import { setGlobalOptions } from "firebase-functions/v2";
 import { initializeApp } from "firebase-admin/app";
 import { getFirestore } from "firebase-admin/firestore";
-import { CLUSTER_IDS, requestedCluster, resolveCluster } from "./clusters";
+import {
+  CLUSTER_IDS,
+  clusterRenderKey,
+  clusterVoiceRequest,
+  requestedCluster,
+  resolveCluster,
+} from "./clusters";
 import { meterSafely } from "./metering";
 import { GEMINI_STYLES, ProviderId, synthesizeWith, voicesFor } from "./providers";
 import { PROVIDERS, requireItem, requireLanguage, resolveVoice } from "./validate";
@@ -169,14 +175,27 @@ export const listVoices = onCall(async (request) => {
  */
 export const listClusters = onCall(async (request) => {
   requireCaller(request);
+  const language = requireLanguage(request.data);
   const snapshot = await db.collection("voiceClusters").get();
   const byId = new Map(snapshot.docs.map((doc) => [doc.id, doc.data()]));
   return {
-    clusters: CLUSTER_IDS.filter((id) => byId.has(id)).map((id) => ({
-      id,
-      label: byId.get(id)?.label ?? id,
-      description: byId.get(id)?.description ?? "",
-    })),
+    clusters: CLUSTER_IDS.filter((id) => byId.has(id)).map((id) => {
+      // The digest of the resolved mapping — the app's cache key. Null for a
+      // malformed doc: the register is listed but currently unspeakable, and
+      // the app falls back to a name-keyed cache entry until it is fixed.
+      let renderKey: string | null = null;
+      try {
+        renderKey = clusterRenderKey(clusterVoiceRequest(byId.get(id) ?? {}, id, language));
+      } catch {
+        renderKey = null;
+      }
+      return {
+        id,
+        label: byId.get(id)?.label ?? id,
+        description: byId.get(id)?.description ?? "",
+        renderKey,
+      };
+    }),
   };
 });
 

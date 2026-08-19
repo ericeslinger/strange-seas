@@ -208,27 +208,27 @@ describe("synthesize", () => {
   });
 });
 
-describe("synthesize through a cluster", () => {
-  /** Writes a cluster doc the way the admin console's callable would. */
-  async function seedCluster(id: string, fields: Record<string, unknown>) {
-    const url =
-      `http://${FIRESTORE}/v1/projects/${PROJECT}/databases/(default)/documents/voiceClusters/${id}`;
-    const body = {
-      fields: Object.fromEntries(
-        Object.entries(fields).map(([k, v]) => [
-          k,
-          typeof v === "number" ? { doubleValue: v } : { stringValue: String(v) },
-        ])
-      ),
-    };
-    const response = await fetch(url, {
-      method: "PATCH",
-      headers: { Authorization: "Bearer owner", "Content-Type": "application/json" },
-      body: JSON.stringify(body),
-    });
-    expect(response.ok, `cluster seed failed: ${await response.text()}`).toBe(true);
-  }
+/** Writes a cluster doc the way the admin console's callable would. */
+async function seedCluster(id: string, fields: Record<string, unknown>) {
+  const url =
+    `http://${FIRESTORE}/v1/projects/${PROJECT}/databases/(default)/documents/voiceClusters/${id}`;
+  const body = {
+    fields: Object.fromEntries(
+      Object.entries(fields).map(([k, v]) => [
+        k,
+        typeof v === "number" ? { doubleValue: v } : { stringValue: String(v) },
+      ])
+    ),
+  };
+  const response = await fetch(url, {
+    method: "PATCH",
+    headers: { Authorization: "Bearer owner", "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  expect(response.ok, `cluster seed failed: ${await response.text()}`).toBe(true);
+}
 
+describe("synthesize through a cluster", () => {
   it("resolves the register server-side, and the name never reaches the cache key", async () => {
     await seedCluster("deep-field", {
       label: "Deep field",
@@ -306,12 +306,17 @@ describe("synthesize through a cluster", () => {
 
 describe("listClusters", () => {
   it("refuses an anonymous caller", async () => {
-    const r = await call("listClusters", {}, null);
+    const r = await call("listClusters", { language: "en-US" }, null);
     expect(r.error?.status).toBe("UNAUTHENTICATED");
   });
 
-  it("returns registers by name and never the provider mapping", async () => {
+  it("requires a language — the digest is language-specific", async () => {
     const r = await call("listClusters", {});
+    expect(r.error?.status).toBe("INVALID_ARGUMENT");
+  });
+
+  it("returns registers by name and never the provider mapping", async () => {
+    const r = await call("listClusters", { language: "en-US" });
     const clusters = r.result?.clusters as { id: string; label: string }[];
     const deepField = clusters.find((c) => c.id === "deep-field");
     expect(deepField?.label).toBe("Deep field");
@@ -319,6 +324,28 @@ describe("listClusters", () => {
     // provider voice becomes a lie the day that voice is withdrawn.
     expect(JSON.stringify(r.result)).not.toContain("Charon");
     expect(JSON.stringify(r.result)).not.toContain("voiceName");
+  });
+
+  it("carries a renderKey per register that a remap changes — the app's cache key", async () => {
+    const before = await call("listClusters", { language: "en-US" });
+    const beforeKey = (before.result?.clusters as { id: string; renderKey: string | null }[]).find(
+      (c) => c.id === "deep-field"
+    )?.renderKey;
+    expect(beforeKey).toMatch(/^[0-9a-f]{16}$/);
+
+    await seedCluster("deep-field", {
+      label: "Deep field",
+      description: "sleep register",
+      provider: "gemini",
+      voiceName: "Leda",
+      promptText: "Remapped for the listClusters spec.",
+    });
+    const after = await call("listClusters", { language: "en-US" });
+    const afterKey = (after.result?.clusters as { id: string; renderKey: string | null }[]).find(
+      (c) => c.id === "deep-field"
+    )?.renderKey;
+    expect(afterKey).toMatch(/^[0-9a-f]{16}$/);
+    expect(afterKey).not.toBe(beforeKey);
   });
 });
 
