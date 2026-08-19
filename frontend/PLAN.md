@@ -53,13 +53,17 @@ stopping point.
   (same day, later session): `src/init.ts` now holds `initializeApp()` +
   `setGlobalOptions(...)` and is index.ts's first import; `init.spec.ts` pins
   all 17 endpoints to `nightsky-admin@` + `maxInstances: 4` + `us-central1` at
-  declaration time. **Still open, and it gates the next deploy (Eric):** run
-  the §3 grant block in `docs/gcp-gemini.md` — the SA still has *zero* IAM
-  bindings (re-verified after the fix landed). Without
-  `roles/iam.serviceAccountUser` the next `firebase deploy` of the admin
-  codebase fails, now naming the SA for real. Verify after:
-  `gcloud functions describe saveDraft --region us-central1` shows
-  `nightsky-admin@`, then `python tools/check_gemini_credentials.py`.
+  declaration time. **Closed in prod 2026-08-19**: Eric ran the §3 grants
+  (plus the sixth, `eventarc.eventReceiver`, which the worker's trigger
+  needed and the doc now records), `check_gemini_credentials.py` proved the
+  identity against Vertex, and the redeploy landed — verified: all 17 admin
+  functions ACTIVE as `nightsky-admin@` with `maxInstances: 4`. One more scar
+  from the compute-API outage surfaced on the way: the 11 recreated Cloud Run
+  services had EMPTY IAM policies, so their callables 401'd at the Cloud Run
+  door ("empty Authorization header" in the log, "internal" in the UI) —
+  fixed by restoring `allUsers → roles/run.invoker` on the callable services
+  (in-app auth is the real gate; boundary.spec.ts + the intruder journey
+  prove it). `agentrunworker` deliberately keeps no public invoker.
 - ~~**N2 — Move `functions/` → `packages/app-backend`**~~ — **done 2026-08-18**
   (decision 16). It joined the npm workspace as `@nightsky/app-backend` (own
   lock + node_modules retired, root lock governs; the `default`-codebase
