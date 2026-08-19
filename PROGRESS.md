@@ -4,7 +4,10 @@ A handoff document. `CLAUDE.md` says how to work in this repo; this says **where
 has been decided, and why**. Written so a session with no prior context can pick up.
 
 Last updated: 2026-08-18 (admin console merged to `main`; the app is parked — read the next
-section before touching it). Server deployed and proven end to end — see §4.
+section before touching it). Server deployed and proven end to end — see §4. Later the same day:
+the admin plane went live for real (deploy unblocked, corpus migrated, console green against
+prod). **The queued work now lives in `frontend/PLAN.md` §1 "Next up"** — start there; N1 is a
+real bug (admin functions silently running as the wrong service account).
 
 **The admin console now exists** (merged to `main`, all five phases built and tested): scripts
 with versions/publish/rollback, corpus health, voice clusters, audition, spend metering + panel,

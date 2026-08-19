@@ -47,7 +47,61 @@ Phase mapping (from the original plan): phase 1 = M1–M4, phase 2 = M5–M7, ph
 3 = M8–M9, phase 4 = M10, phase 5 = M11. Each phase boundary is a natural
 stopping point.
 
+### Next up (the handoff todo — booked 2026-08-18, Eric offline; work from here)
+
+- **N1 — Fix the `setGlobalOptions` ordering bug, then land the real identity.**
+  The bug: in `packages/admin-functions/src/index.ts` the `setGlobalOptions`
+  call sits *below* the `export … from './x.js'` lines — but ESM evaluates
+  those dependency modules first, and firebase-functions v2 captures global
+  options at `onCall()` declaration time. So the whole block is a silent
+  no-op. Confirmed against prod 2026-08-18: all 17 admin functions run as the
+  compute default (not `nightsky-admin@`) and carry no `maxInstanceCount`
+  (`maxInstances: 4` dropped). M13's isolation is therefore not actually in
+  effect. The fix: move `initializeApp()` + `setGlobalOptions(...)` into
+  `src/init.ts` and make `import './init.js';` the *first* statement of
+  `index.ts`; add an emulator/unit spec asserting a declared endpoint carries
+  `serviceAccount` and `maxInstances` so this can't regress silently.
+  **Human prerequisite before the redeploy (Eric):** run the §3 grant block in
+  `docs/gcp-gemini.md` — the SA was created 2026-08-18 but has *zero* IAM
+  bindings (verified: empty SA policy, no project roles). Today's deploys only
+  succeed because the bug hides the SA from the CLI; once fixed, deploy fails
+  without `roles/iam.serviceAccountUser`. Verify after:
+  `gcloud functions describe saveDraft --region us-central1` shows
+  `nightsky-admin@`, then `python tools/check_gemini_credentials.py`.
+- **N2 — Move `functions/` → `packages/app-backend`** (decision 16). Pure
+  rename, keep deployed codebase `default`. Touchpoints found so far:
+  `firebase.json` (source path), root `package.json` workspaces + `npm run
+  gate`, `firebase.e2e.json` / `scripts/e2e.sh`, `hooks/pre-push`, and the
+  path references in `PROGRESS.md` / `CLAUDE.md` / this file.
+- **N3 — Catalog importer** (decision 17). Build the one-time importer for
+  Messier + Caldwell + IAU named stars + constellations + curated asterisms
+  into `SkyCatalog` form, then `./gradlew :sky:exportCatalog` and commit the
+  regenerated `packages/schema/src/catalog.json`. Design questions to settle
+  first (engine change — `docs/architecture.md` and the which-mode question
+  apply): (a) constellations/asterisms are not point sources — pick a
+  representative position (brightest star vs centroid), probably a new
+  `SkyObject` kind; (b) once the catalog grows, Health's "silent objects"
+  will correctly show hundreds — that list is really the scriptgen backlog
+  (feed it to the M17 batch flow), so present it as backlog, not error.
+- **Cleanup (Eric, whenever):** delete the `GEMINI_API_KEY` secret (unused
+  since M13) and the dead `nightsky-tts@` service account (PROGRESS §5).
+
 ### Session notes (newest first)
+
+- **2026-08-18 (prod bring-up + ops)** — First real deploy shook out three
+  things. (1) `compute.googleapis.com` had been disabled (cause unknown; audit
+  log not yet checked), which 403'd every gen2 function deploy and deleted the
+  Cloud Run services under 11 admin functions — re-enabled, redeployed, all 17
+  ACTIVE. (2) `nightsky-admin@` did not exist; created, but the §3 grants
+  remain unrun — masked by (3), the `setGlobalOptions` ESM ordering bug (Next
+  up N1), which also strips the `maxInstances: 4` cap. (4) Eric ran
+  `tools/migrate_corpus.mjs` against prod (verified: `v1` pointers on head
+  docs; scripts page shows `live`, Health panel clean) and set the 30-day
+  `previews/` lifecycle rule — §10 is now green except the grants.
+  Also settled: every endpoint in both codebases is already `onCall` (the one
+  exception, `agentRunWorker`, is a Firestore trigger by design), closing the
+  onRequest question from Eric's feedback; decisions 16–17 record the
+  app-backend move and the catalog-importer approach.
 
 - **2026-08-18 (M13–M17 built)** — All five milestones landed, one commit each,
   gate + admin emulator suite green throughout; the new scriptgen e2e journey
@@ -346,6 +400,21 @@ Settled 2026-08-18 (Eric's scriptgen design pass):
     `ScriptTag` relaxes from enum to validated slug so a new type is a
     console action, not a schema deploy — sanctioned by the parked-app state;
     `tag` stays the wire name, "type" is the UI word.
+
+16. **`functions/` moves to `packages/app-backend`** (Eric, 2026-08-18) —
+    amends the second half of decision 7 (which kept it outside the
+    workspace). It becomes a workspace member like `admin-functions`; the
+    deployed codebase name stays `default` so the move is a pure repo rename
+    with zero prod churn. Work item: §1 Next up N2.
+
+17. **The catalog grows by importer, not dictation** (Eric, 2026-08-18).
+    A general import process seeds the big list from canonical datasets —
+    Messier (110), Caldwell (109), IAU named stars (magnitude-filtered, ~450
+    candidates), the 88 constellations, and a hand-curated asterism seed list
+    (~20–30; no canonical registry exists). The long tail — a new comet, an
+    NGC pick like Caroline's Rose (NGC 7789) — stays hand-written, which
+    matches how rarely it happens. Unnamed stars are excluded outright.
+    Design questions deferred to build time: §1 Next up N3.
 
 Plus the load-bearing decisions carried from the draft:
 
@@ -721,8 +790,9 @@ Eric's checklist for going live, in order:
    `node tools/bootstrap_admin.mjs <uid-or-email>` with ADC against prod. (Your
    Google account must already exist — sign-ups are disabled, accounts are
    pre-created.)
-2. ~~**Enable Cloud Storage**~~ — done (Eric, 2026-08-17). Still to do: the
-   30-day lifecycle rule on `previews/` (console or `gsutil lifecycle`).
+2. ~~**Enable Cloud Storage**~~ — done (Eric, 2026-08-17). ~~Still to do: the
+   30-day lifecycle rule on `previews/`~~ — done (Eric, 2026-08-18; verified:
+   `Delete` at age 30 on `matchesPrefix: previews/`).
 3. ~~**Create a hosting site**~~ — decided: the project's **default site**
    (`narrated-night-sky.web.app`) hosts the console; no separate site, no
    `"site"` key in firebase.json. Web config comes from Hosting's reserved URL
@@ -730,19 +800,27 @@ Eric's checklist for going live, in order:
    paste into the repo. **Verify at first deploy** that it serves real values;
    if it 404s, register a Web app in the Firebase console (Project settings →
    Your apps) and it will.
-4. **Set secrets**: `firebase functions:secrets:set ANTHROPIC_API_KEY`.
-   (`GEMINI_API_KEY` is gone as of M13 — Gemini authenticates as the runtime
-   service account.)
+4. ~~**Set secrets**: `firebase functions:secrets:set ANTHROPIC_API_KEY`~~ —
+   done 2026-08-18. (`GEMINI_API_KEY` is gone as of M13 — Gemini authenticates
+   as the runtime service account. The old secret still exists in Secret
+   Manager; deleting it is in §1 Next up cleanup.)
 4b. **Create `nightsky-admin@` and grant it** — the gcloud block in
    `docs/gcp-gemini.md` §3 (SA, three project roles, two grants to you), then
-   `python tools/check_gemini_credentials.py` to prove it. Must happen before
-   the first admin-codebase deploy after M13, which names that SA.
-5. **Deploy** (build the console first: `npm run build`):
-   `firebase deploy --only functions:admin,firestore:rules,storage,hosting`.
-6. **Run the corpus migration** once: `node tools/migrate_corpus.mjs` (prod
+   `python tools/check_gemini_credentials.py` to prove it. **Half done as of
+   2026-08-18: the SA exists, the grants have NOT been run** (verified: zero
+   bindings). Deploys currently succeed anyway only because of the
+   `setGlobalOptions` bug in §1 Next up N1 — run the grants before or with
+   that fix.
+5. ~~**Deploy** (build the console first: `npm run build`):
+   `firebase deploy --only functions:admin,firestore:rules,storage,hosting`~~ —
+   done 2026-08-18 (both codebases, hosting, rules), after re-enabling
+   `compute.googleapis.com` (see the 2026-08-18 session note). Caveat: the
+   admin functions deployed under the wrong identity — N1.
+6. ~~**Run the corpus migration** once: `node tools/migrate_corpus.mjs` (prod
    flag), then `node tools/seed_clusters.mjs`, then
-   `node tools/seed_script_types.mjs` (M15 — the type registry; gap-filling,
-   never stomps console edits).
+   `node tools/seed_script_types.mjs`~~ — done 2026-08-18 (migration by Eric,
+   verified against prod; clusters and script types were already seeded — 4
+   and 5 docs respectively).
 7. ~~Optionally: a dedicated service account for the admin codebase~~ — no
    longer optional and no longer a human step in code terms: M13 sets
    `serviceAccount` in the admin codebase. The human half is item 4b.
