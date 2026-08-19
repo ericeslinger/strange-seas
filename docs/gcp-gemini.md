@@ -104,6 +104,13 @@ gcloud projects add-iam-policy-binding "$PROJECT_ID" \
   --member="serviceAccount:$SA" --role="roles/datastore.user"
 gcloud projects add-iam-policy-binding "$PROJECT_ID" \
   --member="serviceAccount:$SA" --role="roles/storage.objectAdmin"
+
+# agentRunWorker is a Firestore-triggered (Eventarc) function; the identity its
+# trigger runs as must be allowed to receive events, or the deploy of exactly
+# that one function 403s with "eventarc.events.receiveEvent denied".
+# (Learned 2026-08-19: the first §3 pass omitted this and 16/17 deployed.)
+gcloud projects add-iam-policy-binding "$PROJECT_ID" \
+  --member="serviceAccount:$SA" --role="roles/eventarc.eventReceiver"
 ```
 
 Then two grants **to you**, which are the ones people forget:
