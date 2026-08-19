@@ -1,12 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Status bar icons are tinted by the system, so this is a flat white silhouette. -->
+<!-- Status bar icons are tinted by the system, so this is a flat white silhouette: the Strange
+     Seas crescent (research/brand.md master art, 120-unit box scaled into 24). -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
     android:viewportWidth="24"
     android:viewportHeight="24"
     android:tint="#FFFFFF">
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M12,2 C13,10 14,11 22,12 C14,13 13,14 12,22 C11,14 10,13 2,12 C10,11 11,10 12,2 Z" />
+    <group
+        android:scaleX="0.2"
+        android:scaleY="0.2"
+        android:rotation="-30"
+        android:pivotX="60"
+        android:pivotY="60"
+        android:translateX="-48"
+        android:translateY="-48">
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M67.5,18.7 A42,42 0 1 0 67.5,101.3 A42,42 0 0 1 67.5,18.7 Z" />
+    </group>
 </vector>

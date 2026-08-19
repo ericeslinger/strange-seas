@@ -1,19 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- A four-pointed star with two smaller companions. Adaptive icons crop to a circle inset in the
-     108dp canvas, so everything sits inside the middle 66dp safe zone. -->
+<!-- The Strange Seas mark: a slim waning crescent, a lune of two equal circles rotated -30°
+     (research/brand.md — one object, drawn honestly; no star, ever). The master art is a 120-unit
+     box; the group scales it into the middle 66dp safe zone of the 108dp adaptive canvas and
+     recentres 60,60 onto 54,54. Solid fill, so the monochrome layer can reuse it unchanged. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
 
-    <path
-        android:fillColor="#E8ECF8"
-        android:pathData="M56,26 C57.5,44 62,48.5 80,50 C62,51.5 57.5,56 56,74 C54.5,56 50,51.5 32,50 C50,48.5 54.5,44 56,26 Z" />
-    <path
-        android:fillColor="#8FA6D8"
-        android:pathData="M38,66 C38.7,74 40.7,76 48.7,76.7 C40.7,77.4 38.7,79.4 38,87.4 C37.3,79.4 35.3,77.4 27.3,76.7 C35.3,76 37.3,74 38,66 Z" />
-    <path
-        android:fillColor="#6B80B8"
-        android:pathData="M74,64 C74.5,69 75.8,70.3 80.8,70.8 C75.8,71.3 74.5,72.6 74,77.6 C73.5,72.6 72.2,71.3 67.2,70.8 C72.2,70.3 73.5,69 74,64 Z" />
+    <group
+        android:scaleX="0.74"
+        android:scaleY="0.74"
+        android:rotation="-30"
+        android:pivotX="60"
+        android:pivotY="60"
+        android:translateX="-6"
+        android:translateY="-6">
+        <path
+            android:fillColor="#F5A87E"
+            android:pathData="M67.5,18.7 A42,42 0 1 0 67.5,101.3 A42,42 0 0 1 67.5,18.7 Z" />
+    </group>
 </vector>

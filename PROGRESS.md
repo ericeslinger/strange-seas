@@ -18,6 +18,18 @@ source of truth for script text; `content/scripts/` is a git mirror written by
 
 ## The Android app is deliberately stale
 
+**Update 2026-08-18 (late):** the app pass began. `:app:assembleDebug`, the unit tests, and
+`:app:assembleDebugAndroidTest` all **build green again** — the "does not build" state below was
+entirely the stale-checkout Gradle residue (the dexing-transform trap: fixed by deleting
+`sky/build`, `app/build`, `astronomy/build` and `.gradle` after the repo moved on disk; nothing in
+source was wrong). The journeys have not *run* yet because no device is reachable: this WSL came
+back from a Windows restart without `/dev/kvm`, so the `nightsky` AVD cannot boot
+(`nestedVirtualization=true` in `.wslconfig` + `wsl --shutdown`, or attach the phone).
+`APP_PARKED` stays 1 until the journeys actually pass on a device — flipping it earlier would
+block every push on hardware that isn't there. That flip is now the whole of unparking.
+
+The original park rationale, kept for the record:
+
 **`:app` is parked, and its journey suite does not currently build.** This is a chosen state, not a
 regression, and it will stay that way for a while.
 

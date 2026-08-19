@@ -21,9 +21,10 @@ npm run e2e                  # Playwright journeys; owns its own emulators on se
 `:sky` is deliberately Android-free. Keep it that way: anything that needs a `Context` belongs in
 `:app`.
 
-**`:app` is parked right now and its journey suite does not build** — deliberately, while the
-backend and admin plane are reworked. `npm run gate` and `./gradlew :sky:test` are the gates that
-count until it is unparked. See the top of `PROGRESS.md` before you try to fix an `:app` failure.
+**`:app` builds again but is still formally parked** — everything compiles (app, unit tests,
+journey APK); what's missing is a device run of the journeys (`APP_PARKED=1` in `hooks/pre-push`
+until they pass on one). `npm run gate` and `./gradlew :sky:test` remain the gates that count.
+See the top of `PROGRESS.md` for the current state before touching an `:app` failure.
 
 ## Things that will bite
 

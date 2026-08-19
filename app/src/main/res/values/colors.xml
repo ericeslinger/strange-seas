@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="night_background">#05070F</color>
-    <color name="launcher_background">#05070F</color>
+    <!-- The brand's `surface` token: the tile behind the crescent (research/brand.md palette). -->
+    <color name="launcher_background">#161012</color>
 </resources>

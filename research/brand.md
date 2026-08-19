@@ -82,6 +82,17 @@ and confirm nothing became ambiguous.
 Mark + wordmark, mark set to roughly cap height, ~28px gap at display size. Wordmark is Spectral 400.
 Stacked and mark-only (launcher, favicon) variants both approved.
 
+## Open questions (for Eric — parked here 2026-08-18 while offline)
+
+1. **In-app theme**: the app still runs its pre-brand colours (`night_background` is the old
+   bluish `#05070F`, not the palette's void `#0A0709`, and the UI predates Spectral/Plex Mono).
+   The launcher + notification icons are on-brand now; should the full night-palette + type pass
+   over the app's screens happen next, or after the catalog/scriptgen work? (It touches every
+   screen, so it wants its own pass.)
+2. **Epigraph placement**: the Wordsworth line needs a home — about screen, Play Store listing
+   long description, or both? (Splash is the other candidate but sleep mode argues against any
+   extra screen at night.)
+
 ## Reference board
 
 Full exploration and the in-context screens: `Strange Seas - Name and Mark, Round 3.dc.html`

@@ -49,30 +49,23 @@ stopping point.
 
 ### Next up (the handoff todo — booked 2026-08-18, Eric offline; work from here)
 
-- **N1 — Fix the `setGlobalOptions` ordering bug, then land the real identity.**
-  The bug: in `packages/admin-functions/src/index.ts` the `setGlobalOptions`
-  call sits *below* the `export … from './x.js'` lines — but ESM evaluates
-  those dependency modules first, and firebase-functions v2 captures global
-  options at `onCall()` declaration time. So the whole block is a silent
-  no-op. Confirmed against prod 2026-08-18: all 17 admin functions run as the
-  compute default (not `nightsky-admin@`) and carry no `maxInstanceCount`
-  (`maxInstances: 4` dropped). M13's isolation is therefore not actually in
-  effect. The fix: move `initializeApp()` + `setGlobalOptions(...)` into
-  `src/init.ts` and make `import './init.js';` the *first* statement of
-  `index.ts`; add an emulator/unit spec asserting a declared endpoint carries
-  `serviceAccount` and `maxInstances` so this can't regress silently.
-  **Human prerequisite before the redeploy (Eric):** run the §3 grant block in
-  `docs/gcp-gemini.md` — the SA was created 2026-08-18 but has *zero* IAM
-  bindings (verified: empty SA policy, no project roles). Today's deploys only
-  succeed because the bug hides the SA from the CLI; once fixed, deploy fails
-  without `roles/iam.serviceAccountUser`. Verify after:
+- ~~**N1 — Fix the `setGlobalOptions` ordering bug**~~ — **code done 2026-08-18**
+  (same day, later session): `src/init.ts` now holds `initializeApp()` +
+  `setGlobalOptions(...)` and is index.ts's first import; `init.spec.ts` pins
+  all 17 endpoints to `nightsky-admin@` + `maxInstances: 4` + `us-central1` at
+  declaration time. **Still open, and it gates the next deploy (Eric):** run
+  the §3 grant block in `docs/gcp-gemini.md` — the SA still has *zero* IAM
+  bindings (re-verified after the fix landed). Without
+  `roles/iam.serviceAccountUser` the next `firebase deploy` of the admin
+  codebase fails, now naming the SA for real. Verify after:
   `gcloud functions describe saveDraft --region us-central1` shows
   `nightsky-admin@`, then `python tools/check_gemini_credentials.py`.
-- **N2 — Move `functions/` → `packages/app-backend`** (decision 16). Pure
-  rename, keep deployed codebase `default`. Touchpoints found so far:
-  `firebase.json` (source path), root `package.json` workspaces + `npm run
-  gate`, `firebase.e2e.json` / `scripts/e2e.sh`, `hooks/pre-push`, and the
-  path references in `PROGRESS.md` / `CLAUDE.md` / this file.
+- ~~**N2 — Move `functions/` → `packages/app-backend`**~~ — **done 2026-08-18**
+  (decision 16). It joined the npm workspace as `@nightsky/app-backend` (own
+  lock + node_modules retired, root lock governs; the `default`-codebase
+  predeploy resolves tsc from the hoisted `./node_modules`). Codebase name
+  unchanged, so prod functions are untouched. Both emulator suites and a real
+  push through the rewired hooks are green.
 - **N3 — Catalog importer** (decision 17). Build the one-time importer for
   Messier + Caldwell + IAU named stars + constellations + curated asterisms
   into `SkyCatalog` form, then `./gradlew :sky:exportCatalog` and commit the
@@ -87,6 +80,20 @@ stopping point.
   since M13) and the dead `nightsky-tts@` service account (PROGRESS §5).
 
 ### Session notes (newest first)
+
+- **2026-08-18 (brand + N1/N2 + app un-park, evening)** — The name is settled:
+  **Strange Seas** (research/brand.md is the record — collision research came
+  back clean; canvas board rebuilt in `research/design-canvas/`, published as
+  an artifact). Display-name rename landed everywhere user-visible; launcher +
+  notification icons are now the crescent mark (the four-pointed star is
+  gone). N1 code fix + regression spec landed; N2 move done. `:app` **builds
+  green again** end to end — the "does not build" state was stale-checkout
+  Gradle residue, not source (PROGRESS.md top has the story). Journeys still
+  need a device: this WSL lost `/dev/kvm` in a Windows restart, so the AVD
+  can't boot; `APP_PARKED` stays 1 until they pass on hardware. Two design
+  questions parked for Eric in research/brand.md §Open questions (in-app
+  theme pass timing; epigraph placement). The §3 grants remain the one
+  deploy-gating human step.
 
 - **2026-08-18 (prod bring-up + ops)** — First real deploy shook out three
   things. (1) `compute.googleapis.com` had been disabled (cause unknown; audit
