@@ -3,11 +3,12 @@
 A handoff document. `CLAUDE.md` says how to work in this repo; this says **where the work is, what
 has been decided, and why**. Written so a session with no prior context can pick up.
 
-Last updated: 2026-08-18 (admin console merged to `main`; the app is parked — read the next
-section before touching it). Server deployed and proven end to end — see §4. Later the same day:
-the admin plane went live for real (deploy unblocked, corpus migrated, console green against
-prod). **The queued work now lives in `frontend/PLAN.md` §1 "Next up"** — start there; N1 is a
-real bug (admin functions silently running as the wrong service account).
+Last updated: 2026-08-19 (**the app is unparked** — all 14 journeys pass on the `nightsky` AVD
+and `APP_PARKED=0`, so pushes gate on them again; the park history below is record, not state).
+Earlier: admin console merged to `main` 2026-08-18 and went live for real the same day (deploy
+unblocked, corpus migrated, console green against prod); N1 (wrong service account) and N2
+(backend → `packages/app-backend`) closed 2026-08-19. **The queued work lives in
+`frontend/PLAN.md` §1 "Next up"** — N3, the catalog importer, is the open item.
 
 **The admin console now exists** (merged to `main`, all five phases built and tested): scripts
 with versions/publish/rollback, corpus health, voice clusters, audition, spend metering + panel,
@@ -16,17 +17,20 @@ everything console-side, including the deploy checklist of human steps. Firestor
 source of truth for script text; `content/scripts/` is a git mirror written by
 `tools/export_scripts.mjs`, and `tools/seed_scripts.py` is import-only.
 
-## The Android app is deliberately stale
+## The Android app was parked (2026-08-18 → 2026-08-19); this section is now history
+
+**Update 2026-08-19: unparked.** All 14 journeys pass on the `nightsky` AVD and `APP_PARKED=0`
+in `hooks/pre-push`, so pushes gate on `:app:connectedDebugAndroidTest` again. The last two
+failures were just the Strange Seas rename — the journey test still asserted the old app name.
+The `/dev/kvm` loss was solved by `nestedVirtualization=true` in `.wslconfig` plus
+`sudo modprobe kvm_intel && sudo chmod 666 /dev/kvm` inside WSL (the module does not autoload;
+expect to re-run that pair after a Windows restart).
 
 **Update 2026-08-18 (late):** the app pass began. `:app:assembleDebug`, the unit tests, and
 `:app:assembleDebugAndroidTest` all **build green again** — the "does not build" state below was
 entirely the stale-checkout Gradle residue (the dexing-transform trap: fixed by deleting
 `sky/build`, `app/build`, `astronomy/build` and `.gradle` after the repo moved on disk; nothing in
-source was wrong). The journeys have not *run* yet because no device is reachable: this WSL came
-back from a Windows restart without `/dev/kvm`, so the `nightsky` AVD cannot boot
-(`nestedVirtualization=true` in `.wslconfig` + `wsl --shutdown`, or attach the phone).
-`APP_PARKED` stays 1 until the journeys actually pass on a device — flipping it earlier would
-block every push on hardware that isn't there. That flip is now the whole of unparking.
+source was wrong).
 
 The original park rationale, kept for the record:
 

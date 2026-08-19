@@ -4,7 +4,7 @@
 #
 # Commit on green unit tests, push on green journeys — that is the habit this enforces. The journey
 # half needs an Android emulator attached, because it drives the real app; a physical phone works
-# too but is slower and less reproducible. That half is currently stood down — see APP_PARKED below.
+# too but is slower and less reproducible. APP_PARKED below can stand that half down deliberately.
 #
 #   git push --no-verify      to skip, deliberately
 #   NIGHTSKY_SKIP_HOOKS=1     to skip everywhere
@@ -12,13 +12,10 @@ set -uo pipefail
 
 [ "${NIGHTSKY_SKIP_HOOKS:-}" = "1" ] && exit 0
 
-# :app is parked while backend storage and the admin plane are reworked, and its journey suite does
-# not currently build — see the top of PROGRESS.md. Gating pushes on it would block every push on a
-# thing that is meant to be broken, which trains the habit of reaching for --no-verify and quietly
-# costs the backend specs their gate too. So the android half stands down and the rest keeps working.
-#
-# Set to 0 when the app pass begins. That is the whole of unparking this hook.
-APP_PARKED=1
+# Unparked 2026-08-19: the journeys pass on the nightsky AVD again, so the android half gates
+# pushes once more. Set back to 1 only when :app is *meant* to be broken (see the park rationale
+# in PROGRESS.md history) — a merely-red build is a signal, not a reason to park.
+APP_PARKED=0
 
 cd "$(git rev-parse --show-toplevel)"
 

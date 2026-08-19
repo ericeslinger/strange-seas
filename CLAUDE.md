@@ -21,10 +21,9 @@ npm run e2e                  # Playwright journeys; owns its own emulators on se
 `:sky` is deliberately Android-free. Keep it that way: anything that needs a `Context` belongs in
 `:app`.
 
-**`:app` builds again but is still formally parked** — everything compiles (app, unit tests,
-journey APK); what's missing is a device run of the journeys (`APP_PARKED=1` in `hooks/pre-push`
-until they pass on one). `npm run gate` and `./gradlew :sky:test` remain the gates that count.
-See the top of `PROGRESS.md` for the current state before touching an `:app` failure.
+**`:app` is unparked** (2026-08-19): the journeys pass on the `nightsky` AVD and gate pushes
+again (`APP_PARKED=0` in `hooks/pre-push`). If the AVD won't boot, `/dev/kvm` is usually the
+reason — after a Windows restart run `sudo modprobe kvm_intel && sudo chmod 666 /dev/kvm`.
 
 ## Things that will bite
 

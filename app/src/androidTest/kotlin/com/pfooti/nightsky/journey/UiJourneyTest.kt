@@ -142,7 +142,7 @@ class UiJourneyTest {
         harness.startSignedOut()
         launch()
         awaitText("Sign in", substring = true)
-        compose.onNodeWithText("Narrated Night Sky").assertExists()
+        compose.onNodeWithText("Strange Seas").assertExists()
 
         // "Sign in" also appears in the explanatory paragraph, so match the clickable one rather
         // than the copy — which also keeps the test from breaking when the wording is tuned.
@@ -160,7 +160,7 @@ class UiJourneyTest {
         awaitText("Narration", substring = false)
         compose.onNodeWithText("Sign out").performClick()
 
-        awaitText("Narrated Night Sky")
+        awaitText("Strange Seas")
     }
 
     @Test
