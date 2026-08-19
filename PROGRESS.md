@@ -185,7 +185,7 @@ are pre-created via the console or Admin SDK.
 
 ### App Check is deliberately off, with a written trigger
 
-`ENFORCE_APP_CHECK = false` in `functions/src/index.ts`. The reasoning: sign-in required + sign-ups
+`ENFORCE_APP_CHECK = false` in `packages/app-backend/src/index.ts`. The reasoning: sign-in required + sign-ups
 disabled + requests bounded to (existing script × validated voice) means an attacker needs one of a
 handful of known accounts and still cannot synthesise text of their choosing.
 
@@ -263,7 +263,7 @@ Everything above the launch line blocks shipping.
 4. ~~**Ship no extractable credential**~~ — done. See §5.
 5. **Paid-user gating**: Firebase Auth + per-user monthly spend ceiling, set so subscription revenue
    covers hosting, fees and tax with margin. *Half done:* `synthesize` now records per-user spend
-   (`usage/{uid}/months` + `/days`, `functions/src/metering.ts`) and the admin console displays it
+   (`usage/{uid}/months` + `/days`, `packages/app-backend/src/metering.ts`) and the admin console displays it
    with warning thresholds; the enforcement ceiling still needs building and will read those docs.
 6. **Cache synthesis** by script fingerprint + render signature into a storage bucket. Deferred
    until the Chirp bill justifies it; preliminary maths says it is affordable even for an 8-hour
@@ -322,7 +322,7 @@ document should be able to carry its *type* and its provenance, not just its wor
 
 ## 4. Server side: deployed and working
 
-`functions/` is a TypeScript Firebase Functions codebase, **deployed to `narrated-night-sky` and
+`packages/app-backend/` (the "default" codebase, formerly `functions/`) is a TypeScript Firebase Functions codebase, **deployed to `narrated-night-sky` and
 verified end to end on 2026-08-16**. Firestore holds the corpus. Nothing in the app uses it yet.
 
 ### What exists in the cloud
@@ -367,7 +367,7 @@ worse than failing.
 
 ### Providers
 
-Three, behind one interface in `functions/src/providers.ts`, because which is worth paying for is a
+Three, behind one interface in `packages/app-backend/src/providers.ts`, because which is worth paying for is a
 listening decision:
 
 | Provider | Endpoint | Auth | Notes |
@@ -533,7 +533,7 @@ emulator, not the phone.
 ### Fixtures
 
 Already built. `FUNCTIONS_EMULATOR` makes `synthesize` return a 2-second clip of real narration
-(`functions/src/fixture-audio.ts`) and `listVoices` return a fixed two-voice catalogue, for every
+(`packages/app-backend/src/fixture-audio.ts`) and `listVoices` return a fixed two-voice catalogue, for every
 provider, with no outbound call. Verified: all three providers return 8,064 identical bytes and
 `fixture: 1`, and nothing reaches Cloud TTS or ElevenLabs.
 

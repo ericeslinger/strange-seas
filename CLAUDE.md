@@ -14,7 +14,7 @@ searches, and that choice is load-bearing.
 ./gradlew :sky:previewNights -Pnights=14   # eyeball the scheduler's output
 npm run gate                 # the console/functions side: build + every test + spec typecheck.
                              # There is no CI (deliberate, solo dev) — run this before committing
-                             # any change under packages/ or functions/.
+                             # any change under packages/.
 npm run e2e                  # Playwright journeys; owns its own emulators on separate ports
 ```
 

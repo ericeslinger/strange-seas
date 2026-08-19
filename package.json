@@ -9,8 +9,8 @@
     "build": "npm run build -w @nightsky/schema && npm run build -w @nightsky/admin-functions && npm run build -w @nightsky/console",
     "build:schema": "npm run build -w @nightsky/schema",
     "start": "npm run start -w @nightsky/console",
-    "gate": "npm run build && npm run test -w @nightsky/schema && npm run typecheck:spec -w @nightsky/schema && npm run test -w @nightsky/admin-functions && npm run typecheck:spec -w @nightsky/admin-functions && npm run test -w @nightsky/console && npm run typecheck:spec -w @nightsky/console && npm --prefix functions run test:unit",
-    "test:emulator": "npm run test:emulator -w @nightsky/admin-functions && npm --prefix functions run test:emulator",
+    "gate": "npm run build && npm run test -w @nightsky/schema && npm run typecheck:spec -w @nightsky/schema && npm run test -w @nightsky/admin-functions && npm run typecheck:spec -w @nightsky/admin-functions && npm run test -w @nightsky/console && npm run typecheck:spec -w @nightsky/console && npm run test:unit -w @nightsky/app-backend",
+    "test:emulator": "npm run test:emulator -w @nightsky/admin-functions && npm run test:emulator -w @nightsky/app-backend",
     "e2e": "bash scripts/e2e.sh"
   },
   "devDependencies": {

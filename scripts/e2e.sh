@@ -28,7 +28,7 @@ done
 # --- build what the emulators + dev server load ---------------------------------
 npm run build -w @nightsky/schema
 npm run build -w @nightsky/admin-functions
-npm --prefix functions run build
+npm run build -w @nightsky/app-backend
 
 # --- emulators ------------------------------------------------------------------
 EMU_LOG="$(mktemp -t nightsky-e2e-emulators.XXXXXX.log)"

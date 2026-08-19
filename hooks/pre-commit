@@ -30,10 +30,10 @@ step() {
 echo "pre-commit:"
 step "engine + app unit tests" ./gradlew --quiet :sky:test :app:testDebugUnitTest
 # Only if the backend was touched; installing its deps is not this hook's job.
-if [ -d functions/node_modules ]; then
-  step "backend unit specs" npm --prefix functions run --silent test:unit
+if [ -d node_modules ]; then
+  step "backend unit specs" npm run --silent test:unit -w @nightsky/app-backend
 else
-  printf '  %-34s%s\n' "backend unit specs" "skipped (functions/node_modules missing)"
+  printf '  %-34s%s\n' "backend unit specs" "skipped (node_modules missing — npm install first)"
 fi
 
 if [ "$fail" -ne 0 ]; then

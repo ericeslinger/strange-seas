@@ -86,10 +86,10 @@ run() {
   fi
 }
 
-if [ -d functions/node_modules ]; then
-  run "backend emulator specs" npm --prefix functions run --silent test:emulator
+if [ -d node_modules ]; then
+  run "backend emulator specs" npm run --silent test:emulator -w @nightsky/app-backend
 else
-  echo "  backend emulator specs skipped (functions/node_modules missing)"
+  echo "  backend emulator specs skipped (node_modules missing — npm install first)"
 fi
 
 if [ "$APP_PARKED" != "1" ]; then

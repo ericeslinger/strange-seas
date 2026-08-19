@@ -21,7 +21,7 @@ assume.
 | Identity | What it actually is |
 |---|---|
 | `nightsky-tts@narrated-night-sky.iam.gserviceaccount.com` | **Dead.** From when the app shipped an embedded key. `PROGRESS.md` §5 has its key flagged for deletion and nothing references it. |
-| `PROJECT_NUMBER-compute@developer.gserviceaccount.com` | **What calls Cloud TTS today.** `functions/src/providers.ts` authenticates with ADC (`new GoogleAuth({ scopes: [cloud-platform] })`), and `functions/src/index.ts` sets no `serviceAccount` in `setGlobalOptions`, so the functions run as the Cloud Functions gen2 default — the Compute Engine default account. |
+| `PROJECT_NUMBER-compute@developer.gserviceaccount.com` | **What calls Cloud TTS today.** `packages/app-backend/src/providers.ts` authenticates with ADC (`new GoogleAuth({ scopes: [cloud-platform] })`), and `packages/app-backend/src/index.ts` sets no `serviceAccount` in `setGlobalOptions`, so the functions run as the Cloud Functions gen2 default — the Compute Engine default account. |
 | `nightsky-admin@narrated-night-sky.iam.gserviceaccount.com` | **What this document creates.** The runtime identity for the admin functions and the scriptwriting agents. |
 
 Confirm the middle row rather than trusting it:
@@ -151,7 +151,7 @@ setGlobalOptions({
 });
 ```
 
-Authentication is then the same shape as `functions/src/providers.ts` already uses for Cloud TTS —
+Authentication is then the same shape as `packages/app-backend/src/providers.ts` already uses for Cloud TTS —
 `GoogleAuth` with the `cloud-platform` scope, resolving to the runtime identity. No key, no secret,
 no branch for local versus deployed.
 

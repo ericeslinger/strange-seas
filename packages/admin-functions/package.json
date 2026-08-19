@@ -11,7 +11,7 @@
     "build": "tsc --noEmit && esbuild src/index.ts --bundle --platform=node --format=esm --target=node22 --outfile=lib/index.js --sourcemap --external:firebase-admin --external:firebase-admin/* --external:firebase-functions --external:firebase-functions/* --external:google-auth-library --external:@anthropic-ai/sdk",
     "typecheck:spec": "tsc -p tsconfig.spec.json --noEmit",
     "test": "vitest run",
-    "test:emulator": "npm run build && npm --prefix ../../functions run build && firebase emulators:exec --only auth,functions,firestore,storage --project narrated-night-sky --config ../../firebase.json \"vitest run -c vitest.emulator.config.ts\""
+    "test:emulator": "npm run build && npm --prefix ../app-backend run build && firebase emulators:exec --only auth,functions,firestore,storage --project narrated-night-sky --config ../../firebase.json \"vitest run -c vitest.emulator.config.ts\""
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.117.1",
