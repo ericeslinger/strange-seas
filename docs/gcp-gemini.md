@@ -6,10 +6,15 @@ adding a credential to a project whose whole architecture is built on not having
 Budget about ten minutes.
 
 Written 2026-08-17 against the current Vertex AI docs. **The code side is wired as of M13**
-(`packages/admin-functions/src/llm.ts` calls Vertex with ADC; `index.ts` names `nightsky-admin@`
-as the runtime identity), and the publisher-models list endpoint was confirmed live with plain
-ADC on 2026-08-18. The GCP side — §3's account and grants — has still not been run end to end;
-fix this document in place the first time it is wrong.
+(`packages/admin-functions/src/llm.ts` calls Vertex with ADC; `init.ts` — first import of
+`index.ts` since the N1 ordering fix — names `nightsky-admin@` as the runtime identity).
+**The GCP side — §3 — was run end to end 2026-08-19 and works**: all five grants landed and
+`tools/check_gemini_credentials.py` minted a token as the SA and got a sentence back from
+Gemini through Vertex. Two things §3's block doesn't say about re-running it: the `create` is
+not idempotent (an "already exists" conflict just means skip that line — the grants after it
+are what matter, and they *are* idempotent), and a fresh `serviceAccountTokenCreator` grant can
+take a minute or two of IAM propagation before impersonation stops returning
+`PERMISSION_DENIED` — retry before diagnosing.
 
 ---
 
@@ -22,7 +27,7 @@ assume.
 |---|---|
 | `nightsky-tts@narrated-night-sky.iam.gserviceaccount.com` | **Dead.** From when the app shipped an embedded key. `PROGRESS.md` §5 has its key flagged for deletion and nothing references it. |
 | `PROJECT_NUMBER-compute@developer.gserviceaccount.com` | **What calls Cloud TTS today.** `packages/app-backend/src/providers.ts` authenticates with ADC (`new GoogleAuth({ scopes: [cloud-platform] })`), and `packages/app-backend/src/index.ts` sets no `serviceAccount` in `setGlobalOptions`, so the functions run as the Cloud Functions gen2 default — the Compute Engine default account. |
-| `nightsky-admin@narrated-night-sky.iam.gserviceaccount.com` | **What this document creates.** The runtime identity for the admin functions and the scriptwriting agents. |
+| `nightsky-admin@narrated-night-sky.iam.gserviceaccount.com` | **Created and granted (2026-08-19).** The runtime identity for the admin functions and the scriptwriting agents. |
 
 Confirm the middle row rather than trusting it:
 
