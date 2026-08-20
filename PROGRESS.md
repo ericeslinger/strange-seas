@@ -3,12 +3,21 @@
 A handoff document. `CLAUDE.md` says how to work in this repo; this says **where the work is, what
 has been decided, and why**. Written so a session with no prior context can pick up.
 
-Last updated: 2026-08-19 (**the app is unparked** — all 14 journeys pass on the `nightsky` AVD
-and `APP_PARKED=0`, so pushes gate on them again; the park history below is record, not state).
-Earlier: admin console merged to `main` 2026-08-18 and went live for real the same day (deploy
-unblocked, corpus migrated, console green against prod); N1 (wrong service account) and N2
-(backend → `packages/app-backend`) closed 2026-08-19. **The queued work lives in
-`frontend/PLAN.md` §1 "Next up"** — N3, the catalog importer, is the open item.
+Last updated: 2026-08-20 (**the app UI pass is code-complete**: the app now wears the settled
+design — postures as "Eyes closed / Eyes open", the four named registers with the server's
+`renderKey` as the audio cache key, the nine-token night palette, Spectral + IBM Plex Mono
+bundled, the Tonight screen rebuilt to the mock with the void presentation for eyes-closed
+running nights, and an About screen holding the epigraph. 15/15 journeys green on the AVD.
+**Still held**: pushing the commits and the manual phone check wait on wifi; `listClusters`
+needs a redeploy — `npx firebase-tools deploy --only functions:default:listClusters` — before
+prod serves `renderKey`, and until then the app caches under the `"cluster|id"` fallback,
+which self-heals on first successful `listClusters`.)
+Earlier: the app unparked 2026-08-19 (journeys gate pushes again, `APP_PARKED=0`); admin
+console merged to `main` 2026-08-18 and went live for real the same day; N1 (wrong service
+account) and N2 (backend → `packages/app-backend`) closed 2026-08-19. **The queued work lives
+in `frontend/PLAN.md` §1 "Next up"** — N3, the catalog importer, is the open item; N4, the
+narration pre-render pipeline, is booked there (Gemini-TTS at ~120s per narration cannot be
+synthesised live at cue time).
 
 **The admin console now exists** (merged to `main`, all five phases built and tested): scripts
 with versions/publish/rollback, corpus health, voice clusters, audition, spend metering + panel,
