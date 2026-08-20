@@ -98,6 +98,8 @@ fun SessionScreen(
     val previewNarration by viewModel.previewNarration.collectAsStateWithLifecycle()
     val catalogScripts by viewModel.catalogScripts.collectAsStateWithLifecycle()
     val catalogError by viewModel.catalogError.collectAsStateWithLifecycle()
+    val catalogSynced by viewModel.catalogSynced.collectAsStateWithLifecycle()
+    val anyScriptIds by viewModel.objectIdsWithAnyScript.collectAsStateWithLifecycle()
     val syncingCatalog by viewModel.syncingCatalog.collectAsStateWithLifecycle()
     val settings by viewModel.settings.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -194,17 +196,27 @@ fun SessionScreen(
 
             Spacer(Modifier.height(20.dp))
 
-            // Nothing can be narrated until the catalogue has been fetched once. Said plainly
-            // rather than shown as an empty timeline, which would look like a sky with nothing in
-            // it — the app deliberately ships no bundled snapshot, so this is a real, if rare,
-            // first-run state.
-            if (catalogScripts.isEmpty()) {
+            // An empty catalogue is two states, not one, and they want opposite words. Nothing has
+            // been fetched yet: the app has not finished setting itself up, so it says so and shows
+            // no timeline — an empty list here would read as a sky with nothing in it. That gate is
+            // unchanged and deliberate.
+            if (catalogScripts.isEmpty() && !catalogSynced) {
                 NoNarrationYet(
                     syncing = syncingCatalog,
                     error = catalogError,
                     onRetry = viewModel::syncCatalog,
                 )
                 return@Column
+            }
+
+            // The other state: the fetch worked and came back with nothing. That is a real answer
+            // about the corpus, not a failure of the app, so the sky is still shown and the notice
+            // sits above it. Before the two were distinguishable this rendered as the message
+            // above, so a successful download looked exactly like a broken one and "Download
+            // narration" appeared to do nothing (PROGRESS §3, walkthrough item 1).
+            if (catalogScripts.isEmpty()) {
+                NothingWrittenYet(syncing = syncingCatalog, onRetry = viewModel::syncCatalog)
+                Spacer(Modifier.height(16.dp))
             }
 
             val plan = runningState?.plan ?: (preview as? PreviewState.Ready)?.plan
@@ -218,6 +230,11 @@ fun SessionScreen(
                         completedObjectIds = completed,
                         nowNarratingId = nowNarrating?.objectId,
                         narratedObjectIds = narratedIds,
+                        anyScriptObjectIds = anyScriptIds,
+                        postureLabel = when (settings.viewingMode) {
+                            ViewingMode.SLEEP -> "eyes closed"
+                            ViewingMode.STARGAZING -> "eyes open"
+                        },
                         preview = previewNarration,
                         onNarrateNow = viewModel::narrateNow,
                         onCancelPreview = viewModel::cancelNarrationPreview,
@@ -255,7 +272,7 @@ private fun TonightHeader(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(start = 20.dp, end = 4.dp, top = 12.dp, bottom = 8.dp),
+                .padding(start = 20.dp, end = 4.dp, top = 12.dp, bottom = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text("Tonight", style = MaterialTheme.typography.headlineSmall)
@@ -273,6 +290,11 @@ private fun TonightHeader(
             }
         }
         HorizontalDivider(color = NightPalette.Line)
+        // The rule needs air under it as well as over it. Without this the summary line sits flush
+        // against the divider while the gap below the summary is visibly larger, so the whole block
+        // reads as clinging to the bar (PROGRESS §3, walkthrough item 5). Owned by the header
+        // rather than added to the body, so every screen state clears the rule by the same amount.
+        Spacer(Modifier.height(16.dp))
     }
 }
 
@@ -478,14 +500,27 @@ private fun EventList(
     completedObjectIds: Set<String>,
     nowNarratingId: String?,
     narratedObjectIds: Set<String>,
+    anyScriptObjectIds: Set<String>,
+    postureLabel: String,
     preview: PreviewNarration?,
     onNarrateNow: (SkyEvent) -> Unit,
     onCancelPreview: () -> Unit,
 ) {
+    // How many cues will pass without a word. Counted here rather than inferred from the rows,
+    // because the number is the point: with three-quarters of the catalog unscripted, a night
+    // that says almost nothing is currently normal, and a timeline that did not admit that is
+    // indistinguishable from a broken one.
+    val silent = plan.events.count { it.objectId !in narratedObjectIds }
     LazyColumn(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         item {
             Text(
-                "Long-press a cue to hear it now.",
+                buildString {
+                    append("Long-press a cue to hear it now.")
+                    if (silent > 0) {
+                        append("  ")
+                        append("$silent of ${plan.events.size} will pass in silence.")
+                    }
+                },
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(bottom = 8.dp),
@@ -496,13 +531,34 @@ private fun EventList(
                 event = event,
                 isDone = event.objectId in completedObjectIds,
                 isCurrent = event.objectId == nowNarratingId,
-                hasAudio = event.objectId in narratedObjectIds,
+                silence = silenceFor(event.objectId, narratedObjectIds, anyScriptObjectIds),
+                postureLabel = postureLabel,
                 preview = preview?.takeIf { it.event.objectId == event.objectId },
                 onNarrateNow = { onNarrateNow(event) },
                 onCancelPreview = onCancelPreview,
             )
         }
     }
+}
+
+/**
+ * Why a cue will pass without a word — or [Silence.NONE] when it won't.
+ *
+ * The two silences are different problems and the walkthrough asked for them to be named
+ * separately (PROGRESS §3, item 2): [WRONG_POSTURE] is an authoring gap on an object somebody has
+ * already written about, and it is fixable by writing one more script; [UNWRITTEN] is the whole
+ * scriptgen backlog. Reporting both as "no narration" hides the first inside the second.
+ */
+private enum class Silence { NONE, WRONG_POSTURE, UNWRITTEN }
+
+private fun silenceFor(
+    objectId: String,
+    narratedObjectIds: Set<String>,
+    anyScriptObjectIds: Set<String>,
+): Silence = when {
+    objectId in narratedObjectIds -> Silence.NONE
+    objectId in anyScriptObjectIds -> Silence.WRONG_POSTURE
+    else -> Silence.UNWRITTEN
 }
 
 /**
@@ -518,7 +574,8 @@ private fun EventRow(
     event: SkyEvent,
     isDone: Boolean,
     isCurrent: Boolean,
-    hasAudio: Boolean,
+    silence: Silence,
+    postureLabel: String,
     preview: PreviewNarration?,
     onNarrateNow: () -> Unit,
     onCancelPreview: () -> Unit,
@@ -568,7 +625,11 @@ private fun EventRow(
                 },
             )
             Text(
-                event.positionPhrase + if (hasAudio) "" else " · no narration yet",
+                event.positionPhrase + when (silence) {
+                    Silence.NONE -> ""
+                    Silence.WRONG_POSTURE -> " · no script for $postureLabel"
+                    Silence.UNWRITTEN -> " · no narration yet"
+                },
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -621,6 +682,34 @@ private fun NoNarrationYet(syncing: Boolean, error: String?, onRetry: () -> Unit
         }
         error?.let {
             Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+        }
+    }
+}
+
+/**
+ * The corpus downloaded and is empty. A different sentence from [NoNarrationYet] on purpose.
+ *
+ * This one is about the server, not the phone, so it offers no remedy the user can act on beyond
+ * checking again — and it says the download worked, because the whole failure it exists to prevent
+ * was a working download that looked broken. The timeline stays on screen underneath it: the sky
+ * is still worth showing even when nothing can be said about it.
+ */
+@Composable
+private fun NothingWrittenYet(syncing: Boolean, onRetry: () -> Unit) {
+    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text("Nothing written yet", style = MaterialTheme.typography.titleMedium)
+            Text(
+                "The narration list downloaded fine — there is just nothing in it for this " +
+                    "language yet. Tonight's sky is below; it will pass in silence.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            if (syncing) {
+                CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
+            } else {
+                OutlinedButton(onClick = onRetry) { Text("Check again") }
+            }
         }
     }
 }

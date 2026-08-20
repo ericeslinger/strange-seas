@@ -61,6 +61,16 @@ class SessionViewModel(private val container: AppContainer) : ViewModel() {
             container.catalog.narratedObjectIds(settings.viewingMode)
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptySet())
 
+    /**
+     * Object ids with a script in *any* posture, so a silent cue can say which kind of silence it
+     * is: written but not for this posture, or not written at all. See
+     * [com.pfooti.nightsky.narration.ScriptCatalog.objectIdsWithAnyScript].
+     */
+    val objectIdsWithAnyScript: StateFlow<Set<String>> =
+        container.catalog.scripts
+            .map { container.catalog.objectIdsWithAnyScript() }
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptySet())
+
     /** Who the narration will be synthesised for. Null only if signed out, which the gate prevents. */
     val accountLabel: String? get() = container.accounts.current.value?.label
 
@@ -76,6 +86,12 @@ class SessionViewModel(private val container: AppContainer) : ViewModel() {
     /** Empty until narration has been downloaded at least once. Never seeded from the APK. */
     val catalogScripts = container.catalog.scripts
     val catalogError = container.catalog.lastError
+
+    /**
+     * True once a `listScripts` has actually come back. An empty [catalogScripts] means two very
+     * different things either side of this, and the screen has to say which.
+     */
+    val catalogSynced = container.catalog.hasSynced
 
     private val _syncing = MutableStateFlow(false)
     val syncingCatalog: StateFlow<Boolean> = _syncing.asStateFlow()

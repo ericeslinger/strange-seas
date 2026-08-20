@@ -52,6 +52,14 @@ class FakeSpeechApi(private val audio: ByteArray) : SpeechApi {
     /** Set to imitate a first run with no network, where the catalogue cannot be fetched. */
     @Volatile var failListScripts: Boolean = false
 
+    /**
+     * Set to imitate a *successful* fetch that returns nothing — a server with no corpus for this
+     * language. Deliberately distinct from [failListScripts]: those two produced identical screens
+     * until the walkthrough of 2026-08-20 found that a working download was being reported as a
+     * missing one, and keeping them apart here is what stops that regressing.
+     */
+    @Volatile var emptyListScripts: Boolean = false
+
     val callCount: Int get() = calls.get()
 
     override suspend fun synthesize(scriptId: String, voice: VoiceSelection): Spoken {
@@ -75,6 +83,7 @@ class FakeSpeechApi(private val audio: ByteArray) : SpeechApi {
      */
     override suspend fun listScripts(languageCode: String): List<ScriptMeta> {
         if (failListScripts) error("no network")
+        if (emptyListScripts) return emptyList()
         return SkyCatalog.ALL.map { obj ->
             ScriptMeta(
                 id = "${obj.id}__sleep__any__01",
