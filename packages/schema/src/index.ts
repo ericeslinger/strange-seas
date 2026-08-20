@@ -8,6 +8,7 @@ export * from './admin.js';
 export * from './agent.js';
 export * from './audit.js';
 export * from './catalog.js';
+export * from './catalog-objects.js';
 export * from './audition.js';
 export * from './clusters.js';
 export * from './scripts.js';

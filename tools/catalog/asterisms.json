@@ -1,0 +1,222 @@
+{
+  "_comment": [
+    "The hand-authored half of the importer, and deliberately the only one.",
+    "",
+    "An asterism is a pattern people agreed to see, so unlike a Messier object or a",
+    "named star there is no catalogue to derive it from — the membership list IS the",
+    "definition. Everything else about each entry (position, magnitude, extent) is",
+    "computed from those members' real HYG positions by build_catalog.mjs, so editing",
+    "a member list here moves the object rather than desynchronising it from its data.",
+    "",
+    "Members are resolved against HYG by either an IAU proper name ('Dubhe') or a",
+    "Bayer designation as 'Abb Con' ('Alp UMa'). The builder fails loudly on a member",
+    "it cannot resolve rather than quietly computing a position from what is left: a",
+    "four-star square silently built from three stars is a wrong position, not a",
+    "smaller one. Use positionOverride only where no bright named member exists.",
+    "",
+    "appeal is the same 0..1 'how much does a half-asleep listener care' weight the",
+    "engine already uses for tie-breaking (SkyObject.appeal). Set by hand here because",
+    "fame is not a measurable property of a star field."
+  ],
+  "asterisms": [
+    {
+      "id": "ast-big-dipper",
+      "displayName": "the Big Dipper",
+      "aliases": ["the Plough", "the Saucepan"],
+      "constellation": "Ursa Major",
+      "appeal": 0.95,
+      "members": ["Dubhe", "Merak", "Phecda", "Megrez", "Alioth", "Mizar", "Alkaid"]
+    },
+    {
+      "id": "ast-little-dipper",
+      "displayName": "the Little Dipper",
+      "constellation": "Ursa Minor",
+      "appeal": 0.7,
+      "members": ["Polaris", "Kochab", "Pherkad", "Yildun", "Eps UMi", "Zet UMi", "Eta UMi"]
+    },
+    {
+      "id": "ast-orions-belt",
+      "displayName": "Orion's Belt",
+      "constellation": "Orion",
+      "appeal": 0.95,
+      "members": ["Alnitak", "Alnilam", "Mintaka"]
+    },
+    {
+      "id": "ast-summer-triangle",
+      "displayName": "the Summer Triangle",
+      "constellation": "Cygnus",
+      "appeal": 0.9,
+      "members": ["Vega", "Deneb", "Altair"]
+    },
+    {
+      "id": "ast-winter-triangle",
+      "displayName": "the Winter Triangle",
+      "constellation": "Orion",
+      "appeal": 0.8,
+      "members": ["Betelgeuse", "Sirius", "Procyon"]
+    },
+    {
+      "id": "ast-winter-hexagon",
+      "displayName": "the Winter Hexagon",
+      "aliases": ["the Winter Circle"],
+      "constellation": "Orion",
+      "appeal": 0.8,
+      "members": ["Rigel", "Aldebaran", "Capella", "Pollux", "Procyon", "Sirius"]
+    },
+    {
+      "id": "ast-great-square",
+      "displayName": "the Great Square of Pegasus",
+      "constellation": "Pegasus",
+      "appeal": 0.8,
+      "members": ["Markab", "Scheat", "Algenib", "Alpheratz"]
+    },
+    {
+      "id": "ast-northern-cross",
+      "displayName": "the Northern Cross",
+      "constellation": "Cygnus",
+      "appeal": 0.85,
+      "members": ["Deneb", "Sadr", "Eps Cyg", "Del Cyg", "Albireo"]
+    },
+    {
+      "id": "ast-teapot",
+      "displayName": "the Teapot",
+      "constellation": "Sagittarius",
+      "appeal": 0.85,
+      "members": [
+        "Kaus Australis",
+        "Kaus Media",
+        "Kaus Borealis",
+        "Alnasl",
+        "Nunki",
+        "Ascella",
+        "Tau Sgr",
+        "Phi Sgr"
+      ]
+    },
+    {
+      "id": "ast-milk-dipper",
+      "displayName": "the Milk Dipper",
+      "constellation": "Sagittarius",
+      "appeal": 0.55,
+      "members": ["Nunki", "Ascella", "Tau Sgr", "Phi Sgr", "Kaus Borealis"]
+    },
+    {
+      "id": "ast-sickle",
+      "displayName": "the Sickle",
+      "constellation": "Leo",
+      "appeal": 0.7,
+      "members": ["Regulus", "Eta Leo", "Algieba", "Zet Leo", "Mu Leo", "Eps Leo"]
+    },
+    {
+      "id": "ast-keystone",
+      "displayName": "the Keystone",
+      "constellation": "Hercules",
+      "appeal": 0.65,
+      "members": ["Eta Her", "Zet Her", "Eps Her", "Pi Her"]
+    },
+    {
+      "id": "ast-great-diamond",
+      "displayName": "the Great Diamond of Virgo",
+      "aliases": ["the Diamond of Virgo", "the Spring Triangle"],
+      "constellation": "Virgo",
+      "appeal": 0.6,
+      "members": ["Arcturus", "Spica", "Denebola", "Cor Caroli"]
+    },
+    {
+      "id": "ast-kids",
+      "displayName": "the Kids",
+      "aliases": ["Haedi"],
+      "constellation": "Auriga",
+      "appeal": 0.5,
+      "members": ["Almaaz", "Zet Aur", "Eta Aur"]
+    },
+    {
+      "id": "ast-circlet",
+      "displayName": "the Circlet of Pisces",
+      "constellation": "Pisces",
+      "appeal": 0.45,
+      "members": ["Gam Psc", "The Psc", "Iot Psc", "Lam Psc", "Kap Psc"]
+    },
+    {
+      "id": "ast-water-jar",
+      "displayName": "the Water Jar",
+      "constellation": "Aquarius",
+      "appeal": 0.45,
+      "members": ["Sadalsuud", "Sadachbia", "Eta Aqr", "Pi Aqr", "Zet Aqr"]
+    },
+    {
+      "id": "ast-jobs-coffin",
+      "displayName": "Job's Coffin",
+      "constellation": "Delphinus",
+      "appeal": 0.5,
+      "members": ["Sualocin", "Rotanev", "Gam Del", "Del Del"]
+    },
+    {
+      "id": "ast-sail-of-corvus",
+      "displayName": "the Sail of Corvus",
+      "aliases": ["Spica's Spanker"],
+      "constellation": "Corvus",
+      "appeal": 0.5,
+      "members": ["Gam Crv", "Algorab", "Kraz", "Alchiba"]
+    },
+    {
+      "id": "ast-segment-of-perseus",
+      "displayName": "the Segment of Perseus",
+      "constellation": "Perseus",
+      "appeal": 0.45,
+      "members": ["Mirfak", "Gam Per", "Del Per", "Eps Per"]
+    },
+    {
+      "id": "ast-head-of-cetus",
+      "displayName": "the Head of Cetus",
+      "constellation": "Cetus",
+      "appeal": 0.4,
+      "members": ["Menkar", "Kaffaljidhma", "Mu Cet", "Xi2 Cet", "Lam Cet"]
+    },
+    {
+      "id": "ast-guardians-of-the-pole",
+      "displayName": "the Guardians of the Pole",
+      "constellation": "Ursa Minor",
+      "appeal": 0.5,
+      "members": ["Kochab", "Pherkad"]
+    },
+    {
+      "id": "ast-false-cross",
+      "displayName": "the False Cross",
+      "constellation": "Carina",
+      "appeal": 0.5,
+      "members": ["Aspidiske", "Avior", "Del Vel", "Kap Vel"]
+    },
+    {
+      "id": "ast-diamond-cross",
+      "displayName": "the Diamond Cross",
+      "constellation": "Carina",
+      "appeal": 0.4,
+      "members": ["Miaplacidus", "The Car", "Ups Car", "Ome Car"]
+    },
+    {
+      "id": "ast-pointers",
+      "displayName": "the Southern Pointers",
+      "constellation": "Centaurus",
+      "appeal": 0.6,
+      "members": ["Rigil Kentaurus", "Hadar"]
+    },
+    {
+      "id": "ast-coathanger",
+      "displayName": "the Coathanger",
+      "aliases": ["Brocchi's Cluster", "Collinder 399"],
+      "constellation": "Vulpecula",
+      "appeal": 0.6,
+      "note": "No member is bright enough to carry an IAU name or a Bayer letter, so the position is the cluster centre from OpenNGC's addendum (Cr 399) rather than a computed centroid.",
+      "positionOverride": { "raHours": 19.4139, "decDegrees": 20.1833, "magnitude": 3.6, "spanDegrees": 0.5 }
+    },
+    {
+      "id": "ast-hyades",
+      "displayName": "the Hyades",
+      "constellation": "Taurus",
+      "appeal": 0.8,
+      "note": "A true cluster rather than a pattern, but it reaches people as one — and like the Coathanger it has no Messier number, so it would otherwise be missed entirely. Position is OpenNGC's addendum entry (C041 / Mel 25).",
+      "positionOverride": { "raHours": 4.4483, "decDegrees": 15.8667, "magnitude": 0.5, "spanDegrees": 5.5 }
+    }
+  ]
+}

@@ -54,3 +54,9 @@ ui-debug.log
 
 # Angular CLI build cache.
 packages/admin-frontend/.angular/
+
+# Source catalogues the importer is built from (tools/catalog/fetch_sources.mjs).
+# 38MB of somebody else's data, versioned upstream and pinned by SHA-256 in the
+# generated catalog-import.json — so it is refetchable, and committing it would put
+# a third-party database in this repo's history for no gain.
+tools/catalog/.cache/
