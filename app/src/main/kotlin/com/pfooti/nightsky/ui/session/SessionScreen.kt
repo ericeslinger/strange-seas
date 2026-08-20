@@ -6,16 +6,24 @@ import android.content.pm.PackageManager
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
@@ -24,7 +32,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -32,15 +40,21 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
@@ -55,18 +69,22 @@ import com.pfooti.nightsky.session.SleepSessionService
 import com.pfooti.nightsky.sky.EventKind
 import com.pfooti.nightsky.sky.NightPlan
 import com.pfooti.nightsky.sky.SkyEvent
+import com.pfooti.nightsky.sky.ViewingMode
+import com.pfooti.nightsky.ui.settings.FALLBACK_REGISTERS
+import com.pfooti.nightsky.ui.settings.labelFor
+import com.pfooti.nightsky.ui.theme.NightPalette
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import kotlin.math.roundToInt
 
-// Built per call rather than held in a field: a cached formatter would keep whatever locale was
-// current when the class loaded, and get it wrong if the user changes locale while the app runs.
+// 24-hour by design, not by locale: the mock's timeline reads as an ephemeris, and an ephemeris
+// does not say "a.m.". Built per call so a locale change while the app runs still takes effect
+// in the (locale-sensitive) month/day formatting Compose may add around it later.
 private fun clockFormat(): DateTimeFormatter =
-    DateTimeFormatter.ofPattern("h:mm a", Locale.getDefault())
+    DateTimeFormatter.ofPattern("HH:mm", Locale.getDefault())
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SessionScreen(
     container: AppContainer,
@@ -81,6 +99,7 @@ fun SessionScreen(
     val catalogScripts by viewModel.catalogScripts.collectAsStateWithLifecycle()
     val catalogError by viewModel.catalogError.collectAsStateWithLifecycle()
     val syncingCatalog by viewModel.syncingCatalog.collectAsStateWithLifecycle()
+    val settings by viewModel.settings.collectAsStateWithLifecycle()
     val context = LocalContext.current
 
     val permissionLauncher = rememberLauncherForActivityResult(
@@ -94,18 +113,36 @@ fun SessionScreen(
         ActivityResultContracts.RequestPermission()
     ) { SleepSessionService.start(context) }
 
+    val runningState = sessionState as? SessionState.Running
+
+    // A peek surfaces the full timeline over the void; the next cue (or the night ending) sinks
+    // the screen back, so a bedside phone never stays lit just because it was glanced at.
+    var peeking by remember { mutableStateOf(false) }
+    LaunchedEffect(runningState?.nowNarrating?.objectId, runningState == null) { peeking = false }
+
+    // Eyes closed and running: the screen owes the room darkness, not information. Everything —
+    // the timeline, the buttons, even errors — waits behind the peek.
+    if (runningState != null && settings.viewingMode == ViewingMode.SLEEP && !peeking) {
+        VoidPresentation(
+            state = runningState,
+            clockOffsetHours = clockOffsetHours,
+            onPeek = { peeking = true },
+        )
+        return
+    }
+
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text("Tonight") },
-                actions = {
-                    IconButton(onClick = onOpenSettings) {
-                        Icon(Icons.Filled.Settings, contentDescription = "Settings")
-                    }
+            TonightHeader(
+                postureLabel = when (settings.viewingMode) {
+                    ViewingMode.SLEEP -> "Eyes closed"
+                    ViewingMode.STARGAZING -> "Eyes open"
                 },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.background,
-                ),
+                // While a peeked night runs, the posture label doubles as the way back down.
+                onPostureTap = if (runningState != null && settings.viewingMode == ViewingMode.SLEEP) {
+                    { peeking = false }
+                } else null,
+                onOpenSettings = onOpenSettings,
             )
         },
     ) { padding ->
@@ -170,27 +207,156 @@ fun SessionScreen(
                 return@Column
             }
 
-            val plan = (sessionState as? SessionState.Running)?.plan
-                ?: (preview as? PreviewState.Ready)?.plan
-            val completed = (sessionState as? SessionState.Running)?.completedObjectIds.orEmpty()
-            val nowNarrating = (sessionState as? SessionState.Running)?.nowNarrating
+            val plan = runningState?.plan ?: (preview as? PreviewState.Ready)?.plan
+            val completed = runningState?.completedObjectIds.orEmpty()
+            val nowNarrating = runningState?.nowNarrating
 
-            when {
-                plan != null -> EventList(
-                    plan = plan,
-                    completedObjectIds = completed,
-                    nowNarratingId = nowNarrating?.objectId,
-                    narratedObjectIds = narratedIds,
-                    preview = previewNarration,
-                    onNarrateNow = viewModel::narrateNow,
-                    onCancelPreview = viewModel::cancelNarrationPreview,
-                )
-                preview is PreviewState.Loading -> Loading()
-                preview is PreviewState.Failed -> Text(
-                    (preview as PreviewState.Failed).message,
-                    color = MaterialTheme.colorScheme.error,
+            Box(Modifier.weight(1f)) {
+                when {
+                    plan != null -> EventList(
+                        plan = plan,
+                        completedObjectIds = completed,
+                        nowNarratingId = nowNarrating?.objectId,
+                        narratedObjectIds = narratedIds,
+                        preview = previewNarration,
+                        onNarrateNow = viewModel::narrateNow,
+                        onCancelPreview = viewModel::cancelNarrationPreview,
+                    )
+                    preview is PreviewState.Loading -> Loading()
+                    preview is PreviewState.Failed -> Text(
+                        (preview as PreviewState.Failed).message,
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                }
+            }
+
+            if (plan != null && plan.hasDarkness) {
+                RegisterFooter(
+                    registerLabel = FALLBACK_REGISTERS.labelFor(settings.voiceSelection.cluster),
+                    dawnUtcMillis = plan.windowEndUtcMillis,
                 )
             }
+        }
+    }
+}
+
+/**
+ * The mock's header: the screen's name in serif on the left, the posture in mono small caps on
+ * the right, a hairline under both. The posture sits here because it is the answer to "why does
+ * the timeline look like this" — it is state worn on the sleeve, not a control.
+ */
+@Composable
+private fun TonightHeader(
+    postureLabel: String,
+    onPostureTap: (() -> Unit)?,
+    onOpenSettings: () -> Unit,
+) {
+    Column(Modifier.fillMaxWidth().statusBarsPadding()) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(start = 20.dp, end = 4.dp, top = 12.dp, bottom = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text("Tonight", style = MaterialTheme.typography.headlineSmall)
+            Spacer(Modifier.weight(1f))
+            Text(
+                postureLabel.uppercase(Locale.getDefault()),
+                style = MaterialTheme.typography.labelMedium,
+                color = NightPalette.Ink2,
+                modifier = if (onPostureTap != null) {
+                    Modifier.clickable(onClickLabel = "Back to the dark screen") { onPostureTap() }
+                } else Modifier,
+            )
+            IconButton(onClick = onOpenSettings) {
+                Icon(Icons.Filled.Settings, contentDescription = "Settings")
+            }
+        }
+        HorizontalDivider(color = NightPalette.Line)
+    }
+}
+
+/**
+ * The eyes-closed running screen: void, with only what is true right now.
+ *
+ * While a cue is being spoken, its name and position in ember — the one thing happening. Between
+ * cues, a single timestamp in ink-3, deliberately the palette's dimmest step: legible from the
+ * pillow if sought, invisible if not. A tap anywhere peeks the full timeline (where "End the
+ * night" and any errors live); the next cue sinks it back.
+ */
+@Composable
+private fun VoidPresentation(
+    state: SessionState.Running,
+    clockOffsetHours: Int,
+    onPeek: () -> Unit,
+) {
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(NightPalette.Void)
+            // No ripple: a flash of light on tap would defeat the screen's entire purpose.
+            .semantics { contentDescription = "Show the timeline" }
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null,
+                onClick = onPeek,
+            ),
+        contentAlignment = Alignment.Center,
+    ) {
+        val now = state.nowNarrating
+        if (now != null) {
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.padding(horizontal = 32.dp),
+            ) {
+                Text(
+                    now.displayName,
+                    style = MaterialTheme.typography.headlineMedium,
+                    color = NightPalette.Ember,
+                    textAlign = TextAlign.Center,
+                )
+                Text(
+                    now.positionPhrase,
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = NightPalette.Ember,
+                    textAlign = TextAlign.Center,
+                )
+            }
+        } else {
+            val line = when {
+                state.isPaused -> "paused"
+                else -> state.remainingEvents.firstOrNull()
+                    ?.let { "next ${formatTime(it.timeUtcMillis)}" }
+                    ?: "dawn ${formatTime(state.plan.windowEndUtcMillis)}"
+            }
+            Text(line, style = MaterialTheme.typography.labelMedium, color = NightPalette.Ink3)
+        }
+        if (clockOffsetHours != 0) {
+            // The testing clock must never be mistakable for the real one, even here.
+            Text(
+                "clock shifted %+dh".format(clockOffsetHours),
+                style = MaterialTheme.typography.labelSmall,
+                color = NightPalette.Ink3,
+                modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 24.dp),
+            )
+        }
+    }
+}
+
+/** The mock's footer: which register is speaking, and when the night ends. Metadata, so mono ink-3. */
+@Composable
+private fun RegisterFooter(registerLabel: String, dawnUtcMillis: Long) {
+    Column {
+        HorizontalDivider(color = NightPalette.Line)
+        Row(Modifier.fillMaxWidth().padding(vertical = 10.dp)) {
+            Text(registerLabel, style = MaterialTheme.typography.labelMedium, color = NightPalette.Ink3)
+            Spacer(Modifier.weight(1f))
+            Text(
+                "Dawn ${formatTime(dawnUtcMillis)}",
+                style = MaterialTheme.typography.labelMedium,
+                color = NightPalette.Ink3,
+            )
         }
     }
 }
@@ -257,16 +423,6 @@ private fun RunningHeader(state: SessionState.Running, onResume: () -> Unit) {
                 )
                 Spacer(Modifier.height(8.dp))
                 Button(onClick = onResume) { Text("Resume") }
-            }
-        }
-    }
-    state.nowNarrating?.let { event ->
-        Spacer(Modifier.height(12.dp))
-        Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
-            Column(Modifier.padding(16.dp)) {
-                Text("Now", style = MaterialTheme.typography.labelMedium)
-                Text(event.displayName, style = MaterialTheme.typography.headlineSmall)
-                Text(event.positionPhrase, style = MaterialTheme.typography.bodyMedium)
             }
         }
     }
@@ -349,6 +505,14 @@ private fun EventList(
     }
 }
 
+/**
+ * One timeline row, per the mock: `time | object | status` with the time and status in mono.
+ *
+ * Every row carries the 2dp left border — transparent except on the current cue — so becoming
+ * "now" never reflows the list. The now-row is carried four ways (bar position, raised ground,
+ * name weight, ember) so it still reads with the color drained out; done rows drop to ink-3,
+ * the disabled step, because a passed cue is exactly that.
+ */
 @Composable
 private fun EventRow(
     event: SkyEvent,
@@ -359,15 +523,13 @@ private fun EventRow(
     onNarrateNow: () -> Unit,
     onCancelPreview: () -> Unit,
 ) {
-    val emphasis = when {
-        isCurrent -> MaterialTheme.colorScheme.primary
-        isDone -> MaterialTheme.colorScheme.outline
-        else -> MaterialTheme.colorScheme.onBackground
-    }
     val haptics = LocalHapticFeedback.current
+    val metaColor = if (isCurrent) NightPalette.Ember else NightPalette.Ink3
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .height(IntrinsicSize.Min)
+            .background(if (isCurrent) NightPalette.Raised else Color.Transparent)
             .combinedClickable(
                 // A plain tap stays inert: the timeline is a schedule, not a menu, and a
                 // mis-tap in the dark must never start talking.
@@ -379,19 +541,34 @@ private fun EventRow(
                     onNarrateNow()
                 },
                 onLongClickLabel = "Play this narration now",
-            )
-            .padding(vertical = 6.dp),
+            ),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        Box(
+            Modifier
+                .width(2.dp)
+                .fillMaxHeight()
+                .background(if (isCurrent) NightPalette.Ember else Color.Transparent)
+        )
         Text(
             formatTime(event.timeUtcMillis),
-            style = MaterialTheme.typography.bodyMedium,
-            color = emphasis,
+            style = MaterialTheme.typography.labelMedium,
+            color = metaColor,
+            modifier = Modifier.padding(start = 10.dp).width(48.dp),
         )
-        Column(Modifier.padding(start = 16.dp).weight(1f)) {
-            Text(event.displayName, style = MaterialTheme.typography.bodyLarge, color = emphasis)
+        Column(Modifier.padding(start = 8.dp, top = 6.dp, bottom = 6.dp).weight(1f)) {
             Text(
-                "${verb(event.kind)} · ${event.positionPhrase}" + if (hasAudio) "" else " · no narration yet",
+                event.displayName,
+                style = MaterialTheme.typography.bodyLarge,
+                fontWeight = if (isCurrent) FontWeight.SemiBold else FontWeight.Normal,
+                color = when {
+                    isCurrent -> NightPalette.Ink
+                    isDone -> NightPalette.Ink3
+                    else -> NightPalette.Ink2
+                },
+            )
+            Text(
+                event.positionPhrase + if (hasAudio) "" else " · no narration yet",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -403,13 +580,19 @@ private fun EventRow(
                 )
             }
         }
-        when (preview) {
-            is PreviewNarration.Synthesising -> CircularProgressIndicator(
-                modifier = Modifier.size(18.dp),
-                strokeWidth = 2.dp,
-            )
-            is PreviewNarration.Speaking -> TextButton(onClick = onCancelPreview) { Text("Stop") }
-            else -> Unit
+        Box(Modifier.padding(horizontal = 8.dp)) {
+            when (preview) {
+                is PreviewNarration.Synthesising -> CircularProgressIndicator(
+                    modifier = Modifier.size(18.dp),
+                    strokeWidth = 2.dp,
+                )
+                is PreviewNarration.Speaking -> TextButton(onClick = onCancelPreview) { Text("Stop") }
+                else -> Text(
+                    if (isCurrent) "now" else verb(event.kind),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = metaColor,
+                )
+            }
         }
     }
 }

@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.pfooti.nightsky.AppContainer
+import com.pfooti.nightsky.data.UserSettings
 import com.pfooti.nightsky.session.ResolvedSite
 import com.pfooti.nightsky.sky.NightPlan
 import com.pfooti.nightsky.sky.SkyEvent
@@ -33,6 +34,10 @@ sealed interface PreviewState {
 class SessionViewModel(private val container: AppContainer) : ViewModel() {
 
     val sessionState = container.sessionController.state
+
+    /** The posture (for the header label and the void treatment) and the register (footer). */
+    val settings: StateFlow<UserSettings> = container.settings.settings
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), UserSettings())
 
     /** Non-null while a long-pressed row is being auditioned. See [narrateNow]. */
     val previewNarration = container.sessionController.previewNarration

@@ -5,6 +5,7 @@ import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.longClick
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -75,6 +76,11 @@ class UiJourneyTest {
         awaitText("Dark from")
         // The affordance has to be discoverable, or the feature may as well not exist.
         compose.onNodeWithText("Long-press a cue to hear it now.").assertExists()
+        // The posture is worn in the header, and the register in the footer — both from the
+        // settled design's Tonight mock.
+        compose.onNodeWithText("EYES CLOSED").assertExists()
+        compose.onNodeWithText("Far Country").assertExists()
+        awaitText("Dawn ")
 
         val plan = harness.planTonight()
         val firstCue = plan.events.first().displayName
@@ -108,8 +114,17 @@ class UiJourneyTest {
         awaitText("Dark from")
 
         compose.onNodeWithText("Begin").performClick()
-        awaitText("End the night")
 
+        // Eyes closed is the default posture, so a running night sinks the screen to the void;
+        // the timeline — and "End the night" — live behind a peek. Waiting on the void (not on
+        // the button, which flashes past during Preparing) is what makes this deterministic.
+        compose.waitUntil(20_000) {
+            compose.onAllNodesWithContentDescription("Show the timeline")
+                .fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithContentDescription("Show the timeline").performClick()
+
+        awaitText("End the night")
         compose.onNodeWithText("End the night").performClick()
         awaitText("Begin", substring = false)
     }
