@@ -8,10 +8,10 @@ design — postures as "Eyes closed / Eyes open", the four named registers with 
 `renderKey` as the audio cache key, the nine-token night palette, Spectral + IBM Plex Mono
 bundled, the Tonight screen rebuilt to the mock with the void presentation for eyes-closed
 running nights, and an About screen holding the epigraph. 15/15 journeys green on the AVD.
-**Still held**: pushing the commits and the manual phone check wait on wifi; `listClusters`
-needs a redeploy — `npx firebase-tools deploy --only functions:default:listClusters` — before
-prod serves `renderKey`, and until then the app caches under the `"cluster|id"` fallback,
-which self-heals on first successful `listClusters`.)
+`listClusters` was redeployed 2026-08-20, so prod serves `renderKey` and the app's
+`"cluster|id"` fallback self-heals on the first successful call. **The manual phone check
+happened 2026-08-20** on a real Pixel 9 Pro — see "Phone walkthrough" in §3 for what it
+found. **Still held**: pushing the commits.)
 Earlier: the app unparked 2026-08-19 (journeys gate pushes again, `APP_PARKED=0`); admin
 console merged to `main` 2026-08-18 and went live for real the same day; N1 (wrong service
 account) and N2 (backend → `packages/app-backend`) closed 2026-08-19. **The queued work lives
@@ -275,6 +275,64 @@ is finer than anyone can hear and makes the reachable request space finite.
 ## 3. Roadmap
 
 Everything above the launch line blocks shipping.
+
+### Phone walkthrough (2026-08-20): what the real device showed
+
+First run of the new UI on actual hardware (Pixel 9 Pro, not the AVD). Install and launch were
+clean — no crash, no `FATAL`, Firebase Auth signed in, and the design pass is visibly on the
+device: Spectral + IBM Plex Mono, the night palette with its amber accent, "Eyes closed / Eyes
+open" as the posture control. The engine is right too: Tonight computed *Dark from 20:54 to
+05:29, Moon 60% lit and up* at 37.48/-122.17.
+
+Getting adb attached was most of the work; the recipe that finally worked is written up in
+`docs/sideloading.md` — **read that before trying wireless debugging on this machine, it does not
+work here.**
+
+Five items came out of it, in the order they matter:
+
+1. **The Tonight screen cannot say "there is nothing to narrate".** This is the big one.
+   `ScriptCatalog.isEmpty` is just `_scripts.value.isEmpty()`, and `refresh()` assigns
+   `_scripts.value = fetched` unconditionally. So a *successful* `listScripts` that returns zero
+   rows is indistinguishable from a first run that never downloaded anything — both render
+   `NoNarrationYet` (`app/src/main/kotlin/com/pfooti/nightsky/ui/session/SessionScreen.kt:600`),
+   whose copy tells you "the first run needs a connection" even though the connection worked.
+   Tapping **Download narration** therefore does nothing observable: spinner flashes, `lastError`
+   clears, identical pixels. Reproduced independently via `adb shell input tap`, so it is not a
+   mis-tap. The calls *do* reach the backend — `listScripts` and `listClusters` both show up in the
+   Cloud Run logs.
+
+2. **Tonight should list the upcoming 24 hours, and name the silences.** Decided during the
+   walkthrough: show **every known object that has a backend entry**, and annotate the ones that
+   cannot be spoken rather than dropping them — *"no script for posture / cluster"*, or *"no
+   narration"*. Silently rendering nothing is indistinguishable from being broken, which is exactly
+   how the session above went. `ScriptCatalog.narratedObjectIds(mode)` already exists "so the UI can
+   mark the silent cues", so the data side of this is largely there.
+
+3. **Only 14 of 55 catalog objects have scripts.** `packages/schema/src/catalog.json` lists 55 ids;
+   `content/scripts/` covers albireo, altair, deneb, m13, m16, m27, m31, m33, m45, m57, m8, moon,
+   saturn and vega. All 14 do have `__sleep__any__` variants, which is the part that matters —
+   sleep is the default mode and `mode` is a hard filter. Caveat: that mirror was last exported
+   2026-08-16 (`ff74cd8`), *before* Firestore became source of truth, so it is indicative of what
+   was migrated in, not authoritative for prod. **Working assumption going forward: the empty list
+   is the unscripted catalog showing through, not a bug in the call.** With three-quarters of the
+   catalog silent, "nothing to say tonight" is a normal state and the UI has to be honest about it.
+
+4. **Add success-path logging.** The app logs failures (`ScriptCatalog` uses `Log.w` for
+   "Catalogue refresh failed"), but nothing on the happy path — so a working session is invisible
+   and the `adb logcat -s SessionController NarrationSynthesizer NarrationScripts
+   MusicControllers` filter that `docs/sideloading.md` advertises for 2am debugging returns
+   nothing. It also meant logcat silence during this walkthrough was ambiguous until the Cloud Run
+   logs settled it.
+
+5. **Cosmetic: the Tonight header is too tight.** "Dark from 20:54 to 05:29" sits flush against the
+   divider under the "Tonight / EYES CLOSED / ⚙" bar. There is generous padding above the rule and
+   effectively none below, while the gap beneath the summary is visibly larger — the block reads as
+   clinging to the bar.
+
+**Tabled:** which `language` value the `listScripts` call actually carried. A language-tag mismatch
+against Firestore would produce exactly this clean-empty result, but Cloud Run function logs capture
+metadata only — not request bodies or params, deliberately, for PII protection — so the console
+cannot answer it. Revisit from the app side (see item 4) rather than from the logs.
 
 ### Launch blockers
 

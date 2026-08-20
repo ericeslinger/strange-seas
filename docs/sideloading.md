@@ -5,9 +5,47 @@ Console, no signing setup.
 
 **Read this first if you build from WSL:** the WSL2 VM has no USB access, so `adb devices` will not
 see a phone plugged into the Windows side no matter what you do on the Linux side. Wireless
-debugging avoids the problem entirely and is the recommended path here.
+debugging is the usual way around that — but it is **blocked on this network**, so go straight to
+the next section, which is the route that actually works here.
 
-## Recommended: wireless debugging (Android 11+)
+## What actually worked on this machine (2026-08-20)
+
+**Wireless debugging did not work here and probably will not.** The phone gets a `10.4.1.x`
+address that is isolated from the `GBUS` network the laptop sits on (`10.4.0.28/23`) — ARP for
+the phone goes unanswered from Windows itself, and a sweep of `10.4.1.x` finds no hosts at all.
+That is the router isolating clients, and nothing on the WSL side can fix it.
+
+USB works, via a Windows-side adb. Two traps, both silent:
+
+- **Windows had no `adb` at all.** Fix: unzip
+  [platform-tools for Windows](https://dl.google.com/android/repository/platform-tools-latest-windows.zip)
+  into the Windows user profile — no installer and no admin needed. It now lives at
+  `C:\Users\erice\platform-tools\adb.exe`, reachable from WSL as
+  `/mnt/c/Users/erice/platform-tools/adb.exe`.
+- **WSL2 localhost forwarding hijacks port 5037.** Windows' `127.0.0.1:5037` is forwarded *into*
+  the WSL adb server, so `adb.exe` silently talks to Linux's server and reports the emulator while
+  never seeing the USB phone — or dies with `protocol fault (couldn't read status)`. Fix: give the
+  Windows server its own port with `-P 5038`.
+
+So, from WSL:
+
+```sh
+WADB=/mnt/c/Users/erice/platform-tools/adb.exe
+"$WADB" -P 5038 devices -l                       # tap "Allow USB debugging" on the phone
+"$WADB" -P 5038 -s 49281FDAP001WD install -r 'C:\Users\erice\app-debug.apk'
+"$WADB" -P 5038 -s 49281FDAP001WD logcat -v threadtime
+```
+
+The APK has to be staged somewhere Windows can read (`cp … /mnt/c/Users/erice/`) and referenced by
+its **Windows** path. `exec-out screencap -p` streams a valid PNG back through the interop pipe.
+
+The cost of this route: the phone belongs to the Windows adb server, so **`./gradlew
+:app:installDebug` cannot see it** — build with `:app:assembleDebug` and install the APK by hand.
+
+Note in zsh, `$FLAGS` holding `-P 5038 -s SERIAL` does **not** word-split the way it would in bash;
+pass the flags literally or adb reads the whole string as the port.
+
+## Wireless debugging (Android 11+) — the documented path, blocked here
 
 Phone and machine on the same Wi-Fi network.
 
