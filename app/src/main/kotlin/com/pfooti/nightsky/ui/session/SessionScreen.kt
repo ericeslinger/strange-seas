@@ -215,7 +215,11 @@ fun SessionScreen(
             // above, so a successful download looked exactly like a broken one and "Download
             // narration" appeared to do nothing (PROGRESS §3, walkthrough item 1).
             if (catalogScripts.isEmpty()) {
-                NothingWrittenYet(syncing = syncingCatalog, onRetry = viewModel::syncCatalog)
+                NothingWrittenYet(
+                    syncing = syncingCatalog,
+                    error = catalogError,
+                    onRetry = viewModel::syncCatalog,
+                )
                 Spacer(Modifier.height(16.dp))
             }
 
@@ -695,7 +699,7 @@ private fun NoNarrationYet(syncing: Boolean, error: String?, onRetry: () -> Unit
  * is still worth showing even when nothing can be said about it.
  */
 @Composable
-private fun NothingWrittenYet(syncing: Boolean, onRetry: () -> Unit) {
+private fun NothingWrittenYet(syncing: Boolean, error: String?, onRetry: () -> Unit) {
     Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text("Nothing written yet", style = MaterialTheme.typography.titleMedium)
@@ -709,6 +713,17 @@ private fun NothingWrittenYet(syncing: Boolean, onRetry: () -> Unit) {
                 CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
             } else {
                 OutlinedButton(onClick = onRetry) { Text("Check again") }
+            }
+            // Reachable when an empty list was cached and a later refresh failed: the copy
+            // above is then describing the *last successful* fetch, not this one, and the
+            // difference matters enough to show. Without it the screen would claim a
+            // download worked while a download was failing.
+            error?.let {
+                Text(
+                    "The last check did not get through: $it",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.error,
+                )
             }
         }
     }
