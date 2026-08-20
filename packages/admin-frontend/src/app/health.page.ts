@@ -147,7 +147,8 @@ export function computeHealth(scripts: ScriptRow[], now: Date): HealthReport {
     h3 { display: flex; gap: 0.5rem; align-items: baseline; }
     .ok { color: var(--ok); }
     .chip { display: inline-block; border: 1px solid var(--line); border-radius: 999px;
-            padding: 0.1rem 0.6rem; margin: 0.15rem; }
+            padding: 0.1rem 0.6rem; margin: 0.15rem;
+            font-family: var(--mono); font-size: 0.82rem; }
   `,
 })
 export class HealthPage {

@@ -37,13 +37,21 @@ import { SessionService } from './session.service';
     header {
       display: flex; align-items: baseline; gap: 1.5rem;
       padding: 0.75rem 1.5rem; border-bottom: 1px solid var(--line);
+      background: var(--panel);
     }
-    .wordmark { font-weight: 600; }
-    .wordmark svg { vertical-align: -0.08em; }
-    nav { display: flex; gap: 1rem; }
-    nav a.active { text-decoration: underline; }
-    .who { margin-left: auto; display: flex; gap: 0.75rem; align-items: baseline; }
-    main { max-width: 72rem; margin: 0 auto; padding: 1rem 1.5rem 4rem; }
+    /* The lockup, per research/brand.md: mark at roughly cap height, wordmark in
+       Spectral. The mark is the only ember thing in the chrome, which is what makes
+       it read as the mark rather than as another link. */
+    .wordmark { font-weight: 600; font-size: 1.02rem; white-space: nowrap; }
+    .wordmark svg { vertical-align: -0.08em; color: var(--accent); margin-right: 0.15rem; }
+    /* Nav is the app's eyebrow treatment: mono, letter-spaced, uppercase. The active
+       tab is carried by ink weight and a rule, not by colour alone. */
+    nav { display: flex; gap: 1.1rem; font: 500 0.72rem/1 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; }
+    nav a { color: var(--quiet); padding-bottom: 0.25rem; border-bottom: 1px solid transparent; }
+    nav a:hover { color: var(--ink); text-decoration: none; }
+    nav a.active { color: var(--ink); border-bottom-color: var(--accent); text-decoration: none; }
+    .who { margin-left: auto; display: flex; gap: 0.75rem; align-items: baseline; font-family: var(--mono); font-size: 0.8rem; }
+    main { max-width: 72rem; margin: 0 auto; padding: 1.5rem 1.5rem 4rem; }
   `,
 })
 export class App {
