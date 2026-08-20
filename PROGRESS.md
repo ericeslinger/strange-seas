@@ -12,12 +12,28 @@ running nights, and an About screen holding the epigraph. 15/15 journeys green o
 `"cluster|id"` fallback self-heals on the first successful call. **The manual phone check
 happened 2026-08-20** on a real Pixel 9 Pro — see "Phone walkthrough" in §3 for what it
 found. **Still held**: pushing the commits.)
+
+**Update 2026-08-20 (cloud session), three things:** the walkthrough's items 1, 4 and 5
+are fixed and 2 is half fixed (§3 marks each inline, and says why the other half was
+reopened rather than built); the **admin console now wears the brand** — the night
+palette and Spectral/Plex Mono, at desk density, so the two surfaces stop looking like
+two products; and **N3, the catalog importer, is built** — 688 objects derived from
+OpenNGC and HYG into `catalogObjects/`, see `tools/catalog/README.md`.
+
+⚠ **The app-side changes in that session are not compile-checked.** The container had
+neither the Android SDK nor a JDK 25 toolchain — `api.foojay.io` and `api.adoptium.net`
+are both refused by its egress proxy, so `./gradlew :sky:test` cannot even resolve a
+toolchain, let alone `:app`. `npm run gate` *is* green there and covers everything
+console- and schema-side. **Run `./gradlew :sky:test :app:testDebugUnitTest` and the
+journey suite on the laptop before trusting the Kotlin half.** Two new UI journeys were
+written blind and are the first thing to check: `an_empty_corpus_is_not_reported_as_a_
+missing_download` and `a_cue_with_no_script_says_which_kind_of_silence_it_is`.
+
 Earlier: the app unparked 2026-08-19 (journeys gate pushes again, `APP_PARKED=0`); admin
 console merged to `main` 2026-08-18 and went live for real the same day; N1 (wrong service
 account) and N2 (backend → `packages/app-backend`) closed 2026-08-19. **The queued work lives
-in `frontend/PLAN.md` §1 "Next up"** — N3, the catalog importer, is the open item; N4, the
-narration pre-render pipeline, is booked there (Gemini-TTS at ~120s per narration cannot be
-synthesised live at cue time).
+in `frontend/PLAN.md` §1 "Next up"** — N4, the narration pre-render pipeline, is the open
+item there (Gemini-TTS at ~120s per narration cannot be synthesised live at cue time).
 
 **The admin console now exists** (merged to `main`, all five phases built and tested): scripts
 with versions/publish/rollback, corpus health, voice clusters, audition, spend metering + panel,
@@ -288,9 +304,21 @@ Getting adb attached was most of the work; the recipe that finally worked is wri
 `docs/sideloading.md` — **read that before trying wireless debugging on this machine, it does not
 work here.**
 
+**Update 2026-08-20 (cloud session): items 1, 4 and 5 are done, 2 is half done, 3 is
+superseded by the catalog importer.** What follows is the original finding list, kept
+because the reasoning behind each fix is in it; the state of each is marked inline.
+
+The half of item 2 that was *not* done is the interesting one. "Show every known object
+that has a backend entry" was decided when the catalog held 55 objects. The importer
+landed in the same session and takes it to **688**, which turns "show everything" into a
+scrolling wall that no half-asleep person will read — so the decision needs retaking
+against the new size, and it is deliberately left open rather than implemented as
+specified. What *was* built is the half that does not depend on how many rows there are:
+the silences are now named, individually and in total.
+
 Five items came out of it, in the order they matter:
 
-1. **The Tonight screen cannot say "there is nothing to narrate".** This is the big one.
+1. ~~**The Tonight screen cannot say "there is nothing to narrate".**~~ **Done.** This is the big one.
    `ScriptCatalog.isEmpty` is just `_scripts.value.isEmpty()`, and `refresh()` assigns
    `_scripts.value = fetched` unconditionally. So a *successful* `listScripts` that returns zero
    rows is indistinguishable from a first run that never downloaded anything — both render
@@ -301,14 +329,26 @@ Five items came out of it, in the order they matter:
    mis-tap. The calls *do* reach the backend — `listScripts` and `listClusters` both show up in the
    Cloud Run logs.
 
-2. **Tonight should list the upcoming 24 hours, and name the silences.** Decided during the
+2. **Tonight should list the upcoming 24 hours, and name the silences.** *Half done — the
+   silences are named; the "list everything" half is reopened, see the update above.*
+   Decided during the
    walkthrough: show **every known object that has a backend entry**, and annotate the ones that
    cannot be spoken rather than dropping them — *"no script for posture / cluster"*, or *"no
    narration"*. Silently rendering nothing is indistinguishable from being broken, which is exactly
    how the session above went. `ScriptCatalog.narratedObjectIds(mode)` already exists "so the UI can
    mark the silent cues", so the data side of this is largely there.
 
-3. **Only 14 of 55 catalog objects have scripts.** `packages/schema/src/catalog.json` lists 55 ids;
+   Built: a cue with no script now says *which* silence it is — `no script for eyes
+   closed` when the object has been written about but not for this posture, `no
+   narration yet` when nothing exists at all. Those are different problems and only the
+   first is fixable by writing one more script, so reporting both as "no narration"
+   hides the cheap fix inside the expensive one. The list header also counts them
+   ("6 of 14 will pass in silence"), because the count is the part that says a quiet
+   night is normal rather than broken.
+
+3. **Only 14 of 55 catalog objects have scripts.** *Superseded: the importer takes the
+   catalogue to 688, so the ratio is now 14 of 688 and the backlog is the point rather
+   than the alarm — see `tools/catalog/README.md`.* `packages/schema/src/catalog.json` lists 55 ids;
    `content/scripts/` covers albireo, altair, deneb, m13, m16, m27, m31, m33, m45, m57, m8, moon,
    saturn and vega. All 14 do have `__sleep__any__` variants, which is the part that matters —
    sleep is the default mode and `mode` is a hard filter. Caveat: that mirror was last exported
@@ -317,14 +357,19 @@ Five items came out of it, in the order they matter:
    is the unscripted catalog showing through, not a bug in the call.** With three-quarters of the
    catalog silent, "nothing to say tonight" is a normal state and the UI has to be honest about it.
 
-4. **Add success-path logging.** The app logs failures (`ScriptCatalog` uses `Log.w` for
+4. ~~**Add success-path logging.**~~ **Done** — the catalogue refresh, the preview (with
+   the language, which the walkthrough could not get from the server side), the night
+   starting with its playable count, each cue as it is narrated, synthesis cache hits,
+   `listClusters`, and the night finishing. The app logs failures (`ScriptCatalog` uses `Log.w` for
    "Catalogue refresh failed"), but nothing on the happy path — so a working session is invisible
    and the `adb logcat -s SessionController NarrationSynthesizer NarrationScripts
    MusicControllers` filter that `docs/sideloading.md` advertises for 2am debugging returns
    nothing. It also meant logcat silence during this walkthrough was ambiguous until the Cloud Run
    logs settled it.
 
-5. **Cosmetic: the Tonight header is too tight.** "Dark from 20:54 to 05:29" sits flush against the
+5. ~~**Cosmetic: the Tonight header is too tight.**~~ **Done** — the rule now has air
+   under it as well as over it, owned by the header so every screen state clears it by
+   the same amount. "Dark from 20:54 to 05:29" sits flush against the
    divider under the "Tonight / EYES CLOSED / ⚙" bar. There is generous padding above the rule and
    effectively none below, while the gap beneath the summary is visibly larger — the block reads as
    clinging to the bar.
