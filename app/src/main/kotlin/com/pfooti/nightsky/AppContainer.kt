@@ -13,6 +13,7 @@ import com.pfooti.nightsky.music.MusicControllers
 import com.pfooti.nightsky.narration.NarrationPlayer
 import com.pfooti.nightsky.narration.ScriptCatalog
 import com.pfooti.nightsky.tts.CallableSpeechApi
+import com.pfooti.nightsky.tts.LocalNarrationSynthesizer
 import com.pfooti.nightsky.tts.SpeechApi
 import com.pfooti.nightsky.tts.NarrationSynthesizer
 import com.pfooti.nightsky.session.SessionController
@@ -114,6 +115,22 @@ class AppContainer(
             musicFactory = { createMusicController() },
             scope = applicationScope,
             realNow = fakes.realNow ?: System::currentTimeMillis,
+            localVoice = localVoice,
         )
+    }
+
+    /**
+     * The N12 on-device-voice test rig (temporary): the words from the proxy, the render from the
+     * phone's own TextToSpeech. Built over [ttsClient] so journey fakes supply the text too.
+     */
+    private val localVoice: SessionController.LocalVoice by lazy {
+        val local = LocalNarrationSynthesizer(context)
+        object : SessionController.LocalVoice {
+            override suspend fun fetchText(scriptId: String): String =
+                ttsClient.fetchScriptText(scriptId).text
+
+            override suspend fun render(scriptId: String, text: String) =
+                local.render(scriptId, text)
+        }
     }
 }

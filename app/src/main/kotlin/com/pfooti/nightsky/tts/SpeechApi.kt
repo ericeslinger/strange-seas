@@ -72,7 +72,18 @@ interface SpeechApi {
      * server. See [com.pfooti.nightsky.narration.ScriptCatalog].
      */
     suspend fun listScripts(languageCode: String): List<ScriptMeta>
+
+    /**
+     * One script's words — the deliberate, TEMPORARY exception to the metadata-only rule above,
+     * for the N12 on-device-voice test: the phone's own TextToSpeech needs the text on the
+     * device. Reads, never synthesises, so the oracle concern in [synthesize] does not apply.
+     * Delete with the "generate locally" affordance once the listening note is written.
+     */
+    suspend fun fetchScriptText(scriptId: String): ScriptText
 }
+
+/** A script's words and the revision they belong to (N12, temporary — see above). */
+data class ScriptText(val text: String, val revision: Int)
 
 /**
  * Audio, and the settings it was really made with.

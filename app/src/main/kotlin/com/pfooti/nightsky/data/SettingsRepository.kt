@@ -39,6 +39,7 @@ class SettingsRepository(private val context: Context) {
             voiceCluster = prefs[Keys.VOICE_CLUSTER],
             ttsLanguageCode = prefs[Keys.TTS_LANGUAGE] ?: defaults.ttsLanguageCode,
             clockOffsetHours = prefs[Keys.CLOCK_OFFSET_HOURS] ?: defaults.clockOffsetHours,
+            localVoiceTest = prefs[Keys.LOCAL_VOICE_TEST] ?: defaults.localVoiceTest,
         )
     }
 
@@ -62,6 +63,7 @@ class SettingsRepository(private val context: Context) {
                 voiceCluster = prefs[Keys.VOICE_CLUSTER],
                 ttsLanguageCode = prefs[Keys.TTS_LANGUAGE] ?: UserSettings().ttsLanguageCode,
                 clockOffsetHours = prefs[Keys.CLOCK_OFFSET_HOURS] ?: UserSettings().clockOffsetHours,
+                localVoiceTest = prefs[Keys.LOCAL_VOICE_TEST] ?: UserSettings().localVoiceTest,
             )
             val updated = transform(current)
             prefs[Keys.USE_DEVICE_LOCATION] = updated.useDeviceLocation
@@ -81,6 +83,7 @@ class SettingsRepository(private val context: Context) {
                 ?: prefs.remove(Keys.VOICE_CLUSTER)
             prefs[Keys.TTS_LANGUAGE] = updated.ttsLanguageCode
             prefs[Keys.CLOCK_OFFSET_HOURS] = updated.clockOffsetHours
+            prefs[Keys.LOCAL_VOICE_TEST] = updated.localVoiceTest
         }
     }
 
@@ -102,5 +105,7 @@ class SettingsRepository(private val context: Context) {
         val VOICE_CLUSTER = stringPreferencesKey("voice_cluster")
         val TTS_LANGUAGE = stringPreferencesKey("tts_language")
         val CLOCK_OFFSET_HOURS = intPreferencesKey("clock_offset_hours")
+        // Temporary (N12): retire with the on-device voice test.
+        val LOCAL_VOICE_TEST = booleanPreferencesKey("local_voice_test")
     }
 }

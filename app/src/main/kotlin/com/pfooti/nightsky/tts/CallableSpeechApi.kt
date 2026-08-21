@@ -85,6 +85,13 @@ class CallableSpeechApi : SpeechApi {
         }
     }
 
+    override suspend fun fetchScriptText(scriptId: String): ScriptText {
+        val result = call("getScriptText", mapOf("item" to scriptId))
+        val text = result["text"] as? String
+            ?: throw TtsException(0, "The narration service returned no text.")
+        return ScriptText(text = text, revision = (result["revision"] as? Number)?.toInt() ?: 1)
+    }
+
     @Suppress("UNCHECKED_CAST")
     private suspend fun call(name: String, payload: Map<String, Any?>): Map<String, Any?> = try {
         val response = functions.getHttpsCallable(name).call(payload).await()

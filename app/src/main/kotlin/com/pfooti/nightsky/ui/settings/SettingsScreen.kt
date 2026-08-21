@@ -357,6 +357,20 @@ private fun AdvancedPanel(
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
+
+    SettingRow("On-device voice test") {
+        Switch(
+            checked = settings.localVoiceTest,
+            onCheckedChange = { on -> onUpdate { it.copy(localVoiceTest = on) } },
+        )
+    }
+    Text(
+        "Temporary, for the on-device listening comparison: adds a \"local\" button to each cue " +
+            "that reads the script through this phone's own voice, so it can be compared with " +
+            "the cloud voice on the same row.",
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
 }
 
 /**

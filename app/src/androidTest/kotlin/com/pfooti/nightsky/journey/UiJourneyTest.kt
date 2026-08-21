@@ -239,6 +239,17 @@ class UiJourneyTest {
     }
 
     @Test
+    fun the_local_voice_test_toggle_reveals_the_button() {
+        // N12 (temporary): off by default — no "local" clutter on a normal timeline — and on when
+        // the Testing toggle says so. The actual on-device render is not exercised here: whether
+        // the AVD image ships a speech engine is not this suite's business.
+        harness.start { it.copy(localVoiceTest = true) }
+        launch()
+        awaitText("Dark from")
+        awaitText("local", substring = false)
+    }
+
+    @Test
     fun the_shifted_clock_says_so_on_the_face_of_it() {
         // Silently showing 22:14 at three in the afternoon is indistinguishable from a bug, so the
         // banner is part of the contract rather than decoration.

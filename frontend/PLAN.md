@@ -236,15 +236,28 @@ the big-ticket objects (core tier first; nobody intends all 688 in one pass).
     touched. Sketch only; it reuses Phase 1's plumbing.
   - The same separation util powers a "find nearby" affordance on the N7
     object view.
-- **N12 — On-device TTS spike** (booked 2026-08-21; *approach settled
-  2026-08-21, Eric*). Modern phones ship good local voices (Pixel's natural
-  TextToSpeech). Zero marginal cost, offline, instant — which bears on the N4
-  pre-render economics and is a candidate for N6's live location line.
-  Deliverable is still a *listening note* like the 2026-08-16 provider test
-  (PROGRESS §2), but the vehicle is **a temporary "generate locally" gesture
-  in the app** for objects in the queue — synthesise the script through
-  Android's `TextToSpeech` on the actual Pixel, so the comparison happens on
-  real hardware through the real playback path. Rides the N6 app pass.
+- **N12 — On-device TTS spike** (booked 2026-08-21; *build half done
+  2026-08-21* — the listening note itself is Eric's, on the Pixel). Modern
+  phones ship good local voices; zero marginal cost, offline, instant — which
+  bears on the N4 pre-render economics and is a candidate for N6's live
+  location line.
+  - **Built, all marked TEMPORARY and designed for deletion once the note is
+    written:** `getScriptText` in `packages/app-backend` (the one sanctioned
+    text path — signed-in gate, reads-never-synthesises so the TTS-oracle rule
+    stands, unmetered; emulator-spec'd), `SpeechApi.fetchScriptText`,
+    `LocalNarrationSynthesizer` (Android `TextToSpeech` → WAV, logs the
+    device's voice names once for the note), and
+    `SessionController.narrateLocallyNow` — same preview states, same
+    duck/play path as the cloud voice. UI: an "On-device voice test" toggle
+    in Advanced → Testing (clockOffset precedent) reveals a "local" button on
+    each scripted cue, so one row A/Bs Pixel voice vs Gemini. Chirp
+    comparison already exists via the console Audition page.
+  - **How to run the comparison:** enable the toggle, long-press a cue
+    (Gemini), tap "local" (device voice), under the real music bed; `adb
+    logcat -s LocalNarration` names the voices heard.
+  - **Cleanup line (after the note):** delete the toggle + button +
+    `narrateLocallyNow` + `LocalNarrationSynthesizer` + `fetchScriptText` +
+    `getScriptText` + its specs, and the `local_voice_test` pref key.
 - **Cleanup (Eric, whenever):** ~~delete the `GEMINI_API_KEY` secret~~ (done
   2026-08-19) — the dead `nightsky-tts@` service account remains (PROGRESS §5).
 

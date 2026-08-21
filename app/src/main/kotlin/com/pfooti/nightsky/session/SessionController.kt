@@ -58,7 +58,15 @@ class SessionController(
     private val scope: CoroutineScope,
     /** Real wall-clock time. The testing offset is applied on top, per session, from settings. */
     private val realNow: () -> Long = System::currentTimeMillis,
+    /** The N12 on-device-voice test rig, or null where it does not exist (unit tests). Temporary. */
+    private val localVoice: LocalVoice? = null,
 ) {
+
+    /** The two halves the "generate locally" gesture needs: the words, and a device render. */
+    interface LocalVoice {
+        suspend fun fetchText(scriptId: String): String
+        suspend fun render(scriptId: String, text: String): Result<File>
+    }
 
     private val _state = MutableStateFlow<SessionState>(SessionState.Idle)
     val state: StateFlow<SessionState> = _state.asStateFlow()
@@ -112,6 +120,51 @@ class SessionController(
             // clear the state this one is about to set.
             previous?.cancelAndJoin()
             previewNarration(event)
+        }
+    }
+
+    /**
+     * The N12 listening-test twin of [narrateNow] — TEMPORARY. Same states, same duck/play path,
+     * but the audio comes from the phone's own TextToSpeech, so a cue can be A/B'd against the
+     * cloud voice on the same row. Like a preview it records no history.
+     */
+    fun narrateLocallyNow(event: SkyEvent) {
+        val voice = localVoice ?: return
+        val previous = previewJob
+        previewJob = scope.launch {
+            previous?.cancelAndJoin()
+            previewLocalNarration(event, voice)
+        }
+    }
+
+    private suspend fun previewLocalNarration(event: SkyEvent, voice: LocalVoice) {
+        val userSettings = settings.settings.first()
+        val script = catalog.scriptFor(event.objectId, event.kind, ViewingMode.SLEEP) ?: run {
+            _preview.value = PreviewNarration.Failed(
+                event,
+                "No sleep script for ${event.displayName} yet.",
+            )
+            return
+        }
+
+        _preview.value = PreviewNarration.Synthesising(event)
+        val audio = runCatching { voice.fetchText(script.id) }
+            .mapCatching { text -> voice.render(script.id, text).getOrThrow() }
+            .getOrElse { error ->
+                Log.w(TAG, "Could not render ${script.id} on device", error)
+                _preview.value = PreviewNarration.Failed(
+                    event,
+                    (error as? TtsException)?.userMessage
+                        ?: error.message ?: "Could not render on this device.",
+                )
+                return
+            }
+
+        _preview.value = PreviewNarration.Speaking(event)
+        try {
+            playUnderFocus(audio, userSettings)
+        } finally {
+            _preview.update { current -> if (current is PreviewNarration.Speaking) null else current }
         }
     }
 

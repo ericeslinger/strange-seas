@@ -10,6 +10,7 @@ import com.pfooti.nightsky.sky.SkyCatalog
 import com.pfooti.nightsky.sky.ViewingMode
 import com.pfooti.nightsky.tts.ClusterInfo
 import com.pfooti.nightsky.tts.Registers
+import com.pfooti.nightsky.tts.ScriptText
 import com.pfooti.nightsky.tts.SpeechApi
 import com.pfooti.nightsky.tts.Spoken
 import com.pfooti.nightsky.tts.VoiceSelection
@@ -107,6 +108,10 @@ class FakeSpeechApi(private val audio: ByteArray) : SpeechApi {
         ClusterInfo(Registers.FAR_COUNTRY, "Far Country", "Slower and stranger.", "fx-far-country-1"),
         ClusterInfo(Registers.CLOSE, "Close", "A near-whisper.", "fx-close-1"),
     )
+
+    /** Fixture words for the N12 on-device-voice path (temporary, like the feature). */
+    override suspend fun fetchScriptText(scriptId: String): ScriptText =
+        ScriptText(text = "A fixture script for $scriptId, read by the device.", revision = 1)
 }
 
 /**

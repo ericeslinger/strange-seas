@@ -118,6 +118,9 @@ class SessionViewModel(private val container: AppContainer) : ViewModel() {
      */
     fun narrateNow(event: SkyEvent) = container.sessionController.narrateNow(event)
 
+    /** N12 (temporary): the on-device-voice twin of [narrateNow]. */
+    fun narrateLocallyNow(event: SkyEvent) = container.sessionController.narrateLocallyNow(event)
+
     fun cancelNarrationPreview() = container.sessionController.cancelPreview()
 
     fun resumeSession() = container.sessionController.resume()

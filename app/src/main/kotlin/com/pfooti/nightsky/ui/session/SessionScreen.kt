@@ -230,8 +230,10 @@ fun SessionScreen(
                         completedObjectIds = completed,
                         nowNarratingId = nowNarrating?.objectId,
                         narratedObjectIds = narratedIds,
+                        showLocalVoiceButton = settings.localVoiceTest,
                         preview = previewNarration,
                         onNarrateNow = viewModel::narrateNow,
+                        onNarrateLocally = viewModel::narrateLocallyNow,
                         onCancelPreview = viewModel::cancelNarrationPreview,
                     )
                     preview is PreviewState.Loading -> Loading()
@@ -495,8 +497,10 @@ private fun EventList(
     completedObjectIds: Set<String>,
     nowNarratingId: String?,
     narratedObjectIds: Set<String>,
+    showLocalVoiceButton: Boolean,
     preview: PreviewNarration?,
     onNarrateNow: (SkyEvent) -> Unit,
+    onNarrateLocally: (SkyEvent) -> Unit,
     onCancelPreview: () -> Unit,
 ) {
     // How many cues will pass without a word. Counted here rather than inferred from the rows,
@@ -525,8 +529,10 @@ private fun EventList(
                 isDone = event.objectId in completedObjectIds,
                 isCurrent = event.objectId == nowNarratingId,
                 isSilent = event.objectId !in narratedObjectIds,
+                showLocalVoiceButton = showLocalVoiceButton,
                 preview = preview?.takeIf { it.event.objectId == event.objectId },
                 onNarrateNow = { onNarrateNow(event) },
+                onNarrateLocally = { onNarrateLocally(event) },
                 onCancelPreview = onCancelPreview,
             )
         }
@@ -547,8 +553,10 @@ private fun EventRow(
     isDone: Boolean,
     isCurrent: Boolean,
     isSilent: Boolean,
+    showLocalVoiceButton: Boolean,
     preview: PreviewNarration?,
     onNarrateNow: () -> Unit,
+    onNarrateLocally: () -> Unit,
     onCancelPreview: () -> Unit,
 ) {
     val haptics = LocalHapticFeedback.current
@@ -618,11 +626,18 @@ private fun EventRow(
                     strokeWidth = 2.dp,
                 )
                 is PreviewNarration.Speaking -> TextButton(onClick = onCancelPreview) { Text("Stop") }
-                else -> Text(
-                    if (isCurrent) "now" else verb(event.kind),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = metaColor,
-                )
+                else -> Row(verticalAlignment = Alignment.CenterVertically) {
+                    // N12 (temporary): the on-device voice, beside the long-press cloud voice,
+                    // so one row A/Bs both. Behind the Testing toggle in Advanced.
+                    if (showLocalVoiceButton && !isSilent) {
+                        TextButton(onClick = onNarrateLocally) { Text("local") }
+                    }
+                    Text(
+                        if (isCurrent) "now" else verb(event.kind),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = metaColor,
+                    )
+                }
             }
         }
     }
