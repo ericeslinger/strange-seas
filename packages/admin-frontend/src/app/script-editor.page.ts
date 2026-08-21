@@ -106,9 +106,18 @@ import { DiffComponent } from './diff.component';
               @for (v of versions(); track v.id) { <option [value]="v.id">{{ v.id }}</option> }
             </select>
           </label>
+          <label class="tag">
+            <input
+              type="checkbox"
+              name="wordDiff"
+              [ngModel]="diffMode() === 'words'"
+              (ngModelChange)="diffMode.set($event ? 'words' : 'split')"
+            />
+            word diff
+          </label>
         </div>
         @if (diffPair(); as pair) {
-          <app-diff [before]="pair.before" [after]="pair.after" />
+          <app-diff [before]="pair.before" [after]="pair.after" [mode]="diffMode()" />
         }
         <table>
           <thead>
@@ -197,6 +206,8 @@ export class ScriptEditorPage {
 
   protected readonly diffFrom = signal('');
   protected readonly diffTo = signal('');
+  // Side-by-side is the default: a script update is usually a full rewrite (N8).
+  protected readonly diffMode = signal<'split' | 'words'>('split');
 
   constructor() {
     this.scriptTypes.subscribe();

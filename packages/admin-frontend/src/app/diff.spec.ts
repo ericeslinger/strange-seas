@@ -1,4 +1,4 @@
-import { diffWords } from './diff';
+import { diffWords, splitPanes } from './diff';
 
 function render(segments: ReturnType<typeof diffWords>): string {
   return segments
@@ -55,5 +55,34 @@ describe('diffWords', () => {
     expect(diffWords('', 'new words')[0].type).toBe('added');
     expect(diffWords('old words', '')[0].type).toBe('removed');
     expect(diffWords('', '')).toHaveLength(0);
+  });
+});
+
+describe('splitPanes', () => {
+  const join = (segments: { text: string }[]) => segments.map((s) => s.text).join('');
+
+  it('reconstructs each source exactly from its pane', () => {
+    const before = 'The star has been there all along, patient and white.';
+    const after = 'The star waits there still, patient, white, and very far away.';
+    const { left, right } = splitPanes(diffWords(before, after));
+    expect(join(left)).toBe(before);
+    expect(join(right)).toBe(after);
+  });
+
+  it('keeps removals on the left and additions on the right', () => {
+    const { left, right } = splitPanes(diffWords('a restless star', 'a quiet star'));
+    expect(left.some((s) => s.type === 'removed')).toBe(true);
+    expect(left.some((s) => s.type === 'added')).toBe(false);
+    expect(right.some((s) => s.type === 'added')).toBe(true);
+    expect(right.some((s) => s.type === 'removed')).toBe(false);
+  });
+
+  it('handles a wholly new or wholly deleted text', () => {
+    const added = splitPanes(diffWords('', 'new words'));
+    expect(join(added.left)).toBe('');
+    expect(join(added.right)).toBe('new words');
+    const removed = splitPanes(diffWords('old words', ''));
+    expect(join(removed.left)).toBe('old words');
+    expect(join(removed.right)).toBe('');
   });
 });

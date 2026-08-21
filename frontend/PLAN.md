@@ -172,10 +172,13 @@ stopping point.
     data (drafts, published revision, audition/render state). Click a script →
     the existing script editor page, unchanged.
   - This is also where Health's silent list becomes a queue view (N3(b)).
-- **N8 — Side-by-side version view** (booked 2026-08-21). A script update is
-  usually a full rewrite, so the word-diff is visually noisy. Default becomes
-  two panes, older left / newer right; keep `diff.component.ts` behind a
-  toggle for the rare true edit.
+- ~~**N8 — Side-by-side version view**~~ — **done 2026-08-21**. A script
+  update is usually a full rewrite, so the word-diff is visually noisy.
+  Default is now two panes, older left / newer right, derived from the same
+  `diffWords` segment stream (`splitPanes` in `diff.ts` — a filter, not a
+  second algorithm; each pane joins back to its source exactly, and that
+  invariant is the spec). The interleaved word view survives behind a
+  "word diff" toggle on the editor's Versions card for the rare true edit.
 - **N9 — Fact-checker calibration** (booked 2026-08-21). Observed: runs
   written by Anthropic models flag scripts (reasonably); Gemini runs have
   flagged nothing. Confound before concluding it's temperament: **the same

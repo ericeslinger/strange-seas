@@ -56,3 +56,19 @@ export function diffWords(before: string, after: string): DiffSegment[] {
   while (j < m) push('added', b[j++]);
   return segments;
 }
+
+/**
+ * The same segment stream, dealt into two panes (N8): the left pane is the
+ * older text (same + removed), the right the newer (same + added). Because
+ * tokens keep their trailing whitespace, each pane's text joins back to its
+ * source exactly — no second algorithm, just a filter.
+ */
+export function splitPanes(segments: DiffSegment[]): {
+  left: DiffSegment[];
+  right: DiffSegment[];
+} {
+  return {
+    left: segments.filter((s) => s.type !== 'added'),
+    right: segments.filter((s) => s.type !== 'removed'),
+  };
+}

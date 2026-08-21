@@ -149,4 +149,16 @@ describe('ScriptEditorPage', () => {
     expect(el.querySelector('ins')?.textContent).toContain('draft');
     expect(el.querySelector('del')?.textContent).toContain('published');
   });
+
+  it('defaults to side-by-side panes and toggles to the word diff (N8)', async () => {
+    const fixture = await render();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('.panes')).not.toBeNull();
+    fixture.componentInstance['diffMode'].set('words');
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(el.querySelector('.panes')).toBeNull();
+    expect(el.querySelector('ins')).not.toBeNull();
+    expect(el.querySelector('del')).not.toBeNull();
+  });
 });
