@@ -167,6 +167,10 @@ Advanced, and nothing in Advanced is required to have a good night.** Advanced i
 disagree with a posture, not where the app hides its real settings. If a control can only be
 reached there, either the posture should have set it or it should not exist.
 
+*Update 2026-08-21:* the **Eyes-open posture is tabled** — pre-rendered narration cannot give real
+sky directions, so stargazing needs a live-synthesis design first. Removal is booked as
+`frontend/PLAN.md` N6; the principles in this section still bind whatever posture set survives.
+
 ### Everything has to survive greyscale
 
 Android's Bedtime mode desaturates the whole screen, which is exactly when this app is running. So
@@ -424,6 +428,12 @@ agents (history, science, pop culture), writing agents, fact- and grammar-checki
 finally style-shift agents that render the same researched content into planetarium and sleep
 versions. Nothing here is needed yet, but choices should not foreclose it — in particular, a script
 document should be able to carry its *type* and its provenance, not just its words.
+
+*Update 2026-08-21:* that system now exists (PLAN.md M11–M17) and the first test batches revised
+it: the grammar and style-shift stages are being **removed** (the proofreader changed nothing and
+ran after the fact-check; the planetarium/stargazing shift is tabled with the posture — see the
+posture note in §2), and the observed failure mode is *sameness* across independently generated
+scripts, addressed by `frontend/PLAN.md` N11.
 
 ### After launch
 

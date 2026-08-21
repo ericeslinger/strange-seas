@@ -146,7 +146,7 @@ TOKEN=$(gcloud auth print-access-token \
 
 curl -sX POST \
   -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
-  "https://us-central1-aiplatform.googleapis.com/v1/projects/narrated-night-sky/locations/us-central1/publishers/google/models/gemini-2.5-flash:generateContent" \
+  "https://aiplatform.googleapis.com/v1/projects/narrated-night-sky/locations/global/publishers/google/models/gemini-2.5-flash:generateContent" \
   -d '{"contents":[{"role":"user","parts":[{"text":"Say hello."}]}]}'
 ```
 
@@ -180,10 +180,19 @@ broken rather than like your own grant is missing.
 generative surface as "Gemini Enterprise Agent Platform" in the docs. Searching the role picker for
 the old label finds nothing. Use the CLI and the role string.
 
-**Vertex is regional, in two places.** The location appears in the hostname *and* in the path
-(`us-central1-aiplatform.googleapis.com/v1/projects/…/locations/us-central1/…`). Getting one right
-and the other wrong yields a 404 that looks like a missing model. Keep everything in `us-central1`
-to match `setGlobalOptions` and Firestore.
+**Use the global endpoint, not a region.** Regional endpoints stopped receiving new models after
+the Gemini 2.5 family: every 3.x id 404s in `us-central1` while answering on global (probed
+2026-08-21, when `gemini-3.5-flash-lite` 404ed a Venus pipeline run). The global endpoint has *no*
+location prefix on the hostname but still names the location in the path
+(`aiplatform.googleapis.com/v1/projects/…/locations/global/…`); getting host and path out of step
+yields a 404 that looks like a missing model. Only Vertex goes global — `setGlobalOptions` and
+Firestore stay in `us-central1`.
+
+**The catalog lists ghosts.** The publisher-models list is one flat catalog of everything Google
+publishes, including retired previews: `gemini-3-pro-preview` is listed yet 404s on every endpoint,
+and its metadata (`launchStage` included) is indistinguishable from a live preview's. `listLlmModels`
+therefore probes each candidate with `countTokens` — free of charge — and only lists the ones that
+answer.
 
 **Model ids churn, quickly.** `gemini-2.5-flash` is current as of writing and will not be forever;
 model generations are retired on Google's schedule, not ours. This is the same argument already

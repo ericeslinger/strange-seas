@@ -22,6 +22,7 @@ describe('isTextGeminiModel', () => {
     'gemini-2.5-flash-image',
     'gemini-3.1-flash-lite-image',
     'gemini-2.5-computer-use-preview-10-2025',
+    'gemini-omni-flash-preview',
     'gemini-embedding-001',
     'imagen-4.0-generate-001',
     'veo-3.1-generate-preview',

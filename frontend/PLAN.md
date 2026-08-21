@@ -112,11 +112,137 @@ stopping point.
   `synthesize` serving from storage before falling back to a live render.
   Design question to settle first: which narrations to preload — per-user
   plan-driven? global top-N objects × cluster? — so cost doesn't run away.
+- **N5 — Pipeline slimming: sleep-only, three stages, no variant knob**
+  (booked 2026-08-21, from Eric's first real test-generation review).
+  1. **Drop the proofreader stage** from `DEFAULT_PIPELINE`
+     (`packages/schema/src/pipeline.ts`). Observed doing nothing for either
+     provider — and it runs *after* the fact-checker, so any edit it did make
+     would ship unverified. Negative value both ways. If polish is ever wanted
+     back, it belongs before the fact-check or inside the writer prompt.
+  2. **Retire the mode fork.** Stargazing is tabled (N6), so the pipeline
+     emits sleep scripts only. `PipelineSpec.modeShifts` goes away — the
+     schema header calls the fork STRUCTURAL ("every object needs a sleep
+     script"), and that argument is *satisfied*, not violated, when sleep is
+     the only output. Worker: `agent.ts` finalise step writes only
+     `${objectId}__sleep__any__a1` (today it writes both drafts,
+     `agent.ts:397-418`). Migration trap: a saved `config/scriptPipeline`
+     still carries `modeShifts` — loosen the parse (optional + ignored) or
+     migrate the doc, don't let the worker start failing on old configs.
+     Update `pipeline.page.ts` (fork editor section) and the specs.
+  3. **Fold the eyes-closed framing into the prompts.** The sleep tone-shift's
+     wording (`pipeline.ts:161-169` — no instructions to look, no bright
+     imperatives, sentences that ease downward) moves into `overallPrompt` and
+     the writer stage: the narration is for someone lying down, eyes closed,
+     imagining. Delete the "occasionally to someone standing outside looking
+     up" clause from `overallPrompt`.
+  4. **Remove the variant input** from `writer.page.ts` (fields at :89, :200,
+     :288) and from scriptgen defaults; the server keeps `'a1'` as a constant.
+     **Trap:** variant is load-bearing in the id convention
+     `object__mode__kind__variant` (`new-script.page.ts:11`, `agent.ts:400`)
+     and the app caches by script id — keep the id *shape* exactly as it is
+     with a constant `a1`. Removing the segment from ids would orphan the
+     existing corpus.
+- **N6 — Stargazing tabled** (booked 2026-08-21). Why: the tone-shifted
+  stargazing scripts say things like "find a clear patch of sky" — honest for
+  pre-generated audio, useless for someone actually outside, who needs
+  directions from the object's real position at cue time. Pre-rendering can
+  never say "low in the southwest".
+  - **Remove now:** the Eyes-open posture surface in `:app` (posture toggle on
+    Tonight + the stargazing register wiring). Keep `mode` in the wire schema
+    and Firestore — it is the hard filter, sleep is the default, and existing
+    data carries it. `ViewingMode.STARGAZING` in `:sky` can stay as dead code
+    until the next app pass; removing it is an engine decision, take it there.
+    App changes need the AVD journeys green (this is `:app`, not console).
+  - **Backlogged feature** (the reason it's tabled, not killed): two-segment
+    stargazing audio. Segment A: the pre-rendered object narration
+    (Gemini-TTS, the N4 pipeline). Segment B: a live-synthesised location line
+    — Chirp, because it is fast and "look southwest, about a third of the way
+    up" needs no expressiveness — computed from the cue's actual az/alt, which
+    `:sky` already knows. Stitch at cue time; or, simpler v1, read the whole
+    stargazing script live over Chirp. Open questions: the voice seam between
+    segments, and never caching segment B (it is per-minute-of-night).
+- **N7 — Object-centred console view** (booked 2026-08-21). Eric reads the
+  corpus by object, not by script — and this is also N3-leftover #1 (nothing
+  consumes `catalogObjects/` yet), so one build closes both.
+  - Objects list over `catalogObjects/` (688 rows): search must resolve
+    `displayName`, `aliases` (the importer carries them — "the Wild Duck
+    Cluster" is on m11's row) and catalog designations (`m11`, NGC numbers in
+    the `catalog` map); filter by `kind`, `objectType`, tier, has-scripts.
+  - Object detail: the script types for that object, each with its narration
+    data (drafts, published revision, audition/render state). Click a script →
+    the existing script editor page, unchanged.
+  - This is also where Health's silent list becomes a queue view (N3(b)).
+- **N8 — Side-by-side version view** (booked 2026-08-21). A script update is
+  usually a full rewrite, so the word-diff is visually noisy. Default becomes
+  two panes, older left / newer right; keep `diff.component.ts` behind a
+  toggle for the rare true edit.
+- **N9 — Fact-checker calibration** (booked 2026-08-21). Observed: runs
+  written by Anthropic models flag scripts (reasonably); Gemini runs have
+  flagged nothing. Confound before concluding it's temperament: **the same
+  model checks its own writing** — a run has one provider/model for every
+  stage. Two cheap experiments: (a) per-stage provider override (a
+  `provider`/`model` field on `PipelineStageSpec`, resolved per stage —
+  pipeline-as-data, recorded in the run's resolved spec like everything else)
+  so Anthropic checks Gemini's scripts and vice versa; (b) seed a draft with a
+  known wrong order-of-magnitude distance through both checkers and see who
+  catches it. (b) is the real measure: zero flags on clean input is fine,
+  zero flags on a poisoned input is a broken stage.
+- **N10 — Model-settings research** (booked 2026-08-21). Nothing sets
+  temperature/top-p anywhere: `geminiRequestBody` sends only
+  `maxOutputTokens` (`llm.ts`), the Anthropic call only `max_tokens`. Research
+  what people actually use for creative-but-factual narration work (folk
+  wisdom is warm writer / cold checker — verify against real practice).
+  Landing place if it pans out: optional per-stage generation settings on
+  `PipelineStageSpec`, same shape as the N9(a) override.
+- **N11 — Differentiation: nearby-object context, then a meta-pass**
+  (booked 2026-08-21). Each object is narrated independently, the prompts are
+  identical, and the model never hears the other outputs — so outputs
+  converge ("Somewhere…" opened a noticeable share of the planet scripts).
+  - Phase 1 (prompt-side): `catalogObjects/` already carries
+    `raHours`/`decDegrees`. Build an angular-separation "nearest N" util
+    (exclude MOON and PLANET — they move; everything else is fixed on the
+    sky), fetch the nearest neighbours' published scripts in the worker, and
+    hand them to the writer as a template variable: "these are the narrations
+    for nearby objects — do not echo their openings or imagery."
+  - Phase 2 (corpus-side): once a baseline corpus exists, group
+    sky-neighbourhoods and run a differentiation pass per group — rewrite for
+    spread, facts pinned, then re-run the fact-check stage on anything it
+    touched. Sketch only; it reuses Phase 1's plumbing.
+  - The same separation util powers a "find nearby" affordance on the N7
+    object view.
+- **N12 — On-device TTS spike** (booked 2026-08-21). Modern phones ship good
+  local voices (Pixel's natural TextToSpeech). Zero marginal cost, offline,
+  instant — which bears on the N4 pre-render economics and is a candidate for
+  N6's live location line. Deliverable is a *listening note* like the
+  2026-08-16 provider test (PROGRESS §2), not code: same script through the
+  on-device voice vs Chirp vs Gemini-TTS, on the actual Pixel.
 - **Cleanup (Eric, whenever):** ~~delete the `GEMINI_API_KEY` secret~~ (done
   2026-08-19) — the dead `nightsky-tts@` service account remains (PROGRESS §5).
 
 ### Session notes (newest first)
 
+- **2026-08-21 (pipeline ops + the first test-generation review)** — Two prod
+  fixes, then Eric's read of the first real script batches booked N5–N12.
+  The Venus run stuck twice. First: `agentrunworker`'s Pub/Sub pushes were
+  403ing — the recreated-service empty-IAM scar again, this time on the
+  worker itself; its fix is `nightsky-admin@ → roles/run.invoker` on the
+  worker service (the trigger's push identity — *not* `allUsers`, see N1's
+  scar note), and the backlog redelivers by itself once granted. Second:
+  Vertex 404 on `gemini-3.5-flash-lite` — regional Vertex endpoints stopped
+  receiving models after the 2.5 family, so `llm.ts` now calls the **global
+  endpoint**, and `listLlmModels` probes each catalog candidate with a free
+  `countTokens` call before listing it, because the publisher catalog lists
+  retired ghosts indistinguishable by metadata (`docs/gcp-gemini.md` has
+  both traps). Review findings that drove the backlog: the proofreader
+  changed nothing for either provider; Gemini runs never flag in fact-check
+  while Anthropic runs do (confounded — a run's one model checks its own
+  writing); tone-shifted stargazing says "find a clear patch of sky", which
+  pre-rendering can never fix; and independently-generated scripts converge
+  on the same openings ("Somewhere…"). Hence: N5 slims the pipeline to
+  researcher → writer → fact-checker, sleep-only, no variant knob; N6 tables
+  stargazing with a live-directions design sketch; N7 object-centred
+  console; N8 side-by-side versions; N9 checker calibration; N10 model
+  settings research; N11 differentiation; N12 on-device TTS spike.
 - **2026-08-20 (cloud session — walkthrough, console theme, N3)** — Three pieces.
   (1) The phone walkthrough's items 1, 4 and 5 fixed, 2 half fixed: `ScriptCatalog`
   now distinguishes "never fetched" from "fetched and empty", which were the same

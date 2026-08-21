@@ -1,19 +1,26 @@
 import { describe, expect, it } from 'vitest';
 
-import { geminiRequestBody, vertexGenerateContentUrl } from './llm.js';
+import { geminiRequestBody, vertexCountTokensUrl, vertexGenerateContentUrl } from './llm.js';
 
 // The emulator specs never reach callGemini — the fixture path answers first,
 // which is the point. These pin the parts the fixture blinds us to: the URL
-// (location in the hostname AND the path — docs/gcp-gemini.md's 404 trap) and
-// the body shape Vertex shares with AI Studio.
+// (global endpoint: bare hostname, `locations/global` in the path —
+// docs/gcp-gemini.md's 404 trap) and the body shape Vertex shares with AI
+// Studio.
 
 describe('vertexGenerateContentUrl', () => {
-  it('carries the location twice and the model once', () => {
+  it('uses the global endpoint: no hostname prefix, locations/global in the path', () => {
     const url = vertexGenerateContentUrl('narrated-night-sky', 'gemini-2.5-flash');
     expect(url).toBe(
-      'https://us-central1-aiplatform.googleapis.com/v1/projects/narrated-night-sky' +
-        '/locations/us-central1/publishers/google/models/gemini-2.5-flash:generateContent',
+      'https://aiplatform.googleapis.com/v1/projects/narrated-night-sky' +
+        '/locations/global/publishers/google/models/gemini-2.5-flash:generateContent',
     );
+  });
+
+  it('countTokens differs only in the method', () => {
+    const generate = vertexGenerateContentUrl('p', 'm');
+    const count = vertexCountTokensUrl('p', 'm');
+    expect(count).toBe(generate.replace(':generateContent', ':countTokens'));
   });
 
   it('escapes a hostile model id rather than letting it reshape the path', () => {

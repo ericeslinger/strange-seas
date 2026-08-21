@@ -27,7 +27,9 @@ import urllib.error
 import urllib.request
 
 PROJECT = "narrated-night-sky"
-LOCATION = "us-central1"
+# The global endpoint, matching llm.ts. Regional endpoints stopped receiving new models after
+# the Gemini 2.5 family — every 3.x id 404s in us-central1 (probed 2026-08-21).
+LOCATION = "global"
 SERVICE_ACCOUNT = f"nightsky-admin@{PROJECT}.iam.gserviceaccount.com"
 # Current as of 2026-08-17. Model ids are retired on Google's schedule — if this 404s, that is
 # probably why, and docs/gcp-gemini.md argues the pipeline should resolve models server-side.
@@ -87,9 +89,9 @@ def diagnose(status: int, body: str) -> str:
         )
     if status == 404:
         return (
-            "Either the model id has been retired or the region is wrong — both present as a 404.\n"
-            "Check the model id against the Vertex model reference, and note that the location\n"
-            "appears twice in the URL (hostname and path) and both must match.\n"
+            "Either the model id has been retired or the endpoint is wrong — both present as a\n"
+            "404. This script uses the global endpoint (bare hostname, locations/global in the\n"
+            "path); a regional endpoint only serves up to the Gemini 2.5 family.\n"
             "Try another:  python tools/check_gemini_credentials.py --model gemini-2.5-pro"
         )
     if status == 429:
@@ -103,8 +105,9 @@ def diagnose(status: int, body: str) -> str:
 
 
 def generate(token: str, model: str, prompt: str) -> dict:
+    # The global endpoint has no location prefix on the hostname; the path still names it.
     url = (
-        f"https://{LOCATION}-aiplatform.googleapis.com/v1/projects/{PROJECT}"
+        f"https://aiplatform.googleapis.com/v1/projects/{PROJECT}"
         f"/locations/{LOCATION}/publishers/google/models/{model}:generateContent"
     )
     request = urllib.request.Request(

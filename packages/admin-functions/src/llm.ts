@@ -37,19 +37,33 @@ export interface LlmResponse {
 }
 
 /**
- * Everything Vertex stays in us-central1, matching setGlobalOptions and
- * Firestore. The location appears in the hostname AND the path; getting one
- * right and the other wrong is a 404 that looks like a missing model.
+ * Vertex is called through the global endpoint, not a region. Regional
+ * endpoints stopped receiving new models after the 2.5 family — every Gemini
+ * 3.x id 404s in us-central1 while answering on global (probed 2026-08-21,
+ * docs/gcp-gemini.md) — so a regional pin quietly re-creates the
+ * missing-model bug each time Google ships a generation. The global hostname
+ * carries no location prefix; the path still names `locations/global`, and
+ * getting host and path out of step is a 404 that looks like a missing model.
  */
-export const VERTEX_LOCATION = 'us-central1';
+export const VERTEX_LOCATION = 'global';
+export const VERTEX_HOST = 'aiplatform.googleapis.com';
 
-/** The Vertex generateContent URL — exported pure so the spec can pin it. */
-export function vertexGenerateContentUrl(project: string, model: string): string {
+/** The Vertex model-method URL — exported pure so the spec can pin it. */
+function vertexModelUrl(project: string, model: string, method: string): string {
   return (
-    `https://${VERTEX_LOCATION}-aiplatform.googleapis.com/v1/projects/${project}` +
+    `https://${VERTEX_HOST}/v1/projects/${project}` +
     `/locations/${VERTEX_LOCATION}/publishers/google/models/` +
-    `${encodeURIComponent(model)}:generateContent`
+    `${encodeURIComponent(model)}:${method}`
   );
+}
+
+export function vertexGenerateContentUrl(project: string, model: string): string {
+  return vertexModelUrl(project, model, 'generateContent');
+}
+
+/** countTokens is free of charge, which makes it the invokability probe. */
+export function vertexCountTokensUrl(project: string, model: string): string {
+  return vertexModelUrl(project, model, 'countTokens');
 }
 
 /** The request body Vertex and AI Studio share — exported pure for the spec. */

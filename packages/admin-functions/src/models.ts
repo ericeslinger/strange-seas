@@ -15,7 +15,7 @@ import { onCall } from 'firebase-functions/v2/https';
 import { ListLlmModelsRequest, ListLlmModelsResponse, LlmModelInfo } from '@nightsky/schema';
 
 import { parseRequest, requireAdmin, requireLiveGrant } from './guards.js';
-import { IS_EMULATOR, VERTEX_LOCATION, vertexToken } from './llm.js';
+import { IS_EMULATOR, VERTEX_HOST, vertexCountTokensUrl, vertexToken } from './llm.js';
 
 const ANTHROPIC_API_KEY = defineSecret('ANTHROPIC_API_KEY');
 
@@ -51,7 +51,7 @@ async function anthropicModels(): Promise<LlmModelInfo[]> {
  * video, embeddings. Scriptwriting wants the text-generation gemini models
  * only, so the filter is by exclusion of the known non-text suffixes.
  */
-const NON_TEXT = /(-tts|-image|image-|embedding|computer-use|robotics|-audio|imagen|veo)/;
+const NON_TEXT = /(-tts|-image|image-|embedding|computer-use|robotics|-audio|imagen|veo|-omni)/;
 
 export function isTextGeminiModel(id: string): boolean {
   return id.startsWith('gemini-') && !NON_TEXT.test(id);
@@ -65,10 +65,31 @@ export function geminiLabel(id: string): string {
     .join(' ');
 }
 
+/**
+ * The catalog also lists models that no longer answer: `gemini-3-pro-preview`
+ * 404s on every endpoint (2026-08-21) yet its metadata — launchStage
+ * included — is indistinguishable from a live preview's. The only truthful
+ * filter is to ask, so each candidate gets a countTokens probe (free of
+ * charge) and only the ones that answer reach the dropdown. A probe that
+ * errors drops its model for this listing rather than failing the provider.
+ */
+async function isInvokable(token: string, project: string, id: string): Promise<boolean> {
+  try {
+    const probe = await fetch(vertexCountTokensUrl(project, id), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: 'ok' }] }] }),
+    });
+    return probe.ok;
+  } catch {
+    return false;
+  }
+}
+
 async function geminiModels(): Promise<LlmModelInfo[]> {
   const { token, project } = await vertexToken();
   const response = await fetch(
-    `https://${VERTEX_LOCATION}-aiplatform.googleapis.com/v1beta1/publishers/google/models?pageSize=200`,
+    `https://${VERTEX_HOST}/v1beta1/publishers/google/models?pageSize=200`,
     // The quota-project header is what plain ADC needs locally; deployed, the
     // runtime identity already carries it. Harmless in both places.
     { headers: { Authorization: `Bearer ${token}`, 'x-goog-user-project': project } },
@@ -77,9 +98,14 @@ async function geminiModels(): Promise<LlmModelInfo[]> {
     throw new Error(`Vertex publisher models list returned ${response.status}.`);
   }
   const body = (await response.json()) as { publisherModels?: { name?: string }[] };
-  return (body.publisherModels ?? [])
+  const candidates = (body.publisherModels ?? [])
     .map((m) => m.name?.split('/').pop() ?? '')
-    .filter(isTextGeminiModel)
+    .filter(isTextGeminiModel);
+  const alive = await Promise.all(
+    candidates.map(async (id) => ((await isInvokable(token, project, id)) ? id : null)),
+  );
+  return alive
+    .filter((id): id is string => id !== null)
     // Numeric-aware descending: 3.1 before 3 before 2.5 — newest first.
     .sort((a, b) => b.localeCompare(a, undefined, { numeric: true }))
     .map((id) => ({ provider: 'gemini' as const, id, label: geminiLabel(id) }));
