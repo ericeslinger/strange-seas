@@ -1,12 +1,12 @@
 /**
  * The scriptwriting harness against the emulator: startScriptRun queues a run,
  * the Firestore trigger executes every stage on fixture replies (no key, no
- * cent), and the output is exactly two agent-authored DRAFTS — a new script is
- * created disabled, and nothing is published.
+ * cent), and the output is exactly one agent-authored sleep DRAFT (N5) — a new
+ * script is created disabled, and nothing is published.
  */
 import { beforeAll, describe, expect, it } from 'vitest';
 
-import { AgentRun, DEFAULT_PIPELINE, ScriptHead, ScriptVersion } from '@nightsky/schema';
+import { AgentRun, ScriptHead, ScriptVersion } from '@nightsky/schema';
 
 import {
   Account,
@@ -38,7 +38,6 @@ beforeAll(async () => {
   await makeAdmin(admin);
   await seedCatalogObject(OBJECT);
   await db.recursiveDelete(db.collection('scripts').doc(`${OBJECT}__sleep__any__e2`));
-  await db.recursiveDelete(db.collection('scripts').doc(`${OBJECT}__stargazing__any__e2`));
 });
 
 describe('startScriptRun', () => {
@@ -54,7 +53,7 @@ describe('startScriptRun', () => {
     expect(r.error?.status).toBe('FAILED_PRECONDITION');
   });
 
-  it('runs the whole pipeline and leaves only reviewed-by-nobody drafts', async () => {
+  it('runs the whole pipeline and leaves only a reviewed-by-nobody draft', async () => {
     const r = await call(
       'startScriptRun',
       {
@@ -67,13 +66,13 @@ describe('startScriptRun', () => {
 
     const run = await waitForRun(r.result.runId);
     expect(run.status, run.error ?? '').toBe('done');
-    expect(run.stages.map((s) => s.status)).toEqual(['done', 'done', 'done', 'done', 'done', 'done']);
+    // The slimmed default chain (N5): researcher → writer → fact-checker,
+    // no proofreader, no tone-shift stages.
+    expect(run.stages.map((s) => s.name)).toEqual(['researcher', 'writer', 'fact-checker']);
+    expect(run.stages.map((s) => s.status)).toEqual(['done', 'done', 'done']);
     expect(run.stages.every((s) => (s.output ?? '').length > 0)).toBe(true);
     expect(run.totalOutputTokens).toBeGreaterThan(0);
-    expect(run.resultScriptIds.sort()).toEqual([
-      `${OBJECT}__sleep__any__e2`,
-      `${OBJECT}__stargazing__any__e2`,
-    ]);
+    expect(run.resultScriptIds).toEqual([`${OBJECT}__sleep__any__e2`]);
 
     for (const scriptId of run.resultScriptIds) {
       const head = ScriptHead.parse(
@@ -125,7 +124,6 @@ describe('startScriptRun', () => {
 describe('startScriptRun with a one-run pipeline override (M16)', () => {
   it('executes the override chain and records it on the run', async () => {
     await db.recursiveDelete(db.collection('scripts').doc(`${OBJECT}__sleep__any__e3`));
-    await db.recursiveDelete(db.collection('scripts').doc(`${OBJECT}__stargazing__any__e3`));
 
     const override = {
       overallPrompt: 'Two stages only, for the spec.',
@@ -144,7 +142,6 @@ describe('startScriptRun with a one-run pipeline override (M16)', () => {
           factCheck: true,
         },
       ],
-      modeShifts: DEFAULT_PIPELINE.modeShifts,
     };
     const r = await call(
       'startScriptRun',
@@ -160,16 +157,12 @@ describe('startScriptRun with a one-run pipeline override (M16)', () => {
     const run = await waitForRun(r.result.runId);
     expect(run.status).toBe('done');
     expect(run.promptVersion).toBe('request-override');
-    expect(run.stages.map((s) => s.name)).toEqual([
-      'drafter', 'checker', 'tone-shift-sleep', 'tone-shift-stargazing',
-    ]);
+    expect(run.stages.map((s) => s.name)).toEqual(['drafter', 'checker']);
     // The recorded spec is the override, so the run is self-describing.
     expect(run.pipeline?.stages.map((s) => s.id)).toEqual(['drafter', 'checker']);
     // The fixture reply carries the CORRECTED SCRIPT/FLAGS sections; a
     // factCheck stage parses them rather than flowing the raw reply on.
     expect(run.stages.find((s) => s.name === 'checker')?.flags).toEqual([]);
-    expect(run.resultScriptIds).toEqual([
-      `${OBJECT}__sleep__any__e3`, `${OBJECT}__stargazing__any__e3`,
-    ]);
+    expect(run.resultScriptIds).toEqual([`${OBJECT}__sleep__any__e3`]);
   });
 });

@@ -21,9 +21,9 @@ import { RunsService } from './runs.service';
   template: `
     <h2>Writer</h2>
     <p class="quiet">
-      Runs researcher → writer → fact-checker → proofreader → tone-shifters, and
-      leaves two <em>drafts</em> (sleep + stargazing) for review. The fact-checker
-      is handed the catalog row; anything it cannot verify is flagged on the run.
+      Runs the pipeline chain — researcher → writer → fact-checker by default —
+      and leaves a sleep <em>draft</em> for review. The fact-checker is handed
+      the catalog row; anything it cannot verify is flagged on the run.
     </p>
 
     <section class="card go">
@@ -44,7 +44,7 @@ import { RunsService } from './runs.service';
         </button>
         <span class="quiet">
           {{ scriptTypes.enabledTypes().length }} enabled types ·
-          @if (defaults()) { {{ defaults()!.provider }} / {{ defaults()!.model }} · variant {{ defaults()!.variant }} }
+          @if (defaults()) { {{ defaults()!.provider }} / {{ defaults()!.model }} }
           @else { no defaults saved — set them in the Pipeline panel }
         </span>
       </div>
@@ -93,7 +93,6 @@ import { RunsService } from './runs.service';
           </label>
           <label>Model id <input name="customModel" [(ngModel)]="customModel" class="mono" /></label>
         }
-        <label>Variant <input name="variant" [(ngModel)]="variant" class="mono" /></label>
       </div>
       <label class="prompt">Overall prompt
         <span class="quiet">(prefilled from the saved pipeline — edit freely, the run records what was sent)</span>
@@ -213,7 +212,6 @@ export class WriterPage {
   protected readonly modelChoice = signal('custom');
   protected readonly customProvider = signal<LlmProvider>('anthropic');
   protected readonly customModel = signal('');
-  protected readonly variant = signal('a1');
   protected readonly prompt = signal('');
   protected readonly busy = signal(false);
   protected readonly error = signal<string | null>(null);
@@ -307,7 +305,6 @@ export class WriterPage {
         provider: this.selected().provider,
         model: this.selected().model,
         prompt: this.prompt(),
-        variant: this.variant().trim() || 'a1',
       });
     } catch (err) {
       this.error.set(err instanceof Error ? err.message : String(err));

@@ -4,10 +4,11 @@
  * Runs are jobs, not requests: the model stages outlast any sensible client
  * timeout, so startScriptRun resolves the pipeline spec (request override →
  * config/scriptPipeline → default), stamps it on the run doc and returns; the
- * Firestore trigger below executes the recorded chain, then the two fixed
- * mode shifts, updating the doc as it goes. The console subscribes.
+ * Firestore trigger below executes the recorded chain, updating the doc as it
+ * goes, and the chain's final output is the sleep script (N5 — no mode fork;
+ * stargazing is tabled until live directions exist). The console subscribes.
  *
- * The output is DRAFT VERSIONS ONLY — created disabled if the script is new,
+ * The output is a DRAFT VERSION ONLY — created disabled if the script is new,
  * carrying authorKind 'agent' and the run id — reviewed in the editor's diff
  * and published by a human, or not at all.
  */
@@ -20,7 +21,6 @@ import {
   AgentRun,
   AgentStage,
   DEFAULT_PIPELINE,
-  MODE_SHIFT_STAGES,
   PipelineSpec,
   ScriptTypeDoc,
   ScriptVersion,
@@ -81,7 +81,7 @@ export const startScriptRun = onCall(async (request) => {
     promptVersion,
     pipeline: spec,
     typePrompt,
-    variant: payload.variant,
+    variant: payload.variant ?? 'a1',
     actor,
   });
 
@@ -127,9 +127,10 @@ async function createRunDoc(params: NewRun): Promise<string> {
     typePrompt: params.typePrompt,
     ...(params.batchId ? { batchId: params.batchId } : {}),
     status: 'queued',
-    stages: [...params.pipeline.stages.map((stage) => stage.id), ...MODE_SHIFT_STAGES].map(
-      (name) => ({ name, status: 'pending' as const }),
-    ),
+    stages: params.pipeline.stages.map((stage) => ({
+      name: stage.id,
+      status: 'pending' as const,
+    })),
     resultScriptIds: [],
     totalInputTokens: 0,
     totalOutputTokens: 0,
@@ -173,7 +174,9 @@ export const startScriptBatch = onCall(async (request) => {
     : undefined;
   const provider = payload.provider ?? defaults?.provider;
   const model = payload.model ?? defaults?.model;
-  const variant = payload.variant ?? defaults?.variant ?? 'a1';
+  // Constant since N5: batch drafts always land on the same script ids, so
+  // repeat batches stack versions — which is what the review diff wants.
+  const variant = 'a1';
   if (!provider || !model) {
     throw new HttpsError(
       'failed-precondition',
@@ -415,30 +418,22 @@ export const agentRunWorker = onDocumentCreated(
         vars['prev'] = flowed;
       }
 
-      // Both shifts fork from the same chain output — runStage reads vars but
-      // never writes them, so {{prev}} is the chain's final text for each.
-      const sleep = await runStage('tone-shift-sleep', spec.modeShifts.sleep);
-      const stargazing = await runStage('tone-shift-stargazing', spec.modeShifts.stargazing);
-
+      // The chain's final output IS the sleep script (N5): the eyes-closed
+      // framing lives in the prompts, there is no tone-shift stage, and
+      // stargazing is tabled until live directions exist (N6). A saved spec's
+      // leftover modeShifts, if any, is deliberately ignored.
       const sleepId = `${run.objectId}__sleep__any__${variant}`;
-      const stargazingId = `${run.objectId}__stargazing__any__${variant}`;
       const provenance = { runId, model: run.model, promptVersion: run.promptVersion };
       await writeAgentDraft(
         sleepId,
         { objectId: run.objectId, mode: 'sleep', tag: run.tag, variant },
-        sleep,
-        provenance,
-      );
-      await writeAgentDraft(
-        stargazingId,
-        { objectId: run.objectId, mode: 'stargazing', tag: run.tag, variant },
-        stargazing,
+        vars['prev'],
         provenance,
       );
 
       await update({
         status: 'done',
-        resultScriptIds: [sleepId, stargazingId],
+        resultScriptIds: [sleepId],
         finishedAt: new Date().toISOString(),
       });
     } catch (err) {

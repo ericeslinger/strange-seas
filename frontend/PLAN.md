@@ -111,36 +111,32 @@ stopping point.
   `synthesize` serving from storage before falling back to a live render.
   Design question to settle first: which narrations to preload — per-user
   plan-driven? global top-N objects × cluster? — so cost doesn't run away.
-- **N5 — Pipeline slimming: sleep-only, three stages, no variant knob**
-  (booked 2026-08-21, from Eric's first real test-generation review).
-  1. **Drop the proofreader stage** from `DEFAULT_PIPELINE`
-     (`packages/schema/src/pipeline.ts`). Observed doing nothing for either
-     provider — and it runs *after* the fact-checker, so any edit it did make
-     would ship unverified. Negative value both ways. If polish is ever wanted
-     back, it belongs before the fact-check or inside the writer prompt.
-  2. **Retire the mode fork.** Stargazing is tabled (N6), so the pipeline
-     emits sleep scripts only. `PipelineSpec.modeShifts` goes away — the
-     schema header calls the fork STRUCTURAL ("every object needs a sleep
-     script"), and that argument is *satisfied*, not violated, when sleep is
-     the only output. Worker: `agent.ts` finalise step writes only
-     `${objectId}__sleep__any__a1` (today it writes both drafts,
-     `agent.ts:397-418`). Migration trap: a saved `config/scriptPipeline`
-     still carries `modeShifts` — loosen the parse (optional + ignored) or
-     migrate the doc, don't let the worker start failing on old configs.
-     Update `pipeline.page.ts` (fork editor section) and the specs.
-  3. **Fold the eyes-closed framing into the prompts.** The sleep tone-shift's
-     wording (`pipeline.ts:161-169` — no instructions to look, no bright
-     imperatives, sentences that ease downward) moves into `overallPrompt` and
-     the writer stage: the narration is for someone lying down, eyes closed,
-     imagining. Delete the "occasionally to someone standing outside looking
-     up" clause from `overallPrompt`.
-  4. **Remove the variant input** from `writer.page.ts` (fields at :89, :200,
-     :288) and from scriptgen defaults; the server keeps `'a1'` as a constant.
-     **Trap:** variant is load-bearing in the id convention
-     `object__mode__kind__variant` (`new-script.page.ts:11`, `agent.ts:400`)
-     and the app caches by script id — keep the id *shape* exactly as it is
-     with a constant `a1`. Removing the segment from ids would orphan the
-     existing corpus.
+- ~~**N5 — Pipeline slimming: sleep-only, three stages, no variant knob**~~ —
+  **done 2026-08-21**, all four sub-items as booked:
+  1. Proofreader dropped from `DEFAULT_PIPELINE` (it changed nothing and ran
+     after the fact-check, so any edit would have shipped unverified).
+  2. Mode fork retired: the chain's final output IS the sleep draft
+     (`agent.ts` writes only `${objectId}__sleep__any__{variant}`), run docs
+     carry no tone-shift stages, and `PipelineSpec.modeShifts` is
+     optional-and-ignored so pre-N5 saved configs and recorded runs still
+     parse. Pipeline panel lost its fork editor.
+  3. Eyes-closed framing folded into `overallPrompt` and the writer stage
+     ("standing outside looking up" clause deleted; no instructions to look,
+     sentences that ease downward).
+  4. Variant inputs removed from Writer and the Pipeline panel's batch
+     defaults; `config/scriptgen` loses the field; batches always write
+     `a1` so repeat batches stack versions on the same ids. The id *shape*
+     `object__mode__kind__variant` is untouched (app cache identity), and
+     `StartScriptRunRequest.variant` survives API-only (the emulator suites
+     use it for id isolation; the type is `z.input` so callers may omit it).
+
+  **Data migration is `tools/migrate_pipeline.mjs`** (dry-run / emulator
+  flags, idempotent, proven against the emulator): deletes
+  `config/scriptPipeline` only if it structurally matches the retired
+  default — the one prod save (v2) was verified content-identical, byte for
+  byte, to the old `DEFAULT_PIPELINE`, so nothing tuned is lost — and strips
+  `variant` from `config/scriptgen`. A tuned config is left alone with
+  instructions instead. Run it after deploying functions.
 - **N6 — Stargazing tabled** (booked 2026-08-21). Why: the tone-shifted
   stargazing scripts say things like "find a clear patch of sky" — honest for
   pre-generated audio, useless for someone actually outside, who needs
@@ -235,6 +231,21 @@ stopping point.
 
 ### Session notes (newest first)
 
+- **2026-08-21 (N7/N8 deployed + catalog import + N5 built)** — The rework
+  went to prod: functions then hosting, and the Objects tab's first error was
+  the missing rules deploy (`firestore.rules` had the catalogObjects block in
+  the repo but prod had never received it — "missing or insufficient
+  permissions" is a rules symptom, not an empty collection). Then the
+  collection itself turned out to be empty in prod: N3's import had only ever
+  run against the emulator. Eric ran `tools/catalog/import_catalog.mjs` with
+  his stored credentials; verified 688 docs, m11 spot-checked. Then N5 landed
+  (see the struck entry above): sleep-only three-stage chain, no variant
+  knob, `tools/migrate_pipeline.mjs` for the config docs. Worth knowing: the
+  prod `config/scriptPipeline` v2 was byte-identical to the old default
+  (Firestore map-key order is the only diff a naive compare sees), so the
+  migration deletes rather than rewrites; and inside
+  `firebase emulators:exec`, `node` resolves to the CLI's bundled v20 binary
+  — use an absolute node path for any script it runs.
 - **2026-08-21 (N7 + N8 built — the script-console rework)** — Two commits.
   N8 first: the versions card defaults to side-by-side panes derived from the
   same `diffWords` segments (`splitPanes` is a filter whose spec is "each pane

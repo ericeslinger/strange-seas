@@ -21,10 +21,10 @@ interface StageForm {
 }
 
 /**
- * The pipeline editor (PLAN §8/M16, decision 15): the overall prompt, the
- * stage chain, and the two mode-shift prompts, saved as config/scriptPipeline
- * with a server-bumped version every run records. The chain is editable; the
- * sleep/stargazing fork is structural and stays.
+ * The pipeline editor (PLAN §8/M16, decision 15; slimmed by N5): the overall
+ * prompt and the stage chain, saved as config/scriptPipeline with a
+ * server-bumped version every run records. The chain's final output is the
+ * sleep script — the old mode fork and its variant knob are gone.
  *
  * Templates substitute {{overallPrompt}}, {{object}}, {{catalogRow}},
  * {{type}}, {{typePrompt}}, {{prev}} and any earlier stage by its id.
@@ -35,9 +35,10 @@ interface StageForm {
   template: `
     <h2>Pipeline</h2>
     <p class="quiet">
-      What a script run executes, in order, ending in the sleep/stargazing fork.
-      Saving bumps the version; every run records the exact spec it used, so an
-      old draft can always be traced to the wording that produced it.
+      What a script run executes, in order — the last stage's output is the
+      sleep script. Saving bumps the version; every run records the exact spec
+      it used, so an old draft can always be traced to the wording that
+      produced it.
       @if (version() !== null) { Currently <span class="mono">v{{ version() }}</span>. }
       @else { No saved config yet — showing the built-in default. }
     </p>
@@ -52,7 +53,6 @@ interface StageForm {
             }
           </select>
         </label>
-        <label>Variant <input name="default-variant" [(ngModel)]="defaultVariant" class="mono" /></label>
         <button class="primary self-end" (click)="saveDefaults()" [disabled]="busy() || !defaultModelChoice()">
           Save defaults
         </button>
@@ -94,22 +94,6 @@ interface StageForm {
     }
     <p><button (click)="addStage()">Add stage</button></p>
 
-    <section class="card">
-      <h3>Mode shifts <span class="quiet">(structural — every object needs both)</span></h3>
-      <label class="prompt">Sleep — system
-        <textarea name="sleep-system" rows="2" [(ngModel)]="sleepSystem"></textarea>
-      </label>
-      <label class="prompt">Sleep — prompt
-        <textarea name="sleep-prompt" rows="4" [(ngModel)]="sleepPrompt"></textarea>
-      </label>
-      <label class="prompt">Stargazing — system
-        <textarea name="star-system" rows="2" [(ngModel)]="starSystem"></textarea>
-      </label>
-      <label class="prompt">Stargazing — prompt
-        <textarea name="star-prompt" rows="4" [(ngModel)]="starPrompt"></textarea>
-      </label>
-    </section>
-
     <div class="row">
       <button class="primary" (click)="save()" [disabled]="busy()">Save pipeline</button>
       <button (click)="resetToDefault()" [disabled]="busy()">Reset to default</button>
@@ -122,7 +106,7 @@ interface StageForm {
     .spacer { flex: 1; }
     .inline { display: inline-flex; gap: 0.35rem; align-items: center; font-size: 0.9rem; }
     .grid { display: grid; grid-template-columns: repeat(2, minmax(8rem, 1fr)); gap: 0.75rem; }
-    .grid3 { display: grid; grid-template-columns: 2fr 1fr auto; gap: 0.75rem; align-items: end; }
+    .grid3 { display: grid; grid-template-columns: 2fr auto; gap: 0.75rem; align-items: end; }
     .grid3 label { display: grid; gap: 0.15rem; }
     .self-end { align-self: end; }
     .grid label, .prompt { display: grid; gap: 0.15rem; }
@@ -142,16 +126,11 @@ export class PipelinePage {
 
   protected readonly models = signal<LlmModelInfo[]>([]);
   protected readonly defaultModelChoice = signal('');
-  protected readonly defaultVariant = signal('a1');
   protected readonly defaultsSaved = signal(false);
   protected readonly defaultsError = signal<string | null>(null);
 
   protected readonly overallPrompt = signal('');
   protected readonly stages = signal<StageForm[]>([]);
-  protected readonly sleepSystem = signal('');
-  protected readonly sleepPrompt = signal('');
-  protected readonly starSystem = signal('');
-  protected readonly starPrompt = signal('');
 
   constructor() {
     void this.backend.listLlmModels({}).then(
@@ -165,10 +144,7 @@ export class PipelinePage {
     );
     void this.pipeline.loadDefaults().then(
       (defaults) => {
-        if (defaults) {
-          this.defaultModelChoice.set(defaults.model);
-          this.defaultVariant.set(defaults.variant);
-        }
+        if (defaults) this.defaultModelChoice.set(defaults.model);
       },
       () => undefined,
     );
@@ -192,10 +168,8 @@ export class PipelinePage {
         factCheck: s.factCheck ?? false,
       })),
     );
-    this.sleepSystem.set(spec.modeShifts.sleep.system);
-    this.sleepPrompt.set(spec.modeShifts.sleep.prompt);
-    this.starSystem.set(spec.modeShifts.stargazing.system);
-    this.starPrompt.set(spec.modeShifts.stargazing.prompt);
+    // A pre-N5 saved spec may still carry modeShifts; nothing edits or runs
+    // them any more, and the next save drops them from the doc.
   }
 
   protected resetToDefault(): void {
@@ -232,11 +206,7 @@ export class PipelinePage {
       const provider: LlmProvider | undefined = this.models().find((m) => m.id === model)
         ?.provider;
       if (!provider) throw new Error('Pick a model from the enumerated list.');
-      await this.backend.updateScriptgenDefaults({
-        provider,
-        model,
-        variant: this.defaultVariant().trim() || 'a1',
-      });
+      await this.backend.updateScriptgenDefaults({ provider, model });
       this.defaultsSaved.set(true);
     } catch (err) {
       this.defaultsError.set(err instanceof Error ? err.message : String(err));
@@ -259,10 +229,6 @@ export class PipelinePage {
           prompt: s.prompt,
           ...(s.factCheck ? { factCheck: true } : {}),
         })),
-        modeShifts: {
-          sleep: { system: this.sleepSystem(), prompt: this.sleepPrompt() },
-          stargazing: { system: this.starSystem(), prompt: this.starPrompt() },
-        },
       });
       const response = await this.backend.updatePipeline(payload);
       this.version.set(response.version);

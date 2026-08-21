@@ -60,12 +60,12 @@ beforeAll(async () => {
   await db.collection('config').doc('scriptgen').set({
     provider: 'anthropic',
     model: 'claude-opus-5',
-    variant: 'b1',
     updatedAt: now,
     updatedBy: 'spec',
   });
-  await db.recursiveDelete(db.collection('scripts').doc(`${OBJECT}__sleep__any__b1`));
-  await db.recursiveDelete(db.collection('scripts').doc(`${OBJECT}__stargazing__any__b1`));
+  // Batches always write variant a1 (N5); this suite owns sirius, so the
+  // fixed id cannot collide with the agent suite's polaris drafts.
+  await db.recursiveDelete(db.collection('scripts').doc(`${OBJECT}__sleep__any__a1`));
 });
 
 describe('startScriptBatch', () => {
@@ -83,7 +83,8 @@ describe('startScriptBatch', () => {
       expect(run.model).toBe('claude-opus-5');
       // The per-type steer travelled: each run recorded its type's addendum.
       expect(run.typePrompt?.length).toBeGreaterThan(0);
-      expect(run.resultScriptIds).toHaveLength(2);
+      // One sleep draft per run (N5) — the mode fork is gone.
+      expect(run.resultScriptIds).toEqual([`${OBJECT}__sleep__any__a1`]);
     }
   });
 

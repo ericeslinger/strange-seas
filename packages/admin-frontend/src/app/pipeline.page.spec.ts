@@ -50,13 +50,28 @@ describe('PipelinePage', () => {
     const fixture = await render();
     const page = fixture.componentInstance;
     expect(page['version']()).toBeNull();
+    // Slimmed by N5: no proofreader, and no mode-shift editor anywhere.
     expect(page['stages']().map((s) => s.id)).toEqual([
       'researcher',
       'writer',
       'fact-checker',
-      'proofreader',
     ]);
     expect(page['overallPrompt']()).toBe(DEFAULT_PIPELINE.overallPrompt);
+  });
+
+  it('a pre-N5 saved spec with modeShifts still fills the form', async () => {
+    load.mockResolvedValueOnce({
+      ...DEFAULT_PIPELINE,
+      modeShifts: {
+        sleep: { system: 'old', prompt: 'old' },
+        stargazing: { system: 'old', prompt: 'old' },
+      },
+      version: 2,
+    });
+    const fixture = await render();
+    const page = fixture.componentInstance;
+    expect(page['version']()).toBe(2);
+    expect(page['stages']().length).toBe(DEFAULT_PIPELINE.stages.length);
   });
 
   it('shows the saved spec and its version when one exists', async () => {
@@ -105,12 +120,10 @@ describe('PipelinePage', () => {
     const fixture = await render();
     const page = fixture.componentInstance;
     page['defaultModelChoice'].set('gemini-2.5-flash');
-    page['defaultVariant'].set('a2');
     await page['saveDefaults']();
     expect(backend.updateScriptgenDefaults).toHaveBeenCalledWith({
       provider: 'gemini',
       model: 'gemini-2.5-flash',
-      variant: 'a2',
     });
   });
 
@@ -122,7 +135,6 @@ describe('PipelinePage', () => {
       'writer',
       'researcher',
       'fact-checker',
-      'proofreader',
     ]);
   });
 });

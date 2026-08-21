@@ -14,15 +14,13 @@ export const LlmProvider = z.enum(['anthropic', 'gemini']);
 export type LlmProvider = z.infer<typeof LlmProvider>;
 
 /**
- * Stage names come from the pipeline spec (M16) plus the two fixed mode-shift
- * stages, so this is a slug, not an enum — the run doc's stages mirror
- * whatever spec the run resolved.
+ * Stage names come from the pipeline spec (M16), so this is a slug, not an
+ * enum — the run doc's stages mirror whatever spec the run resolved. (Pre-N5
+ * run docs also carry the retired tone-shift-* stage names; the slug admits
+ * them.)
  */
 export const AgentStageName = z.string().regex(/^[a-z][a-z0-9-]{1,40}$/);
 export type AgentStageName = z.infer<typeof AgentStageName>;
-
-/** The two structural stages appended after the editable chain. */
-export const MODE_SHIFT_STAGES = ['tone-shift-sleep', 'tone-shift-stargazing'] as const;
 
 export const AgentStage = z.object({
   name: AgentStageName,
@@ -74,12 +72,18 @@ export const StartScriptRunRequest = z.object({
   provider: LlmProvider,
   model: z.string().min(1).max(100),
   prompt: z.string().min(1).max(20_000),
-  /** Variant for the produced script ids — 'a1' keeps agent drafts apart from hand-written '01'. */
+  /**
+   * Variant for the produced script ids — 'a1' keeps agent drafts apart from
+   * hand-written '01'. API-only since N5 (no UI input): the id shape
+   * object__mode__kind__variant is load-bearing for the app's audio cache,
+   * so the segment stays even though nothing user-facing sets it.
+   */
   variant: z.string().regex(/^[a-z0-9]{1,10}$/i).default('a1'),
   /** Advanced (M16): a one-run spec, outranking config/scriptPipeline. Recorded on the run. */
   pipeline: UpdatePipelineRequest.optional(),
 });
-export type StartScriptRunRequest = z.infer<typeof StartScriptRunRequest>;
+// z.input, deliberately: callers may omit `variant` (the parse defaults it).
+export type StartScriptRunRequest = z.input<typeof StartScriptRunRequest>;
 
 export const StartScriptRunResponse = z.object({
   ok: z.literal(true),
@@ -112,12 +116,15 @@ export type ListLlmModelsResponse = z.infer<typeof ListLlmModelsResponse>;
 // run per enabled type, defaults coming from config/scriptgen so the only
 // thing a human has to supply is the object.
 
-/** config/scriptgen — what "accept defaults" means. */
+/**
+ * config/scriptgen — what "accept defaults" means. No `variant` since N5:
+ * batches always write 'a1', so batch drafts stack versions on the same
+ * script ids run after run, which is what the review diff wants. (An old
+ * doc's leftover variant field is stripped by the non-strict parse.)
+ */
 export const ScriptgenDefaults = z.object({
   provider: LlmProvider,
   model: z.string().min(1).max(100),
-  /** Variant for batch-produced script ids; 'a1' unless retuned. */
-  variant: z.string().regex(/^[a-z0-9]{1,10}$/i),
   updatedAt: IsoTimestamp,
   updatedBy: Uid,
 });
@@ -136,7 +143,6 @@ export const StartScriptBatchRequest = z.object({
   /** Omitted: config/scriptgen. */
   provider: LlmProvider.optional(),
   model: z.string().min(1).max(100).optional(),
-  variant: z.string().regex(/^[a-z0-9]{1,10}$/i).optional(),
 });
 export type StartScriptBatchRequest = z.infer<typeof StartScriptBatchRequest>;
 

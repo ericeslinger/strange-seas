@@ -157,7 +157,7 @@ describe('WriterPage', () => {
     await page['start']();
     expect(backend.startScriptRun).toHaveBeenCalledWith({
       objectId: 'm31', tag: 'historical', provider: 'anthropic',
-      model: 'claude-opus-5', prompt: 'Edited for this run.', variant: 'a1',
+      model: 'claude-opus-5', prompt: 'Edited for this run.',
     });
   });
 

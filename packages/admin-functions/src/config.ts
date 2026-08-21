@@ -73,7 +73,7 @@ export const updatePipeline = onCall(async (request) => {
   return response;
 });
 
-/** What "accept defaults" means for a batch (M17): provider, model, variant. */
+/** What "accept defaults" means for a batch (M17): provider and model. */
 export const updateScriptgenDefaults = onCall(async (request) => {
   const actor = requireAdmin(request);
   const payload = parseRequest(UpdateScriptgenDefaultsRequest, request.data);
@@ -92,8 +92,8 @@ export const updateScriptgenDefaults = onCall(async (request) => {
     actorUid: actor,
     action: 'config.updateScriptgen',
     target: 'config/scriptgen',
-    before: before && { provider: before['provider'], model: before['model'], variant: before['variant'] },
-    after: { provider: payload.provider, model: payload.model, variant: payload.variant },
+    before: before && { provider: before['provider'], model: before['model'] },
+    after: { provider: payload.provider, model: payload.model },
   });
   return { ok: true as const };
 });

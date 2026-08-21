@@ -7,9 +7,13 @@ import { z } from 'zod';
 // overrides this default, a per-run override outranks both, and every run
 // records the resolved spec it actually used — the audit trail idiom.
 //
-// The chain is linear and editable. The sleep/stargazing fork at the end is
-// STRUCTURAL: mode is a hard filter and every object needs a sleep script,
-// so the fork cannot be edited away — only its two prompts can.
+// The chain is linear and editable, and it emits SLEEP scripts only (N5).
+// The old sleep/stargazing fork was called structural — "every object needs
+// a sleep script" — and that argument is satisfied, not violated, when sleep
+// is the only output: the eyes-closed framing now lives in the prompts
+// themselves, and stargazing is tabled until live directions exist (N6).
+// `modeShifts` survives in the type as optional-and-ignored so saved configs
+// and recorded runs from before the change still parse.
 
 /** A stage id — also its template placeholder name, so no collisions with the built-ins. */
 export const StageId = z
@@ -39,7 +43,7 @@ export const PipelineStageSpec = z.object({
 });
 export type PipelineStageSpec = z.infer<typeof PipelineStageSpec>;
 
-/** The mode fork: same variables as a stage, {{prev}} is the chain's final output. */
+/** Retired (N5) — kept only so pre-N5 saved configs and run records parse. */
 export const ModeShiftSpec = z.object({
   system: z.string().min(1).max(20_000),
   prompt: z.string().min(1).max(20_000),
@@ -56,7 +60,8 @@ export const PipelineSpec = z.object({
     .refine((stages) => new Set(stages.map((s) => s.id)).size === stages.length, {
       message: 'stage ids must be unique',
     }),
-  modeShifts: z.object({ sleep: ModeShiftSpec, stargazing: ModeShiftSpec }),
+  /** Retired (N5): ignored by the worker, optional so old docs still parse. */
+  modeShifts: z.object({ sleep: ModeShiftSpec, stargazing: ModeShiftSpec }).optional(),
   /**
    * Bumped by updatePipeline on every save (first save = 2; the built-in
    * default is 1). 0 means a one-run request override — never a saved config.
@@ -80,17 +85,20 @@ export type UpdatePipelineResponse = z.infer<typeof UpdatePipelineResponse>;
  * console's reset button restores. Version 1 by definition; saves start at 2.
  */
 export const DEFAULT_PIPELINE: PipelineSpec = {
-  // The house style, verbatim from prompts/scriptwriter.md — the seed text.
+  // The house style. The eyes-closed framing that used to live in a
+  // tone-shift stage is folded in here (N5): the listener is always lying
+  // down with their eyes closed, imagining — never outside looking up.
   overallPrompt:
     'You are writing narration for Strange Seas, a sleep app that narrates the\n' +
     'real sky above the listener. A quiet voice reads your words over ambient music,\n' +
-    'to someone lying in bed with their eyes closed, or occasionally to someone\n' +
-    'standing outside looking up.\n' +
+    'to someone lying in bed with their eyes closed, imagining. They will not look\n' +
+    'at anything; the sky is present to them the way a remembered place is.\n' +
     '\n' +
     'House style:\n' +
     '\n' +
     '- Second person, present tense, unhurried. The listener is addressed gently and\n' +
-    '  never instructed to do anything effortful.\n' +
+    '  never instructed to do anything effortful — no instructions to look, no\n' +
+    '  bright imperatives. Sentences ease downward.\n' +
     '- Every claim must be true. Distances, dates, magnitudes, discovery credits —\n' +
     '  all of it. Wonder comes from the facts being real, never from exaggeration.\n' +
     '- Numbers are spoken, so write them the way a narrator would say them:\n' +
@@ -126,7 +134,9 @@ export const DEFAULT_PIPELINE: PipelineSpec = {
       prompt:
         'Using these research notes, write a narration script about {{object}} in the ' +
         '{{type}} register, 150-200 words, in flowing paragraphs separated by blank lines. ' +
-        'Second person, present tense, calm.\n\nRegister notes: {{typePrompt}}\n\n' +
+        'Second person, present tense, calm — for someone falling asleep with their eyes ' +
+        'closed: no instructions to look at anything, no bright imperatives, sentences ' +
+        'that ease downward.\n\nRegister notes: {{typePrompt}}\n\n' +
         'Research notes:\n{{researcher}}',
     },
     {
@@ -146,36 +156,9 @@ export const DEFAULT_PIPELINE: PipelineSpec = {
         'FLAGS:\n<one unverified-or-corrected claim per line, or "none">',
       factCheck: true,
     },
-    {
-      id: 'proofreader',
-      title: 'Proofreader',
-      system:
-        '{{overallPrompt}}\n\nYou are the PROOFREADER stage. Grammar, rhythm and ' +
-        'read-aloud flow only — do not change any facts or numbers. Output prose only.',
-      prompt:
-        'Polish this script for being read aloud slowly. Fix grammar, smooth awkward ' +
-        'rhythm, keep the register. Return only the polished script.\n\n{{prev}}',
-    },
   ],
-  modeShifts: {
-    sleep: {
-      system:
-        '{{overallPrompt}}\n\nYou are the TONE-SHIFTER for the eyes-closed (sleep) ' +
-        'version. The listener is drifting off and will not look at the sky. Output prose only.',
-      prompt:
-        'Rework this script for someone falling asleep: no instructions to look at ' +
-        'anything, no bright imperatives, sentences that ease downward, keep every fact ' +
-        'exactly as it is. 150-200 words.\n\n{{prev}}',
-    },
-    stargazing: {
-      system:
-        '{{overallPrompt}}\n\nYou are the TONE-SHIFTER for the eyes-open (stargazing) ' +
-        'version. The listener is outside, looking up. Output prose only.',
-      prompt:
-        'Rework this script for someone at a telescope or looking up: it may direct the ' +
-        'eye, may assume the object is visible now, keeps wonder awake rather than easing ' +
-        'to sleep, keeps every fact exactly as it is. 150-200 words.\n\n{{prev}}',
-    },
-  },
+  // No proofreader (N5: it changed nothing for either provider, and running
+  // after the fact-check meant any edit it did make shipped unverified) and
+  // no mode fork: the fact-checked text IS the sleep script.
   version: 1,
 };
