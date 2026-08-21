@@ -33,6 +33,7 @@ const ADMIN_READABLE = [
   'adminUsage/uid-1/days/2026-08-17',
   'agentRuns/run-1',
   'config/limits',
+  'catalogObjects/m1',
 ];
 
 // A collection nothing in the schema names: the allowlist above is the whole

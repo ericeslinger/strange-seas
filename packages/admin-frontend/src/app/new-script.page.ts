@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 
@@ -82,8 +82,17 @@ export class NewScriptPage {
   private readonly router = inject(Router);
 
   private readonly scriptTypes = inject(ScriptTypesService);
+
+  /** ?objectId=… — the object detail page's "New script by hand" prefill. */
+  readonly objectIdParam = input('', { alias: 'objectId' });
+
   constructor() {
     this.scriptTypes.subscribe();
+    effect(() => {
+      const prefill = this.objectIdParam();
+      // untracked: the prefill must not fight the field once someone types in it.
+      if (prefill && !untracked(this.objectId)) this.objectId.set(prefill);
+    });
   }
 
   protected readonly tags = computed<ScriptTag[]>(() => this.scriptTypes.types().map((t) => t.id));

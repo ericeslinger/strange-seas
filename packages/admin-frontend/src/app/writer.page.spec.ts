@@ -6,10 +6,22 @@ import { vi } from 'vitest';
 import { DEFAULT_PIPELINE } from '@nightsky/schema';
 
 import { BackendService } from './backend.service';
+import { CatalogObjectRow, CatalogObjectsService } from './catalog-objects.service';
 import { ScriptTypesService } from './script-types.service';
 import { PipelineService } from './pipeline.service';
 import { RunRow, RunsService } from './runs.service';
 import { WriterPage } from './writer.page';
+
+class CatalogStub {
+  objects = signal<CatalogObjectRow[]>([
+    { id: 'm4', displayName: 'Messier 4' },
+    { id: 'm31', displayName: 'Andromeda Galaxy' },
+  ]);
+  loading = signal(false);
+  error = signal<string | null>(null);
+  byId = computed(() => new Map(this.objects().map((o) => [o.id, o])));
+  subscribe = vi.fn();
+}
 
 class TypesStub {
   types = signal([
@@ -83,6 +95,7 @@ describe('WriterPage', () => {
         { provide: RunsService, useClass: RunsStub },
         { provide: PipelineService, useClass: PipelineStub },
         { provide: ScriptTypesService, useClass: TypesStub },
+        { provide: CatalogObjectsService, useClass: CatalogStub },
         { provide: BackendService, useValue: backend },
       ],
     });
@@ -110,10 +123,26 @@ describe('WriterPage', () => {
     expect(page['batchStarted']()).toBe(true);
   });
 
+  it('refuses an object the catalog does not know — in the UI, not the callable', async () => {
+    const fixture = await render();
+    const page = fixture.componentInstance;
+    expect(page['knownObject']('m4')).toBe(true);
+    expect(page['knownObject']('planet-x')).toBe(false);
+    expect(page['knownObject']('')).toBe(false);
+    page['batchObjectId'].set('planet-x');
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const button = Array.from(
+      (fixture.nativeElement as HTMLElement).querySelectorAll('button'),
+    ).find((b) => b.textContent?.includes('Generate all types'));
+    expect(button?.disabled).toBe(true);
+  });
+
   it('surfaces the batch refusal instead of pretending it started', async () => {
     backend.startScriptBatch.mockRejectedValueOnce(new Error('No model defaults set'));
     const fixture = await render();
     const page = fixture.componentInstance;
+    page['batchObjectId'].set('m4');
     await page['startBatch']();
     expect(page['batchStarted']()).toBe(false);
     expect(page['batchError']()).toContain('defaults');

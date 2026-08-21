@@ -23,7 +23,7 @@ test.describe('the scriptgen flow', () => {
     // The quick flow: pick the object, press go.
     await page.getByRole('link', { name: 'Writer' }).click();
     await expect(page.getByText(/enabled types/)).toBeVisible();
-    await page.locator('select[name="batchObjectId"]').selectOption('m42');
+    await page.locator('input[name="batchObjectId"]').fill('m42');
     await page.getByRole('button', { name: 'Generate all types' }).click();
     await expect(page.getByText('Batch started')).toBeVisible();
 

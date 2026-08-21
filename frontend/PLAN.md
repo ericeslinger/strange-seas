@@ -92,10 +92,9 @@ stopping point.
   the scriptgen backlog. Nothing is wired to it yet.
 
   **What is left of N3**, deliberately not done here:
-  1. **Nothing consumes `catalogObjects/`.** Health and Writer still import the
-     static `CATALOG` from `@nightsky/schema`. Pointing them at the collection,
-     and presenting silent objects as a queue rather than an error, is the
-     follow-on.
+  1. ~~**Nothing consumes `catalogObjects/`.**~~ **Closed by N7 (2026-08-21)**:
+     Health, Writer and the scriptgen callables all read the collection, and
+     silent objects are a queue (`/objects?filter=silent`), not an error.
   2. **`:sky` is untouched.** `CONSTELLATION` and `ASTERISM` have no
      `ObjectKind`, and what "clears the altitude floor" means for a shape
      that is half risen is an engine decision — `spanDegrees` exists to
@@ -161,17 +160,29 @@ stopping point.
     `:sky` already knows. Stitch at cue time; or, simpler v1, read the whole
     stargazing script live over Chirp. Open questions: the voice seam between
     segments, and never caching segment B (it is per-minute-of-night).
-- **N7 — Object-centred console view** (booked 2026-08-21). Eric reads the
-  corpus by object, not by script — and this is also N3-leftover #1 (nothing
-  consumes `catalogObjects/` yet), so one build closes both.
-  - Objects list over `catalogObjects/` (688 rows): search must resolve
-    `displayName`, `aliases` (the importer carries them — "the Wild Duck
-    Cluster" is on m11's row) and catalog designations (`m11`, NGC numbers in
-    the `catalog` map); filter by `kind`, `objectType`, tier, has-scripts.
-  - Object detail: the script types for that object, each with its narration
-    data (drafts, published revision, audition/render state). Click a script →
-    the existing script editor page, unchanged.
-  - This is also where Health's silent list becomes a queue view (N3(b)).
+- ~~**N7 — Object-centred console view**~~ — **done 2026-08-21**, and it
+  closes N3-leftover #1: the console and the scriptgen callables now read
+  `catalogObjects/` (the static 55-object `CATALOG` remains only what the
+  *engine* plans from — N3-leftover #2 is untouched).
+  - Objects list at `/objects` (`objects.page.ts` + `catalog-objects.service.ts`,
+    the `CorpusService` shape): search resolves `displayName`, `aliases` and
+    the `catalog` designation map (values can be numbers — `String()` first);
+    filters kind / tier / script state. "Silent" reuses Health's exact
+    sleep-audible predicate (`sleepAudibleObjectIds`, now exported), so
+    Health's silent count is a link to `/objects?filter=silent` instead of a
+    688-chip wall — the queue view N3(b) asked for.
+  - Object detail at `/objects/:id`: facts card, the object's scripts with
+    `stateOf` badges → the existing editor, plus "Generate all types"
+    (`startScriptBatch`) and "New script by hand" (`/scripts/new` learned an
+    `?objectId=` prefill).
+  - The Writer's two object `<select>`s are one shared 688-option `<datalist>`
+    with unknown-id validation against the collection; `agent.ts`'s gate and
+    the worker's `{{catalogRow}}` read `catalogObjects/{id}` from Firestore
+    (richer fact-checker ground truth for free), so all 688 objects are
+    generatable, not the static 55. The console service deliberately does NOT
+    zod-parse rows — live docs carry a `curated` block the schema omits.
+  - **Deploy order**: functions before hosting. A new console against old
+    functions gets `failed-precondition` for the 633 newly listed objects.
 - ~~**N8 — Side-by-side version view**~~ — **done 2026-08-21**. A script
   update is usually a full rewrite, so the word-diff is visually noisy.
   Default is now two panes, older left / newer right, derived from the same
@@ -224,6 +235,22 @@ stopping point.
 
 ### Session notes (newest first)
 
+- **2026-08-21 (N7 + N8 built — the script-console rework)** — Two commits.
+  N8 first: the versions card defaults to side-by-side panes derived from the
+  same `diffWords` segments (`splitPanes` is a filter whose spec is "each pane
+  joins back to its source"); the word view is a toggle. Then N7, the bigger
+  one — see the struck entries above for what shipped. Two traps found on the
+  way: the worker's missing-object check must `update` the run doc and return
+  rather than throw (a throw before the worker's try/catch escapes to
+  Eventarc and is just redelivered), and Playwright's `getByText('Lyra')`
+  strict-mode-collides with "Alpha Lyrae" (substring matching — use
+  `{ exact: true }` when the page also renders an alias). Emulator specs that
+  start runs now must seed their object via `seedCatalogObject()` in
+  `testing/emulator.ts`; `packages/e2e/seed.ts` seeds four catalog rows
+  (vega, moon, m42 with alias + NGC designation for the search journey,
+  polaris as the silent one). Gate, both emulator suites (86/86) and 11/11
+  journeys green. Not done, noted for N5: the Writer page's intro copy still
+  describes the two-mode-shift pipeline — N5 rewrites that page anyway.
 - **2026-08-21 (pipeline ops + the first test-generation review)** — Two prod
   fixes, then Eric's read of the first real script batches booked N5–N12.
   The Venus run stuck twice. First: `agentrunworker`'s Pub/Sub pushes were

@@ -106,4 +106,40 @@ for (const t of SCRIPT_TYPE_SEED) {
   await db.collection('scriptTypes').doc(t.id).set({ ...t, updatedAt: now, updatedBy: 'seed' });
 }
 
-console.log('✓ e2e seed complete: ADMIN, INTRUDER, 2 scripts, 4 clusters, 5 types');
+// A slice of catalogObjects/ (N7): the seeded scripts' objects, the scriptgen
+// journey's batch target (the callable gate reads this collection now), and
+// one script-less row so the Objects page has a silent object to show.
+// m42 carries an alias and a designation so the search journey exercises both.
+const catalogObjects = [
+  {
+    id: 'vega', displayName: 'Vega', kind: 'STAR', raHours: 18.62, decDegrees: 38.78,
+    magnitude: 0.03, constellation: 'Lyra', washesOutUnderMoon: false,
+    appeal: 0.9, priority: 0.95, tier: 'core', aliases: ['Alpha Lyrae'],
+    catalog: { hip: 91262 }, source: 'seed',
+  },
+  {
+    id: 'moon', displayName: 'The Moon', kind: 'MOON', raHours: 0, decDegrees: 0,
+    magnitude: -12.7, washesOutUnderMoon: false,
+    appeal: 1, priority: 1, tier: 'core', aliases: [], catalog: {}, source: 'seed',
+  },
+  {
+    id: 'm42', displayName: 'Orion Nebula', kind: 'DEEP_SKY', raHours: 5.59, decDegrees: -5.39,
+    magnitude: 4, constellation: 'Orion', objectType: 'emission nebula',
+    washesOutUnderMoon: true, appeal: 0.95, priority: 0.9, tier: 'core',
+    aliases: ['Great Nebula in Orion'], catalog: { messier: 'M42', openngc: 'NGC1976' },
+    source: 'seed',
+  },
+  {
+    id: 'polaris', displayName: 'Polaris', kind: 'STAR', raHours: 2.53, decDegrees: 89.26,
+    magnitude: 1.98, constellation: 'Ursa Minor', washesOutUnderMoon: false,
+    appeal: 0.7, priority: 0.8, tier: 'core', aliases: ['The North Star'],
+    catalog: { hip: 11767 }, source: 'seed',
+  },
+];
+for (const o of catalogObjects) {
+  await db.collection('catalogObjects').doc(o.id).set(o);
+}
+
+console.log(
+  '✓ e2e seed complete: ADMIN, INTRUDER, 2 scripts, 4 clusters, 5 types, 4 catalog objects',
+);

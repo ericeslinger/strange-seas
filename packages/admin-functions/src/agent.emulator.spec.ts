@@ -8,11 +8,18 @@ import { beforeAll, describe, expect, it } from 'vitest';
 
 import { AgentRun, DEFAULT_PIPELINE, ScriptHead, ScriptVersion } from '@nightsky/schema';
 
-import { Account, call, createAccount, db, makeAdmin } from './testing/emulator.js';
+import {
+  Account,
+  call,
+  createAccount,
+  db,
+  makeAdmin,
+  seedCatalogObject,
+} from './testing/emulator.js';
 
 let admin: Account;
 
-const OBJECT = 'polaris'; // in the catalog; no seeded scripts collide with variant 'e2'
+const OBJECT = 'polaris'; // seeded into catalogObjects below; variant 'e2' avoids collisions
 
 async function waitForRun(runId: string): Promise<AgentRun> {
   for (let i = 0; i < 60; i++) {
@@ -29,6 +36,7 @@ async function waitForRun(runId: string): Promise<AgentRun> {
 beforeAll(async () => {
   admin = await createAccount('agent-admin');
   await makeAdmin(admin);
+  await seedCatalogObject(OBJECT);
   await db.recursiveDelete(db.collection('scripts').doc(`${OBJECT}__sleep__any__e2`));
   await db.recursiveDelete(db.collection('scripts').doc(`${OBJECT}__stargazing__any__e2`));
 });

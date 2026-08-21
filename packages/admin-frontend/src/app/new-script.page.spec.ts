@@ -50,6 +50,18 @@ describe('NewScriptPage', () => {
     expect(page['valid']()).toBe(true);
   });
 
+  it('prefills the object id from the query param without overwriting typing', async () => {
+    const fixture = TestBed.createComponent(NewScriptPage);
+    fixture.componentRef.setInput('objectId', 'm42');
+    await fixture.whenStable();
+    expect(fixture.componentInstance['objectId']()).toBe('m42');
+    // Once someone has typed, a param change must not fight the field.
+    fixture.componentInstance['objectId'].set('vega');
+    fixture.componentRef.setInput('objectId', 'm31');
+    await fixture.whenStable();
+    expect(fixture.componentInstance['objectId']()).toBe('vega');
+  });
+
   it('creates the draft with the composed id and en-US', async () => {
     const fixture = TestBed.createComponent(NewScriptPage);
     await fixture.whenStable();

@@ -7,11 +7,18 @@ import { beforeAll, describe, expect, it } from 'vitest';
 
 import { AgentRun, SCRIPT_TYPE_SEED } from '@nightsky/schema';
 
-import { Account, call, createAccount, db, makeAdmin } from './testing/emulator.js';
+import {
+  Account,
+  call,
+  createAccount,
+  db,
+  makeAdmin,
+  seedCatalogObject,
+} from './testing/emulator.js';
 
 let admin: Account;
 
-const OBJECT = 'sirius'; // in the catalog; variant 'b1' keeps ids clear of other suites
+const OBJECT = 'sirius'; // seeded into catalogObjects below; variant 'b1' keeps ids clear of other suites
 
 async function waitForRuns(runIds: string[]): Promise<AgentRun[]> {
   const runs: AgentRun[] = [];
@@ -32,6 +39,13 @@ async function waitForRuns(runIds: string[]): Promise<AgentRun[]> {
 beforeAll(async () => {
   admin = await createAccount('batch-admin');
   await makeAdmin(admin);
+  await seedCatalogObject(OBJECT, {
+    displayName: 'Sirius',
+    constellation: 'Canis Major',
+    raHours: 6.75,
+    decDegrees: -16.7,
+    magnitude: -1.46,
+  });
   const now = new Date().toISOString();
   for (const type of SCRIPT_TYPE_SEED) {
     await db

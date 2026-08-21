@@ -71,6 +71,34 @@ export async function makeAdmin(account: Account, withGrantDoc = true): Promise<
   await refreshToken(account);
 }
 
+/**
+ * A schema-valid `catalogObjects/` row (N7): the scriptgen gate and the
+ * worker's ground truth both read the collection now, so any spec that
+ * starts a run must seed its object first. Idempotent by fixed id.
+ */
+export async function seedCatalogObject(
+  id: string,
+  overrides: Record<string, unknown> = {},
+): Promise<void> {
+  await db.collection('catalogObjects').doc(id).set({
+    id,
+    displayName: id.charAt(0).toUpperCase() + id.slice(1),
+    kind: 'STAR',
+    raHours: 2.5,
+    decDegrees: 89.3,
+    magnitude: 2.0,
+    constellation: 'Ursa Minor',
+    washesOutUnderMoon: false,
+    appeal: 0.7,
+    priority: 0.8,
+    tier: 'core',
+    aliases: [],
+    catalog: {},
+    source: 'spec',
+    ...overrides,
+  });
+}
+
 export interface CallResult {
   httpStatus: number;
   result?: any;

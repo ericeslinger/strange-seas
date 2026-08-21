@@ -2,9 +2,10 @@ import { Component, computed, effect, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 
-import { CATALOG, DEFAULT_PIPELINE, LlmModelInfo, LlmProvider, ScriptgenDefaults } from '@nightsky/schema';
+import { DEFAULT_PIPELINE, LlmModelInfo, LlmProvider, ScriptgenDefaults } from '@nightsky/schema';
 
 import { BackendService } from './backend.service';
+import { CatalogObjectsService } from './catalog-objects.service';
 import { PipelineService } from './pipeline.service';
 import { ScriptTypesService } from './script-types.service';
 import { RunsService } from './runs.service';
@@ -29,13 +30,16 @@ import { RunsService } from './runs.service';
       <h3>Generate scripts</h3>
       <div class="row">
         <label>Object
-          <select name="batchObjectId" [(ngModel)]="batchObjectId">
-            @for (object of catalog; track object.id) {
-              <option [value]="object.id">{{ object.id }} — {{ object.displayName }}</option>
-            }
-          </select>
+          <input
+            name="batchObjectId"
+            class="mono"
+            list="catalog-objects"
+            [(ngModel)]="batchObjectId"
+            placeholder="m42"
+            aria-label="Batch object id"
+          />
         </label>
-        <button class="primary" (click)="startBatch()" [disabled]="busy()">
+        <button class="primary" (click)="startBatch()" [disabled]="busy() || !knownObject(batchObjectId())">
           Generate all types
         </button>
         <span class="quiet">
@@ -55,11 +59,14 @@ import { RunsService } from './runs.service';
     <section class="card">
       <div class="grid">
         <label>Object
-          <select name="objectId" [(ngModel)]="objectId">
-            @for (object of catalog; track object.id) {
-              <option [value]="object.id">{{ object.id }} — {{ object.displayName }}</option>
-            }
-          </select>
+          <input
+            name="objectId"
+            class="mono"
+            list="catalog-objects"
+            [(ngModel)]="objectId"
+            placeholder="vega"
+            aria-label="Run object id"
+          />
         </label>
         <label>Type
           <select name="tag" [(ngModel)]="tag" (ngModelChange)="tagTouchedByUser()">
@@ -94,13 +101,20 @@ import { RunsService } from './runs.service';
       </label>
       <div class="row">
         <button class="primary" (click)="start()"
-          [disabled]="busy() || !prompt().trim() || !selected().model">
+          [disabled]="busy() || !prompt().trim() || !selected().model || !knownObject(objectId())">
           Start run
         </button>
         @if (error()) { <span class="error">{{ error() }}</span> }
       </div>
     </section>
     </details>
+
+    <!-- Shared by both object inputs: type-ahead over all 688 catalogObjects. -->
+    <datalist id="catalog-objects">
+      @for (object of catalog.objects(); track object.id) {
+        <option [value]="object.id">{{ object.displayName }}</option>
+      }
+    </datalist>
 
     <h3>Runs</h3>
     @for (run of runs.runs(); track run.id) {
@@ -180,15 +194,17 @@ export class WriterPage {
   private readonly pipeline = inject(PipelineService);
   private readonly backend = inject(BackendService);
 
-  protected readonly catalog = CATALOG;
+  // The 688-object collection, not the engine's static 55 (N7): the writer
+  // can generate for anything the importer knows about.
+  protected readonly catalog = inject(CatalogObjectsService);
 
   // Enumerated live (decision 14): the dropdown shows what the providers
   // actually serve; a provider whose listing failed is a note, not a blank UI.
   protected readonly models = signal<LlmModelInfo[]>([]);
   protected readonly modelListNote = signal<string | null>(null);
 
-  protected readonly objectId = signal(CATALOG[0]?.id ?? '');
-  protected readonly batchObjectId = signal(CATALOG[0]?.id ?? '');
+  protected readonly objectId = signal('');
+  protected readonly batchObjectId = signal('');
   protected readonly defaults = signal<ScriptgenDefaults | null>(null);
   protected readonly batchError = signal<string | null>(null);
   protected readonly batchStarted = signal(false);
@@ -210,7 +226,13 @@ export class WriterPage {
     return { provider: fromList.provider, model: fromList.id };
   });
 
+  /** A datalist input accepts any text; refuse a typo here, not as a callable error. */
+  protected knownObject(id: string): boolean {
+    return this.catalog.byId().has(id.trim());
+  }
+
   constructor() {
+    this.catalog.subscribe();
     this.runs.subscribe();
     this.scriptTypes.subscribe();
     // Live registry (M15): default to the first enabled type once it loads.
@@ -266,7 +288,7 @@ export class WriterPage {
     this.batchError.set(null);
     this.batchStarted.set(false);
     try {
-      await this.backend.startScriptBatch({ objectId: this.batchObjectId() });
+      await this.backend.startScriptBatch({ objectId: this.batchObjectId().trim() });
       this.batchStarted.set(true);
     } catch (err) {
       this.batchError.set(err instanceof Error ? err.message : String(err));
@@ -280,7 +302,7 @@ export class WriterPage {
     this.error.set(null);
     try {
       await this.backend.startScriptRun({
-        objectId: this.objectId(),
+        objectId: this.objectId().trim(),
         tag: this.tag(),
         provider: this.selected().provider,
         model: this.selected().model,

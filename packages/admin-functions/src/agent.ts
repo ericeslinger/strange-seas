@@ -19,7 +19,6 @@ import { HttpsError, onCall } from 'firebase-functions/v2/https';
 import {
   AgentRun,
   AgentStage,
-  CATALOG_BY_ID,
   DEFAULT_PIPELINE,
   MODE_SHIFT_STAGES,
   PipelineSpec,
@@ -41,13 +40,26 @@ import { parseFactCheck, renderTemplate, resolvePipeline } from './pipeline.js';
 // through Vertex (llm.ts / PLAN §3, decision 13).
 const ANTHROPIC_API_KEY = defineSecret('ANTHROPIC_API_KEY');
 
+/**
+ * The catalogue row from `catalogObjects/` (N7 — the 688-object import, not
+ * the engine's static 55). It is both the existence gate and the
+ * fact-checker's ground truth, so a missing row refuses the run before any
+ * tokens are spent.
+ */
+async function getCatalogObject(
+  objectId: string,
+): Promise<Record<string, unknown> | undefined> {
+  const doc = await getFirestore().collection('catalogObjects').doc(objectId).get();
+  return doc.exists ? (doc.data() as Record<string, unknown>) : undefined;
+}
+
 export const startScriptRun = onCall(async (request) => {
   const actor = requireAdmin(request);
   const payload = parseRequest(StartScriptRunRequest, request.data);
   await requireLiveGrant(actor);
 
   // The fact-checker's ground truth must exist before any tokens are spent.
-  if (!CATALOG_BY_ID.has(payload.objectId)) {
+  if (!(await getCatalogObject(payload.objectId))) {
     throw new HttpsError(
       'failed-precondition',
       `${payload.objectId} is not in the catalog — a script for it could never play.`,
@@ -143,7 +155,7 @@ export const startScriptBatch = onCall(async (request) => {
   const payload = parseRequest(StartScriptBatchRequest, request.data);
   await requireLiveGrant(actor);
 
-  if (!CATALOG_BY_ID.has(payload.objectId)) {
+  if (!(await getCatalogObject(payload.objectId))) {
     throw new HttpsError(
       'failed-precondition',
       `${payload.objectId} is not in the catalog — a script for it could never play.`,
@@ -336,7 +348,18 @@ export const agentRunWorker = onDocumentCreated(
     let totalIn = 0;
     let totalOut = 0;
 
-    const catalogObject = CATALOG_BY_ID.get(run.objectId);
+    const catalogObject = await getCatalogObject(run.objectId);
+    // The callable gated on existence, but the importer can remove a row
+    // between queueing and pickup. Fail the run visibly and return — a throw
+    // here would escape to Eventarc and just be redelivered.
+    if (!catalogObject) {
+      await snapshot.ref.update({
+        status: 'error',
+        error: `${run.objectId} is not in catalogObjects — removed after queueing?`,
+        finishedAt: new Date().toISOString(),
+      });
+      return;
+    }
     // Pre-M16 queued docs carry no spec; the default is what they would have run.
     const spec = run.pipeline ?? DEFAULT_PIPELINE;
 
@@ -345,7 +368,7 @@ export const agentRunWorker = onDocumentCreated(
     // contributes its CORRECTED text, not its raw reply).
     const vars: Record<string, string> = {
       overallPrompt: run.prompt,
-      object: catalogObject?.displayName ?? run.objectId,
+      object: String(catalogObject['displayName'] ?? run.objectId),
       catalogRow: JSON.stringify(catalogObject),
       type: run.tag,
       typePrompt: run.typePrompt ?? '',

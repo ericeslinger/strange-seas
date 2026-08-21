@@ -6,6 +6,8 @@ import { ClustersPage } from './clusters.page';
 import { HealthPage } from './health.page';
 import { LockedPage } from './locked.page';
 import { NewScriptPage } from './new-script.page';
+import { ObjectDetailPage } from './object-detail.page';
+import { ObjectsPage } from './objects.page';
 import { PipelinePage } from './pipeline.page';
 import { ScriptEditorPage } from './script-editor.page';
 import { ScriptsPage } from './scripts.page';
@@ -19,6 +21,8 @@ export const routes: Routes = [
   { path: 'sign-in', component: SignInPage },
   { path: 'locked', component: LockedPage },
   { path: 'scripts', component: ScriptsPage, canActivate: [adminGuard] },
+  { path: 'objects', component: ObjectsPage, canActivate: [adminGuard] },
+  { path: 'objects/:id', component: ObjectDetailPage, canActivate: [adminGuard] },
   { path: 'health', component: HealthPage, canActivate: [adminGuard] },
   { path: 'voices', component: ClustersPage, canActivate: [adminGuard] },
   { path: 'audition', component: AuditionPage, canActivate: [adminGuard] },
