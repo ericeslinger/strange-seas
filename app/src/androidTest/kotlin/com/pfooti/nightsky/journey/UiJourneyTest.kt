@@ -115,7 +115,7 @@ class UiJourneyTest {
 
         compose.onNodeWithText("Begin").performClick()
 
-        // Eyes closed is the default posture, so a running night sinks the screen to the void;
+        // A running night always sinks the screen to the void (eyes-closed is the product);
         // the timeline — and "End the night" — live behind a peek. Waiting on the void (not on
         // the button, which flashes past during Preparing) is what makes this deterministic.
         compose.waitUntil(20_000) {
@@ -140,11 +140,10 @@ class UiJourneyTest {
         compose.onNodeWithText("Advanced").assertExists()
         compose.onNodeWithText("Music").assertExists()
 
-        // The posture is the control above the tabs, and the register list is the narration
-        // panel's first section — both from the settled design (postures, named registers).
-        awaitText("Eyes closed")
-        compose.onNodeWithText("Eyes open").assertExists()
+        // The register list is the narration panel's first section, defaulting to Far Country.
+        // (The posture control above the tabs left with the Eyes-open posture, N6.)
         awaitText("Far Country", substring = true)
+        compose.onNodeWithText("Eyes open").assertDoesNotExist()
 
         // Advanced owns the sky knobs the posture would otherwise set.
         compose.onNodeWithText("Advanced").performClick()
@@ -228,15 +227,15 @@ class UiJourneyTest {
     }
 
     @Test
-    fun a_cue_with_no_script_says_which_kind_of_silence_it_is() {
+    fun a_cue_with_no_script_admits_the_silence() {
         harness.startWithAnEmptyCorpus()
         launch()
         awaitText("Dark from")
 
-        // Nothing is written for any object, so every cue is the "unwritten" silence rather than
-        // the "wrong posture" one — the distinction the timeline now draws.
+        // Nothing is written for any object, so every cue names its silence. (There is one kind
+        // of silence since N6 — the posture split went with the Eyes-open posture; the console's
+        // queue view owns the backlog nuance.)
         awaitText("no narration yet")
-        compose.onNodeWithText("no script for eyes closed", substring = true).assertDoesNotExist()
     }
 
     @Test

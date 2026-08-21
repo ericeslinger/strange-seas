@@ -10,7 +10,7 @@ import com.pfooti.nightsky.data.UserSettings
 import com.pfooti.nightsky.session.ResolvedSite
 import com.pfooti.nightsky.sky.NightPlan
 import com.pfooti.nightsky.sky.SkyEvent
-import kotlinx.coroutines.flow.combine
+import com.pfooti.nightsky.sky.ViewingMode
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.SharingStarted
@@ -46,29 +46,14 @@ class SessionViewModel(private val container: AppContainer) : ViewModel() {
     val preview: StateFlow<PreviewState> = _preview.asStateFlow()
 
     /**
-     * Object ids with a script for the current mode, so the UI can mark the cues that will pass in
-     * silence. Mode-dependent: a stargazing script is no use to someone with their eyes shut.
-     */
-    /**
-     * Combined with the catalogue, not just settings.
-     *
-     * Derived from settings alone this was computed once — while the catalogue was still empty on
-     * first launch — and never recomputed when it arrived, so every cue read "no narration yet"
+     * Object ids with a sleep-audible script, so the UI can mark the cues that will pass in
+     * silence. Derived from the catalogue flow rather than computed once, because on first launch
+     * the corpus arrives after the screen does — computed eagerly this read "no narration yet"
      * over a corpus that had downloaded perfectly well.
      */
     val narratedObjectIds: StateFlow<Set<String>> =
-        combine(container.settings.settings, container.catalog.scripts) { settings, _ ->
-            container.catalog.narratedObjectIds(settings.viewingMode)
-        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptySet())
-
-    /**
-     * Object ids with a script in *any* posture, so a silent cue can say which kind of silence it
-     * is: written but not for this posture, or not written at all. See
-     * [com.pfooti.nightsky.narration.ScriptCatalog.objectIdsWithAnyScript].
-     */
-    val objectIdsWithAnyScript: StateFlow<Set<String>> =
         container.catalog.scripts
-            .map { container.catalog.objectIdsWithAnyScript() }
+            .map { container.catalog.narratedObjectIds(ViewingMode.SLEEP) }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptySet())
 
     /** Who the narration will be synthesised for. Null only if signed out, which the gate prevents. */

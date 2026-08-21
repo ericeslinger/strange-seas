@@ -10,7 +10,6 @@ import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
-import com.pfooti.nightsky.sky.ViewingMode
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
@@ -36,10 +35,7 @@ class SettingsRepository(private val context: Context) {
             musicUnderNarration = prefs[Keys.MUSIC_UNDER_NARRATION]
                 ?.let { name -> MusicUnderNarration.entries.firstOrNull { it.name == name } }
                 ?: defaults.musicUnderNarration,
-            viewingMode = prefs[Keys.VIEWING_MODE]
-                ?.let { name -> ViewingMode.entries.firstOrNull { it.name == name } }
-                ?: defaults.viewingMode,
-            // Absent means "follow the posture" — deliberately not defaulted to a register name.
+            // Absent means "the default register" — deliberately not defaulted to a name.
             voiceCluster = prefs[Keys.VOICE_CLUSTER],
             ttsLanguageCode = prefs[Keys.TTS_LANGUAGE] ?: defaults.ttsLanguageCode,
             clockOffsetHours = prefs[Keys.CLOCK_OFFSET_HOURS] ?: defaults.clockOffsetHours,
@@ -63,9 +59,6 @@ class SettingsRepository(private val context: Context) {
                 musicUnderNarration = prefs[Keys.MUSIC_UNDER_NARRATION]
                     ?.let { name -> MusicUnderNarration.entries.firstOrNull { it.name == name } }
                     ?: UserSettings().musicUnderNarration,
-                viewingMode = prefs[Keys.VIEWING_MODE]
-                    ?.let { name -> ViewingMode.entries.firstOrNull { it.name == name } }
-                    ?: UserSettings().viewingMode,
                 voiceCluster = prefs[Keys.VOICE_CLUSTER],
                 ttsLanguageCode = prefs[Keys.TTS_LANGUAGE] ?: UserSettings().ttsLanguageCode,
                 clockOffsetHours = prefs[Keys.CLOCK_OFFSET_HOURS] ?: UserSettings().clockOffsetHours,
@@ -83,8 +76,7 @@ class SettingsRepository(private val context: Context) {
             prefs[Keys.MIN_GAP_MINUTES] = updated.minGapMinutes
             prefs[Keys.NARRATION_VOLUME] = updated.narrationVolume
             prefs[Keys.MUSIC_UNDER_NARRATION] = updated.musicUnderNarration.name
-            prefs[Keys.VIEWING_MODE] = updated.viewingMode.name
-            // Null is a real state (follow the posture), so it is a removal rather than a write.
+            // Null is a real state (use the default register), so it is a removal, not a write.
             updated.voiceCluster?.let { prefs[Keys.VOICE_CLUSTER] = it }
                 ?: prefs.remove(Keys.VOICE_CLUSTER)
             prefs[Keys.TTS_LANGUAGE] = updated.ttsLanguageCode
@@ -105,9 +97,8 @@ class SettingsRepository(private val context: Context) {
         val MIN_GAP_MINUTES = intPreferencesKey("min_gap_minutes")
         val NARRATION_VOLUME = floatPreferencesKey("narration_volume")
         val MUSIC_UNDER_NARRATION = stringPreferencesKey("music_under_narration")
-        val VIEWING_MODE = stringPreferencesKey("viewing_mode")
-        // The retired tts_provider/tts_style/tts_voice/tts_speaking_rate keys may linger in old
-        // stores; nothing reads them and that is fine.
+        // The retired tts_provider/tts_style/tts_voice/tts_speaking_rate keys — and, since N6,
+        // viewing_mode — may linger in old stores; nothing reads them and that is fine.
         val VOICE_CLUSTER = stringPreferencesKey("voice_cluster")
         val TTS_LANGUAGE = stringPreferencesKey("tts_language")
         val CLOCK_OFFSET_HOURS = intPreferencesKey("clock_offset_hours")

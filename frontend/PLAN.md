@@ -49,6 +49,11 @@ stopping point.
 
 ### Next up (the handoff todo — booked 2026-08-18, Eric offline; work from here)
 
+**Agreed order (Eric, 2026-08-21): N6 → N12 → N9 + N10 + N11, then N4.** The
+goal of the N9/N10/N11 block is settling the *shape* of the script workflow —
+checker calibration, generation settings, differentiation — before generating
+the big-ticket objects (core tier first; nobody intends all 688 in one pass).
+
 - ~~**N1 — Fix the `setGlobalOptions` ordering bug**~~ — **code done 2026-08-18**
   (same day, later session): `src/init.ts` now holds `initializeApp()` +
   `setGlobalOptions(...)` and is index.ts's first import; `init.spec.ts` pins
@@ -137,17 +142,23 @@ stopping point.
   byte, to the old `DEFAULT_PIPELINE`, so nothing tuned is lost — and strips
   `variant` from `config/scriptgen`. A tuned config is left alone with
   instructions instead. Run it after deploying functions.
-- **N6 — Stargazing tabled** (booked 2026-08-21). Why: the tone-shifted
-  stargazing scripts say things like "find a clear patch of sky" — honest for
+- ~~**N6 — Stargazing tabled**~~ — **removal done 2026-08-21** (the backlogged
+  live-directions feature below stays). Why: the tone-shifted stargazing
+  scripts say things like "find a clear patch of sky" — honest for
   pre-generated audio, useless for someone actually outside, who needs
   directions from the object's real position at cue time. Pre-rendering can
   never say "low in the southwest".
-  - **Remove now:** the Eyes-open posture surface in `:app` (posture toggle on
-    Tonight + the stargazing register wiring). Keep `mode` in the wire schema
-    and Firestore — it is the hard filter, sleep is the default, and existing
-    data carries it. `ViewingMode.STARGAZING` in `:sky` can stay as dead code
-    until the next app pass; removing it is an engine decision, take it there.
-    App changes need the AVD journeys green (this is `:app`, not console).
+  - **Removed:** the posture toggle (Settings), the posture→register map
+    (register defaults to Far Country, Advanced still overrides), the
+    `viewing_mode` DataStore key (orphaned, not migrated), and the
+    per-posture branches on Tonight — the void presentation is unconditional
+    while a night runs, the "EYES CLOSED" header label survives hardcoded as
+    the peek's way back down, and the timeline's two silences collapsed to
+    one "no narration yet" (with one posture there is one fix; the console's
+    `/objects?filter=silent` queue owns the nuance). `mode` stays in the wire
+    schema and Firestore — the hard filter is untouched — and
+    `ViewingMode.STARGAZING` stays in `:sky` as dead code (engine decision,
+    not taken here).
   - **Backlogged feature** (the reason it's tabled, not killed): two-segment
     stargazing audio. Segment A: the pre-rendered object narration
     (Gemini-TTS, the N4 pipeline). Segment B: a live-synthesised location line
@@ -197,13 +208,18 @@ stopping point.
   known wrong order-of-magnitude distance through both checkers and see who
   catches it. (b) is the real measure: zero flags on clean input is fine,
   zero flags on a poisoned input is a broken stage.
-- **N10 — Model-settings research** (booked 2026-08-21). Nothing sets
-  temperature/top-p anywhere: `geminiRequestBody` sends only
-  `maxOutputTokens` (`llm.ts`), the Anthropic call only `max_tokens`. Research
-  what people actually use for creative-but-factual narration work (folk
-  wisdom is warm writer / cold checker — verify against real practice).
-  Landing place if it pans out: optional per-stage generation settings on
-  `PipelineStageSpec`, same shape as the N9(a) override.
+- **N10 — Model-settings research** (booked 2026-08-21; *shape settled
+  2026-08-21, Eric*). Nothing sets temperature/top-p anywhere:
+  `geminiRequestBody` sends only `maxOutputTokens` (`llm.ts`), the Anthropic
+  call only `max_tokens`. Folk wisdom is warm writer / cold checker — verify
+  against real practice. **The deliverable is a durable script-research UI in
+  the console**, not a one-off study: a page that triggers N parallel script
+  runs with varied generation settings for side-by-side comparison. Rationale:
+  the right settings will change every time the models do, so the playtest
+  *tool* is what lasts; Eric uses it occasionally to re-tune. Landing place
+  for the winning values: optional per-stage generation settings on
+  `PipelineStageSpec`, same shape as the N9(a) provider override — build the
+  two together.
 - **N11 — Differentiation: nearby-object context, then a meta-pass**
   (booked 2026-08-21). Each object is narrated independently, the prompts are
   identical, and the model never hears the other outputs — so outputs
@@ -220,12 +236,15 @@ stopping point.
     touched. Sketch only; it reuses Phase 1's plumbing.
   - The same separation util powers a "find nearby" affordance on the N7
     object view.
-- **N12 — On-device TTS spike** (booked 2026-08-21). Modern phones ship good
-  local voices (Pixel's natural TextToSpeech). Zero marginal cost, offline,
-  instant — which bears on the N4 pre-render economics and is a candidate for
-  N6's live location line. Deliverable is a *listening note* like the
-  2026-08-16 provider test (PROGRESS §2), not code: same script through the
-  on-device voice vs Chirp vs Gemini-TTS, on the actual Pixel.
+- **N12 — On-device TTS spike** (booked 2026-08-21; *approach settled
+  2026-08-21, Eric*). Modern phones ship good local voices (Pixel's natural
+  TextToSpeech). Zero marginal cost, offline, instant — which bears on the N4
+  pre-render economics and is a candidate for N6's live location line.
+  Deliverable is still a *listening note* like the 2026-08-16 provider test
+  (PROGRESS §2), but the vehicle is **a temporary "generate locally" gesture
+  in the app** for objects in the queue — synthesise the script through
+  Android's `TextToSpeech` on the actual Pixel, so the comparison happens on
+  real hardware through the real playback path. Rides the N6 app pass.
 - **Cleanup (Eric, whenever):** ~~delete the `GEMINI_API_KEY` secret~~ (done
   2026-08-19) — the dead `nightsky-tts@` service account remains (PROGRESS §5).
 

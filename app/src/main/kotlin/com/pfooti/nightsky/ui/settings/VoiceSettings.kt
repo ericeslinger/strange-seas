@@ -72,19 +72,19 @@ fun RegisterRow(
     }
 }
 
-/** The register list: "matched to posture" first, then the four registers by name. */
+/** The register list: the default first, then the four registers by name. */
 @Composable
 fun RegisterList(
     clusters: List<ClusterInfo>,
     selectedCluster: String?,
-    postureCluster: String,
+    defaultCluster: String,
     onSelect: (String?) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(modifier.selectableGroup()) {
         RegisterRow(
-            label = "Matched to posture (${clusters.labelFor(postureCluster)})",
-            description = "Eyes closed gets Far Country; eyes open gets Fieldnote.",
+            label = "Default (${clusters.labelFor(defaultCluster)})",
+            description = "The register nights are read in unless you pick another.",
             selected = selectedCluster == null,
             onSelect = { onSelect(null) },
         )

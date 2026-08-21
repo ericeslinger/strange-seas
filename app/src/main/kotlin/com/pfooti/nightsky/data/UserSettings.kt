@@ -6,14 +6,15 @@ import com.pfooti.nightsky.sky.ViewingMode
 import com.pfooti.nightsky.tts.Registers
 import com.pfooti.nightsky.tts.VoiceSelection
 
-/** Everything the user can change. Defaults describe a suburban South Bay backyard. */
+/**
+ * Everything the user can change. Defaults describe a suburban South Bay backyard.
+ *
+ * There is no posture toggle any more (PLAN N6): the app is for someone lying in the dark
+ * with their eyes shut, and every plan runs in [ViewingMode.SLEEP]. Stargazing needs live
+ * directions that pre-rendered narration cannot give; if it returns it returns as its own
+ * feature, not a settings switch.
+ */
 data class UserSettings(
-    /**
-     * Sleep is the default: the app exists for someone lying in the dark with their eyes shut.
-     * Stargazing tightens the sky filters and switches to scripts that tell you where to look.
-     */
-    val viewingMode: ViewingMode = ViewingMode.SLEEP,
-
     val useDeviceLocation: Boolean = true,
     val manualLatitude: Double = DEFAULT_LATITUDE,
     val manualLongitude: Double = DEFAULT_LONGITUDE,
@@ -41,9 +42,9 @@ data class UserSettings(
     val musicUnderNarration: MusicUnderNarration = MusicUnderNarration.DUCK,
 
     /**
-     * The register narration is read in, or null to follow the posture: eyes closed gets
-     * Far Country, eyes open gets Fieldnote. An explicit pick in Advanced is how you disagree
-     * with the posture; the server owns what each register actually sounds like.
+     * The register narration is read in, or null for the default (Far Country). An explicit
+     * pick in Advanced is how you disagree with the default; the server owns what each
+     * register actually sounds like.
      */
     val voiceCluster: String? = null,
     val ttsLanguageCode: String = VoiceSelection.DEFAULT_LANGUAGE,
@@ -65,21 +66,19 @@ data class UserSettings(
      */
     val clockOffsetMillis: Long get() = clockOffsetHours * 3_600_000L
 
-    /** The posture's default register — what a null [voiceCluster] resolves to. */
-    val postureCluster: String
-        get() = when (viewingMode) {
-            ViewingMode.SLEEP -> Registers.FAR_COUNTRY
-            ViewingMode.STARGAZING -> Registers.FIELDNOTE
-        }
+    /** The default register — what a null [voiceCluster] resolves to. */
+    val defaultCluster: String
+        get() = Registers.FAR_COUNTRY
 
     val voiceSelection: VoiceSelection
         get() = VoiceSelection(
-            cluster = voiceCluster ?: postureCluster,
+            cluster = voiceCluster ?: defaultCluster,
             languageCode = ttsLanguageCode,
         )
 
     fun toPlanConfig(recentlyNarratedIds: List<String>): NightPlanConfig = NightPlanConfig(
-        mode = viewingMode,
+        // Always sleep (N6): the eyes-open posture left the app with stargazing tabled.
+        mode = ViewingMode.SLEEP,
         minAltitudeDegrees = minAltitudeDegrees.toDouble(),
         magnitudeLimit = magnitudeLimit.toDouble(),
         minGapMinutes = minGapMinutes,

@@ -69,7 +69,6 @@ import com.pfooti.nightsky.session.SleepSessionService
 import com.pfooti.nightsky.sky.EventKind
 import com.pfooti.nightsky.sky.NightPlan
 import com.pfooti.nightsky.sky.SkyEvent
-import com.pfooti.nightsky.sky.ViewingMode
 import com.pfooti.nightsky.ui.settings.FALLBACK_REGISTERS
 import com.pfooti.nightsky.ui.settings.labelFor
 import com.pfooti.nightsky.ui.theme.NightPalette
@@ -99,7 +98,6 @@ fun SessionScreen(
     val catalogScripts by viewModel.catalogScripts.collectAsStateWithLifecycle()
     val catalogError by viewModel.catalogError.collectAsStateWithLifecycle()
     val catalogSynced by viewModel.catalogSynced.collectAsStateWithLifecycle()
-    val anyScriptIds by viewModel.objectIdsWithAnyScript.collectAsStateWithLifecycle()
     val syncingCatalog by viewModel.syncingCatalog.collectAsStateWithLifecycle()
     val settings by viewModel.settings.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -122,9 +120,9 @@ fun SessionScreen(
     var peeking by remember { mutableStateOf(false) }
     LaunchedEffect(runningState?.nowNarrating?.objectId, runningState == null) { peeking = false }
 
-    // Eyes closed and running: the screen owes the room darkness, not information. Everything —
-    // the timeline, the buttons, even errors — waits behind the peek.
-    if (runningState != null && settings.viewingMode == ViewingMode.SLEEP && !peeking) {
+    // Running: the screen owes the room darkness, not information. Everything — the timeline,
+    // the buttons, even errors — waits behind the peek. (Always: eyes-closed is the product.)
+    if (runningState != null && !peeking) {
         VoidPresentation(
             state = runningState,
             clockOffsetHours = clockOffsetHours,
@@ -136,12 +134,10 @@ fun SessionScreen(
     Scaffold(
         topBar = {
             TonightHeader(
-                postureLabel = when (settings.viewingMode) {
-                    ViewingMode.SLEEP -> "Eyes closed"
-                    ViewingMode.STARGAZING -> "Eyes open"
-                },
-                // While a peeked night runs, the posture label doubles as the way back down.
-                onPostureTap = if (runningState != null && settings.viewingMode == ViewingMode.SLEEP) {
+                // Hardcoded since N6: there is one posture, and it is still worth naming — the
+                // label is also the peeked night's way back down to the dark.
+                postureLabel = "Eyes closed",
+                onPostureTap = if (runningState != null) {
                     { peeking = false }
                 } else null,
                 onOpenSettings = onOpenSettings,
@@ -234,11 +230,6 @@ fun SessionScreen(
                         completedObjectIds = completed,
                         nowNarratingId = nowNarrating?.objectId,
                         narratedObjectIds = narratedIds,
-                        anyScriptObjectIds = anyScriptIds,
-                        postureLabel = when (settings.viewingMode) {
-                            ViewingMode.SLEEP -> "eyes closed"
-                            ViewingMode.STARGAZING -> "eyes open"
-                        },
                         preview = previewNarration,
                         onNarrateNow = viewModel::narrateNow,
                         onCancelPreview = viewModel::cancelNarrationPreview,
@@ -504,8 +495,6 @@ private fun EventList(
     completedObjectIds: Set<String>,
     nowNarratingId: String?,
     narratedObjectIds: Set<String>,
-    anyScriptObjectIds: Set<String>,
-    postureLabel: String,
     preview: PreviewNarration?,
     onNarrateNow: (SkyEvent) -> Unit,
     onCancelPreview: () -> Unit,
@@ -535,34 +524,13 @@ private fun EventList(
                 event = event,
                 isDone = event.objectId in completedObjectIds,
                 isCurrent = event.objectId == nowNarratingId,
-                silence = silenceFor(event.objectId, narratedObjectIds, anyScriptObjectIds),
-                postureLabel = postureLabel,
+                isSilent = event.objectId !in narratedObjectIds,
                 preview = preview?.takeIf { it.event.objectId == event.objectId },
                 onNarrateNow = { onNarrateNow(event) },
                 onCancelPreview = onCancelPreview,
             )
         }
     }
-}
-
-/**
- * Why a cue will pass without a word — or [Silence.NONE] when it won't.
- *
- * The two silences are different problems and the walkthrough asked for them to be named
- * separately (PROGRESS §3, item 2): [WRONG_POSTURE] is an authoring gap on an object somebody has
- * already written about, and it is fixable by writing one more script; [UNWRITTEN] is the whole
- * scriptgen backlog. Reporting both as "no narration" hides the first inside the second.
- */
-private enum class Silence { NONE, WRONG_POSTURE, UNWRITTEN }
-
-private fun silenceFor(
-    objectId: String,
-    narratedObjectIds: Set<String>,
-    anyScriptObjectIds: Set<String>,
-): Silence = when {
-    objectId in narratedObjectIds -> Silence.NONE
-    objectId in anyScriptObjectIds -> Silence.WRONG_POSTURE
-    else -> Silence.UNWRITTEN
 }
 
 /**
@@ -578,8 +546,7 @@ private fun EventRow(
     event: SkyEvent,
     isDone: Boolean,
     isCurrent: Boolean,
-    silence: Silence,
-    postureLabel: String,
+    isSilent: Boolean,
     preview: PreviewNarration?,
     onNarrateNow: () -> Unit,
     onCancelPreview: () -> Unit,
@@ -628,12 +595,11 @@ private fun EventRow(
                     else -> NightPalette.Ink2
                 },
             )
+            // One silence since N6: with a single posture, "no script for this posture" and
+            // "no narration yet" collapse into the same fix — write the script. The console's
+            // queue view (/objects?filter=silent) owns the backlog nuance now.
             Text(
-                event.positionPhrase + when (silence) {
-                    Silence.NONE -> ""
-                    Silence.WRONG_POSTURE -> " · no script for $postureLabel"
-                    Silence.UNWRITTEN -> " · no narration yet"
-                },
+                event.positionPhrase + if (isSilent) " · no narration yet" else "",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

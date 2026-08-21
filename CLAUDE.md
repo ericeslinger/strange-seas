@@ -91,10 +91,15 @@ Anything that needs the current time inside a session must go through `now(userS
 
 ## Modes
 
-`ViewingMode.SLEEP` is the default and the real product; `STARGAZING` is the toggle. Sleep mode
-switches off the magnitude and moonlight filters entirely — nothing has to be *visible* to someone
-with their eyes closed — but keeps the altitude floor, because a cue still has to be true. See the
-table in `docs/architecture.md`.
+`ViewingMode.SLEEP` is the default and the real product. Sleep mode switches off the magnitude
+and moonlight filters entirely — nothing has to be *visible* to someone with their eyes closed —
+but keeps the altitude floor, because a cue still has to be true. See the table in
+`docs/architecture.md`.
+
+**The app no longer has a posture toggle** (N6, 2026-08-21): `:app` always plans in SLEEP, and
+`STARGAZING` survives only as dead code in `:sky` (removing it is an engine decision) and as the
+`mode` value on scripts — which is still the hard filter, so a `stargazing` script is never read
+to anyone.
 
 When adding engine behaviour, ask which mode it belongs to rather than applying it to both.
 

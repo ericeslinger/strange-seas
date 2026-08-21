@@ -17,6 +17,7 @@ import com.pfooti.nightsky.sky.NightPlan
 import com.pfooti.nightsky.sky.SiteLocation
 import com.pfooti.nightsky.sky.SkyEngine
 import com.pfooti.nightsky.sky.SkyEvent
+import com.pfooti.nightsky.sky.ViewingMode
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -158,10 +159,10 @@ class SessionController(
         // Mode is a hard filter, so an object with only a stargazing script is genuinely silent in
         // sleep mode. Say so — the row already reads "no narration yet", but a long-press that did
         // nothing at all would look like a failure of this feature rather than a missing script.
-        val script = catalog.scriptFor(event.objectId, event.kind, userSettings.viewingMode) ?: run {
+        val script = catalog.scriptFor(event.objectId, event.kind, ViewingMode.SLEEP) ?: run {
             _preview.value = PreviewNarration.Failed(
                 event,
-                "No ${userSettings.viewingMode.name.lowercase()} script for ${event.displayName} yet.",
+                "No sleep script for ${event.displayName} yet.",
             )
             return
         }
@@ -202,7 +203,7 @@ class SessionController(
             "Preview: ${plan.events.size} cues, dark=${plan.hasDarkness}, " +
                 "site=${resolved.source} ${"%.2f".format(resolved.site.latitudeDegrees)}/" +
                 "${"%.2f".format(resolved.site.longitudeDegrees)}, " +
-                "mode=${userSettings.viewingMode}, language=${userSettings.ttsLanguageCode}",
+                "language=${userSettings.ttsLanguageCode}",
         )
         return resolved to plan
     }
@@ -242,7 +243,7 @@ class SessionController(
         // preview trying to pause a disconnected Spotify.
         val music = musicFactory().also { this.music = it }
         val playable = plan.events
-            .filter { catalog.hasScriptFor(it.objectId, userSettings.viewingMode) }
+            .filter { catalog.hasScriptFor(it.objectId, ViewingMode.SLEEP) }
             .map { it.objectId }
             .toSet()
 
@@ -253,7 +254,7 @@ class SessionController(
         Log.i(
             TAG,
             "Night started: ${plan.events.size} cues, ${playable.size} with a " +
-                "${userSettings.viewingMode} script, dark until ${plan.windowEndUtcMillis}, " +
+                "sleep script, dark until ${plan.windowEndUtcMillis}, " +
                 "music=${music.kind}",
         )
 
@@ -331,7 +332,7 @@ class SessionController(
     /** Renders the next cue's audio ahead of time so its moment isn't spent waiting on the network. */
     private suspend fun prefetch(event: SkyEvent?, userSettings: UserSettings) {
         val next = event ?: return
-        val script = catalog.scriptFor(next.objectId, next.kind, userSettings.viewingMode) ?: return
+        val script = catalog.scriptFor(next.objectId, next.kind, ViewingMode.SLEEP) ?: return
         scope.launch { synthesizer.prefetch(script.id, script.revision, userSettings.voiceSelection) }
     }
 
@@ -361,9 +362,9 @@ class SessionController(
         val script: ScriptMeta = catalog.scriptFor(
             event.objectId,
             event.kind,
-            userSettings.viewingMode,
+            ViewingMode.SLEEP,
         ) ?: run {
-            Log.i(TAG, "No ${userSettings.viewingMode} script for ${event.objectId}; skipping its cue.")
+            Log.i(TAG, "No sleep script for ${event.objectId}; skipping its cue.")
             return false
         }
 

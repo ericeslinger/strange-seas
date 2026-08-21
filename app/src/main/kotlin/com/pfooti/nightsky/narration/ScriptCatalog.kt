@@ -129,20 +129,14 @@ class ScriptCatalog(
     fun hasScriptFor(objectId: String, mode: ViewingMode): Boolean =
         candidates(objectId, mode).isNotEmpty()
 
-    /** Object ids with at least one script for [mode], so the UI can mark the silent cues. */
+    /**
+     * Object ids with at least one script for [mode], so the UI can mark the silent cues.
+     * (The old companion `objectIdsWithAnyScript` — which split silence into "wrong posture"
+     * vs "unwritten" — left with the posture toggle in N6: with one posture there is one
+     * silence, and the console's queue view owns the backlog nuance.)
+     */
     fun narratedObjectIds(mode: ViewingMode): Set<String> =
         _scripts.value.filter { it.mode == null || it.mode == mode }.map { it.objectId }.toSet()
-
-    /**
-     * Object ids with at least one script in *any* mode.
-     *
-     * Paired with [narratedObjectIds] this splits a silent cue into its two causes, which want
-     * different words: an object in this set but not in that one has been written about, just not
-     * for the posture in use — a fixable authoring gap. An object in neither has nothing at all.
-     * Saying "no narration" for both would misreport the first as missing work when the real
-     * problem is that `mode` is a hard filter (CLAUDE.md) and sleep is the default.
-     */
-    fun objectIdsWithAnyScript(): Set<String> = _scripts.value.map { it.objectId }.toSet()
 
     /**
      * Picks a script for an object.

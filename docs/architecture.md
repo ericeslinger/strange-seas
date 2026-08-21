@@ -36,7 +36,9 @@ the closed-form culmination altitude, `90° − |latitude − declination|`.
 ### Modes change what qualifies
 
 `ViewingMode` is threaded through planning rather than bolted onto the UI, because the two modes
-want genuinely different skies.
+want genuinely different skies. (Since N6, 2026-08-21, `:app` always passes `SLEEP` — the
+Eyes-open posture left the app with stargazing tabled — but the engine keeps both modes: what
+follows is what `STARGAZING` *means* if a live-directions design ever revives it.)
 
 | | `SLEEP` (default) | `STARGAZING` |
 | :--- | :--- | :--- |

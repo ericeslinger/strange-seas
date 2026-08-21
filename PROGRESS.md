@@ -171,6 +171,12 @@ reached there, either the posture should have set it or it should not exist.
 sky directions, so stargazing needs a live-synthesis design first. Removal is booked as
 `frontend/PLAN.md` N6; the principles in this section still bind whatever posture set survives.
 
+*Update 2026-08-21 (later):* **N6 is done — the toggle is gone from `:app`.** Every plan runs in
+`SLEEP`, the register defaults to Far Country (still overridable in Advanced), the void
+presentation is unconditional while a night runs, and the timeline's two silences collapsed back
+to one ("no narration yet") because with a single posture there is a single fix. `mode` remains
+the hard filter on scripts and `ViewingMode.STARGAZING` remains in `:sky` as dead code.
+
 ### Everything has to survive greyscale
 
 Android's Bedtime mode desaturates the whole screen, which is exactly when this app is running. So

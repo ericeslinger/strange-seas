@@ -68,7 +68,6 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.pfooti.nightsky.AppContainer
 import com.pfooti.nightsky.data.MusicUnderNarration
 import com.pfooti.nightsky.data.UserSettings
-import com.pfooti.nightsky.sky.ViewingMode
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
@@ -112,15 +111,6 @@ fun SettingsScreen(container: AppContainer, onBack: () -> Unit, onAbout: () -> U
         },
     ) { padding ->
         Column(modifier = Modifier.fillMaxSize().padding(padding)) {
-            // The posture sits above the tabs because it is the only setting most people should
-            // ever touch — one question a person can answer about themselves, setting everything
-            // that follows from the answer. The tabs below are where you disagree with it.
-            PostureControl(
-                settings = settings,
-                onUpdate = viewModel::update,
-                modifier = Modifier.padding(horizontal = 20.dp),
-            )
-
             // Tabs rather than sub-screens: each panel is a short scroll, and settings you are
             // comparing (a voice against its volume, a playlist against how it ducks) stay one tap
             // apart instead of one navigation stack apart.
@@ -204,46 +194,6 @@ private enum class SettingsTab(val label: String) {
     MUSIC("Music"),
 }
 
-/**
- * Eyes closed / eyes open. Not a display toggle: each answer sets the script mode, the sky
- * filters and the default register at once, because what a person actually knows about
- * themselves is whether their eyes are going to be open.
- */
-@Composable
-private fun PostureControl(
-    settings: UserSettings,
-    onUpdate: ((UserSettings) -> UserSettings) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    Column(modifier.padding(vertical = 12.dp)) {
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            FilterChip(
-                selected = settings.viewingMode == ViewingMode.SLEEP,
-                onClick = { onUpdate { it.copy(viewingMode = ViewingMode.SLEEP) } },
-                label = { Text("Eyes closed") },
-            )
-            FilterChip(
-                selected = settings.viewingMode == ViewingMode.STARGAZING,
-                onClick = { onUpdate { it.copy(viewingMode = ViewingMode.STARGAZING) } },
-                label = { Text("Eyes open") },
-            )
-        }
-        Text(
-            when (settings.viewingMode) {
-                ViewingMode.SLEEP ->
-                    "Nothing has to be visible — the Moon, city light and faintness stop " +
-                        "mattering, and the narration invites you outward rather than pointing."
-                ViewingMode.STARGAZING ->
-                    "Only what you could actually see: magnitude and moonlight are enforced, " +
-                        "and the narration tells you where to look."
-            },
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(top = 4.dp),
-        )
-    }
-}
-
 @Composable
 private fun NarrationPanel(
     settings: UserSettings,
@@ -288,8 +238,8 @@ private fun NarrationPanel(
 }
 
 /**
- * Where you go to disagree with a posture. Everything a posture sets stays individually
- * reachable here, and nothing here is required to have a good night.
+ * Where you go to disagree with the defaults. Everything here has a sensible value already,
+ * and nothing here is required to have a good night.
  */
 @Composable
 private fun AdvancedPanel(
@@ -345,11 +295,9 @@ private fun AdvancedPanel(
     )
 
     SliderSetting(
-        label = if (settings.viewingMode == ViewingMode.SLEEP) {
-            "Faintest object to mention (ignored while asleep)"
-        } else {
-            "Faintest object to mention"
-        },
+        // Sleep never enforces visibility, so this is honest about being inert; it stays
+        // reachable because the engine still knows how to use it (see SkyEngine).
+        label = "Faintest object to mention (ignored while asleep)",
         value = settings.magnitudeLimit,
         valueRange = 3f..9f,
         steps = 11,
@@ -708,7 +656,7 @@ private fun RegisterSection(
         RegisterList(
             clusters = clusters,
             selectedCluster = settings.voiceCluster,
-            postureCluster = settings.postureCluster,
+            defaultCluster = settings.defaultCluster,
             onSelect = { cluster -> onUpdate { it.copy(voiceCluster = cluster) } },
         )
 
