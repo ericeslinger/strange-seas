@@ -194,6 +194,16 @@ class SessionController(
         val plan = withContext(Dispatchers.Default) {
             engine.planNight(resolved.site, now(userSettings), userSettings.toPlanConfig(recent))
         }
+        // What the Tonight screen is about to render, in one line — including the language the
+        // catalogue was fetched for, which the walkthrough could not establish from the server
+        // side because Cloud Run logs metadata only, never request params (PROGRESS §3, tabled).
+        Log.i(
+            TAG,
+            "Preview: ${plan.events.size} cues, dark=${plan.hasDarkness}, " +
+                "site=${resolved.source} ${"%.2f".format(resolved.site.latitudeDegrees)}/" +
+                "${"%.2f".format(resolved.site.longitudeDegrees)}, " +
+                "mode=${userSettings.viewingMode}, language=${userSettings.ttsLanguageCode}",
+        )
         return resolved to plan
     }
 
@@ -236,6 +246,17 @@ class SessionController(
             .map { it.objectId }
             .toSet()
 
+        // The one line that says a night actually started, and how much of it will be audible.
+        // Everything on this path logged only its failures before, so a healthy session produced
+        // total silence in logcat and the filter in docs/sideloading.md returned nothing — which
+        // is what made the 2026-08-20 walkthrough ambiguous until the Cloud Run logs settled it.
+        Log.i(
+            TAG,
+            "Night started: ${plan.events.size} cues, ${playable.size} with a " +
+                "${userSettings.viewingMode} script, dark until ${plan.windowEndUtcMillis}, " +
+                "music=${music.kind}",
+        )
+
         _state.value = SessionState.Running(
             site = resolved,
             plan = plan,
@@ -276,6 +297,7 @@ class SessionController(
             this.music = null
         }
 
+        Log.i(TAG, "Night finished; the bed is handed back and the focus released.")
         _state.value = SessionState.Idle
     }
 
@@ -362,6 +384,7 @@ class SessionController(
         _state.update { current ->
             if (current is SessionState.Running) current.copy(nowNarrating = event) else current
         }
+        Log.i(TAG, "Narrating ${event.objectId} as ${script.id} rev ${script.revision} (${event.kind})")
         return try {
             playUnderFocus(audio, userSettings)
         } finally {

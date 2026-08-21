@@ -99,6 +99,18 @@ class JourneyHarness {
         start(settings)
     }
 
+    /**
+     * Signed in, the catalogue fetched cleanly, and the server had nothing to send.
+     *
+     * The other empty state, and the one the app used to get wrong: with three-quarters of the
+     * catalog unscripted this is a normal answer about the corpus rather than a failure, so the
+     * screen has to keep showing tonight's sky and say the words are what is missing.
+     */
+    fun startWithAnEmptyCorpus(settings: (UserSettings) -> UserSettings = { it }) {
+        speech.emptyListScripts = true
+        start(settings)
+    }
+
     /** Same as [start], but nobody is signed in — for exercising the gate itself. */
     fun startSignedOut(settings: (UserSettings) -> UserSettings = { it }) {
         signedOut = true

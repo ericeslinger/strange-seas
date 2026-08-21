@@ -160,7 +160,8 @@ import { RunsService } from './runs.service';
     .status.error { color: var(--danger); }
     .status.running, .status.queued { color: var(--accent); }
     .stages { display: flex; gap: 0.35rem; flex-wrap: wrap; }
-    .chip { border: 1px solid var(--line); border-radius: 999px; padding: 0.05rem 0.6rem; font-size: 0.85rem; }
+    .chip { border: 1px solid var(--line); border-radius: 999px; padding: 0.05rem 0.6rem;
+            font-family: var(--mono); font-size: 0.8rem; }
     .chip.done { border-color: var(--ok); color: var(--ok); }
     .chip.running { border-color: var(--accent); color: var(--accent); }
     .chip.error { border-color: var(--danger); color: var(--danger); }

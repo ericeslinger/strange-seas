@@ -213,6 +213,33 @@ class UiJourneyTest {
     }
 
     @Test
+    fun an_empty_corpus_is_not_reported_as_a_missing_download() {
+        // The walkthrough failure, pinned: `listScripts` succeeds and returns zero rows. That is
+        // an answer about the corpus, not a broken connection, and saying "the first run needs a
+        // connection" over a connection that worked sent an evening chasing a bug that was not
+        // there. The two empty states must never render the same screen again.
+        harness.startWithAnEmptyCorpus()
+        launch()
+
+        awaitText("Nothing written yet")
+        compose.onNodeWithText("No narration downloaded yet").assertDoesNotExist()
+        // And the sky stays on screen: there is nothing to say about it, but it is still up there.
+        awaitText("Dark from")
+    }
+
+    @Test
+    fun a_cue_with_no_script_says_which_kind_of_silence_it_is() {
+        harness.startWithAnEmptyCorpus()
+        launch()
+        awaitText("Dark from")
+
+        // Nothing is written for any object, so every cue is the "unwritten" silence rather than
+        // the "wrong posture" one — the distinction the timeline now draws.
+        awaitText("no narration yet")
+        compose.onNodeWithText("no script for eyes closed", substring = true).assertDoesNotExist()
+    }
+
+    @Test
     fun the_shifted_clock_says_so_on_the_face_of_it() {
         // Silently showing 22:14 at three in the afternoon is indistinguishable from a bug, so the
         // banner is part of the contract rather than decoration.

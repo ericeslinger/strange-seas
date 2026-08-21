@@ -70,16 +70,39 @@ stopping point.
   predeploy resolves tsc from the hoisted `./node_modules`). Codebase name
   unchanged, so prod functions are untouched. Both emulator suites and a real
   push through the rewired hooks are green.
-- **N3 — Catalog importer** (decision 17). Build the one-time importer for
-  Messier + Caldwell + IAU named stars + constellations + curated asterisms
-  into `SkyCatalog` form, then `./gradlew :sky:exportCatalog` and commit the
-  regenerated `packages/schema/src/catalog.json`. Design questions to settle
-  first (engine change — `docs/architecture.md` and the which-mode question
-  apply): (a) constellations/asterisms are not point sources — pick a
-  representative position (brightest star vs centroid), probably a new
-  `SkyObject` kind; (b) once the catalog grows, Health's "silent objects"
-  will correctly show hundreds — that list is really the scriptgen backlog
-  (feed it to the M17 batch flow), so present it as backlog, not error.
+- ~~**N3 — Catalog importer**~~ (decision 17) — **built 2026-08-20**, as
+  `tools/catalog/` (read its README first). 688 objects — 110 Messier, 464 IAU
+  named stars, 88 constellations, 26 curated asterisms — derived from OpenNGC
+  and the HYG database rather than transcribed, and imported into Firestore as
+  `catalogObjects/{id}`. Verified against the Firestore emulator: idempotent
+  re-runs, all rows validated against `catalogObjectSchema` before any write,
+  `curated` blocks preserved, nothing ever deleted.
+
+  **(a) is settled**: neither candidate. The brightest star puts Orion on
+  Rigel, in a corner of the shape; the boundary centroid lands in whatever
+  empty patch the IAU's rectangles enclose. What is used is a
+  brightness-weighted centroid of the naked-eye pattern — weighted linearly in
+  magnitude, because flux weighting gives the brightest star ~40× the vote and
+  collapses back into "the brightest star" — averaged as 3-D vectors so
+  patterns crossing 0h do not land on the far side of the sky. Every aggregate
+  also carries `spanDegrees`, its angular reach, since no single point is
+  honest about a 66°-wide Hydra. Full reasoning in `build_catalog.mjs`.
+
+  **(b) stands and is now unavoidable**: at 688 objects the silent list *is*
+  the scriptgen backlog. Nothing is wired to it yet.
+
+  **What is left of N3**, deliberately not done here:
+  1. **Nothing consumes `catalogObjects/`.** Health and Writer still import the
+     static `CATALOG` from `@nightsky/schema`. Pointing them at the collection,
+     and presenting silent objects as a queue rather than an error, is the
+     follow-on.
+  2. **`:sky` is untouched.** `CONSTELLATION` and `ASTERISM` have no
+     `ObjectKind`, and what "clears the altitude floor" means for a shape
+     that is half risen is an engine decision — `spanDegrees` exists to
+     answer it, and nothing reads it. The which-mode question applies.
+  3. **Caldwell was dropped from scope.** The ask was Messier, constellations,
+     named stars and asterisms; OpenNGC's addendum carries the Caldwell
+     designations, so adding them is a filter, not a new pipeline.
 - **N4 — Narration pre-render pipeline** (booked 2026-08-19). Observed in
   prod: previewSynthesis via Chirp returns immediately, but **Gemini-TTS took
   ~120s for a ~1k-character narration** — live synthesis at cue time is not
@@ -93,6 +116,24 @@ stopping point.
   2026-08-19) — the dead `nightsky-tts@` service account remains (PROGRESS §5).
 
 ### Session notes (newest first)
+
+- **2026-08-20 (cloud session — walkthrough, console theme, N3)** — Three pieces.
+  (1) The phone walkthrough's items 1, 4 and 5 fixed, 2 half fixed: `ScriptCatalog`
+  now distinguishes "never fetched" from "fetched and empty", which were the same
+  screen and made a working download look broken; silent cues name *which* silence
+  they are. The "list every known object" half of item 2 is reopened rather than
+  built — it was decided at 55 objects and N3 makes it 688. (2) The console dropped
+  its separate blue-grey desk theme for the night palette and Spectral/Plex Mono,
+  self-hosted; token names unchanged, so it re-themes from `styles.scss` alone.
+  Ember replaces the blue accent; `signal` could not be used for `.error` text
+  (3.4:1 on void, and it is large-shapes-only by rule), so danger/ok are derived at
+  ~7.5:1 and luminance-matched. (3) N3 built — see the entry above.
+
+  Worth knowing for next time: **`npm run e2e` does not run in that container.**
+  The emulator's Firestore-trigger registration gets a proxy denial and dies with
+  `Unable to parse JSON: … "request bl"…` — that is the egress proxy's "request
+  blocked" reply being parsed as JSON, not a bug in the suite. `npm run gate` is
+  fine. The Angular CLI also needs Node ≥22.22.3 and the image ships 22.22.2.
 
 - **2026-08-18 (brand + N1/N2 + app un-park, evening)** — The name is settled:
   **Strange Seas** (research/brand.md is the record — collision research came

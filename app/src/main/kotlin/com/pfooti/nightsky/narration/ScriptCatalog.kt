@@ -59,13 +59,30 @@ class ScriptCatalog(
     private val _lastError = MutableStateFlow<String?>(null)
     val lastError: StateFlow<String?> = _lastError.asStateFlow()
 
+    /**
+     * Whether a `listScripts` has ever come back, as opposed to never having been asked.
+     *
+     * An empty list is not one state but two, and they want opposite words on screen: a first run
+     * with no connection has *not downloaded* the corpus, while a successful call that returned
+     * nothing means the server genuinely has nothing for this language yet. Before this existed
+     * both rendered "the first run needs a connection", so a working download looked like a broken
+     * one — the phone walkthrough of 2026-08-20 spent its first half chasing that (PROGRESS §3).
+     *
+     * Persisted implicitly: the cache file is written on every successful refresh, `[]` included,
+     * so its mere existence is the record that the round trip once worked.
+     */
+    private val _hasSynced = MutableStateFlow(false)
+    val hasSynced: StateFlow<Boolean> = _hasSynced.asStateFlow()
+
     val isEmpty: Boolean get() = _scripts.value.isEmpty()
 
     /** Reads the cached catalogue. Cheap, and safe to call before anything else. */
     suspend fun load() = withContext(Dispatchers.IO) {
         if (!file.exists()) return@withContext
-        runCatching { _scripts.value = parse(file.readText()) }
-            .onFailure { Log.w(TAG, "Could not read the cached catalogue", it) }
+        runCatching {
+            _scripts.value = parse(file.readText())
+            _hasSynced.value = true
+        }.onFailure { Log.w(TAG, "Could not read the cached catalogue", it) }
         Unit
     }
 
@@ -79,6 +96,11 @@ class ScriptCatalog(
         val fetched = speech.listScripts(language)
         _scripts.value = fetched
         _lastError.value = null
+        _hasSynced.value = true
+        // The happy path says so out loud. Everything here used to log only its failures, which
+        // made a working night indistinguishable from a dead one in logcat — the filter
+        // docs/sideloading.md advertises for 2am debugging returned nothing at all.
+        Log.i(TAG, "Catalogue refreshed for $language: ${fetched.size} scripts, ${fetched.map { it.objectId }.toSet().size} objects")
         withContext(Dispatchers.IO) {
             runCatching { file.writeText(serialise(fetched)) }
                 .onFailure { Log.w(TAG, "Could not cache the catalogue", it) }
@@ -98,6 +120,7 @@ class ScriptCatalog(
     suspend fun clear() = withContext(Dispatchers.IO) {
         _scripts.value = emptyList()
         _lastError.value = null
+        _hasSynced.value = false
         runCatching { file.delete() }
         Unit
     }
@@ -109,6 +132,17 @@ class ScriptCatalog(
     /** Object ids with at least one script for [mode], so the UI can mark the silent cues. */
     fun narratedObjectIds(mode: ViewingMode): Set<String> =
         _scripts.value.filter { it.mode == null || it.mode == mode }.map { it.objectId }.toSet()
+
+    /**
+     * Object ids with at least one script in *any* mode.
+     *
+     * Paired with [narratedObjectIds] this splits a silent cue into its two causes, which want
+     * different words: an object in this set but not in that one has been written about, just not
+     * for the posture in use — a fixable authoring gap. An object in neither has nothing at all.
+     * Saying "no narration" for both would misreport the first as missing work when the real
+     * problem is that `mode` is a hard filter (CLAUDE.md) and sleep is the default.
+     */
+    fun objectIdsWithAnyScript(): Set<String> = _scripts.value.map { it.objectId }.toSet()
 
     /**
      * Picks a script for an object.

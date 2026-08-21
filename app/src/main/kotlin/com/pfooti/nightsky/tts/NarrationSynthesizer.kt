@@ -61,7 +61,13 @@ class NarrationSynthesizer(
         val client = client ?: return Result.failure(IllegalStateException("Not signed in"))
 
         val cached = cacheFile(scriptId, revision, renderKeyFor(voice))
-        if (cached.exists() && cached.length() > 0) return Result.success(cached)
+        if (cached.exists() && cached.length() > 0) {
+            // Logged because a cue that plays instantly and a cue that never happened look the
+            // same from outside. A prefetch that landed is the single most useful thing in the
+            // log when a narration is late.
+            Log.i(TAG, "Cache hit for $scriptId rev $revision (${cached.length()} bytes)")
+            return Result.success(cached)
+        }
 
         return lockFor(cached.name).withLock {
             if (cached.exists() && cached.length() > 0) return@withLock Result.success(cached)
@@ -114,6 +120,11 @@ class NarrationSynthesizer(
                         keysRefreshed = true
                         clusters.forEach { cluster -> cluster.renderKey?.let { stored[cluster.id] = it } }
                         withContext(Dispatchers.IO) { saveKeys(stored) }
+                        Log.i(
+                            TAG,
+                            "listClusters ok: ${clusters.size} registers, " +
+                                "${clusters.count { it.renderKey != null }} with a render key",
+                        )
                     }
                     .onFailure { Log.w(TAG, "listClusters failed; using stored render keys", it) }
             }

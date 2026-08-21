@@ -65,6 +65,19 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // The sky catalogue as data (tools/catalog/). Written only by the importer, which
+    // runs as the Admin SDK from a laptop and so bypasses rules entirely — hence
+    // `write: if false` here like everything else, rather than an admin-write rule
+    // that would be dead code implying a client path that does not exist.
+    //
+    // Readable by admins because the console's Health and Writer panels will list
+    // these as the scriptwriting backlog. Still invisible to the phone: the app plans
+    // from SkyCatalog compiled into `:sky` and never touches Firestore directly.
+    match /catalogObjects/{objectId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+
     // Console-edited limits and thresholds (edited through a callable like everything else).
     match /config/{docId} {
       allow read: if isAdmin();
