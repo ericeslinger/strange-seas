@@ -269,6 +269,58 @@ export const startScriptBatch = onCall(async (request) => {
 });
 
 /**
+ * The published narration for the rest of this object's constellation, as prompt material.
+ *
+ * Only *published* text, and deliberately: a draft is a sentence nobody has agreed to yet, and
+ * differentiating against one would let an unreviewed phrasing steer the whole neighbourhood.
+ *
+ * Capped, because a big constellation can hold thirty objects and the point is a sense of what
+ * has been said rather than the complete record. Taken in catalogue order so the same run twice
+ * sees the same neighbours — a prompt that varies with Firestore's iteration order is a run that
+ * cannot be reproduced.
+ */
+const NEIGHBOUR_LIMIT = 8;
+const NEIGHBOUR_CHAR_CAP = 12_000;
+
+async function loadConstellationScripts(
+  objectId: string,
+  catalogObject: Record<string, unknown>,
+): Promise<string> {
+  const constellation = catalogObject['constellation'];
+  // Planets and the Moon carry none, which is the same fact that keeps them out of tours: they
+  // do not stay in one. Nothing to differentiate against, and no special case needed to say so.
+  if (typeof constellation !== 'string' || !constellation) return '';
+
+  const db = getFirestore();
+  const members = await db
+    .collection('catalogObjects')
+    .where('constellation', '==', constellation)
+    .get();
+  const ids = members.docs
+    .map((doc) => doc.id)
+    .filter((id) => id !== objectId)
+    .sort();
+  if (ids.length === 0) return '';
+
+  const parts: string[] = [];
+  let budget = NEIGHBOUR_CHAR_CAP;
+  for (const id of ids) {
+    if (parts.length >= NEIGHBOUR_LIMIT || budget <= 0) break;
+    const scripts = await db.collection('scripts').where('objectId', '==', id).get();
+    for (const doc of scripts.docs) {
+      const data = doc.data();
+      if (!data['publishedVersionId'] || data['enabled'] === false) continue;
+      const text = String(data['text'] ?? '').slice(0, budget);
+      if (!text.trim()) continue;
+      parts.push(`--- ${id} (${data['tags']?.join(', ') ?? 'untyped'}) ---\n${text}`);
+      budget -= text.length;
+      break; // one per object: the openings are what converge, and one shows them
+    }
+  }
+  return parts.join('\n\n');
+}
+
+/**
  * Write the corpus: many objects × many types, one press (PLAN N15).
  *
  * Deliberately the *immediate* path rather than a provider batch API. The measurement that
@@ -589,6 +641,13 @@ export const agentRunWorker = onDocumentCreated(
     const research = await loadResearchSources(run.objectId);
     await ref.update({ researchSourceIds: research.ids });
 
+    // What the rest of this constellation already says (PLAN N11). The scope is the
+    // constellation rather than an angular radius because the constellation is the narration
+    // *chunk* — N13's tours read three to five of its members back to back, so that group is
+    // the only place a repeated opening is actually audible. Two objects eight degrees apart
+    // in different constellations are never heard in the same hour.
+    const neighbours = await loadConstellationScripts(run.objectId, catalogObject);
+
     // The template variables: built-ins plus every finished stage by id, plus
     // {{prev}} — whatever flowed out of the stage before (a fact-check stage
     // contributes its CORRECTED text, not its raw reply).
@@ -599,6 +658,7 @@ export const agentRunWorker = onDocumentCreated(
       type: run.tag,
       typePrompt: run.typePrompt ?? '',
       sources: research.text,
+      neighbours,
       prev: '',
     };
 

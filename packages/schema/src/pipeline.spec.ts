@@ -29,6 +29,21 @@ describe('PipelineSpec', () => {
     expect(UpdatePipelineRequest.safeParse(clash).success).toBe(false);
   });
 
+  it('reserves every built-in, neighbours included', () => {
+    // A stage called `neighbours` would shadow the constellation's published narration (N11)
+    // and the writer would silently differentiate against that stage's output instead. The
+    // list and the renderer have to agree, and this is the half that can be tested cheaply.
+    for (const builtIn of [
+      'overallPrompt', 'object', 'catalogRow', 'type', 'typePrompt', 'sources', 'neighbours', 'prev',
+    ]) {
+      const clash = {
+        ...valid,
+        stages: [{ ...valid.stages[0], id: builtIn }, ...valid.stages.slice(1)],
+      };
+      expect(UpdatePipelineRequest.safeParse(clash).success, builtIn).toBe(false);
+    }
+  });
+
   it('rejects an empty chain — something has to write the script', () => {
     expect(UpdatePipelineRequest.safeParse({ ...valid, stages: [] }).success).toBe(false);
   });

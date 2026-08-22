@@ -21,9 +21,16 @@ export const StageId = z
   .regex(/^[a-z][a-z0-9-]{1,40}$/, 'a stage id is a lowercase slug')
   .refine(
     (id) =>
-      !['overallPrompt', 'object', 'catalogRow', 'type', 'typePrompt', 'prev', 'sources'].includes(
-        id,
-      ),
+      ![
+        'overallPrompt',
+        'object',
+        'catalogRow',
+        'type',
+        'typePrompt',
+        'prev',
+        'sources',
+        'neighbours',
+      ].includes(id),
     { message: 'this name is a built-in template variable' },
   );
 export type StageId = z.infer<typeof StageId>;
@@ -55,7 +62,9 @@ export type StageGenSettings = z.infer<typeof StageGenSettings>;
 /**
  * One stage: two templates over {{overallPrompt}}, {{object}}, {{catalogRow}},
  * {{type}}, {{typePrompt}}, {{sources}} (the fetched research texts from
- * research/{objectId}/sources — see research.ts), {{prev}} (the previous
+ * research/{objectId}/sources — see research.ts), {{neighbours}} (the published
+ * narration for the rest of this object's constellation, which is the scope in
+ * which a repeated tone is actually audible — N11/N13), {{prev}} (the previous
  * stage's output) and {{<stageId>}} (any earlier stage's output by name).
  */
 export const PipelineStageSpec = z
@@ -194,7 +203,17 @@ export const DEFAULT_PIPELINE: PipelineSpec = {
         'Second person, present tense, calm — for someone falling asleep with their eyes ' +
         'closed: no instructions to look at anything, no bright imperatives, sentences ' +
         'that ease downward.\n\nRegister notes: {{typePrompt}}\n\n' +
-        'Research notes:\n{{researcher}}',
+        'Research notes:\n{{researcher}}\n\n' +
+        // The differentiation pass (N11), scoped to the constellation because that is the
+        // narration chunk: a tour reads three to five of these back to back, so this group is
+        // the only place a repeated opening is actually heard. Empty for a first script, for a
+        // planet, and for anything whose neighbours are still unpublished — the instruction
+        // reads harmlessly then, which is why it is one variable and not a branch.
+        'ALREADY WRITTEN, for other objects in the same constellation. A listener hears ' +
+        'these in the same sitting as yours, one after another, so yours must not open the ' +
+        'way any of them opens or reach for the same images. Take a different way in. Do ' +
+        'not refer to them, and do not borrow their facts — only avoid their shapes.\n' +
+        '{{neighbours}}',
     },
     {
       id: 'fact-checker',

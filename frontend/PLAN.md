@@ -342,10 +342,23 @@ is a second pass over every script.
       (`SkyCatalog.membersOf`, `constellation` on every catalogue row), where
       the nearest-N util needed a spherical-distance pass over 695 rows and a
       decision about what radius counts as near.
-    - What survives unchanged is the *mechanism*: fetch the group's published
-      scripts in the worker and hand them to the writer as a template variable
-      — "these are the other narrations in this constellation; do not echo
-      their openings or their imagery."
+    - **Phase 1 is built (2026-08-22)**: `{{neighbours}}` is a template
+      variable, the worker fills it from the constellation's *published*
+      scripts, and the writer stage is told not to open the way any of them
+      opens. Published only, deliberately — a draft is a sentence nobody has
+      agreed to, and differentiating against one would let an unreviewed
+      phrasing steer a whole neighbourhood. Capped at 8 objects and 12k chars
+      and taken in catalogue order, so the same run twice sees the same
+      neighbours; a prompt that varies with Firestore's iteration order is a run
+      that cannot be reproduced.
+      - It is empty for a first script, for a planet, and for anything whose
+        neighbours are still unpublished, and the instruction reads harmlessly
+        then — which is why it is one variable rather than a branch.
+      - **This is why the corpus build wants pressing constellation by
+        constellation** rather than as one flat select-all: the first object
+        written in a group has nothing to differentiate from, so a group that
+        is written and published before the next one starts gets the benefit,
+        and 3,475 runs fired at once get almost none of it.
     - Two consequences worth stating. Ordering starts to matter: the first
       member written has nothing to differentiate from, so a group is best
       written in one pass, anchor first — which is exactly the shape the batch
