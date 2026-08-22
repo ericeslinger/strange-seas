@@ -630,11 +630,36 @@ is a second pass over every script.
        earns its place at all, and how a tour ends, are **beta questions** — Eric
        plays a night through and hears what wants changing. Six clips either way,
        which is why they can wait for an ear instead of an argument.
-    6. **The density settings** — `withinTourGapMinutes` and
-       `betweenTourGapMinutes` in Advanced, plus the four defaults nobody will
-       move. Two numbers, never one.
-    7. Only then the rest of the app side, which is where the grammar becomes
-       audible.
+    6. ~~**The density settings**~~ — **done 2026-08-22.** A "visit one patch
+       of sky at a time" switch in Advanced, and beneath it, only when it is
+       on: things per patch, quiet between them, quiet before moving on. Two
+       numbers, never one. The other three knobs keep `TourConfig`'s defaults —
+       every control on a settings screen is one more thing to explain, and one
+       listener in a hundred would move them. `maxNarrationsPerNight` and
+       `minGapMinutes` relabel themselves "list nights only" rather than
+       disappearing, because a control that vanishes is one nobody can find
+       their way back to.
+       - **The switch defaults off**, and that is the one word to change once
+         the fixture corpus is published: all 248 clips are disabled, and
+         `listScripts` filters on `enabled`, so turning tours on today would
+         make most of a night silent.
+    7. ~~**The app side**~~ — **done 2026-08-22, and it was one idea repeated
+       three times**: a fixture is not an object, so none of the app's
+       object-keyed bookkeeping may see one. `NightPlan.narrations` is that
+       idea as a property, and it fixed three real breakages that turning the
+       switch on would have caused immediately:
+       - the timeline is `items(plan.events, key = { it.objectId })`, and
+         `fx-settle` occurs once per tour — **duplicate keys, which Compose
+         throws on.** It now lists narrations only, which is also the better
+         screen: the stock cues are how a night is joined up, not what it is
+         about;
+       - `completedObjectIds` would have marked every later settle and release
+         done the first time one played;
+       - `recentlyNarratedIds` would have spent the repeat penalty demoting the
+         stock text, which is *meant* to come back every night.
+       Choosing a fixture's wording needed no code at all: `ScriptCatalog
+       .scriptFor` already picks a random variant for an object id, and that is
+       exactly what a fixture is.
 - **N14 — Audio tags in the narration** (booked 2026-08-22). Verified
   2026-08-22 against both doc sets: **Gemini-TTS through Cloud TTS honours
   bracketed markup inside `input.text`** — `[sigh]`, `[laughing]`,

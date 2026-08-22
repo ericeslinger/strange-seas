@@ -550,6 +550,29 @@ class SkyEngineTest {
     }
 
     @Test
+    fun `narrations are the cues about something, and their ids are unique`() {
+        // What everything object-keyed downstream depends on: an object is narrated at most once
+        // a night, while fx-settle occurs in every tour. A list keyed by object id over the whole
+        // plan would have duplicate keys, and a "already narrated" set built from it would mark every
+        // later settle done the first time one played.
+        val plan = tourPlan()
+        assertTrue(plan.narrations.isNotEmpty())
+        assertTrue(plan.narrations.size < plan.events.size)
+        assertTrue(plan.narrations.none { it.role.isFixture })
+        val ids = plan.narrations.map { it.objectId }
+        assertEquals(ids.size, ids.toSet().size)
+        // …whereas the fixtures very much do repeat, which is the point of them.
+        val fixtureIds = plan.events.filter { it.role.isFixture }.map { it.objectId }
+        assertTrue(fixtureIds.size > fixtureIds.toSet().size)
+    }
+
+    @Test
+    fun `an untoured plan is all narration, so narrations changes nothing there`() {
+        val plan = engine.planNight(SF, AUG_15_2026_UTC)
+        assertEquals(plan.events, plan.narrations)
+    }
+
+    @Test
     fun `a night of tours fills the dark window rather than stopping at maxEvents`() {
         val plan = tourPlan()
         val narrations = plan.events.count { !it.role.isFixture }

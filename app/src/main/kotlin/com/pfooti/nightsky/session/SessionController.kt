@@ -426,9 +426,14 @@ class SessionController(
     private suspend fun markComplete(event: SkyEvent, narrated: Boolean) {
         // Only a cue that actually spoke counts against the variety pass — a skipped one should
         // still be a fresh candidate tomorrow.
-        if (narrated) history.recordNarrated(event.objectId)
+        // Stock text is not an object and must never enter the variety history: it is *meant* to
+        // repeat every night, and letting `fx-settle` into recentlyNarratedIds would spend the
+        // repeat penalty demoting the one thing that is supposed to come back.
+        if (narrated && !event.role.isFixture) history.recordNarrated(event.objectId)
         _state.update { current ->
-            if (current is SessionState.Running) {
+            // Same reason, second place: a fixture id repeats within one night, so recording one
+            // here would mark every later settle and release "done" the first time one played.
+            if (current is SessionState.Running && !event.role.isFixture) {
                 current.copy(completedObjectIds = current.completedObjectIds + event.objectId)
             } else {
                 current

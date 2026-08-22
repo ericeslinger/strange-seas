@@ -31,6 +31,10 @@ class SettingsRepository(private val context: Context) {
             magnitudeLimit = prefs[Keys.MAGNITUDE_LIMIT] ?: defaults.magnitudeLimit,
             maxNarrationsPerNight = prefs[Keys.MAX_NARRATIONS] ?: defaults.maxNarrationsPerNight,
             minGapMinutes = prefs[Keys.MIN_GAP_MINUTES] ?: defaults.minGapMinutes,
+            tours = prefs[Keys.TOURS] ?: defaults.tours,
+            objectsPerTour = prefs[Keys.OBJECTS_PER_TOUR] ?: defaults.objectsPerTour,
+            withinTourGapMinutes = prefs[Keys.WITHIN_TOUR_GAP] ?: defaults.withinTourGapMinutes,
+            betweenTourGapMinutes = prefs[Keys.BETWEEN_TOUR_GAP] ?: defaults.betweenTourGapMinutes,
             narrationVolume = prefs[Keys.NARRATION_VOLUME] ?: defaults.narrationVolume,
             musicUnderNarration = prefs[Keys.MUSIC_UNDER_NARRATION]
                 ?.let { name -> MusicUnderNarration.entries.firstOrNull { it.name == name } }
@@ -54,6 +58,10 @@ class SettingsRepository(private val context: Context) {
                 magnitudeLimit = prefs[Keys.MAGNITUDE_LIMIT] ?: UserSettings().magnitudeLimit,
                 maxNarrationsPerNight = prefs[Keys.MAX_NARRATIONS] ?: UserSettings().maxNarrationsPerNight,
                 minGapMinutes = prefs[Keys.MIN_GAP_MINUTES] ?: UserSettings().minGapMinutes,
+                tours = prefs[Keys.TOURS] ?: UserSettings().tours,
+                objectsPerTour = prefs[Keys.OBJECTS_PER_TOUR] ?: UserSettings().objectsPerTour,
+                withinTourGapMinutes = prefs[Keys.WITHIN_TOUR_GAP] ?: UserSettings().withinTourGapMinutes,
+                betweenTourGapMinutes = prefs[Keys.BETWEEN_TOUR_GAP] ?: UserSettings().betweenTourGapMinutes,
                 narrationVolume = prefs[Keys.NARRATION_VOLUME] ?: UserSettings().narrationVolume,
                 musicUnderNarration = prefs[Keys.MUSIC_UNDER_NARRATION]
                     ?.let { name -> MusicUnderNarration.entries.firstOrNull { it.name == name } }
@@ -72,6 +80,10 @@ class SettingsRepository(private val context: Context) {
             prefs[Keys.MAGNITUDE_LIMIT] = updated.magnitudeLimit
             prefs[Keys.MAX_NARRATIONS] = updated.maxNarrationsPerNight
             prefs[Keys.MIN_GAP_MINUTES] = updated.minGapMinutes
+            prefs[Keys.TOURS] = updated.tours
+            prefs[Keys.OBJECTS_PER_TOUR] = updated.objectsPerTour
+            prefs[Keys.WITHIN_TOUR_GAP] = updated.withinTourGapMinutes
+            prefs[Keys.BETWEEN_TOUR_GAP] = updated.betweenTourGapMinutes
             prefs[Keys.NARRATION_VOLUME] = updated.narrationVolume
             prefs[Keys.MUSIC_UNDER_NARRATION] = updated.musicUnderNarration.name
             // Null is a real state (use the default register), so it is a removal, not a write.
@@ -92,6 +104,10 @@ class SettingsRepository(private val context: Context) {
         val MAGNITUDE_LIMIT = floatPreferencesKey("magnitude_limit")
         val MAX_NARRATIONS = intPreferencesKey("max_narrations")
         val MIN_GAP_MINUTES = intPreferencesKey("min_gap_minutes")
+        val TOURS = booleanPreferencesKey("tours")
+        val OBJECTS_PER_TOUR = intPreferencesKey("objects_per_tour")
+        val WITHIN_TOUR_GAP = intPreferencesKey("within_tour_gap_minutes")
+        val BETWEEN_TOUR_GAP = intPreferencesKey("between_tour_gap_minutes")
         val NARRATION_VOLUME = floatPreferencesKey("narration_volume")
         val MUSIC_UNDER_NARRATION = stringPreferencesKey("music_under_narration")
         // The retired tts_provider/tts_style/tts_voice/tts_speaking_rate keys — and, since N6,

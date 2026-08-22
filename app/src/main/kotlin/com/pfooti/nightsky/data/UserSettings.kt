@@ -2,6 +2,7 @@ package com.pfooti.nightsky.data
 
 import com.pfooti.nightsky.sky.NightPlanConfig
 import com.pfooti.nightsky.sky.SiteLocation
+import com.pfooti.nightsky.sky.TourConfig
 import com.pfooti.nightsky.sky.ViewingMode
 import com.pfooti.nightsky.tts.Registers
 import com.pfooti.nightsky.tts.VoiceSelection
@@ -36,6 +37,22 @@ data class UserSettings(
     val magnitudeLimit: Float = 7f,
     val maxNarrationsPerNight: Int = 10,
     val minGapMinutes: Int = 12,
+
+    /**
+     * Plan the night as tours rather than as a list — an opening, then neighbourhoods of three to
+     * five things with a long quiet between them. See `docs/tour-grammar.md`.
+     *
+     * **Off until the stock corpus is published.** The 248 clips exist but are all disabled, and
+     * `listScripts` filters on `enabled`, so switching this on before they are live turns most of
+     * the night into silent cues. Flipping the default is this one word, once they are.
+     */
+    val tours: Boolean = false,
+    /** Anchor plus members: 4 is the shape and three things inside it. */
+    val objectsPerTour: Int = 4,
+    /** Density, inside a neighbourhood. */
+    val withinTourGapMinutes: Int = 3,
+    /** Density, between neighbourhoods. Deliberately a second number — one cannot say both. */
+    val betweenTourGapMinutes: Int = 8,
     /** Narration level relative to full scale. The music bed ducks under it either way. */
     val narrationVolume: Float = 0.9f,
     /** Whether the bed ducks under a cue or stops for it. See [MusicUnderNarration]. */
@@ -85,6 +102,15 @@ data class UserSettings(
         minGapMinutes = minGapMinutes,
         maxEvents = maxNarrationsPerNight,
         recentlyNarratedIds = recentlyNarratedIds,
+        // The rest of TourConfig keeps its defaults: the hold after a direction cue, the pause
+        // before the first tour and how often a planet gets a solo are all things one listener in
+        // a hundred would move, and every knob on a settings screen is one more thing to explain.
+        tour = TourConfig(
+            enabled = tours,
+            objectsPerTour = objectsPerTour,
+            withinTourGapMinutes = withinTourGapMinutes,
+            betweenTourGapMinutes = betweenTourGapMinutes,
+        ),
     )
 
     companion object {

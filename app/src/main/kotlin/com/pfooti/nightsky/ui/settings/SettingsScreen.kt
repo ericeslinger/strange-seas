@@ -305,8 +305,12 @@ private fun AdvancedPanel(
         onChange = { mag -> onUpdate { it.copy(magnitudeLimit = mag) } },
     )
 
+    // These two describe the untoured night — a flat list, evenly spread. A tour night is
+    // bounded by dawn and shaped by the three settings below instead, so they are shown together
+    // and the inactive pair says which it is rather than vanishing: a control that disappears is
+    // a control nobody can find their way back to.
     SliderSetting(
-        label = "Narrations per night",
+        label = if (settings.tours) "Narrations per night (list nights only)" else "Narrations per night",
         value = settings.maxNarrationsPerNight.toFloat(),
         valueRange = 3f..20f,
         steps = 16,
@@ -315,13 +319,59 @@ private fun AdvancedPanel(
     )
 
     SliderSetting(
-        label = "Minimum gap between narrations",
+        label = if (settings.tours) "Minimum gap (list nights only)" else "Minimum gap between narrations",
         value = settings.minGapMinutes.toFloat(),
         valueRange = 4f..40f,
         steps = 17,
         display = { "${it.roundToInt()} minutes" },
         onChange = { gap -> onUpdate { it.copy(minGapMinutes = gap.roundToInt()) } },
     )
+
+    HorizontalDivider()
+
+    SettingRow("Visit one patch of sky at a time") {
+        Switch(
+            checked = settings.tours,
+            onCheckedChange = { on -> onUpdate { it.copy(tours = on) } },
+        )
+    }
+    Text(
+        "Instead of spreading the night evenly, point somewhere, then say three or four things " +
+            "about that part of the sky before moving on.",
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+
+    if (settings.tours) {
+        SliderSetting(
+            label = "Things said about each part of the sky",
+            value = settings.objectsPerTour.toFloat(),
+            valueRange = 2f..6f,
+            steps = 3,
+            display = { "${it.roundToInt()}" },
+            onChange = { n -> onUpdate { it.copy(objectsPerTour = n.roundToInt()) } },
+        )
+
+        // Two numbers, never one. A single spacing control cannot say "close together, then far
+        // apart", which is the whole idea — see docs/tour-grammar.md §4.
+        SliderSetting(
+            label = "Quiet between them",
+            value = settings.withinTourGapMinutes.toFloat(),
+            valueRange = 1f..8f,
+            steps = 6,
+            display = { "${it.roundToInt()} minutes" },
+            onChange = { gap -> onUpdate { it.copy(withinTourGapMinutes = gap.roundToInt()) } },
+        )
+
+        SliderSetting(
+            label = "Quiet before moving on",
+            value = settings.betweenTourGapMinutes.toFloat(),
+            valueRange = 3f..20f,
+            steps = 16,
+            display = { "${it.roundToInt()} minutes" },
+            onChange = { gap -> onUpdate { it.copy(betweenTourGapMinutes = gap.roundToInt()) } },
+        )
+    }
 
     HorizontalDivider()
 

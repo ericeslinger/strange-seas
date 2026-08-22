@@ -433,5 +433,18 @@ data class NightPlan(
 ) {
     val isEmpty: Boolean get() = events.isEmpty()
 
+    /**
+     * The cues that are *about something* — the anchors, members, interludes and untoured solos,
+     * without the stock text between them.
+     *
+     * Everything the app keys by object id wants this rather than [events]: an object is narrated
+     * at most once a night, so those ids are unique, while `fx-settle` appears in every tour. A set
+     * of "already narrated" object ids built from [events] would mark every later settle done the
+     * first time one played, and a list keyed by object id would have duplicate keys. This is the
+     * one-line answer to both: **a fixture is not an object, and the object-keyed bookkeeping is
+     * about objects.**
+     */
+    val narrations: List<SkyEvent> get() = events.filterNot { it.role.isFixture }
+
     fun nextEventAfter(utcMillis: Long): SkyEvent? = events.firstOrNull { it.timeUtcMillis > utcMillis }
 }

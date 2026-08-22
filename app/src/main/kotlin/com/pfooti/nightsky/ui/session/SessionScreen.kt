@@ -503,7 +503,12 @@ private fun EventList(
     // because the number is the point: with three-quarters of the catalog unscripted, a night
     // that says almost nothing is currently normal, and a timeline that did not admit that is
     // indistinguishable from a broken one.
-    val silent = plan.events.count { it.objectId !in narratedObjectIds }
+    // Narrations only. The stock cues between them — the direction lines, the settles, the
+    // releases — are how the night is *joined up* rather than what it is about, and a timeline
+    // that listed them would be five times as long and read as an event log. It would also break:
+    // every row here is keyed by object id, and `fx-settle` occurs once per tour.
+    val cues = plan.narrations
+    val silent = cues.count { it.objectId !in narratedObjectIds }
     LazyColumn(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         item {
             Text(
@@ -511,7 +516,7 @@ private fun EventList(
                     append("Long-press a cue to hear it now.")
                     if (silent > 0) {
                         append("  ")
-                        append("$silent of ${plan.events.size} will pass in silence.")
+                        append("$silent of ${cues.size} will pass in silence.")
                     }
                 },
                 style = MaterialTheme.typography.bodySmall,
@@ -519,7 +524,7 @@ private fun EventList(
                 modifier = Modifier.padding(bottom = 8.dp),
             )
         }
-        items(plan.events, key = { it.objectId }) { event ->
+        items(cues, key = { it.objectId }) { event ->
             EventRow(
                 event = event,
                 isDone = event.objectId in completedObjectIds,

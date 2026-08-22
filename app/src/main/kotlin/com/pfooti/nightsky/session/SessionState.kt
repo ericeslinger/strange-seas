@@ -51,7 +51,7 @@ sealed interface SessionState {
         val lastError: String? = null,
     ) : SessionState {
         val remainingEvents: List<SkyEvent>
-            get() = plan.events.filterNot { it.objectId in completedObjectIds }
+            get() = plan.narrations.filterNot { it.objectId in completedObjectIds }
     }
 
     /** Something went wrong before any narration could happen. */
