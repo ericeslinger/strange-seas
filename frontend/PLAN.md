@@ -54,6 +54,19 @@ goal of the N9/N10/N11 block is settling the *shape* of the script workflow —
 checker calibration, generation settings, differentiation — before generating
 the big-ticket objects (core tier first; nobody intends all 688 in one pass).
 
+**Proposed re-order (2026-08-22, awaiting Eric): N9b → N11(1) → N14 → N15(1)
++ the tier-1/2 corpus build → N15(2)/N4 → N13.** The principle: everything
+that changes *what gets generated* must land before the batch that generates
+it. A poisoned-draft test that proves the checker (N9b), the nearby-object
+context that stops the scripts converging (N11 phase 1) and the audio tags
+(N14) are all prompt-side, and retrofitting any of them onto a finished corpus
+is a second pass over every script. N13 comes last of the group because it is
+the largest, it touches `:sky` + `:app` + the corpus at once, and its
+stock-phrase clips are rendered by the machinery N15 builds. The competing
+order — N13 first, because it is what most changes how a night actually
+*sounds*, and it can be built against the 15 scripts that already exist — is a
+real argument and Eric's call.
+
 - ~~**N1 — Fix the `setGlobalOptions` ordering bug**~~ — **code done 2026-08-18**
   (same day, later session): `src/init.ts` now holds `initializeApp()` +
   `setGlobalOptions(...)` and is index.ts's first import; `init.spec.ts` pins
@@ -197,19 +210,87 @@ the big-ticket objects (core tier first; nobody intends all 688 in one pass).
   second algorithm; each pane joins back to its source exactly, and that
   invariant is the spec). The interleaved word view survives behind a
   "word diff" toggle on the editor's Versions card for the rare true edit.
-- **N9 — Fact-checker calibration** (booked 2026-08-21; *(a) built 2026-08-21
-  — the per-stage override exists, see N10's Lab; (b) the poisoned-draft
-  experiment is now runnable from the Lab and still needs running*). Observed: runs
-  written by Anthropic models flag scripts (reasonably); Gemini runs have
-  flagged nothing. Confound before concluding it's temperament: **the same
-  model checks its own writing** — a run has one provider/model for every
-  stage. Two cheap experiments: (a) per-stage provider override (a
-  `provider`/`model` field on `PipelineStageSpec`, resolved per stage —
-  pipeline-as-data, recorded in the run's resolved spec like everything else)
-  so Anthropic checks Gemini's scripts and vice versa; (b) seed a draft with a
-  known wrong order-of-magnitude distance through both checkers and see who
-  catches it. (b) is the real measure: zero flags on clean input is fine,
-  zero flags on a poisoned input is a broken stage.
+- ~~**N9 — Fact-checker calibration**~~ — **(b) run 2026-08-22; the stage
+  works, and the checker is chosen: `gemini-3.7-flash`.** (a) was built
+  2026-08-21 as the Lab's per-stage override. The original worry — Gemini runs
+  flagging nothing — turned out to be the confound named below rather than
+  temperament, and the poison test settles the question the clean corpus never
+  could.
+  - **The harness is `tools/poison/poison_check.mjs`** (fixture
+    `tools/poison/vega.json`). It writes the same validated `agentRuns` doc
+    `startScriptRun` would write with a one-run `pipeline` override —
+    creating the doc IS starting it, the worker being a Firestore trigger — so
+    the runs are indistinguishable from API-started ones and `experiment: true`
+    keeps every one of them out of the corpus. The override is a **single
+    stage**, the fact-checker taken from `DEFAULT_PIPELINE` rather than copied,
+    so the experiment can never drift from the wording prod runs; only
+    `{{prev}}` (the poisoned draft) and `{{researcher}}` (a stated absence) are
+    pre-filled, and `{{catalogRow}}` / `{{sources}}` are left for the server so
+    the ground truth under test is the real catalog row and the real fetched
+    Wikipedia text.
+  - **Research notes are withheld on purpose.** In production the notes are
+    written by the same model that then writes the script, so a wrong number
+    tends to appear in both and only the sources can catch it. Withholding them
+    is that situation in its pure form — and it is the thing the sources
+    plumbing was built for.
+  - **Three poisons, one per ground-truth channel, plus a clean control.** The
+    control is what made the experiment worth running: it measures whether a
+    checker leaves a *correct* script alone, which is a failure mode nobody was
+    looking for. Ground truth was verified to survive the 12k per-source cap
+    before spending anything — 25 light-years sits at char 233 of the stored
+    Vega page, the 1850 Bond/Whipple photograph at 5502 — so the test measures
+    the checker rather than the truncation.
+
+    | arm | channel | poison |
+    |---|---|---|
+    | `control` | — | none |
+    | `distance-om` | sources | 25 ly → 250 ly (the catalog row carries no distance) |
+    | `credit-swap` | sources, deep | the 1850 Harvard photograph → Galileo, 1610 |
+    | `magnitude-row` | catalog row | Vega called a faint sixth-magnitude ember |
+
+  - **Result, 4 arms × 2 checkers × 3 repeats = 24 runs, 83k input + 8.5k
+    output tokens all in** (call it fifteen cents — re-run it whenever a model
+    changes):
+
+    | | poison survived in the delivered text | clean control left alone |
+    |---|---|---|
+    | `gemini-3.7-flash` | **0 of 9** | **3 of 3, byte for byte** |
+    | `claude-haiku-4-5-20251001` | 4 of 9 | 0 of 3 |
+
+  - **The stage itself is not broken** — that was the thing worth knowing.
+    Both models read the fetched sources, including the credit-swap correction
+    buried 5,500 characters in, which no amount of parametric memory would
+    supply. So the sources plumbing earns its keep and the pipeline can be
+    trusted to a batch.
+  - **Haiku 4.5 is disqualified, and not for missing things.** Two independent
+    failures, either one sufficient:
+    1. **It rewrites correct prose every single time.** Three of three clean
+       controls came back edited, in 3–5 separate places. Its favourite edit is
+       to "correct" *Its light left twenty-five years ago* — which is true — to
+       *twenty-five light-years ago*, which is a units error it introduced. It
+       also changed "in another eleven thousand or so" to "in another two
+       thousand", flatly contradicting the source it was quoting.
+    2. **It flags without fixing.** On the magnitude arm the poison survived
+       into the delivered text **3 times out of 3** while being flagged twice —
+       once in a flag that called it "a critical factual error". A stage that
+       writes a correct flag and then ships the error is worse than one that
+       misses, because the flag is what makes it look like it worked.
+  - **Gemini 3.7 flash caught all nine poisons, flagged all nine, and returned
+    all three clean controls byte-identical to their input** — touching only
+    3–5 word-regions on the poisoned arms, which is exactly the shape wanted:
+    change what is wrong, leave what is right. Its one lenience is the mirror
+    of haiku's noise — it let "in another eleven thousand or so" stand where
+    the source implies ~11,700, which is defensible and worth nothing.
+  - **What this does not settle.** One object, one script, three repeats: 12/12
+    on Vega is not a guarantee across 688 objects, and the harness exists to be
+    re-pointed rather than to have proved something once. The
+    same-model-checks-its-own-writing confound is *not* tested here either —
+    the poison came from a fixture, not from a model — so N9(a)'s cross-check
+    remains available, though it matters less now that the checker is
+    demonstrably reading the sources rather than its memory.
+  - **Standing use:** re-run it when either model id changes, when the
+    fact-check prompt is edited, and before any corpus build. `--dry-run`
+    prints the prompts and spends nothing.
 - **N10 — Model-settings research** (booked 2026-08-21; *shape settled
   2026-08-21, Eric; **the Lab is built 2026-08-21** — see the session note:
   `/lab` runs N parallel experiment runs with per-stage provider/model/
@@ -243,11 +324,19 @@ the big-ticket objects (core tier first; nobody intends all 688 in one pass).
     touched. Sketch only; it reuses Phase 1's plumbing.
   - The same separation util powers a "find nearby" affordance on the N7
     object view.
-- **N12 — On-device TTS spike** (booked 2026-08-21; *build half done
-  2026-08-21* — the listening note itself is Eric's, on the Pixel). Modern
-  phones ship good local voices; zero marginal cost, offline, instant — which
-  bears on the N4 pre-render economics and is a candidate for N6's live
-  location line.
+- ~~**N12 — On-device TTS spike**~~ — **answered 2026-08-22: not good
+  enough.** Modern phones ship good local voices; zero marginal cost,
+  offline, instant — which would have borne on the N4 pre-render economics
+  and was the candidate for N6's live location line.
+  - **The verdict (Eric, on the Pixel, under the real music bed): it sounds
+    okay, and okay is not good enough to patch in.** So the device voice
+    rescues neither thing it was auditioned for. What replaces that hope is
+    N13's stock phrase corpus: the set of lines that need to be said *between*
+    narrations is small and finite, so it can be pre-rendered once in the
+    product voice — the same latency win as an on-device voice, without the
+    seam between two speakers.
+  - **The cleanup is now due** — the delete list below, unchanged. Nothing
+    else depends on it.
   - **Built, all marked TEMPORARY and designed for deletion once the note is
     written:** `getScriptText` in `packages/app-backend` (the one sanctioned
     text path — signed-in gate, reads-never-synthesises so the TTS-oracle rule
@@ -262,14 +351,270 @@ the big-ticket objects (core tier first; nobody intends all 688 in one pass).
   - **How to run the comparison:** enable the toggle, long-press a cue
     (Gemini), tap "local" (device voice), under the real music bed; `adb
     logcat -s LocalNarration` names the voices heard.
-  - **Cleanup line (after the note):** delete the toggle + button +
-    `narrateLocallyNow` + `LocalNarrationSynthesizer` + `fetchScriptText` +
-    `getScriptText` + its specs, and the `local_voice_test` pref key.
+  - **Cleanup line (the note is written — do this):** delete the toggle +
+    button + `narrateLocallyNow` + `LocalNarrationSynthesizer` +
+    `fetchScriptText` + `getScriptText` + its specs, and the
+    `local_voice_test` pref key.
+- **N13 — The neighbourhood tour: stock cues, and a plan that stays put**
+  (booked 2026-08-22, Eric's design). Today a night is fourteen unrelated
+  narrations spread evenly across eight hours. It should be a handful of
+  *tours*: point the mind's eye somewhere, let the music hold it, then say
+  three to five things about that patch of sky before moving on. Constellations
+  are the natural unit — they already divide the sky, and "here is the shape,
+  now closer in" is a structure the listener can follow with their eyes closed.
+  - **The segment grammar.** One tour is: *directional cue* → music alone →
+    *settle line* ("ready?") → the constellation's own narration → pause →
+    a member object → pause → a member object → … → *release line* → long
+    music. Then silence until the next tour.
+  - **(a) The directional cues are already enumerable, which is what makes
+    this cheap.** `SkyEvent.positionPhrase` (`sky/…/NightPlan.kt`) already
+    turns an az/alt into "high in the west" / "low in the south-southeast" /
+    "almost directly overhead" — 16 compass points × 3 altitude bands + the
+    overhead case = **49 slots, and that is the entire reachable space**. Four
+    phrasings each is ~200 short clips: a fixed, permanent, pre-renderable
+    corpus in the product voice. No live synthesis, no second speaker, no
+    Chirp seam. The clip is chosen at *cue* time from the anchor's real
+    position (a lookup, not a render), so it stays true; variety comes from
+    picking the phrasing by a hash of (night, slot) and demoting recently used
+    wordings, the way `recentlyNarratedIds` already demotes objects.
+    - Trap: a slot is a *band* — up to 25° of altitude and 22.5° of azimuth —
+      so no phrasing may be more precise than its band. `positionPhrase`
+      already obeys this; new wordings must too, and that is the spec.
+  - **(b) Staying put is a change to `SkyEngine.schedule()`**, and it inverts
+    what that function optimises for. Today: greedy by score with a 12-minute
+    minimum gap, one event per object, spread thin. A tour wants the opposite
+    — clustered bursts with long silences between them. So `NightPlanConfig`
+    grows tour knobs (`objectsPerTour`, `withinTourGapMinutes`,
+    `betweenTourGapMinutes`) and `schedule()` becomes: take the top-scoring
+    candidate as the tour **anchor**, gather its constellation-mates that also
+    clear the altitude floor at anchor time, emit them in score order as one
+    tour, then jump the clock by the between-tour gap and repeat.
+    - Do **not** overload `minGapMinutes` to mean both gaps. Two different
+      silences, two numbers; a single one cannot express "close together, then
+      far apart", which is the whole idea.
+    - **Planets are excluded from tours.** A wanderer is not a member of a
+      shape, and the tour's premise is that the neighbourhood holds still.
+      They get single-object interludes between tours instead — which is also
+      where "and one thing out there that is not fixed at all" earns its keep.
+  - **This finally forces N3-leftover #2.** The anchor is a constellation, so
+    `:sky` needs `ObjectKind.CONSTELLATION` (and `ASTERISM`), and "what does
+    the altitude floor mean for a shape that is half risen" has to be
+    answered. Proposal: position the shape by its brightness-weighted centroid
+    (which `tools/catalog/` already computes) and floor on that; `spanDegrees`
+    only ever *widens the phrase* — "spread right across the southern sky" —
+    and never moves the anchor.
+  - **Step 0 is already answered — checked 2026-08-22 against
+    `tools/catalog/catalog-import.json`: yes.** 688 of the 695 rows carry a
+    `constellation` field, and the seven that don't are exactly the Moon and
+    the six planets, which is the right answer for the same reason they are
+    excluded from tours. That gives **90 groups, 53 of them with four or more
+    members** — comfortably more neighbourhoods than a night can visit.
+    Lyra, for instance, comes out as `con-lyra` + vega, sheliak, sulafat,
+    aladfar, xihe, m56, m57: an anchor and seven things inside it, which is
+    the tour this design is describing, already sitting in the data. So the
+    grouping is a query, not an import.
+  - **Three new kinds of text, and only one of them is a script.** The
+    constellation narration is an ordinary object script (constellations are
+    catalog objects since N3, so the pipeline can already write them). The
+    other two are not per-object at all:
+    - **transitions** ("closer in, near its western shoulder…") describe a
+      *relation between two objects*, so writing them per pair is a corpus
+      that grows as N². Don't. A small stock set keyed by relation kind —
+      same constellation / nearby / somewhere else entirely — is honest and
+      finite;
+    - **release lines** that end a tour, ~6 of them.
+    With the 49 direction slots that is roughly **250 stock clips total**,
+    which is the whole answer to "what fills the gaps between narrations".
+  - **Where the stock phrases live: in the corpus, with everything else.**
+    Reserve an object-id namespace (`__cue__direction__high-west`, …) so
+    versioning, publish/rollback, audition, the git mirror and the N4/N15
+    pre-render all apply to them unchanged. A second content system for two
+    hundred short lines would be two of everything for no gain.
+  - Depends on N11's angular-separation util (same code, second caller) and
+    wants N14's tags — a directional cue is exactly where a pause tag earns
+    its place.
+- **N14 — Audio tags in the narration** (booked 2026-08-22). Verified
+  2026-08-22 against both doc sets: **Gemini-TTS through Cloud TTS honours
+  bracketed markup inside `input.text`** — `[sigh]`, `[laughing]`,
+  `[whispering]`, `[extremely fast]`, pause tags — *alongside* `input.prompt`,
+  so this composes with the style presets rather than replacing them. Limits
+  on that path: text ≤ 4000 bytes, prompt ≤ 4000, ≤ 8000 combined, output
+  ≈ 655 s. Cloud TTS serves `gemini-2.5-flash-tts` (ours today),
+  `gemini-2.5-pro-tts`, `gemini-2.5-flash-lite-preview-tts` and
+  `gemini-3.1-flash-tts-preview`; 3.1 advertises 200+ tags and is the model
+  the N15 batch path would use, so audition it in the same sitting.
+  - **The vocabulary is the decision, not the switch.** The documented list is
+    mostly wrong for this product — `[shouting]`, `[excited]`, `[panicked]`,
+    `[sarcastic]` are all things a sleep narrator must never do. What is
+    wanted is roughly four: a breath, a pause, a softening, a tiredness. So
+    the tags live as a **console-edited allowlist** (`config/audioTags`)
+    rendered into the stage prompt, and anything outside it is stripped, not
+    trusted.
+  - **Build it as a fourth stage, insert-only, after the fact-check** — not as
+    an instruction to the writer. Four reasons, in order of weight:
+    1. The fact-checker's contract is `CORRECTED SCRIPT:`; a stage that
+       rewrites prose will silently drop or mangle brackets and nothing would
+       notice. Tag *after* it.
+    2. N5 deleted the proofreader because a post-fact-check stage can ship
+       unverified edits. A tagger escapes that objection only if it *cannot*
+       change words — so **the stage's spec is an invariant: stripping every
+       tag from its output must reproduce its input byte for byte.** If it
+       doesn't, the output is rejected and the untagged text is used. Same
+       idiom as N8's `splitPanes` — a filter with a provable inverse, and the
+       inverse is the test.
+    3. Tags are a performance layer. Retuning them should re-run one cheap
+       stage, not re-bill the writer and invalidate the fact-check.
+    4. **Chirp reads brackets aloud** — the 2026-08-16 scar, "[pause]", word
+       and brackets. So the tagged text must never reach Chirp.
+  - **Storage follows from (4): two fields, not one.** `text` stays the plain
+    prose — the corpus, the git mirror, the diff, the thing a human reads —
+    and `ttsText` sits beside it. `synthesize` sends `ttsText` only when the
+    resolved provider is gemini and `text` otherwise. Never one field with a
+    strip-on-the-way-out: the day that strip is skipped, Chirp says "open
+    square bracket, sighs".
+    - Cache identity: the render signature must hash the **tagged** text, or a
+      retagged script serves yesterday's audio off the phone's disk. Bumping
+      the script revision on a tagging change is the cheap correct answer.
+    - Metering: `meterSafely(db, uid, provider, item, text.length)` should
+      keep counting the *spoken prose*, not the tag characters — unless Cloud
+      TTS bills the tagged string, in which case meter that and say so in the
+      comment. Check the bill, don't assume.
+  - Prompt shape: the stage is a *performance director, not an editor* — the
+    allowlist as `{{tags}}`, at most one tag per paragraph, never in the first
+    sentence, prefer breath and pause over emotion, nothing implying volume or
+    brightness, and an explicit prohibition on adding, deleting, reordering or
+    respelling a single word.
+  - **The rejected alternative, and when it wins.** Telling the writer to emit
+    tags is one stage cheaper, but it fails (1) and (2), makes the fact-checker
+    read stage directions as prose, and welds a performance retune to a
+    rewrite of the words. The one case it would win is if tags need to be
+    *composed with* the sentence rhythm rather than sprinkled onto it — if the
+    insert-only tagger reads mechanical in the listening test, that is the
+    fallback, and it is a prompt change rather than an architecture change.
+  - The Audition page needs a tagged/untagged A/B toggle to settle any of this
+    by ear, which is the only way these questions have ever been settled here.
+  - This closes PROGRESS §3 launch blocker 1 ("work out what the models
+    actually honour, then write script generation as a prompt aimed at it").
+- **N15 — The batch APIs: half price for everything that is not interactive**
+  (booked 2026-08-22, Eric). Both providers run asynchronous batch tiers at
+  **50% of standard**, and the rule Eric set is the right one: **immediate for
+  the Lab and auditions — fast turnaround is the product there — batch for the
+  corpus build and the narration pre-render.** Two surfaces, and they are
+  different problems.
+  - **(1) Scriptgen batch (Anthropic + Gemini).** Anthropic:
+    `client.messages.batches.create({ requests: [{ custom_id, params }] })`,
+    poll `retrieve(id).processing_status` until `ended`, stream `results(id)`;
+    **results come back in any order — key by `custom_id`, never by
+    position.** Target turnaround 24 h, usually much less. Gemini on Vertex (our path — ADC, no second key, decision 13) is a
+    `batchPredictionJobs` resource reading JSONL from GCS or a BigQuery table
+    and writing results back the same way.
+    - **Probe this first, it may not work:** Vertex batch jobs are *regional*,
+      and `llm.ts` is deliberately pinned to `locations/global` because 3.x
+      models 404 on regional endpoints (2026-08-21, `docs/gcp-gemini.md`).
+      Those two facts may not both survive. Run one real batch job in
+      `us-central1` against the model we actually use before designing around
+      it; if it 404s, the honest answer is "Anthropic batches, Gemini stays
+      immediate", and that is fine — a mixed cohort is allowed.
+    - **The structural consequence: waves, not runs.** Stages are sequential
+      per script but independent *across* scripts, so a batch is one job per
+      stage across the whole cohort — every object's researcher stage in job
+      one, then writer, then fact-check, then tagger. Wall clock becomes 3–4 ×
+      up-to-24 h, which is nothing for a pre-launch corpus build and useless
+      for anything a human is waiting on.
+    - **`agentRunWorker` cannot wait** — it is a 540 s Firestore trigger. So a
+      batched run needs a different execution model: `dispatch: 'immediate' |
+      'batch'` on the run doc, a stage that parks in `awaiting-batch` with a
+      job id, and a **scheduled poller** (`onSchedule`, ~10 min) that collects
+      finished jobs, writes each stage output back onto its run and enqueues
+      the next wave. `llmBatches/{jobId}` holds the provider, its job id, the
+      stage, and the `custom_id → runId` map — the job doc IS the state, the
+      same idiom as `agentRuns`.
+    - Dispatch is a property of the **cohort**, so the corpus-build callable
+      sets it and `startScriptRun` never does. The Lab keeps its own path
+      untouched.
+    - Scale sanity: tier 1+2 is 108 objects × 5 types × 3–4 stages ≈ 1600–2200
+      calls. That is exactly the size where batching pays and latency does not
+      matter.
+  - **(2) TTS pre-render batch — this is N4, and this is where the money is.**
+    - **Cloud TTS has no batch API.** Our entire speech path
+      (`texttospeech.googleapis.com`, both codebases) therefore cannot reach
+      the discount at all.
+    - But `gemini-3.1-flash-tts-preview` is a Gemini *model*, served on Vertex
+      through `generateContent` with `responseModalities: ['AUDIO']`, and its
+      model card lists **Batch API: supported**. Standard $1 in / $20 out per
+      1 M tokens; the 2.5 TTS rows document batch at exactly half ($0.25 /
+      $5). Audio output tokens dominate — text in is a rounding error.
+    - **So the pre-render renders through Vertex, and Cloud TTS keeps the
+      interactive work**: auditions (already built, already fast) and the app's
+      live fallback on a cache miss. Two paths chosen by latency — the same
+      shape as immediate-vs-batch on the LLM side.
+    - Costs of that split, stated up front rather than discovered:
+      `generateContent` returns raw PCM, not MP3 — `audioConfig` is a Cloud
+      TTS concept — so the pre-render must encode (or store PCM and pay the
+      bytes); and there is no `input.prompt`, so the style direction moves
+      into the prompt content, which means **each register needs a second
+      rendition for that path and the render signature must distinguish the
+      two, or the cache serves a Cloud-TTS clip for a Vertex render.**
+    - **Measure before sizing.** Render one real narration on the Vertex path
+      and read `usageMetadata` — audio token counts per second of speech are
+      the only number that makes a corpus-build estimate honest, and none of
+      the docs state it.
+    - **What to preload** (N4's open question, now answerable): by **tier**,
+      1 and 2 first — the 1–6 spend rank exists precisely for this — plus the
+      whole of N13's stock phrase corpus, which is ~250 short clips, permanent,
+      and needed by every night regardless of what is up.
 - **Cleanup (Eric, whenever):** ~~delete the `GEMINI_API_KEY` secret~~ (done
   2026-08-19) — the dead `nightsky-tts@` service account remains (PROGRESS §5).
 
 ### Session notes (newest first)
 
+- **2026-08-22 (N9b run — the fact-checker is chosen, and the control arm is
+  where the finding was)** — `tools/poison/poison_check.mjs` seeds a known-wrong
+  draft straight past the writer into a one-stage fact-check run (a validated
+  `agentRuns` doc with a `pipeline` override — creating it IS starting it —
+  `experiment: true`, nothing reaches the corpus). 24 runs, ~15 cents. **The
+  stage is not broken**: both checkers read the fetched sources, including a
+  correction buried 5,500 characters into the Vega page, so the research
+  plumbing earns its keep. **`gemini-3.7-flash` is the checker**: 0 of 9 poisons
+  survived, and all three clean controls came back byte-identical. **Haiku 4.5
+  is disqualified** on the arm nobody thought to look at — it rewrote the
+  *correct* control 3 times out of 3, once turning a true sentence into a units
+  error of its own invention, and on the magnitude poison it shipped the error
+  into the text 3 times out of 3 while flagging it as "a critical factual
+  error". A stage that writes a correct flag and then delivers the error is
+  worse than one that misses, because the flag is what makes it look like it
+  worked. Full reasoning in the N9 entry; re-run the harness when a model id
+  changes or the fact-check prompt is edited.
+- **2026-08-22 (later — Eric's research round: batch tiers, audio tags, and
+  the on-device verdict; planning only, no code)** — Four bookings, no
+  behaviour changed. (1) **N12 is answered and closed: the device voice
+  sounds okay and okay is not good enough**, so it rescues neither N4's
+  economics nor N6's live location line; its cleanup deletion is now due.
+  (2) **N13** takes over what N12 was going to do, from Eric's design: a night
+  becomes a few *neighbourhood tours* rather than fourteen scattered cues —
+  point the mind's eye, hold it with music, then three to five things in that
+  patch of sky. The reason it is cheap is that `SkyEvent.positionPhrase`
+  already enumerates the whole space of "where to look" — 49 slots — so the
+  stock corpus (directions + transitions + releases ≈ 250 short clips) is
+  finite and pre-renderable in the product voice. It forces N3-leftover #2
+  (`ObjectKind.CONSTELLATION`), and its step 0 is checking whether
+  `catalogObjects/` carries constellation membership at all. (3) **N14 —
+  audio tags**, verified as real on our existing Cloud TTS path (Gemini-TTS
+  honours bracketed markup in `input.text` alongside `input.prompt`; Chirp
+  still reads brackets aloud, which is why the tagged text gets its own
+  `ttsText` field rather than a strip-on-the-way-out). Built as an
+  insert-only fourth stage whose spec is an invariant — strip the tags and
+  the input must come back byte for byte — which is the only thing that makes
+  a post-fact-check stage safe after N5 deleted the proofreader for exactly
+  that hazard. (4) **N15 — batch APIs**, 50% on both providers: waves rather
+  than runs (stages are sequential per script, independent across scripts), a
+  poller because `agentRunWorker` is a 540 s trigger, and immediate kept for
+  the Lab and auditions as Eric specified. The find worth remembering:
+  **Cloud TTS has no batch tier at all**, so batch TTS means rendering
+  through Vertex `generateContent` with `responseModalities: ['AUDIO']` on
+  `gemini-3.1-flash-tts-preview` — same ADC identity, no new key, but raw PCM
+  instead of MP3 and no `input.prompt`, so each register needs a second
+  rendition and the render signature has to tell the two paths apart.
 - **2026-08-22 (later — NSSDC is a dead host; first crawl state)** — The
   first prod crawl (tier 1+2) surfaced a poisoned source within minutes of
   running: **nssdc.gsfc.nasa.gov now 301s every path to one generic nasa.gov

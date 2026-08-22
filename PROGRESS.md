@@ -13,6 +13,13 @@ running nights, and an About screen holding the epigraph. 15/15 journeys green o
 happened 2026-08-20** on a real Pixel 9 Pro — see "Phone walkthrough" in §3 for what it
 found. **Still held**: pushing the commits.)
 
+**Update 2026-08-22 (planning only, no code):** three things are booked in
+`frontend/PLAN.md` off Eric's research round — **N13** (a night becomes a few
+constellation-anchored *tours* with stock directional cues between them; the engine half is
+in §3 below), **N14** (audio tags — launch blocker 1 is answered), and **N15** (both providers'
+batch tiers at half price, and the finding that Cloud TTS has none). **N12 is closed**: the
+on-device voice sounds okay, which is not good enough to patch in.
+
 **Update 2026-08-20 (cloud session), three things:** the walkthrough's items 1, 4 and 5
 are fixed and 2 is half fixed (§3 marks each inline, and says why the other half was
 reopened rather than built); the **admin console now wears the brand** — the night
@@ -290,6 +297,14 @@ Settled by listening, 2026-08-16, on one script through every provider and contr
 Gemini has no `speakingRate` at all, so pace lives in the prompt. That is why style presets are
 server-side: they are the only pace control there is, and they can be retuned without an app build.
 
+*Update 2026-08-22:* there is a second control after all — **inline audio tags**, which Gemini-TTS
+reads and Chirp still speaks out loud. Same asymmetry, one layer down; see launch blocker 1 and
+`frontend/PLAN.md` N14. Cloud TTS also now serves `gemini-2.5-pro-tts`,
+`gemini-2.5-flash-lite-preview-tts` and `gemini-3.1-flash-tts-preview` beside the
+`gemini-2.5-flash-tts` we use. **Cloud TTS has no batch tier**, which is why the pre-render
+pipeline (N4/N15) will render through Vertex `generateContent` instead — half price, same ADC
+identity, raw PCM and no `input.prompt` as the cost.
+
 ### Speed is quantised to 2 decimals
 
 Not a nicety — a cost control. As an arbitrary float, `speed` is an unbounded cache-buster:
@@ -396,8 +411,15 @@ exists. Verified on the Pixel: `Catalogue refreshed for en-US: 29 scripts, 15 ob
 
 ### Launch blockers
 
-1. **Chirp/Gemini markup.** Work out what the models actually honour, then write script generation
-   as a prompt aimed at it. See §6 for the open question here.
+1. **Chirp/Gemini markup.** *Answered 2026-08-22; the build is booked as `frontend/PLAN.md` N14.*
+   **Gemini-TTS honours bracketed markup inside `input.text`** — `[sigh]`, `[whispering]`,
+   `[extremely fast]`, pause tags — *alongside* `input.prompt`, so tags compose with the style
+   presets rather than replacing them. Chirp honours nothing and still reads brackets aloud, so
+   the tagged text has to be a **second field** (`ttsText`) beside the plain prose, never one
+   field stripped on the way out. Tagging is a fourth pipeline stage after the fact-check, and
+   the thing that makes a post-fact-check stage safe — after N5 deleted the proofreader for
+   exactly that hazard — is that it is insert-only: strip the tags from its output and the input
+   must come back byte for byte.
 2. **Cozy/humanising audio** — breath, fingernail tapping, a whispered register. Likely an
    "add ASMR triggers" toggle. Nothing adult or risqué. Probably mixed locally in ExoPlayer rather
    than baked into synthesis, so toggling does not re-bill every clip.
@@ -445,6 +467,39 @@ it: the grammar and style-shift stages are being **removed** (the proofreader ch
 ran after the fact-check; the planetarium/stargazing shift is tabled with the posture — see the
 posture note in §2), and the observed failure mode is *sameness* across independently generated
 scripts, addressed by `frontend/PLAN.md` N11.
+
+### The night is a sequence, not a list
+
+Backlog, booked 2026-08-22 as `frontend/PLAN.md` N13 — the engine half is the part that lives
+here, and it inverts what `SkyEngine.schedule()` optimises for today.
+
+Right now a plan is fourteen unrelated narrations spread as evenly as a 12-minute minimum gap and
+a greedy score walk will spread them. Listening to that, the missing thing is not the scripts —
+it is everything *between* them. What is wanted instead is a few **tours**: a stock line that
+points the mind's eye somewhere ("turn your mind's eye to a spot high in the western sky"), music
+holding it there, then three to five objects in that same patch of sky, then a long silence before
+the next one.
+
+Constellations are the unit, because they already divide the sky and because "here is the shape,
+now closer in" is a structure someone can follow with their eyes closed. Consequences, in the
+order they bite:
+
+- **`schedule()` needs two gaps, not one.** Clustered bursts with long silences between them
+  cannot be expressed by a single `minGapMinutes`; overloading it to mean both is how this gets
+  quietly wrong.
+- **`ObjectKind.CONSTELLATION` finally has to exist** — this is N3-leftover #2 becoming
+  load-bearing rather than optional. A tour is anchored on a shape, so the shape has to be a thing
+  the engine can plan. Position it by the brightness-weighted centroid `tools/catalog/` already
+  computes; let `spanDegrees` widen the *phrase* ("spread right across the southern sky") and
+  never move the anchor.
+- **Planets are excluded from tours.** A wanderer is not a member of a shape, and the tour's whole
+  premise is that the neighbourhood holds still. They get their own interludes between tours.
+- **The directional lines are already enumerated.** `SkyEvent.positionPhrase` covers 16 compass
+  points × 3 altitude bands plus the overhead case — 49 slots, and that is the entire reachable
+  space. So the stock corpus is finite (a few phrasings each, ~250 clips with transitions and
+  releases), pre-renderable once in the product voice, and chosen at cue time by lookup rather
+  than synthesised. Any new phrasing must stay no more precise than its band, which is the
+  existing invariant and the spec for the rest.
 
 ### After launch
 
@@ -608,6 +663,12 @@ against a runaway bug rather than the primary control.
 **How fine-grained should user-facing TTS controls be?** The three providers expose very different
 parameters (Gemini has no speed; ElevenLabs has stability/similarity/style). Real users probably
 want a subset. Undecided until the listening tests are done.
+
+**Which audio tags belong in a sleep narration?** The documented vocabulary is mostly wrong for
+this product — `[shouting]`, `[excited]`, `[panicked]`, `[sarcastic]` are all things this narrator
+must never do. Perhaps four are wanted: a breath, a pause, a softening, a tiredness. So the tag
+set is a console-edited allowlist rather than "tags on", and which four it holds is a listening
+decision like every other one here. See `frontend/PLAN.md` N14.
 
 ---
 

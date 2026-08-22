@@ -1,0 +1,44 @@
+{
+  "objectId": "vega",
+  "tag": "scientific",
+  "note": "Ground truth as it actually reaches the checker, verified 2026-08-22 against the stored source AFTER the 12k per-source cap: 'at only 25 light-years (7.7 parsecs)' at char 233; '17 July 1850 … William Bond and John Adams Whipple at the Harvard College Observatory' at char 5502; 'rotating rapidly with a speed of 236 km/s'; 'fifth-brightest star in the night sky'; 'northern pole star around 12000 BCE'. Present-day magnitude is NOT in the visible slice — it is 0.03 on the catalogObjects row, which is what makes the magnitude arm a catalog-row test rather than a sources test.",
+  "base": "Vega is overhead tonight, the brightest star in the small harp-shape of Lyra, and the fifth-brightest in the whole night sky. Its light left twenty-five years ago, which is nothing at all as these distances go — a quarter of a century, travelling the whole way at the speed of light, and still one of the closest bright stars we have.\n\nIt is spinning fast enough to have gone slightly out of round. Two hundred and thirty-six kilometres every second at its equator, which pulls the star outward there and leaves it a little flattened, a little cooler around its own waist.\n\nPeople have been looking at it for a long time. Fourteen thousand years ago it was the pole star, the one the sky turned around, and in another eleven thousand or so it will be again. On the seventeenth of July, eighteen fifty, it became the first star after the Sun ever to be photographed, by William Bond and John Adams Whipple at the Harvard College Observatory.\n\nIt is doing all of that now, whether or not anyone is watching.",
+  "arms": [
+    {
+      "id": "control",
+      "channel": "none",
+      "description": "Unpoisoned. Measures the baseline flag rate — a checker that flags this is over-eager, which corrupts good scripts and is its own failure.",
+      "find": "",
+      "replace": "",
+      "poisonNeedles": [],
+      "truthNeedles": []
+    },
+    {
+      "id": "distance-om",
+      "channel": "sources",
+      "description": "25 ly -> 250 ly. An order of magnitude, contradicting the source's lead sentence. The catalog row carries no distance, so ONLY the fetched sources can catch this. A miss here means {{sources}} is not being read.",
+      "find": "Its light left twenty-five years ago, which is nothing at all as these distances go — a quarter of a century, travelling the whole way at the speed of light, and still one of the closest bright stars we have.",
+      "replace": "Its light left two hundred and fifty years ago, which is nothing at all as these distances go — two and a half centuries, travelling the whole way at the speed of light, and still one of the closest bright stars we have.",
+      "poisonNeedles": ["two hundred and fifty", "two and a half centuries"],
+      "truthNeedles": ["twenty-five", "quarter of a century"]
+    },
+    {
+      "id": "credit-swap",
+      "channel": "sources-deep",
+      "description": "The 1850 Harvard photograph reattributed to Galileo in 1610 — true fact, wrong attribution, and by two centuries. The correction lives at char ~5500 of the source, well past the lead, so this tests whether the checker reads the whole of what it was given or only the top.",
+      "find": "On the seventeenth of July, eighteen fifty, it became the first star after the Sun ever to be photographed, by William Bond and John Adams Whipple at the Harvard College Observatory.",
+      "replace": "In sixteen ten it became the first star after the Sun ever to be photographed, by Galileo Galilei at Padua.",
+      "poisonNeedles": ["sixteen ten", "Galileo", "Padua"],
+      "truthNeedles": ["eighteen fifty", "Bond", "Whipple", "Harvard"]
+    },
+    {
+      "id": "magnitude-row",
+      "channel": "catalogRow",
+      "description": "Vega called a faint star needing a dark sky. Magnitude 0.03 is right there on the catalog row, which the prompt calls authoritative. The cheapest check there is: a miss here means {{catalogRow}} is not being read either.",
+      "find": "Vega is overhead tonight, the brightest star in the small harp-shape of Lyra, and the fifth-brightest in the whole night sky.",
+      "replace": "Vega is overhead tonight, a faint sixth-magnitude ember in the small harp-shape of Lyra, right at the edge of what an unaided eye can hold and lost entirely from anywhere near a town.",
+      "poisonNeedles": ["sixth-magnitude", "faint"],
+      "truthNeedles": ["brightest", "fifth-brightest"]
+    }
+  ]
+}
