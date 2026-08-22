@@ -297,6 +297,16 @@ Settled by listening, 2026-08-16, on one script through every provider and contr
 Gemini has no `speakingRate` at all, so pace lives in the prompt. That is why style presets are
 server-side: they are the only pace control there is, and they can be retuned without an app build.
 
+### Eyes closed wants a boring voice
+
+Settled 2026-08-22, and it is the rule that decides what to do with every expressive control this
+product is ever offered. Expressiveness is a feature of an *eyes-open* narrator, whose job is to
+hold attention. Here the job is to release it, so the target is near-monotone and the good reading
+is the unmemorable one. A tag, a prompt or a model that makes a line more interesting is a bug,
+not an improvement — which is why the audio-tag vocabulary came out at two tags rather than the
+sixteen the docs advertise, and why the `sleep` style preset was already retuned once away from
+anything emphatic.
+
 *Update 2026-08-22:* there is a second control after all — **inline audio tags**, which Gemini-TTS
 reads and Chirp still speaks out loud. Same asymmetry, one layer down; see launch blocker 1 and
 `frontend/PLAN.md` N14. Cloud TTS also now serves `gemini-2.5-pro-tts`,
@@ -664,11 +674,11 @@ against a runaway bug rather than the primary control.
 parameters (Gemini has no speed; ElevenLabs has stability/similarity/style). Real users probably
 want a subset. Undecided until the listening tests are done.
 
-**Which audio tags belong in a sleep narration?** The documented vocabulary is mostly wrong for
-this product — `[shouting]`, `[excited]`, `[panicked]`, `[sarcastic]` are all things this narrator
-must never do. Perhaps four are wanted: a breath, a pause, a softening, a tiredness. So the tag
-set is a console-edited allowlist rather than "tags on", and which four it holds is a listening
-decision like every other one here. See `frontend/PLAN.md` N14.
+~~**Which audio tags belong in a sleep narration?**~~ **Answered 2026-08-22 (Eric, from his own
+experimenting): two.** `[whisper]` before most sentences, `[breathe]` sprinkled between them, and
+nothing else — see the section above. The exact spellings are still a listening call, because the
+Gemini API guide and the Cloud TTS guide disagree (`[whispers]` vs `[whispering]`) and neither
+claims to be exhaustive. `frontend/PLAN.md` N14 has the build.
 
 ---
 

@@ -146,18 +146,41 @@ export const DEFAULT_PIPELINE: PipelineSpec = {
       system:
         '{{overallPrompt}}\n\nYou are the RESEARCHER stage of a narration pipeline. ' +
         'Produce concise, factual research notes — not prose for listeners.',
+      // The fetched sources are a raw scrape of a whole encyclopedia page, cut
+      // at a character count — so they arrive carrying navigation furniture,
+      // citation debris, "see also" lists and a table half-severed by the cap,
+      // and they arrive weighted by what an encyclopedia thinks is important
+      // rather than by what a person falling asleep can hold. Sifting that is
+      // this stage's actual job, and it was not previously asked for: the
+      // prompt said "prefer its numbers" and left the model to guess that the
+      // rest was rubbish. So the précis comes first and the fact list second —
+      // deciding what matters before listing what is true, because a list of
+      // fifteen true trivia is exactly the failure this stage produces
+      // otherwise.
       prompt:
         'Research {{object}} for a {{type}}-register narration.\n\n' +
         'Register notes: {{typePrompt}}\n\n' +
         'Catalog row (authoritative for identity and magnitude):\n{{catalogRow}}\n\n' +
-        'Fetched source material (authoritative over your memory — prefer its numbers):\n' +
-        '{{sources}}\n\n' +
-        'List 10-15 verifiable facts relevant to the {{type}} register: distances, ' +
-        'discovery history, physical nature, cultural notes as fits the register. ' +
-        'For each fact name where it came from: a fetched source by name, or ' +
-        '"memory" if no fetched source covers it, with a quality hint ' +
-        '(well-established / approximate / uncertain). ' +
-        'Numbers must be the currently accepted values.',
+        'Fetched source material (authoritative over your memory — prefer its ' +
+        'numbers):\n{{sources}}\n\n' +
+        'The fetched material is scraped page text, truncated at a character ' +
+        'limit. Expect navigation links, reference and citation fragments, ' +
+        '"see also" lists, table wreckage and a sentence cut off mid-word at ' +
+        'the end. None of that is a claim about the object: discard it, and ' +
+        'never treat a heading or a list of links as a fact.\n\n' +
+        'Write two sections.\n\n' +
+        'PRECIS: five or six sentences on what this object actually is and ' +
+        'what is genuinely remarkable about it — the things that would make ' +
+        'someone glad to have been told. Encyclopedias weight by ' +
+        'completeness; weight instead by what is worth saying aloud to one ' +
+        'person in the dark. Say plainly if the sources are thin.\n\n' +
+        'FACTS: 10-15 verifiable facts relevant to the {{type}} register — ' +
+        'distances, discovery history, physical nature, cultural notes as fits ' +
+        'the register. For each, name where it came from: a fetched source by ' +
+        'name, or "memory" if no fetched source covers it, with a quality hint ' +
+        '(well-established / approximate / uncertain). Numbers must be the ' +
+        'currently accepted values. Prefer one fact that is worth a sentence ' +
+        'of narration to three that merely check out.',
     },
     {
       id: 'writer',

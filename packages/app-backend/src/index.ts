@@ -149,34 +149,6 @@ export const listScripts = onCall(async (request) => {
 });
 
 /**
- * One script's text, for on-device synthesis (frontend/PLAN.md §1 N12 — TEMPORARY).
- *
- * This is the deliberate, narrow exception to listScripts's no-text rule: the app's
- * "generate locally" test affordance speaks a script through the phone's own TextToSpeech,
- * which needs the words on the device. It reads, never synthesises — the TTS-oracle concern
- * (arbitrary text billed to Cloud TTS) does not apply — and it is not metered because local
- * synthesis costs nothing. Delete it with the affordance once the N12 listening note is
- * written.
- */
-export const getScriptText = onCall(async (request) => {
-  requireCaller(request);
-  const item = requireItem(request.data);
-
-  const snapshot = await db.collection(SCRIPTS).doc(item).get();
-  if (!snapshot.exists) {
-    throw new HttpsError("not-found", `No script called ${item}.`);
-  }
-  const script = snapshot.data() as { text?: string; enabled?: boolean; revision?: number };
-  if (script.enabled === false) {
-    throw new HttpsError("failed-precondition", `Script ${item} is disabled.`);
-  }
-  if (typeof script.text !== "string" || script.text.trim().length === 0) {
-    throw new HttpsError("failed-precondition", `Script ${item} has no text.`);
-  }
-  return { item, text: script.text, revision: script.revision ?? 1 };
-});
-
-/**
  * The voices one provider offers, so the settings screen can rebuild its pickers when the provider
  * changes. Each provider names and parameterises voices differently, which is the whole reason the
  * picker cannot be static.

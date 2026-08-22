@@ -351,10 +351,19 @@ real argument and Eric's call.
   - **How to run the comparison:** enable the toggle, long-press a cue
     (Gemini), tap "local" (device voice), under the real music bed; `adb
     logcat -s LocalNarration` names the voices heard.
-  - **Cleanup line (the note is written — do this):** delete the toggle +
-    button + `narrateLocallyNow` + `LocalNarrationSynthesizer` +
-    `fetchScriptText` + `getScriptText` + its specs, and the
-    `local_voice_test` pref key.
+  - ~~**Cleanup line**~~ — **done 2026-08-22**, the whole list: the Advanced →
+    Testing toggle, the per-cue "local" button and the journey test that
+    covered it, `narrateLocallyNow` + `previewLocalNarration` +
+    `SessionController.LocalVoice` + the container's wiring,
+    `LocalNarrationSynthesizer`, `SpeechApi.fetchScriptText` and its
+    `ScriptText` type and fake, the `getScriptText` callable and its emulator
+    spec, and the `local_voice_test` DataStore key. Gate green, `:sky:test`,
+    `:app:testDebugUnitTest`, `assembleDebug` and `assembleDebugAndroidTest`
+    all clean. **`listScripts`'s no-text rule is absolute again** — that was
+    the point of building the exception with a delete list attached.
+    - The journey suite is one test lighter, and **`getScriptText` is still
+      deployed in prod** until the next `--only functions` deploy offers to
+      delete it. Nothing calls it: the app no longer knows the name.
 - **N13 — The neighbourhood tour: stock cues, and a plan that stays put**
   (booked 2026-08-22, Eric's design). Today a night is fourteen unrelated
   narrations spread evenly across eight hours. It should be a handful of
@@ -443,25 +452,50 @@ real argument and Eric's call.
   `gemini-2.5-pro-tts`, `gemini-2.5-flash-lite-preview-tts` and
   `gemini-3.1-flash-tts-preview`; 3.1 advertises 200+ tags and is the model
   the N15 batch path would use, so audition it in the same sitting.
-  - **The vocabulary is the decision, not the switch.** The documented list is
-    mostly wrong for this product — `[shouting]`, `[excited]`, `[panicked]`,
-    `[sarcastic]` are all things a sleep narrator must never do. What is
-    wanted is roughly four: a breath, a pause, a softening, a tiredness. So
-    the tags live as a **console-edited allowlist** (`config/audioTags`)
-    rendered into the stage prompt, and anything outside it is stripped, not
-    trusted.
-  - **Build it as a fourth stage, insert-only, after the fact-check** — not as
-    an instruction to the writer. Four reasons, in order of weight:
+  - **The vocabulary is settled, and it is two tags** (Eric, 2026-08-22, from
+    his own experimenting): **`[whisper]` before most sentences, `[breathe]`
+    sprinkled between them.** Nothing else. The documented list is mostly wrong
+    for this product — `[shouting]`, `[excited]`, `[panicked]`, `[sarcastic]`
+    are all things a sleep narrator must never do — and the deeper reason is a
+    principle worth stating outright: **for eyes closed we actively want boring
+    and near-monotone.** Expressiveness is a feature of the *eyes-open* voice,
+    where the job is to hold attention; here the job is to release it. A tag
+    that makes a line more interesting is a bug.
+  - **So this is very probably not a model stage at all.** "Prepend `[whisper]`
+    to most sentences, insert `[breathe]` between them" is a rule, not a
+    judgement — a sentence segmenter and a placement policy do it. That version
+    wins on every axis that mattered in the four reasons below: it satisfies
+    the insert-only invariant **by construction** rather than by inspection (a
+    function that only splices fixed tokens cannot alter a word), it costs
+    nothing and re-bills nothing when retuned, it is unit-testable in the schema
+    package next to `splitPanes`, and it is perfectly repeatable — which for a
+    monotone register is the goal rather than a limitation. A model would place
+    `[breathe]` where the *sense* breaks instead of where the sentence does;
+    that is a better reading, and a better reading is not what is wanted.
+    - Build the deterministic tagger first, audition it against untagged, and
+      only reach for a model stage if the placement audibly needs judgement.
+      The four reasons below are why, *if* it ever becomes a model stage, it is
+      a stage after the fact-check and not an instruction to the writer.
+    - The allowlist lives in code with the prompts (decision 18), not in a
+      `config/audioTags` doc as first sketched.
+    - **Settle the exact tag strings by ear, not from the docs.** The two doc
+      sets disagree — the Gemini API guide lists `[whispers]` and `[sighs]`,
+      Cloud TTS lists `[whispering]` and `[sigh]` — and the guide says outright
+      there is no exhaustive list. The Audition panel is the arbiter, and its
+      history rows already record exactly what was sent.
+  - **If it ever does become a model stage, put it after the fact-check** —
+    never as an instruction to the writer. Four reasons, in order of weight:
     1. The fact-checker's contract is `CORRECTED SCRIPT:`; a stage that
        rewrites prose will silently drop or mangle brackets and nothing would
        notice. Tag *after* it.
     2. N5 deleted the proofreader because a post-fact-check stage can ship
        unverified edits. A tagger escapes that objection only if it *cannot*
-       change words — so **the stage's spec is an invariant: stripping every
-       tag from its output must reproduce its input byte for byte.** If it
-       doesn't, the output is rejected and the untagged text is used. Same
-       idiom as N8's `splitPanes` — a filter with a provable inverse, and the
-       inverse is the test.
+       change words — so **its spec is an invariant: stripping every tag from
+       its output must reproduce its input byte for byte.** If it doesn't, the
+       output is rejected and the untagged text is used. Same idiom as N8's
+       `splitPanes` — a filter with a provable inverse, and the inverse is the
+       test. (A deterministic tagger gets this for free, which is most of why
+       it is the better answer.)
     3. Tags are a performance layer. Retuning them should re-run one cheap
        stage, not re-bill the writer and invalidate the fact-check.
     4. **Chirp reads brackets aloud** — the 2026-08-16 scar, "[pause]", word
@@ -568,6 +602,31 @@ real argument and Eric's call.
 
 ### Session notes (newest first)
 
+- **2026-08-22 (decisions round: prompts move to code, one model everywhere,
+  N12 deleted)** — Eric settled six things and the work followed the same day.
+  **Decisions 18 and 19** (§3): prompts are edited in `DEFAULT_PIPELINE` and
+  the change trail is GitHub's — the Lab and Audition panels are where wordings
+  get *tried*, not where they live — and `gemini-3.7-flash` becomes the default
+  for research, writing and fact-check alike, on price plus N9b plus the
+  consistency of one model doing the notes and the prose. `config/scriptgen`
+  updated in prod accordingly (it had been `gemini-3.5-flash-lite`). The
+  snapshot obligation decision 18 creates turned out to be **already met** —
+  runs stamp their resolved spec, auditions record their resolved prompt — so
+  nothing was built for it. **N9(a) dropped**: N9b dissolved the confound it
+  existed to isolate. **The researcher stage now writes a précis before its
+  fact list**, because the fetched sources are a raw scrape cut at a character
+  count and nobody had ever told the model that the navigation furniture was
+  not evidence; deciding what *matters* before listing what is *true* is the
+  fix for a stage that returns fifteen correct trivia. **N14 collapsed**: Eric's
+  tag vocabulary is two tags — `[whisper]` before most sentences, `[breathe]`
+  between them — which is a rule rather than a judgement, so the fourth model
+  stage is probably a deterministic tagger that satisfies the insert-only
+  invariant by construction. The principle underneath it is now written down in
+  PROGRESS §2: **eyes closed wants a boring voice**, and a control that makes a
+  line more interesting is a bug. **N12's rig is deleted** and **prod is
+  tidied**: 28 poison runs and all seven pre-fix `a1` scripts removed (every
+  version traced to a surviving run doc first, and both live ones kept their
+  hand-written `__01` counterpart, so no object went silent).
 - **2026-08-22 (N9b run — the fact-checker is chosen, and the control arm is
   where the finding was)** — `tools/poison/poison_check.mjs` seeds a known-wrong
   draft straight past the writer into a one-stage fact-check run (a validated
@@ -1146,6 +1205,45 @@ Settled 2026-08-18 (Eric's scriptgen design pass):
     matches how rarely it happens. Unnamed stars are excluded outright.
     Design questions deferred to build time: §1 Next up N3.
 
+18. **Prompts live in code; Firestore records what ran** (Eric, 2026-08-22).
+    This narrows decision 15 rather than reversing it. The pipeline stays *data*
+    at runtime — a run resolves a spec, records it, and executes what it
+    recorded — but the place a prompt is *edited* is `DEFAULT_PIPELINE` in the
+    schema package, and the change trail is GitHub's, not a Firestore document
+    history nobody will read. Eric's workflow is: try wordings in the Lab and
+    the Audition panel, then land the winner in code. So `config/scriptPipeline`
+    is no longer the intended editing surface, and it does not exist in prod
+    today — the built-in default is what runs, which is now the wanted state
+    rather than an accident.
+    - **The snapshot obligation this creates was already met**, and nothing had
+      to be built for it: `resolvePipeline` stamps the resolved spec whole onto
+      every run doc, and `previewSynthesis` writes the resolved style prompt
+      into `auditionHistory/`. Both are debugging records of *what actually
+      ran*, which is exactly the thing git cannot tell you.
+    - Consequence to watch: the console's Pipeline panel can still save a
+      `config/scriptPipeline` doc, and if anyone ever does, prod silently stops
+      tracking the code. Leave it — it is the escape hatch for a live
+      emergency — but a saved config is now a thing to notice and delete, and
+      `tools/migrate_pipeline.mjs` already knows how.
+19. **`gemini-3.7-flash` is the default model for every text stage** — research,
+    writing and fact-check (Eric, 2026-08-22; `config/scriptgen` updated the
+    same day, replacing `gemini-3.5-flash-lite`). Sonnet 5 is a little more
+    poetic in places and costs about 50% more, and this first pass over the
+    corpus has exactly one listener. The reasoning is explicitly provisional:
+    *spend more on better scripts if people actually use this.* Two things
+    support the choice rather than just the price — N9b found this model
+    catching 9 poisons of 9 and returning clean scripts byte-identical, and
+    keeping one model across research and writing keeps the notes and the prose
+    consistent with each other. Open and Eric's to run: default versus high
+    thinking on the writer stage.
+    - N9(a), the Anthropic-checks-Gemini cross-check, is **dropped**. It was
+      booked to disentangle a confound — that a run's one model checked its own
+      writing — and N9b dissolved the confound instead: the checker
+      demonstrably reads the fetched sources rather than its own memory, so
+      whose writing it is checking matters much less than whether the sources
+      are in front of it. The per-stage override it produced stays; it is how
+      the Lab works.
+
 Plus the load-bearing decisions carried from the draft:
 
 - **A second functions codebase** (`packages/admin-functions`, codebase `admin`
@@ -1515,6 +1613,17 @@ against prod at deploy time.
 
 Nothing below blocks local development (everything runs against emulators).
 Eric's checklist for going live, in order:
+
+**Pending deploys as of 2026-08-22** — two changes are in the repo and not yet
+in prod, and neither is urgent:
+
+- `firebase deploy --only functions` (both codebases). This carries the
+  researcher stage's new précis instruction — `DEFAULT_PIPELINE` lives in the
+  schema package, so the *admin* codebase is what ships a prompt change — and
+  it will offer to **delete `getScriptText`**, which N12's cleanup removed from
+  source. Say yes: nothing calls it any more, the app no longer knows the name,
+  and leaving it deployed keeps a text-reading endpoint alive for no reason.
+- Nothing hosting-side changed.
 
 1. **Run the bootstrap grant** once:
    `node tools/bootstrap_admin.mjs <uid-or-email>` with ADC against prod. (Your

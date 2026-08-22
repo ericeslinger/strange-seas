@@ -38,7 +38,6 @@ class SettingsRepository(private val context: Context) {
             // Absent means "the default register" — deliberately not defaulted to a name.
             voiceCluster = prefs[Keys.VOICE_CLUSTER],
             clockOffsetHours = prefs[Keys.CLOCK_OFFSET_HOURS] ?: defaults.clockOffsetHours,
-            localVoiceTest = prefs[Keys.LOCAL_VOICE_TEST] ?: defaults.localVoiceTest,
         )
     }
 
@@ -61,7 +60,6 @@ class SettingsRepository(private val context: Context) {
                     ?: UserSettings().musicUnderNarration,
                 voiceCluster = prefs[Keys.VOICE_CLUSTER],
                 clockOffsetHours = prefs[Keys.CLOCK_OFFSET_HOURS] ?: UserSettings().clockOffsetHours,
-                localVoiceTest = prefs[Keys.LOCAL_VOICE_TEST] ?: UserSettings().localVoiceTest,
             )
             val updated = transform(current)
             prefs[Keys.USE_DEVICE_LOCATION] = updated.useDeviceLocation
@@ -80,7 +78,6 @@ class SettingsRepository(private val context: Context) {
             updated.voiceCluster?.let { prefs[Keys.VOICE_CLUSTER] = it }
                 ?: prefs.remove(Keys.VOICE_CLUSTER)
             prefs[Keys.CLOCK_OFFSET_HOURS] = updated.clockOffsetHours
-            prefs[Keys.LOCAL_VOICE_TEST] = updated.localVoiceTest
         }
     }
 
@@ -108,7 +105,5 @@ class SettingsRepository(private val context: Context) {
         // is the only source of truth.
         val VOICE_CLUSTER = stringPreferencesKey("voice_cluster")
         val CLOCK_OFFSET_HOURS = intPreferencesKey("clock_offset_hours")
-        // Temporary (N12): retire with the on-device voice test.
-        val LOCAL_VOICE_TEST = booleanPreferencesKey("local_voice_test")
     }
 }

@@ -58,12 +58,6 @@ data class UserSettings(
      */
     val clockOffsetHours: Int = 0,
 
-    /**
-     * Testing only (N12, temporary): show a "local" button on each cue that reads the script
-     * through the phone's own TextToSpeech, so the on-device voice can be A/B'd against the
-     * cloud one on the same row. Delete with the listening note.
-     */
-    val localVoiceTest: Boolean = false,
 ) {
     val manualSite: SiteLocation get() = SiteLocation(manualLatitude, manualLongitude)
 

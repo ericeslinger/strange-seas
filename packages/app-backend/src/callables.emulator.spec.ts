@@ -133,26 +133,6 @@ describe("listScripts", () => {
   });
 });
 
-// The N12 on-device-TTS reader — the one sanctioned text path, gated like everything else.
-// Temporary: delete with the app's "generate locally" affordance.
-describe("getScriptText", () => {
-  it("refuses an anonymous caller", async () => {
-    const r = await call("getScriptText", { item: SCRIPT_ID }, null);
-    expect(r.error?.status).toBe("UNAUTHENTICATED");
-  });
-
-  it("returns the text and revision for a signed-in caller", async () => {
-    const r = await call("getScriptText", { item: SCRIPT_ID });
-    expect(r.result?.text).toBe(SCRIPT_TEXT);
-    expect(r.result?.revision).toBe(3);
-  });
-
-  it("refuses a script that does not exist", async () => {
-    const r = await call("getScriptText", { item: "no-such-script" });
-    expect(r.error?.status).toBe("NOT_FOUND");
-  });
-});
-
 describe("synthesize", () => {
   it("returns fixture audio without calling any provider", async () => {
     for (const provider of ["gemini", "chirp"]) {
