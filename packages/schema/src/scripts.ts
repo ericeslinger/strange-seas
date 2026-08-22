@@ -120,7 +120,12 @@ export const ScriptHead = z.object({
   objectId: z.string().max(100),
   mode: ScriptMode,
   kind: ScriptKind,
-  variant: z.string().min(1).max(10),
+  /**
+   * Which take of this object/mode/kind. Hand-written scripts use '01'; agent scripts use the
+   * script TYPE as the variant ('scientific', 'historical', …) so one object's typed batch is
+   * N distinct scripts, not N stacked versions of one — the max is sized for type slugs.
+   */
+  variant: z.string().min(1).max(32),
   tags: z.array(ScriptTag),
   lang: Language,
   enabled: z.boolean(),
@@ -173,7 +178,7 @@ export const CreateScriptRequest = z.object({
   objectId: z.string().max(100),
   mode: ScriptMode,
   kind: ScriptKind,
-  variant: z.string().min(1).max(10),
+  variant: z.string().min(1).max(32),
   tags: z.array(ScriptTag),
   lang: Language,
   title: z.string().min(1).max(300),
@@ -228,7 +233,7 @@ export const UpdateScriptMetadataRequest = z.object({
   objectId: z.string().max(100).optional(),
   mode: ScriptMode.optional(),
   kind: ScriptKind.optional(),
-  variant: z.string().min(1).max(10).optional(),
+  variant: z.string().min(1).max(32).optional(),
   tags: z.array(ScriptTag).optional(),
 });
 export type UpdateScriptMetadataRequest = z.infer<typeof UpdateScriptMetadataRequest>;

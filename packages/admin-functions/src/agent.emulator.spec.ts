@@ -19,7 +19,7 @@ import {
 
 let admin: Account;
 
-const OBJECT = 'polaris'; // seeded into catalogObjects below; variant 'e2' avoids collisions
+const OBJECT = 'polaris'; // seeded into catalogObjects below; this suite owns polaris, so no id collisions
 
 async function waitForRun(runId: string): Promise<AgentRun> {
   for (let i = 0; i < 60; i++) {
@@ -37,7 +37,7 @@ beforeAll(async () => {
   admin = await createAccount('agent-admin');
   await makeAdmin(admin);
   await seedCatalogObject(OBJECT);
-  await db.recursiveDelete(db.collection('scripts').doc(`${OBJECT}__sleep__any__e2`));
+  await db.recursiveDelete(db.collection('scripts').doc(`${OBJECT}__sleep__any__scientific`));
 });
 
 describe('startScriptRun', () => {
@@ -58,7 +58,7 @@ describe('startScriptRun', () => {
       'startScriptRun',
       {
         objectId: OBJECT, tag: 'scientific', provider: 'anthropic',
-        model: 'claude-opus-5', prompt: 'House style: calm, second person.', variant: 'e2',
+        model: 'claude-opus-5', prompt: 'House style: calm, second person.',
       },
       admin.idToken,
     );
@@ -72,7 +72,8 @@ describe('startScriptRun', () => {
     expect(run.stages.map((s) => s.status)).toEqual(['done', 'done', 'done']);
     expect(run.stages.every((s) => (s.output ?? '').length > 0)).toBe(true);
     expect(run.totalOutputTokens).toBeGreaterThan(0);
-    expect(run.resultScriptIds).toEqual([`${OBJECT}__sleep__any__e2`]);
+    // The TYPE is the variant segment: each type gets its own script id.
+    expect(run.resultScriptIds).toEqual([`${OBJECT}__sleep__any__scientific`]);
 
     for (const scriptId of run.resultScriptIds) {
       const head = ScriptHead.parse(
@@ -102,7 +103,7 @@ describe('startScriptRun', () => {
       'startScriptRun',
       {
         objectId: OBJECT, tag: 'scientific', provider: 'gemini',
-        model: 'gemini-flash', prompt: 'Again, differently.', variant: 'e2',
+        model: 'gemini-flash', prompt: 'Again, differently.',
       },
       admin.idToken,
     );
@@ -110,12 +111,12 @@ describe('startScriptRun', () => {
     expect(run.status, run.error ?? '').toBe('done');
 
     const head = ScriptHead.parse(
-      (await db.collection('scripts').doc(`${OBJECT}__sleep__any__e2`).get()).data(),
+      (await db.collection('scripts').doc(`${OBJECT}__sleep__any__scientific`).get()).data(),
     );
     expect(head.latestVersion).toBe(2);
     expect(head.draftVersionId).toBe('v2');
     // The forward pointer on v1 — the once-write — holds for agent drafts too.
-    const v1 = (await db.collection('scripts').doc(`${OBJECT}__sleep__any__e2`)
+    const v1 = (await db.collection('scripts').doc(`${OBJECT}__sleep__any__scientific`)
       .collection('versions').doc('v1').get()).data();
     expect(v1?.['nextVersionId']).toBe('v2');
   });
@@ -123,7 +124,7 @@ describe('startScriptRun', () => {
 
 describe('startScriptRun with a one-run pipeline override (M16)', () => {
   it('executes the override chain and records it on the run', async () => {
-    await db.recursiveDelete(db.collection('scripts').doc(`${OBJECT}__sleep__any__e3`));
+    await db.recursiveDelete(db.collection('scripts').doc(`${OBJECT}__sleep__any__historical`));
 
     const override = {
       overallPrompt: 'Two stages only, for the spec.',
@@ -148,7 +149,7 @@ describe('startScriptRun with a one-run pipeline override (M16)', () => {
       {
         objectId: OBJECT, tag: 'historical', provider: 'anthropic',
         model: 'claude-opus-5', prompt: 'Two stages only, for the spec.',
-        variant: 'e3', pipeline: override,
+        pipeline: override,
       },
       admin.idToken,
     );
@@ -163,6 +164,6 @@ describe('startScriptRun with a one-run pipeline override (M16)', () => {
     // The fixture reply carries the CORRECTED SCRIPT/FLAGS sections; a
     // factCheck stage parses them rather than flowing the raw reply on.
     expect(run.stages.find((s) => s.name === 'checker')?.flags).toEqual([]);
-    expect(run.resultScriptIds).toEqual([`${OBJECT}__sleep__any__e3`]);
+    expect(run.resultScriptIds).toEqual([`${OBJECT}__sleep__any__historical`]);
   });
 });

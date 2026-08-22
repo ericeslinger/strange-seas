@@ -11,16 +11,14 @@ const request = {
 };
 
 describe('StartScriptRunRequest', () => {
-  it('accepts a run request and defaults the variant to a1', () => {
-    const parsed = StartScriptRunRequest.parse(request);
-    expect(parsed.variant).toBe('a1');
+  it('accepts a run request', () => {
+    expect(StartScriptRunRequest.safeParse(request).success).toBe(true);
   });
 
   it.each([
     ['the preview tag', { ...request, tag: 'preview' }],
     ['unknown provider', { ...request, provider: 'openai' }],
     ['empty prompt', { ...request, prompt: '' }],
-    ['variant with separators', { ...request, variant: 'a_1' }],
   ])('rejects %s', (_name, payload) => {
     expect(StartScriptRunRequest.safeParse(payload).success).toBe(false);
   });

@@ -63,9 +63,10 @@ beforeAll(async () => {
     updatedAt: now,
     updatedBy: 'spec',
   });
-  // Batches always write variant a1 (N5); this suite owns sirius, so the
-  // fixed id cannot collide with the agent suite's polaris drafts.
-  await db.recursiveDelete(db.collection('scripts').doc(`${OBJECT}__sleep__any__a1`));
+  // The TYPE is the variant segment, so a batch writes one script per type;
+  // this suite owns sirius, so the fixed ids cannot collide with other suites.
+  await db.recursiveDelete(db.collection('scripts').doc(`${OBJECT}__sleep__any__dreamy`));
+  await db.recursiveDelete(db.collection('scripts').doc(`${OBJECT}__sleep__any__historical`));
 });
 
 describe('startScriptBatch', () => {
@@ -83,9 +84,13 @@ describe('startScriptBatch', () => {
       expect(run.model).toBe('claude-opus-5');
       // The per-type steer travelled: each run recorded its type's addendum.
       expect(run.typePrompt?.length).toBeGreaterThan(0);
-      // One sleep draft per run (N5) — the mode fork is gone.
-      expect(run.resultScriptIds).toEqual([`${OBJECT}__sleep__any__a1`]);
+      // One sleep draft per run (N5), keyed by its TYPE — five types must
+      // never stack as five versions of one script (the m45 bug, 2026-08-21).
+      expect(run.resultScriptIds).toEqual([`${OBJECT}__sleep__any__${run.tag}`]);
     }
+    // Distinct scripts, one per type — the whole point of the id scheme.
+    const ids = runs.flatMap((run) => run.resultScriptIds);
+    expect(new Set(ids).size).toBe(runs.length);
   });
 
   it('refuses when no defaults exist and none are passed', async () => {

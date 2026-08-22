@@ -37,7 +37,6 @@ class SettingsRepository(private val context: Context) {
                 ?: defaults.musicUnderNarration,
             // Absent means "the default register" — deliberately not defaulted to a name.
             voiceCluster = prefs[Keys.VOICE_CLUSTER],
-            ttsLanguageCode = prefs[Keys.TTS_LANGUAGE] ?: defaults.ttsLanguageCode,
             clockOffsetHours = prefs[Keys.CLOCK_OFFSET_HOURS] ?: defaults.clockOffsetHours,
             localVoiceTest = prefs[Keys.LOCAL_VOICE_TEST] ?: defaults.localVoiceTest,
         )
@@ -61,7 +60,6 @@ class SettingsRepository(private val context: Context) {
                     ?.let { name -> MusicUnderNarration.entries.firstOrNull { it.name == name } }
                     ?: UserSettings().musicUnderNarration,
                 voiceCluster = prefs[Keys.VOICE_CLUSTER],
-                ttsLanguageCode = prefs[Keys.TTS_LANGUAGE] ?: UserSettings().ttsLanguageCode,
                 clockOffsetHours = prefs[Keys.CLOCK_OFFSET_HOURS] ?: UserSettings().clockOffsetHours,
                 localVoiceTest = prefs[Keys.LOCAL_VOICE_TEST] ?: UserSettings().localVoiceTest,
             )
@@ -81,7 +79,6 @@ class SettingsRepository(private val context: Context) {
             // Null is a real state (use the default register), so it is a removal, not a write.
             updated.voiceCluster?.let { prefs[Keys.VOICE_CLUSTER] = it }
                 ?: prefs.remove(Keys.VOICE_CLUSTER)
-            prefs[Keys.TTS_LANGUAGE] = updated.ttsLanguageCode
             prefs[Keys.CLOCK_OFFSET_HOURS] = updated.clockOffsetHours
             prefs[Keys.LOCAL_VOICE_TEST] = updated.localVoiceTest
         }
@@ -102,8 +99,14 @@ class SettingsRepository(private val context: Context) {
         val MUSIC_UNDER_NARRATION = stringPreferencesKey("music_under_narration")
         // The retired tts_provider/tts_style/tts_voice/tts_speaking_rate keys — and, since N6,
         // viewing_mode — may linger in old stores; nothing reads them and that is fine.
+        //
+        // tts_language is retired DELIBERATELY (2026-08-21): the old voice-picker UI could
+        // store a device-locale-flavoured tag (a real phone carried "en-IN"), and with no UI
+        // left to change it, that value silently emptied every listScripts call — the corpus is
+        // en-US and language is an exact filter. The walkthrough's "clean empty catalogue"
+        // mystery was exactly this. Until a real language feature exists, the in-code default
+        // is the only source of truth.
         val VOICE_CLUSTER = stringPreferencesKey("voice_cluster")
-        val TTS_LANGUAGE = stringPreferencesKey("tts_language")
         val CLOCK_OFFSET_HOURS = intPreferencesKey("clock_offset_hours")
         // Temporary (N12): retire with the on-device voice test.
         val LOCAL_VOICE_TEST = booleanPreferencesKey("local_voice_test")

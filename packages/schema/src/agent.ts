@@ -72,17 +72,11 @@ export const StartScriptRunRequest = z.object({
   provider: LlmProvider,
   model: z.string().min(1).max(100),
   prompt: z.string().min(1).max(20_000),
-  /**
-   * Variant for the produced script ids — 'a1' keeps agent drafts apart from
-   * hand-written '01'. API-only since N5 (no UI input): the id shape
-   * object__mode__kind__variant is load-bearing for the app's audio cache,
-   * so the segment stays even though nothing user-facing sets it.
-   */
-  variant: z.string().regex(/^[a-z0-9]{1,10}$/i).default('a1'),
   /** Advanced (M16): a one-run spec, outranking config/scriptPipeline. Recorded on the run. */
   pipeline: UpdatePipelineRequest.optional(),
 });
-// z.input, deliberately: callers may omit `variant` (the parse defaults it).
+// No `variant` knob: the produced script id is object__sleep__any__{tag} — the TYPE is the
+// variant, so each type is its own script and a re-run of the same type stacks versions on it.
 export type StartScriptRunRequest = z.input<typeof StartScriptRunRequest>;
 
 export const StartScriptRunResponse = z.object({

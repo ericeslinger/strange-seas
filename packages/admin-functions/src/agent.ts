@@ -81,7 +81,6 @@ export const startScriptRun = onCall(async (request) => {
     promptVersion,
     pipeline: spec,
     typePrompt,
-    variant: payload.variant ?? 'a1',
     actor,
   });
 
@@ -109,7 +108,6 @@ interface NewRun {
   promptVersion: string;
   pipeline: PipelineSpec;
   typePrompt: string;
-  variant: string;
   actor: string;
   batchId?: string;
 }
@@ -137,11 +135,7 @@ async function createRunDoc(params: NewRun): Promise<string> {
     createdAt: new Date().toISOString(),
     createdBy: params.actor,
   };
-  // The variant rides alongside the schema'd fields: it names which script ids
-  // the worker will write, so it is part of the run's identity.
-  const ref = await getFirestore()
-    .collection('agentRuns')
-    .add({ ...AgentRun.parse(run), variant: params.variant });
+  const ref = await getFirestore().collection('agentRuns').add(AgentRun.parse(run));
   return ref.id;
 }
 
@@ -174,9 +168,6 @@ export const startScriptBatch = onCall(async (request) => {
     : undefined;
   const provider = payload.provider ?? defaults?.provider;
   const model = payload.model ?? defaults?.model;
-  // Constant since N5: batch drafts always land on the same script ids, so
-  // repeat batches stack versions — which is what the review diff wants.
-  const variant = 'a1';
   if (!provider || !model) {
     throw new HttpsError(
       'failed-precondition',
@@ -220,7 +211,6 @@ export const startScriptBatch = onCall(async (request) => {
         promptVersion,
         pipeline: spec,
         typePrompt: type.promptAddendum,
-        variant,
         actor,
         batchId,
       }),
@@ -344,7 +334,6 @@ export const agentRunWorker = onDocumentCreated(
     const runId = event.params.runId;
     const ref = snapshot.ref;
     const run = AgentRun.parse(snapshot.data());
-    const variant = (snapshot.data()['variant'] as string | undefined) ?? 'a1';
     if (run.status !== 'queued') return; // replayed event; the doc has moved on
 
     const stages: AgentStage[] = run.stages.map((s) => ({ ...s }));
@@ -422,11 +411,18 @@ export const agentRunWorker = onDocumentCreated(
       // framing lives in the prompts, there is no tone-shift stage, and
       // stargazing is tabled until live directions exist (N6). A saved spec's
       // leftover modeShifts, if any, is deliberately ignored.
-      const sleepId = `${run.objectId}__sleep__any__${variant}`;
+      //
+      // The TYPE is the variant segment: each type is its own script, so a
+      // typed batch fans into N scripts rather than stacking N versions of
+      // one, and re-running the same type stacks versions on that type's id
+      // — which is what the review diff wants. (Before this, all five typed
+      // runs of a batch landed on `${objectId}__sleep__any__a1` and only the
+      // last one was visible as the draft.)
+      const sleepId = `${run.objectId}__sleep__any__${run.tag}`;
       const provenance = { runId, model: run.model, promptVersion: run.promptVersion };
       await writeAgentDraft(
         sleepId,
-        { objectId: run.objectId, mode: 'sleep', tag: run.tag, variant },
+        { objectId: run.objectId, mode: 'sleep', tag: run.tag, variant: run.tag },
         vars['prev'],
         provenance,
       );

@@ -263,6 +263,26 @@ the big-ticket objects (core tier first; nobody intends all 688 in one pass).
 
 ### Session notes (newest first)
 
+- **2026-08-21 (evening — two real-use bugs from Eric's phone test)** — Both
+  found minutes after N6/N12 landed on the Pixel over wireless adb (which
+  works from plain WSL on a home network — the GBUS block was the network,
+  not WSL).
+  (1) **A typed batch stacked five versions on one script id.** The id was
+  `${objectId}__sleep__any__a1` for every type, so "generate all types" for
+  m45 produced one script with v1–v5 and only the last type visible. Fix:
+  **the TYPE is the variant segment** — `m45__sleep__any__scientific` — so a
+  batch fans into N distinct scripts and re-running a type stacks versions on
+  that type's id. `ScriptHead.variant` widened to 32 chars for type slugs;
+  the `variant` request knob is gone from `startScriptRun` (derived from
+  `tag`). Leftovers in prod from before the fix: `m45__sleep__any__a1`
+  (5 stacked typed versions, one published) and the `a1` drafts on saturn /
+  mars / venus — Eric to disable or delete from the console at leisure;
+  regenerating writes the new per-type ids alongside.
+  (2) **The 2026-08-20 walkthrough's tabled mystery solved**: the phone's
+  `listScripts` was empty because a stored `tts_language=en-IN` pref (old
+  voice-picker residue, no surviving UI to change it) rode every request —
+  see PROGRESS §3; the key is retired. Verified live on the Pixel: 29
+  scripts, 15 objects.
 - **2026-08-21 (N7/N8 deployed + catalog import + N5 built)** — The rework
   went to prod: functions then hosting, and the Objects tab's first error was
   the missing rules deploy (`firestore.rules` had the catalogObjects block in

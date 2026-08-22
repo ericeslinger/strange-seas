@@ -384,10 +384,15 @@ Five items came out of it, in the order they matter:
    effectively none below, while the gap beneath the summary is visibly larger — the block reads as
    clinging to the bar.
 
-**Tabled:** which `language` value the `listScripts` call actually carried. A language-tag mismatch
-against Firestore would produce exactly this clean-empty result, but Cloud Run function logs capture
-metadata only — not request bodies or params, deliberately, for PII protection — so the console
-cannot answer it. Revisit from the app side (see item 4) rather than from the logs.
+~~**Tabled:** which `language` value the `listScripts` call actually carried.~~ **Solved
+2026-08-21, and it was exactly the hypothesised language-tag mismatch**: the phone was sending
+`language=en-IN` (item 4's success-path logging answered in one line what the walkthrough could
+not). The value came from a stored `tts_language` pref written by the *old* voice-picker UI —
+an en-IN Chirp voice auditioned long ago — with no surviving UI able to change it, re-persisted
+on every settings write. The corpus is `en-US` and language is an exact filter, so `listScripts`
+returned a clean, successful zero. Fix: the `tts_language` DataStore key is retired (like
+`viewing_mode`); the in-code `en-US` default is the only source until a real language feature
+exists. Verified on the Pixel: `Catalogue refreshed for en-US: 29 scripts, 15 objects`.
 
 ### Launch blockers
 
