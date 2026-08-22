@@ -520,15 +520,56 @@ is a second pass over every script.
        - The console needed no change: its kind filter is derived from the data,
          and Health counts the 53 as silent objects, which is exactly right —
          they are the writing queue.
-    5. **Write the fixture corpus** — ~250 clips as ordinary scripts under the
-       `fx-` ids, writer-only pipeline, direction lint instead of a
-       fact-checker. This is the piece that unblocks the TTS schedule, because
+    5. **Write the fixture corpus** — **the machinery is built and the 15
+       openings are written** (2026-08-22); the other four families remain.
+       ~250 clips as ordinary scripts under the `fx-` ids, writer-only
+       pipeline, direction lint instead of a fact-checker. This is the piece that unblocks the TTS schedule, because
        every night needs all of it regardless of which objects are up — so it
        can be pre-rendered before a single object script exists. **The ten to
        twenty session openings are the first family to write** (Eric,
        2026-08-22): the prompt is in the grammar doc §3, they need no research
        and no fact-check, and they are the only fixture family the listener is
-       guaranteed to hear. `fx-settle` is written **declarative** — "there.",
+       guaranteed to hear.
+       - **How it works**, all of it in `tools/fixtures/write_fixtures.mjs` and
+         `packages/schema/src/fixture-writing.ts`: `--start fx-open --count 15`
+         creates an `agentRuns` doc with a one-stage pipeline and
+         `experiment: true`, which is what starting a run *is* — so the deployed
+         worker does the work, no API key or local model plumbing is involved,
+         and the run records its resolved pipeline like any other.
+         `--collect <runId>` splits the reply, lints each phrasing and prints
+         it; `--write` creates them as scripts **disabled and unpublished**,
+         exactly as `createScript` leaves one. `listScripts` filters on
+         `enabled`, so nothing the tool writes can reach a sleeper before a
+         person has read it — which is the right default for the only narration
+         every single night plays.
+       - **One call per slot, not one per phrasing.** A model asked for fifteen
+         openings can see the fourteen it has written and make the fifteenth
+         different; fifteen calls cannot. It also explains why fixtures need
+         their own tool at all: `startScriptRun` produces one script per
+         (object, type) because the type *is* the variant, and a fixture wants
+         the opposite shape — one slot, many phrasings on the `variant` field.
+       - **The lint is the fact-checker, and its first real run earned its
+         keep and cost two rules.** It caught nothing false in the writing but
+         flagged two good openings: "the ground is turning eastward" (true from
+         everywhere, every night) and "you **may** close your eyes" (the modal,
+         not the month). Both are fixed and both are now tests. The rule that
+         survived is the distinction that matters: *locating* something ("in
+         the west") is a claim about a sky the clip will never see; mentioning
+         a direction is not. A lint that rejects good lines is a lint that gets
+         switched off.
+       - **A trap worth knowing before writing another run doc by hand:** a
+         run's `stages` array must be seeded with one pending entry per
+         pipeline stage. The worker looks each stage up by name and mutates it
+         in place, so `stages: []` dies with "Cannot set properties of
+         undefined" — and the schema cannot catch it, because an empty array is
+         perfectly valid, it just does not match the pipeline.
+       - **What to look at when reading them:** all fifteen share one shape —
+         close your eyes / the music takes over / the earth turns beneath you /
+         out into the dark. That is the prompt working exactly as written, and
+         it may be too well: fifteen takes on one structure is less variety
+         than fifteen openings implies. If it reads that way out loud, the fix
+         is in the prompt (ask for different *shapes*, or generate in two
+         batches from different framings), not in the clips. `fx-settle` is written **declarative** — "there.",
        not "ready?" (Eric, 2026-08-22): a question invites an answer, and asking
        a half-asleep listener for one is the opposite of the job. Whether it
        earns its place at all, and how a tour ends, are **beta questions** — Eric

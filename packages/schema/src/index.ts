@@ -10,6 +10,7 @@ export * from './audit.js';
 export * from './catalog.js';
 export * from './catalog-objects.js';
 export * from './fixtures.js';
+export * from './fixture-writing.js';
 export * from './audition.js';
 export * from './clusters.js';
 export * from './scripts.js';
