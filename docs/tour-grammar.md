@@ -166,15 +166,21 @@ Two numbers, not one: `minGapMinutes` must **not** be overloaded to mean both. A
 number cannot express "close together, then far apart", which is the entire idea. `minGapMinutes`
 survives as a floor that both must respect.
 
-**Unsettled, and settle it by ear at step 4, not now:**
+**The settle beat is a statement, not a question** (Eric, 2026-08-22). "There." rather than
+"Ready?": a question invites an answer, and asking a half-asleep listener for one is the opposite of
+the job. `fx-settle` is written declarative.
 
-- *The settle beat.* Eric's sketch is a "ready?" pause. The objection is small but real: a question
-  invites an answer, and asking a half-asleep listener for one is the opposite of the job. The
-  proposal is a short declarative instead — "there." / "just there." — carried in the same
-  `fx-settle` slot, so choosing between them later costs six clips and no code. The alternative
-  worth auditioning is no line at all: five seconds of music does the same work silently.
-- *How a tour ends.* Release-then-silence, as above, or silence alone. Written as a fixture family
-  either way so the answer is a content change.
+**Two things stay open until beta, and are meant to** (Eric, 2026-08-22 — "I'll play it all night
+and see what needs to change in the scripts"):
+
+- whether the settle line earns its place at all, against five seconds of music doing the same work
+  silently;
+- how a tour ends — release-then-silence, or silence alone.
+
+Both are answerable only by lying in the dark listening to the thing, which is a beta activity and
+not a design one. What the design owes them is that the answer stays cheap: each is a fixture
+family, so either verdict is six clips and no code. Do not let a decision that wants an ear be
+settled by an argument on paper.
 
 ## 5. What this forces
 

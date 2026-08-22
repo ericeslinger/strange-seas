@@ -497,7 +497,12 @@ is a second pass over every script.
        twenty session openings are the first family to write** (Eric,
        2026-08-22): the prompt is in the grammar doc §3, they need no research
        and no fact-check, and they are the only fixture family the listener is
-       guaranteed to hear.
+       guaranteed to hear. `fx-settle` is written **declarative** — "there.",
+       not "ready?" (Eric, 2026-08-22): a question invites an answer, and asking
+       a half-asleep listener for one is the opposite of the job. Whether it
+       earns its place at all, and how a tour ends, are **beta questions** — Eric
+       plays a night through and hears what wants changing. Six clips either way,
+       which is why they can wait for an ear instead of an argument.
     6. **The density settings** — `withinTourGapMinutes` and
        `betweenTourGapMinutes` in Advanced, plus the four defaults nobody will
        move. Two numbers, never one.
