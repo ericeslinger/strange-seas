@@ -382,9 +382,12 @@ is a second pass over every script.
       deployed in prod** until the next `--only functions` deploy offers to
       delete it. Nothing calls it: the app no longer knows the name.
 - **N13 — The neighbourhood tour: stock cues, and a plan that stays put**
-  — **NEXT** (booked 2026-08-22, Eric's design; promoted to the front of the
+  — **IN PROGRESS. Step 1 is done: the grammar is settled and written down in
+  `docs/tour-grammar.md`** (2026-08-22), which supersedes the sketch below
+  wherever the two differ. Read that first; what follows is the reasoning that
+  got there. (Booked 2026-08-22, Eric's design; promoted to the front of the
   queue the same day because it shapes the scriptwriting and TTS schedules —
-  see the agreed order above). Today a night is fourteen unrelated
+  see the agreed order above.) Today a night is fourteen unrelated
   narrations spread evenly across eight hours. It should be a handful of
   *tours*: point the mind's eye somewhere, let the music hold it, then say
   three to five things about that patch of sky before moving on. Constellations
@@ -462,24 +465,44 @@ is a second pass over every script.
     wants N14's tags — a directional cue is exactly where a pause tag earns
     its place. Neither blocks starting: N13's first half is a design and an
     engine change, and both of those land before a single script is generated.
-  - **Suggested build order**, since this is now the front of the queue and the
-    early steps are cheap:
-    1. **Decide the segment grammar on paper first** — how long the music
-       holds, whether the settle line is a word or a silence, how a tour ends.
-       It is the cheapest thing to get wrong and the most expensive to
-       discover after 250 clips are rendered.
+  - **Build order.**
+    1. ~~Decide the segment grammar on paper~~ — **done 2026-08-22,
+       `docs/tour-grammar.md`.** It was the cheapest thing to get wrong and the
+       most expensive to discover after 250 clips are rendered, and settling it
+       moved four things: fixtures became a catalog kind rather than a second
+       content system, "pick randomly" became "pick from a date-derived seed",
+       the plan became forward-walking rather than best-moment-first, and the
+       tour design turned the 695-row catalogue import from tidy into
+       mandatory.
     2. **`ObjectKind.CONSTELLATION` and `ASTERISM` in `:sky`** (N3-leftover
        #2), positioned by the brightness-weighted centroid, with `spanDegrees`
-       widening the phrase and never moving the anchor. Pure `:sky` work,
-       `./gradlew :sky:test`, no Android needed.
+       widening the phrase and never moving the anchor. Plus `SkyEvent.cueSlot`
+       — the 49-slot slug that joins an event to its direction fixture,
+       computed by the same function as `positionPhrase` so the two can never
+       disagree. Pure `:sky` work, `./gradlew :sky:test`, no Android needed.
     3. **`schedule()`'s two gaps** — the burst-and-silence rework, with
        `previewNights` as the way to look at what it produces before any of it
-       is spoken.
-    4. **Write the stock phrase corpus** as ordinary scripts under the reserved
-       id namespace. This is the piece that unblocks the TTS schedule, because
-       it is ~250 clips that every night needs regardless of which objects are
-       up — so it can be pre-rendered before a single object script exists.
-    5. Only then the app side, which is where the grammar becomes audible.
+       is spoken. The trap to write a test for first: **a member's position
+       must be recomputed at the time it is actually spoken**, not carried over
+       from the peak that scored it (grammar doc §5.2).
+    4. **`FIXTURE` in the catalog schema** — two edits in
+       `packages/schema/src/catalog-objects.ts` (the kind, and extending the
+       "coordinates absent" rule to cover it), then seed the 55 fixture rows.
+       `npm run gate` before committing.
+    5. **Write the fixture corpus** — ~250 clips as ordinary scripts under the
+       `fx-` ids, writer-only pipeline, direction lint instead of a
+       fact-checker. This is the piece that unblocks the TTS schedule, because
+       every night needs all of it regardless of which objects are up — so it
+       can be pre-rendered before a single object script exists. **The ten to
+       twenty session openings are the first family to write** (Eric,
+       2026-08-22): the prompt is in the grammar doc §3, they need no research
+       and no fact-check, and they are the only fixture family the listener is
+       guaranteed to hear.
+    6. **The density settings** — `withinTourGapMinutes` and
+       `betweenTourGapMinutes` in Advanced, plus the four defaults nobody will
+       move. Two numbers, never one.
+    7. Only then the rest of the app side, which is where the grammar becomes
+       audible.
 - **N14 — Audio tags in the narration** (booked 2026-08-22). Verified
   2026-08-22 against both doc sets: **Gemini-TTS through Cloud TTS honours
   bracketed markup inside `input.text`** — `[sigh]`, `[laughing]`,
@@ -640,6 +663,33 @@ is a second pass over every script.
 
 ### Session notes (newest first)
 
+- **2026-08-22 (N13 step 1 — the grammar is settled)** — `docs/tour-grammar.md`
+  is the record, and it came out of Eric's own design for the night: a random
+  opening, then a constellation, then a direction cue chosen from where that
+  constellation will actually be, then the shape and the things inside it, then
+  round again for hours with the music breathing between groups. His word for
+  the anchoring text was **fixture**, and taking it seriously is what made the
+  design cheap: a fixture is a catalog object with no position, its phrasings
+  ride the `variant` field scripts already have, and the app chooses among them
+  with the code that already chooses among narration variants. So ~250 stock
+  clips arrive with versioning, publish/rollback, audition, the git mirror and
+  the N4 pre-render already working, and **no new backend, no new app path, and
+  no second content system**. Five things the paper pass found that the sketch
+  did not: (1) fixture ids must be `fx-…`, because catalog ids are validated
+  hyphen-only and `__cue__…` would have failed on import; (2) a member spoken
+  half an hour after the moment that scored it must be **re-positioned at the
+  time it is spoken**, or the cue lies by up to 7°; (3) "pick randomly" has to
+  mean "seeded from the date", or the plan is not reproducible and the
+  pre-render cannot know what to fetch; (4) the plan should walk the night
+  forward taking the best neighbourhood *available now* rather than placing each
+  object at its own best moment, because the listener is asleep by tour three
+  and the first two tours are the product; (5) the direction fixtures need a
+  **lint**, not a fact-checker — no digits, no degrees, no precision finer than
+  a 25°×22.5° band — which is stricter and free. The ten to twenty session
+  openings are booked as the first family to write, prompt included; the two
+  taste questions left (settle line vs silence, how a tour ends) are deliberately
+  left to be answered by ear at step 5, where changing the answer costs six clips
+  and no code.
 - **2026-08-22 (late — N13 goes to the front)** — Eric's call, and the reason
   is the one that matters: **the tour design shapes the scriptwriting and TTS
   schedules**, so settling it late means generating the wrong corpus and

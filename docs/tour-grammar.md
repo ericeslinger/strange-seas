@@ -1,0 +1,212 @@
+# The tour grammar
+
+*Settled 2026-08-22 (PLAN N13 step 1). This is the paper design that decides what the corpus must
+contain and what gets pre-rendered; the engine half is `:sky`, the assembly half is `:app`, and
+neither should be built until the shape below is agreed. Read `docs/architecture.md` first — the
+planner samples rather than searches, and that is still true here.*
+
+A night is not fourteen unrelated narrations spread evenly across eight hours. It is an opening,
+and then a small number of **tours**: point the mind's eye somewhere, let the music hold it there,
+then say three to five things about that patch of sky before letting it go.
+
+## 1. The grammar
+
+```
+SESSION
+  ├─ music starts                                        (~15 s alone)
+  ├─ OPENING          fixture: fx-open                   (~45 s)
+  ├─ music                                               (opening gap, default 4 min)
+  └─ TOUR × n  ──────────────────────────────────────────────────────────────────
+       ├─ DIRECTION   fixture: fx-dir-<slot>             (~10 s)
+       ├─ music                                          (hold gap, default 60 s)
+       ├─ SETTLE      fixture: fx-settle                 (~3 s)
+       ├─ ANCHOR      script:  the constellation itself  (~90 s)
+       ├─ music                                          (within gap, default 3 min)
+       ├─ TRANSITION  fixture: fx-transition-within      (~6 s)
+       ├─ MEMBER      script:  an object inside it       (~90 s)
+       ├─ … music / transition / member, to objectsPerTour
+       ├─ RELEASE     fixture: fx-release                (~8 s)
+       └─ music                                          (between gap, default 8 min)
+```
+
+Between tours the engine may emit an **interlude**: one planet, with its own direction fixture and
+no members. A wanderer is not a member of a shape, and the tour's premise is that the neighbourhood
+holds still.
+
+At the defaults a tour is ~16 minutes of structure plus 8 minutes of silence, so an eight-hour
+night is roughly twenty tours and eighty narrations. At the sparse end of the density settings it
+is nine tours and thirty-six.
+
+### Front-load, on purpose
+
+Most nights nobody hears tour three. The listener is asleep in twenty to forty minutes, which means
+the first two tours are the product and everything after them is insurance. So the engine walks the
+night **forward** and takes the best neighbourhood available *at that moment*, rather than placing
+each object at its own best moment across the whole window. At 10 p.m. we narrate what is up at
+10 p.m. This is a change of intent, not just of order: today's `schedule()` optimises for each
+object's finest hour, which is the right answer for a plan somebody reads and the wrong one for a
+plan somebody falls asleep inside.
+
+## 2. Fixtures
+
+A **fixture** is stock narration that is not about a sky object. It anchors the session and it
+carries the listener between narrations. Five families:
+
+| family | id | slots | variants | what it does |
+|---|---|---|---|---|
+| opening | `fx-open` | 1 | 10–20 | welcomes, closes the eyes, hands over to the music |
+| direction | `fx-dir-<slot>` | 49 | ~4 | "turn your mind's eye to a spot high in the west" |
+| settle | `fx-settle` | 1 | ~6 | the beat between "go there" and "here is what it is" |
+| transition | `fx-transition-<rel>` | 3 | ~6 | "closer in, near its western shoulder…" |
+| release | `fx-release` | 1 | ~6 | ends a tour and gives the sky back |
+
+**55 fixture objects, ~250 short clips.** That is the entire reachable space, it never grows with
+the object catalogue, and it is the same on every night everywhere — which is why it can be
+pre-rendered once in the product voice before a single object script exists. This is what replaced
+the on-device-voice hope from N12: the same latency win, without a seam between two speakers.
+
+### The 49 direction slots
+
+`SkyEvent.positionPhrase` already reduces an az/alt to `overhead`, or one of three altitude bands
+across sixteen compass points. 1 + 3×16 = **49, and that is all there is**. Slot ids are the
+phrase's own slug: `overhead`, `high-west`, `mid-south-southeast`, `low-northeast`.
+
+> **A slot is a band, not a bearing** — up to 25° of altitude and 22.5° of azimuth. No phrasing may
+> be more precise than its band. "High in the west" is true across a patch of sky the size of a
+> spread hand at arm's length several times over; "just above the western rooftops" is not, and
+> neither is any number. `positionPhrase` already obeys this. For fixture text it becomes a
+> **lint** — a deterministic check for digits, degree signs, object names and false precision —
+> and not a fact-check stage, because there is no fact to check.
+
+### Fixtures are catalog objects
+
+They go in `catalogObjects/` with `kind: 'FIXTURE'` and an `objectType` naming the family, under a
+reserved `fx-` id prefix. Their scripts are ordinary scripts — `mode: sleep`, `kind: any`, the
+phrasings carried on the existing `variant` field, exactly the way hand-written scripts already
+use `'01'`. Consequences, all of them free:
+
+- versioning, draft/publish/rollback, audition, the git mirror and the N4/N15 pre-render all apply
+  unchanged;
+- the console's object view lists them, and Health's silent-object queue *is* the writing backlog
+  for them;
+- the app already chooses variants on device from `listScripts` metadata (`packages/app-backend`
+  documents why selection lives there), so there is **no new backend and no new app path** — a
+  fixture is fetched and spoken by the code that fetches and speaks a narration today.
+
+Two small schema edits pay for all of that: add `FIXTURE` to `CATALOG_OBJECT_KINDS`, and extend the
+"coordinates absent" rule from MOON/PLANET to MOON/PLANET/FIXTURE. A fixture has no position; it
+*is* a position, or it is nothing.
+
+> **Ids are `fx-…`, not `__cue__…`.** Catalog ids are validated `^[a-z0-9-]+$` — no underscores.
+> The namespace sketched in PLAN N13 would have failed validation on import.
+
+### The writing pipeline for fixtures is writer-only
+
+No research stage and no fact-check stage: there is nothing to be wrong about. The direction lint
+above replaces the fact-checker, and it is cheaper and stricter than one. N14's `[whisper]` /
+`[breathe]` tagging applies to fixture text exactly as it does to narration.
+
+## 3. The opening
+
+Ten to twenty of them, so a fortnight of listening does not repeat. Eric's vibe, verbatim, as the
+reference the prompt has to hit:
+
+> "Welcome to Strange Seas, close your eyes, let your mind drift and listen to the music. As the
+> planet whirls in its ballet around our star, I will tell you about the stars we are drifting
+> beneath. Let your mind range out into the infinite."
+
+The prompt that captures it:
+
+```
+You are writing the opening seconds of a sleep session for Strange Seas — an app that
+narrates the real night sky to someone lying in the dark with their eyes already closed.
+
+Write ONE opening of 45–70 words, to be read aloud slowly, in a low and near-monotone
+voice, over a quiet music bed.
+
+It must:
+  - speak to one person, present tense, second person;
+  - invite them to close their eyes and stop looking;
+  - hand them over to the music first, and to the sky second;
+  - place them somewhere real and moving — the planet turning, carrying them under stars
+    they are under whether or not they can see them;
+  - end outward, on distance or drift or scale, and not on an instruction.
+
+It must not:
+  - name any object, constellation, season, month, hemisphere, weather or hour — this
+    will be played on a night nobody has chosen yet, from a place nobody has chosen yet;
+  - ask a question, or ask for anything the listener has to decide or do;
+  - promise anything specific about what comes next;
+  - say "welcome back", "tonight we will", or anything else that implies a lesson;
+  - carry more than one idea per sentence.
+
+Register: quiet, unhurried, a little grand about distance and completely unexcited about
+itself. The listener should be able to stop listening at any word and have missed nothing.
+```
+
+The two "must nots" that matter are the ones that make the clip reusable: **no sky and no
+calendar.** An opening that mentions autumn is wrong for half the year and half the planet, and it
+is pre-rendered, so being wrong is permanent.
+
+## 4. Timing, and the density settings
+
+All six numbers are user-visible under Advanced. Two of them are the density control Eric asked
+for; the rest are defaults that only an unusual listener will move.
+
+| knob | default | range | what it changes |
+|---|---|---|---|
+| `objectsPerTour` | 4 | 2–6 | anchor + members, so 4 means the shape and three things inside it |
+| `withinTourGapMinutes` | 3 | 1–8 | **density, inside a neighbourhood** |
+| `betweenTourGapMinutes` | 8 | 3–20 | **density, between neighbourhoods** |
+| `holdGapSeconds` | 60 | 30–120 | music between the direction cue and the settle |
+| `openingGapMinutes` | 4 | 1–10 | music between the opening and the first tour |
+| `interludeEveryNTours` | 3 | 0–5 | how often a planet gets a solo; 0 disables |
+
+Two numbers, not one: `minGapMinutes` must **not** be overloaded to mean both. A single spacing
+number cannot express "close together, then far apart", which is the entire idea. `minGapMinutes`
+survives as a floor that both must respect.
+
+**Unsettled, and settle it by ear at step 4, not now:**
+
+- *The settle beat.* Eric's sketch is a "ready?" pause. The objection is small but real: a question
+  invites an answer, and asking a half-asleep listener for one is the opposite of the job. The
+  proposal is a short declarative instead — "there." / "just there." — carried in the same
+  `fx-settle` slot, so choosing between them later costs six clips and no code. The alternative
+  worth auditioning is no line at all: five seconds of music does the same work silently.
+- *How a tour ends.* Release-then-silence, as above, or silence alone. Written as a fixture family
+  either way so the answer is a content change.
+
+## 5. What this forces
+
+1. **`ObjectKind.CONSTELLATION` and `ASTERISM` in `:sky`** (N3-leftover #2 becoming load-bearing).
+   The anchor of a tour is a shape, so a shape has to be something the engine can plan. Position it
+   by the brightness-weighted centroid the importer already computes; `spanDegrees` only ever
+   *widens the phrase* — "spread right across the southern sky" — and never moves the anchor.
+
+2. **Members must be re-positioned at the time they are actually spoken.** This is the trap in the
+   whole design. Today every event carries the altitude and azimuth of *its own* best moment, which
+   is trivially consistent. In a tour, a member is spoken at anchor time + k × gap — up to half an
+   hour after the moment that scored it — and the sky has moved 7° in that time. Reusing the peak
+   position would produce a cue that says "low in the east" about something that is now well up.
+   So `schedule()` has to evaluate position at the assigned time and drop members that fall through
+   the altitude floor by the time their turn comes.
+
+3. **The anchor's slot is computed at the anchor's narration time**, and the direction fixture that
+   precedes it by ~70 seconds uses that same slot. The sky moves 0.3° in seventy seconds, which is
+   nothing against a 22.5° band, and it keeps the claim true at the moment the listener acts on it.
+
+4. **"Pick randomly" has to mean "seeded".** Eric's sketch picks a random opening and a random
+   constellation. The plan must be reproducible from (date, location, history) alone, or the
+   pre-render cannot know what to fetch and the same session cannot be resumed. So: rank by score
+   with the existing repeat penalty, then jitter with a seed derived from the local date. Two
+   nights with the same sky get different tours; the same night asked twice gets the same one.
+
+5. **`:sky`'s 55-object catalogue cannot fill a night of tours.** Eighty narrations a night, and
+   they have to cluster by constellation. The 695-row import already has 90 constellation groups,
+   53 of them with four or more members, and the seven rows without a constellation are exactly the
+   Moon and the six planets — which is the correct answer, since those are excluded from tours
+   anyway. The tour design is what finally makes importing that catalogue into the engine
+   mandatory rather than tidy.
+
+6. **`maxEvents = 14` stops being a session length.** A session runs until dawn or until the app is
+   stopped; the count that matters is per-tour, and the ceiling becomes a backstop.

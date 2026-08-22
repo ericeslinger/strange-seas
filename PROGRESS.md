@@ -480,9 +480,10 @@ scripts, addressed by `frontend/PLAN.md` N11.
 
 ### The night is a sequence, not a list
 
-**This is the next piece of work** (Eric, 2026-08-22) — `frontend/PLAN.md` N13 has the full design
-and a build order; the engine half is the part that lives here, and it inverts what
-`SkyEngine.schedule()` optimises for today. It went to the front of the queue because the tour
+**This is the work in progress** (Eric, 2026-08-22). The grammar is now settled on paper in
+**`docs/tour-grammar.md`** — read that before touching `SkyEngine.schedule()`; `frontend/PLAN.md`
+N13 carries the build order and the reasoning that got there. The engine half is the part that
+lives here, and it inverts what `SkyEngine.schedule()` optimises for today. It went to the front of the queue because the tour
 design decides what the corpus must contain and what gets pre-rendered, so settling it after the
 scripts are generated would mean generating the wrong ones. Steps 1–3 there are `:sky`-only and
 need no Android.
@@ -508,6 +509,16 @@ order they bite:
   never move the anchor.
 - **Planets are excluded from tours.** A wanderer is not a member of a shape, and the tour's whole
   premise is that the neighbourhood holds still. They get their own interludes between tours.
+- **A member has to be re-positioned at the moment it is spoken.** This is the trap. Every event
+  today carries the altitude and azimuth of its own best moment, which is trivially consistent
+  because that is also when it is narrated. Inside a tour a member is spoken at anchor time plus a
+  few gaps — up to half an hour later, by which point the sky has turned 7° — so carrying the peak
+  position forward would produce a cue that is simply false. `schedule()` has to evaluate position
+  at the assigned time and drop anything that has fallen through the altitude floor by its turn.
+- **The plan has to stay reproducible.** The tour order wants randomness for variety, but a plan
+  that cannot be regenerated from (date, location, history) cannot be pre-rendered against and
+  cannot be resumed. Seeded from the local date, therefore — different tours on two nights with the
+  same sky, identical tours when the same night is asked twice.
 - **The directional lines are already enumerated.** `SkyEvent.positionPhrase` covers 16 compass
   points × 3 altitude bands plus the overhead case — 49 slots, and that is the entire reachable
   space. So the stock corpus is finite (a few phrasings each, ~250 clips with transitions and
