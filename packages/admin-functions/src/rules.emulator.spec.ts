@@ -35,6 +35,7 @@ const ADMIN_READABLE = [
   'auditionHistory/entry-1',
   'config/limits',
   'catalogObjects/m1',
+  'research/vega/sources/wikipedia',
 ];
 
 // A collection nothing in the schema names: the allowlist above is the whole

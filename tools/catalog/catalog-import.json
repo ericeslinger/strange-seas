@@ -28,13 +28,14 @@
     }
   },
   "counts": {
-    "total": 688,
+    "total": 695,
+    "solarSystem": 7,
     "deepSky": 109,
     "stars": 464,
     "constellations": 88,
     "asterisms": 26,
     "carriedFromShippedCatalog": 1,
-    "tier1": 32,
+    "tier1": 39,
     "tier2": 69,
     "tier3": 484,
     "tier4": 0,
@@ -45,6 +46,118 @@
     "M101: duplicate entry (M102)"
   ],
   "objects": [
+    {
+      "id": "moon",
+      "displayName": "the Moon",
+      "kind": "MOON",
+      "magnitude": -12.7,
+      "constellation": null,
+      "objectType": "moon",
+      "washesOutUnderMoon": false,
+      "aliases": [
+        "Luna"
+      ],
+      "catalog": {},
+      "appeal": 0.95,
+      "priority": 1,
+      "source": "solar-system",
+      "tier": 1
+    },
+    {
+      "id": "venus",
+      "displayName": "Venus",
+      "kind": "PLANET",
+      "magnitude": -4.2,
+      "constellation": null,
+      "objectType": "planet",
+      "washesOutUnderMoon": false,
+      "aliases": [
+        "the Evening Star",
+        "the Morning Star"
+      ],
+      "catalog": {},
+      "appeal": 0.9,
+      "priority": 1,
+      "source": "solar-system",
+      "tier": 1
+    },
+    {
+      "id": "jupiter",
+      "displayName": "Jupiter",
+      "kind": "PLANET",
+      "magnitude": -2.4,
+      "constellation": null,
+      "objectType": "planet",
+      "washesOutUnderMoon": false,
+      "aliases": [],
+      "catalog": {},
+      "appeal": 0.95,
+      "priority": 1,
+      "source": "solar-system",
+      "tier": 1
+    },
+    {
+      "id": "saturn",
+      "displayName": "Saturn",
+      "kind": "PLANET",
+      "magnitude": 0.6,
+      "constellation": null,
+      "objectType": "planet",
+      "washesOutUnderMoon": false,
+      "aliases": [],
+      "catalog": {},
+      "appeal": 0.95,
+      "priority": 1,
+      "source": "solar-system",
+      "tier": 1
+    },
+    {
+      "id": "mars",
+      "displayName": "Mars",
+      "kind": "PLANET",
+      "magnitude": 0.7,
+      "constellation": null,
+      "objectType": "planet",
+      "washesOutUnderMoon": false,
+      "aliases": [
+        "the Red Planet"
+      ],
+      "catalog": {},
+      "appeal": 0.9,
+      "priority": 0.995,
+      "source": "solar-system",
+      "tier": 1
+    },
+    {
+      "id": "mercury",
+      "displayName": "Mercury",
+      "kind": "PLANET",
+      "magnitude": 0,
+      "constellation": null,
+      "objectType": "planet",
+      "washesOutUnderMoon": false,
+      "aliases": [],
+      "catalog": {},
+      "appeal": 0.6,
+      "priority": 0.859,
+      "source": "solar-system",
+      "tier": 1
+    },
+    {
+      "id": "uranus",
+      "displayName": "Uranus",
+      "kind": "PLANET",
+      "magnitude": 5.7,
+      "constellation": null,
+      "objectType": "planet",
+      "washesOutUnderMoon": false,
+      "aliases": [],
+      "catalog": {},
+      "appeal": 0.5,
+      "priority": 0.571,
+      "source": "solar-system",
+      "tier": 1
+    },
     {
       "id": "m1",
       "displayName": "the Crab Nebula",

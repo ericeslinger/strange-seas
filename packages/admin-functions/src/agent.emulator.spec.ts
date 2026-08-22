@@ -38,6 +38,18 @@ beforeAll(async () => {
   await makeAdmin(admin);
   await seedCatalogObject(OBJECT);
   await db.recursiveDelete(db.collection('scripts').doc(`${OBJECT}__sleep__any__scientific`));
+  // A fetched research source (the {{sources}} plumbing): the run should
+  // record that it was grounded in this.
+  await db.collection('research').doc(OBJECT).collection('sources').doc('wikipedia').set({
+    objectId: OBJECT,
+    sourceId: 'wikipedia',
+    url: 'https://en.wikipedia.org/wiki/Polaris',
+    title: 'Polaris',
+    text: 'Polaris is the current northern pole star.',
+    contentHash: '0123456789abcdef',
+    textCharacters: 42,
+    fetchedAt: new Date().toISOString(),
+  });
 });
 
 describe('startScriptRun', () => {
@@ -72,6 +84,8 @@ describe('startScriptRun', () => {
     expect(run.stages.map((s) => s.status)).toEqual(['done', 'done', 'done']);
     expect(run.stages.every((s) => (s.output ?? '').length > 0)).toBe(true);
     expect(run.totalOutputTokens).toBeGreaterThan(0);
+    // The run records which fetched sources grounded it (the {{sources}} plumbing).
+    expect(run.researchSourceIds).toEqual(['wikipedia']);
     // The TYPE is the variant segment: each type gets its own script id.
     expect(run.resultScriptIds).toEqual([`${OBJECT}__sleep__any__scientific`]);
 

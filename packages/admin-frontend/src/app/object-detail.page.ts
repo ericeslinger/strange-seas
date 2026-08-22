@@ -1,9 +1,13 @@
-import { Component, computed, inject, input, signal } from '@angular/core';
+import { Component, computed, effect, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { collection, getDocs } from 'firebase/firestore';
+
+import { ResearchSourceDoc } from '@nightsky/schema';
 
 import { BackendService } from './backend.service';
 import { CatalogObjectsService } from './catalog-objects.service';
 import { CorpusService } from './corpus.service';
+import { FIREBASE_FIRESTORE } from './firebase.providers';
 import { stateOf } from './scripts.page';
 
 /**
@@ -39,7 +43,11 @@ import { stateOf } from './scripts.page';
           @if (object()!.spanDegrees != null) {
             <div><dt>span</dt><dd>{{ object()!.spanDegrees }}°</dd></div>
           }
-          <div><dt>ra / dec</dt><dd class="mono">{{ object()!.raHours }}h / {{ object()!.decDegrees }}°</dd></div>
+          @if (object()!.raHours != null) {
+            <div><dt>ra / dec</dt><dd class="mono">{{ object()!.raHours }}h / {{ object()!.decDegrees }}°</dd></div>
+          } @else {
+            <div><dt>ra / dec</dt><dd class="quiet">wanders — computed at plan time</dd></div>
+          }
           <div><dt>priority</dt><dd>{{ object()!.priority }}</dd></div>
           <div><dt>appeal</dt><dd>{{ object()!.appeal }}</dd></div>
         </dl>
@@ -51,6 +59,36 @@ import { stateOf } from './scripts.page';
         }
         @if (object()!.note) {
           <p class="quiet">{{ object()!.note }}</p>
+        }
+      </section>
+
+      <section class="card">
+        <h3>Research sources</h3>
+        @if (research(); as sources) {
+          @if (sources.length) {
+            <table>
+              <thead><tr><th>source</th><th>page</th><th>size</th><th>fetched</th></tr></thead>
+              <tbody>
+                @for (source of sources; track source.sourceId) {
+                  <tr>
+                    <td class="mono">{{ source.sourceId }}</td>
+                    <td><a [href]="source.url" target="_blank" rel="noopener">{{ source.title ?? source.url }}</a></td>
+                    <td class="quiet">{{ source.textCharacters }} chars</td>
+                    <td class="quiet">{{ source.fetchedAt.slice(0, 10) }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+            <p class="quiet">Handed to the writer and fact-checker as ground truth on every run.</p>
+          } @else {
+            <p class="quiet">
+              No fetched sources — runs for this object ground in the catalog row and model
+              memory. Fetch with
+              <span class="mono">node tools/research/fetch_research.mjs --only {{ id() }}</span>.
+            </p>
+          }
+        } @else {
+          <p class="quiet">Loading…</p>
         }
       </section>
 
@@ -111,8 +149,12 @@ export class ObjectDetailPage {
   protected readonly catalog = inject(CatalogObjectsService);
   protected readonly corpus = inject(CorpusService);
   private readonly backend = inject(BackendService);
+  private readonly db = inject(FIREBASE_FIRESTORE);
 
   readonly id = input.required<string>();
+
+  /** research/{id}/sources — null while loading, [] when nothing is fetched. */
+  protected readonly research = signal<ResearchSourceDoc[] | null>(null);
 
   protected readonly stateOf = stateOf;
   protected readonly busy = signal(false);
@@ -133,6 +175,21 @@ export class ObjectDetailPage {
   constructor() {
     this.catalog.subscribe();
     this.corpus.subscribe();
+    // One read per visit, not a listener: sources change when the fetch tool
+    // runs, which is never while someone is staring at this page.
+    effect(() => {
+      const objectId = this.id();
+      this.research.set(null);
+      try {
+        void getDocs(collection(this.db, 'research', objectId, 'sources')).then(
+          (snapshot) =>
+            this.research.set(snapshot.docs.map((doc) => doc.data() as ResearchSourceDoc)),
+          () => this.research.set([]),
+        );
+      } catch {
+        this.research.set([]);
+      }
+    });
   }
 
   protected async generate(): Promise<void> {

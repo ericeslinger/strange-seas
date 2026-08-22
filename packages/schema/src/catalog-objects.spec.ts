@@ -69,6 +69,21 @@ describe('catalogObjectSchema', () => {
     expect(() => catalogObjectSchema.parse({ ...valid, spanDegrees: 200 })).toThrow();
   });
 
+  // Positions: required for everything fixed, forbidden for everything that
+  // moves — the engine computes solar-system positions, and a stored one
+  // would shadow it with a lie.
+  it('requires a position on fixed objects and refuses one on solar-system rows', () => {
+    const planet = {
+      id: 'mars', displayName: 'Mars', kind: 'PLANET' as const, magnitude: 0.7,
+      washesOutUnderMoon: false, appeal: 0.9, priority: 0.9, tier: 1, source: 'solar-system',
+    };
+    expect(catalogObjectSchema.safeParse(planet).success).toBe(true);
+    expect(catalogObjectSchema.safeParse({ ...planet, raHours: 5.5, decDegrees: 20 }).success)
+      .toBe(false);
+    const { raHours: _ra, decDegrees: _dec, ...positionless } = valid;
+    expect(catalogObjectSchema.safeParse(positionless).success).toBe(false);
+  });
+
   // Tier is the scriptwriting-spend rank, 1..6 (fame × hemisphere). The old
   // core/strong/deep strings must fail loudly — a stale import file should be
   // rebuilt, not half-accepted.

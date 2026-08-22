@@ -1,0 +1,77 @@
+{
+  "_comment": [
+    "The solar-system rows for catalogObjects/ — hand-kept, like asterisms.json,",
+    "because no external catalogue carries what these need. The set mirrors the",
+    "engine's SkyCatalog exactly (moon + six planets; no Neptune — the engine",
+    "does not plan it, so a script for it could never play). NO positions on",
+    "purpose: these move, the engine computes where they are at plan time, and",
+    "catalogObjectSchema refuses a stored coordinate on a MOON/PLANET row.",
+    "Magnitudes are typical near-best values, the same ones SkyCatalog carries;",
+    "appeal matches the engine so the two sides agree about desirability."
+  ],
+  "objects": [
+    {
+      "id": "moon",
+      "displayName": "the Moon",
+      "kind": "MOON",
+      "magnitude": -12.7,
+      "appeal": 0.95,
+      "objectType": "moon",
+      "aliases": ["Luna"]
+    },
+    {
+      "id": "venus",
+      "displayName": "Venus",
+      "kind": "PLANET",
+      "magnitude": -4.2,
+      "appeal": 0.9,
+      "objectType": "planet",
+      "aliases": ["the Evening Star", "the Morning Star"]
+    },
+    {
+      "id": "jupiter",
+      "displayName": "Jupiter",
+      "kind": "PLANET",
+      "magnitude": -2.4,
+      "appeal": 0.95,
+      "objectType": "planet",
+      "aliases": []
+    },
+    {
+      "id": "saturn",
+      "displayName": "Saturn",
+      "kind": "PLANET",
+      "magnitude": 0.6,
+      "appeal": 0.95,
+      "objectType": "planet",
+      "aliases": []
+    },
+    {
+      "id": "mars",
+      "displayName": "Mars",
+      "kind": "PLANET",
+      "magnitude": 0.7,
+      "appeal": 0.9,
+      "objectType": "planet",
+      "aliases": ["the Red Planet"]
+    },
+    {
+      "id": "mercury",
+      "displayName": "Mercury",
+      "kind": "PLANET",
+      "magnitude": 0.0,
+      "appeal": 0.6,
+      "objectType": "planet",
+      "aliases": []
+    },
+    {
+      "id": "uranus",
+      "displayName": "Uranus",
+      "kind": "PLANET",
+      "magnitude": 5.7,
+      "appeal": 0.5,
+      "objectType": "planet",
+      "aliases": []
+    }
+  ]
+}

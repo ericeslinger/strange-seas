@@ -67,6 +67,12 @@ export const AgentRun = z.object({
    * stage output does not preserve). Absent on runs from before this field.
    */
   finalText: z.string().optional(),
+  /**
+   * Which research/{objectId}/sources docs fed {{sources}} — empty array
+   * means the run was grounded in the catalog row and model memory alone.
+   * Absent on runs from before the sources plumbing.
+   */
+  researchSourceIds: z.array(z.string()).optional(),
   /** The scripts whose drafts this run wrote, once done. */
   resultScriptIds: z.array(z.string()),
   totalInputTokens: z.number().int(),

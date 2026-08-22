@@ -149,29 +149,44 @@ function fixtureReply(request: LlmRequest): LlmResponse {
   };
 }
 
+/**
+ * The Claude 5 family retired `thinking: enabled` + budget_tokens in favour
+ * of `thinking: adaptive` + `output_config.effort` — sending the old shape is
+ * a 400, found live on claude-sonnet-5 (2026-08-22). Older generations
+ * (Haiku 4.5 included: it is a 4.5, whatever the id's trailing "-5-" looks
+ * like) still take the budget shape. Matched on the generation segment right
+ * after the family name.
+ */
+export function usesAdaptiveThinking(model: string): boolean {
+  return /^claude-[a-z]+-5([.-]|$)/.test(model);
+}
+
 /** The Anthropic message params — exported pure so the spec can pin the thinking/temperature rules. */
 export function anthropicRequestBody(request: LlmRequest): Anthropic.MessageCreateParamsNonStreaming {
-  const thinking = request.reasoning && request.reasoning !== 'none';
+  const effort = request.reasoning && request.reasoning !== 'none' ? request.reasoning : null;
+  const adaptive = usesAdaptiveThinking(request.model);
+  // Thinking tokens come out of max_tokens either way, so headroom rides on
+  // top of the output cap rather than eating it.
+  const headroom = effort ? ANTHROPIC_THINKING_BUDGETS[effort] : 0;
   return {
     model: request.model,
-    // Thinking tokens come out of max_tokens, so the budget rides on top of
-    // the output cap rather than eating it.
-    max_tokens:
-      (request.maxTokens ?? 4096) + (thinking ? ANTHROPIC_THINKING_BUDGETS[request.reasoning as 'low' | 'medium' | 'high'] : 0),
+    max_tokens: (request.maxTokens ?? 4096) + headroom,
     system: request.system,
     messages: [{ role: 'user', content: request.prompt }],
-    ...(thinking
-      ? {
-          thinking: {
-            type: 'enabled' as const,
-            budget_tokens: ANTHROPIC_THINKING_BUDGETS[request.reasoning as 'low' | 'medium' | 'high'],
-          },
-        }
-      : // The API refuses temperature ≠ 1 with thinking on, so it only rides
-        // along on non-thinking calls.
-        request.temperature != null
-        ? { temperature: request.temperature }
-        : {}),
+    ...(effort
+      ? adaptive
+        ? { thinking: { type: 'adaptive' as const }, output_config: { effort } }
+        : { thinking: { type: 'enabled' as const, budget_tokens: ANTHROPIC_THINKING_BUDGETS[effort] } }
+      : // 'none' on a 5-family model is an explicit off-switch — omitting the
+        // field would leave the model free to think adaptively by default.
+        // The API refuses temperature ≠ 1 with thinking on, so temperature
+        // only rides along on non-thinking calls.
+        {
+          ...(adaptive && request.reasoning === 'none'
+            ? { thinking: { type: 'disabled' as const } }
+            : {}),
+          ...(request.temperature != null ? { temperature: request.temperature } : {}),
+        }),
   };
 }
 

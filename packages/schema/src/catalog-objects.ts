@@ -46,10 +46,15 @@ export const catalogObjectSchema = z.object({
     .regex(/^[a-z0-9-]+$/, 'ids are lowercase, digits and hyphens'),
   displayName: z.string().min(1),
   kind: z.enum(CATALOG_OBJECT_KINDS),
-  /** J2000, sidereal hours. Matches SkyObject.raHours exactly. */
-  raHours: z.number().min(0).max(24),
-  /** J2000, degrees. Matches SkyObject.decDegrees exactly. */
-  decDegrees: z.number().min(-90).max(90),
+  /**
+   * J2000, sidereal hours. Matches SkyObject.raHours exactly. Absent — and
+   * only ever absent — for MOON/PLANET rows (enforced below): the engine
+   * computes their positions from Astronomy Engine at plan time, and a fixed
+   * coordinate written here would be a lie that shadows it.
+   */
+  raHours: z.number().min(0).max(24).optional(),
+  /** J2000, degrees. Matches SkyObject.decDegrees exactly. Same MOON/PLANET rule. */
+  decDegrees: z.number().min(-90).max(90).optional(),
   /**
    * The magnitude you *find* it by: for a pattern, its brightest member. A pattern
    * has no single brightness, and the anchor is the honest scalar — lose it and the
@@ -88,6 +93,23 @@ export const catalogObjectSchema = z.object({
   catalog: z.record(z.string(), z.union([z.string(), z.number(), z.null()])).default({}),
   /** Which builder produced the row, so a bad position can be traced to its source. */
   source: z.string(),
+}).superRefine((object, ctx) => {
+  // A fixed object without a position is a cue that can never be true; a
+  // solar-system object WITH one is a wanderer pinned to a wall. Both
+  // directions are enforced, so neither lie can reach Firestore.
+  const solarSystem = object.kind === 'MOON' || object.kind === 'PLANET';
+  if (!solarSystem && (object.raHours == null || object.decDegrees == null)) {
+    ctx.addIssue({
+      code: 'custom',
+      message: `${object.id}: a fixed object needs raHours and decDegrees`,
+    });
+  }
+  if (solarSystem && (object.raHours != null || object.decDegrees != null)) {
+    ctx.addIssue({
+      code: 'custom',
+      message: `${object.id}: the engine computes solar-system positions — do not store one`,
+    });
+  }
 });
 
 export type CatalogObjectDoc = z.infer<typeof catalogObjectSchema>;

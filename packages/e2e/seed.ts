@@ -118,7 +118,9 @@ const catalogObjects = [
     catalog: { hip: 91262 }, source: 'seed',
   },
   {
-    id: 'moon', displayName: 'The Moon', kind: 'MOON', raHours: 0, decDegrees: 0,
+    // No position on purpose: solar-system rows are positionless (the engine
+    // computes them), and catalogObjectSchema now refuses a stored one.
+    id: 'moon', displayName: 'The Moon', kind: 'MOON',
     magnitude: -12.7, washesOutUnderMoon: false,
     appeal: 1, priority: 1, tier: 1, aliases: [], catalog: {}, source: 'seed',
   },
@@ -139,6 +141,19 @@ const catalogObjects = [
 for (const o of catalogObjects) {
   await db.collection('catalogObjects').doc(o.id).set(o);
 }
+
+// One fetched research source, so the object page and the pipeline's
+// {{sources}} plumbing have something real to show for m42.
+await db.collection('research').doc('m42').collection('sources').doc('wikipedia').set({
+  objectId: 'm42',
+  sourceId: 'wikipedia',
+  url: 'https://en.wikipedia.org/wiki/Orion_Nebula',
+  title: 'Orion Nebula',
+  text: 'The Orion Nebula is a diffuse nebula situated in the Milky Way, south of Orion’s Belt.',
+  contentHash: 'feedfacefeedface',
+  textCharacters: 88,
+  fetchedAt: now,
+});
 
 console.log(
   '✓ e2e seed complete: ADMIN, INTRUDER, 2 scripts, 4 clusters, 5 types, 4 catalog objects',

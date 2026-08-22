@@ -9,7 +9,12 @@
  */
 import { getFirestore } from 'firebase-admin/firestore';
 
-import { DEFAULT_PIPELINE, PipelineSpec, UpdatePipelineRequest } from '@nightsky/schema';
+import {
+  DEFAULT_PIPELINE,
+  PipelineSpec,
+  ResearchSourceDoc,
+  UpdatePipelineRequest,
+} from '@nightsky/schema';
 
 export const PIPELINE_CONFIG_DOC = 'scriptPipeline';
 
@@ -32,6 +37,55 @@ export function parseFactCheck(reply: string): { script: string; flags: string[]
     .map((line) => line.trim().replace(/^[-*]\s*/, ''))
     .filter((line) => line && line.toLowerCase() !== 'none');
   return { script: scriptMatch?.[1]?.trim() || reply.trim(), flags };
+}
+
+// {{sources}} — the fetched ground truth (research/{objectId}/sources,
+// written by tools/research/fetch_research.mjs). Caps keep a handful of
+// encyclopedia pages from swamping the prompt: per-source first, so one
+// enormous page cannot starve the others, then a total.
+
+export const SOURCES_PER_SOURCE_CHAR_CAP = 12_000;
+export const SOURCES_TOTAL_CHAR_CAP = 30_000;
+
+export const NO_SOURCES_TEXT =
+  '(no fetched sources for this object — ground every claim in the catalog row, ' +
+  'and treat anything from memory as needing a flag unless it is common knowledge)';
+
+/** Render the fetched sources into the {{sources}} template variable. Pure, for the spec. */
+export function formatResearchSources(
+  docs: Pick<ResearchSourceDoc, 'sourceId' | 'url' | 'title' | 'text'>[],
+): string {
+  if (!docs.length) return NO_SOURCES_TEXT;
+  const parts: string[] = [];
+  let remaining = SOURCES_TOTAL_CHAR_CAP;
+  // Sorted for determinism — Firestore listing order is not a contract.
+  for (const doc of [...docs].sort((a, b) => a.sourceId.localeCompare(b.sourceId))) {
+    if (remaining <= 0) break;
+    const body = doc.text.slice(0, Math.min(SOURCES_PER_SOURCE_CHAR_CAP, remaining));
+    remaining -= body.length;
+    const truncated = body.length < doc.text.length ? ' (truncated)' : '';
+    parts.push(
+      `--- SOURCE ${doc.sourceId}${doc.title ? `: ${doc.title}` : ''} (${doc.url})${truncated} ---\n` +
+        body,
+    );
+  }
+  return parts.join('\n\n');
+}
+
+/** The worker's read of research/{objectId}/sources — tolerant of rows the schema rejects. */
+export async function loadResearchSources(
+  objectId: string,
+): Promise<{ text: string; ids: string[] }> {
+  const snapshot = await getFirestore()
+    .collection('research').doc(objectId).collection('sources').get();
+  const docs = snapshot.docs
+    .map((doc) => ResearchSourceDoc.safeParse(doc.data()))
+    .filter((parsed) => parsed.success)
+    .map((parsed) => parsed.data);
+  return {
+    text: formatResearchSources(docs),
+    ids: docs.map((doc) => doc.sourceId).sort(),
+  };
 }
 
 /** Resolve the spec a new run will execute, and how to name it in promptVersion. */

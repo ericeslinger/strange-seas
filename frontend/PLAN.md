@@ -270,6 +270,39 @@ the big-ticket objects (core tier first; nobody intends all 688 in one pass).
 
 ### Session notes (newest first)
 
+- **2026-08-22 (research pre-fetch + the planets come back + Claude-5
+  thinking fix)** — Three pieces.
+  (1) **Sources plumbing**: the pipeline's models have no network access —
+  their "research" is parametric memory — so `tools/research/
+  fetch_research.mjs` fetches reference pages ONCE into
+  `research/{objectId}/sources/{sourceId}` (`ResearchSourceDoc`; the
+  registry in `tools/research/sources.mjs` is the configurable source set —
+  wikipedia everywhere, SEDS for Messier, NASA NSSDC fact sheets for
+  planets; ESA/astropixels are named future entries needing a URL-resolution
+  strategy first). Deliberately slow: one global request gate, ≥2.5s between
+  requests, freshness skip (--refresh-days 120). The worker renders them
+  into `{{sources}}` (per-source 12k / total 30k char caps,
+  `formatResearchSources`), records `researchSourceIds` on the run doc
+  before spending tokens, and the researcher/fact-checker default prompts
+  now rank them above model memory. Object detail page grew a Research card.
+  SEDS trap: no TLS at all — plain http on purpose.
+  (2) **Moon + planets restored to catalogObjects** (Eric noticed Mars
+  missing): they were never in the import — N3's sources are OpenNGC/HYG —
+  so N7's gate switch silently dropped them from the writable set.
+  `tools/catalog/solar_system.json` now carries the engine's exact set
+  (moon + 6 planets; **no Neptune — the engine doesn't plan it**, adding it
+  is an engine decision), POSITIONLESS by schema rule: `raHours`/
+  `decDegrees` are now optional-and-forbidden-for-MOON/PLANET (required for
+  everything else) since the engine computes wanderer positions at plan
+  time. 695 objects; planets are tier 1 (39 t1 now).
+  (3) **Claude 5 thinking API**: Eric's first real Lab run 400'd —
+  the 5-family models take `thinking:{type:'adaptive'}` +
+  `output_config.effort`, not `enabled`+`budget_tokens`; pre-5 models (and
+  Haiku 4.5 — a 4.5 despite its id's trailing "-5-") keep the budget shape.
+  `usesAdaptiveThinking()` matches the generation segment;
+  `reasoning:'none'` on a 5-family model sends an explicit
+  `thinking:{type:'disabled'}` because omitting it leaves adaptive thinking
+  to the model's default.
 - **2026-08-21 (late — Eric's console feedback round: Lab, tiers, audition
   history, object combobox)** — Four pieces, from one feedback message.
   (1) **The Lab (`/lab`) — N10's durable experiment UI, built, with N9(a)

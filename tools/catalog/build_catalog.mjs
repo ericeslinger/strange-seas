@@ -260,6 +260,42 @@ function priorityFor({ kind, magnitude, appeal, named }) {
   return round(Math.max(0, Math.min(1, base + (named ? 0.12 : 0))), 3);
 }
 
+/**
+ * The Moon and planets, from solar_system.json — hand-kept because no source
+ * catalogue can produce them, and *positionless* because nothing fixed is
+ * true of them: the engine computes where they are at plan time, and the
+ * schema refuses a stored coordinate on these kinds. They were simply absent
+ * from the first imports (this builder's sources are OpenNGC and HYG), which
+ * silently dropped them out of the scriptwriting backlog when N7 switched
+ * the gate from the static CATALOG to catalogObjects/ — noticed by Eric
+ * looking for Mars, 2026-08-22.
+ */
+function buildSolarSystem(curated) {
+  return curated.objects.map((entry) => {
+    const priority = priorityFor({
+      kind: entry.kind,
+      magnitude: entry.magnitude,
+      appeal: entry.appeal,
+      named: true,
+    });
+    return {
+      id: entry.id,
+      displayName: entry.displayName,
+      kind: entry.kind,
+      magnitude: entry.magnitude,
+      constellation: null,
+      objectType: entry.objectType,
+      // Moonlight cannot wash out the Moon, and the planets outshine it.
+      washesOutUnderMoon: false,
+      aliases: entry.aliases ?? [],
+      catalog: {},
+      appeal: entry.appeal,
+      priority,
+      source: 'solar-system',
+    };
+  });
+}
+
 // ---------------------------------------------------------------------------
 // Tier — the scriptwriting-spend rank (Eric, 2026-08-21), replacing the old
 // priority-derived core/strong/deep. Two independent axes multiply out to 1..6:
@@ -664,19 +700,30 @@ function assertSane(objects) {
   for (const object of objects) {
     if (ids.has(object.id)) problems.push(`duplicate id ${object.id}`);
     ids.add(object.id);
-    if (!(object.raHours >= 0 && object.raHours <= 24)) {
-      problems.push(`${object.id}: raHours ${object.raHours} out of range`);
-    }
-    if (!(object.decDegrees >= -90 && object.decDegrees <= 90)) {
-      problems.push(`${object.id}: decDegrees ${object.decDegrees} out of range`);
+    const solarSystem = object.kind === 'MOON' || object.kind === 'PLANET';
+    if (solarSystem) {
+      // These move: the engine computes their positions at plan time, and a
+      // fixed coordinate written here would shadow it with a lie. The schema
+      // enforces the same rule; this catches it before the importer does.
+      if (object.raHours != null || object.decDegrees != null) {
+        problems.push(`${object.id}: solar-system rows must not carry a position`);
+      }
+    } else {
+      if (!(object.raHours >= 0 && object.raHours <= 24)) {
+        problems.push(`${object.id}: raHours ${object.raHours} out of range`);
+      }
+      if (!(object.decDegrees >= -90 && object.decDegrees <= 90)) {
+        problems.push(`${object.id}: decDegrees ${object.decDegrees} out of range`);
+      }
+      // A source row must not shadow a solar-system id with fixed coordinates —
+      // SkyObject.init requires exactly one of (body, coordinates), and these
+      // ids belong to the positionless rows from solar_system.json.
+      if (['moon', 'sun', 'mercury', 'venus', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune'].includes(object.id)) {
+        problems.push(`${object.id}: a fixed-position row is shadowing a solar-system id`);
+      }
     }
     if (!Number.isFinite(object.magnitude)) problems.push(`${object.id}: magnitude is not a number`);
     if (!object.displayName) problems.push(`${object.id}: no displayName`);
-    // SkyObject.init requires exactly one of (body, coordinates); everything here is
-    // fixed, so the id must not collide with a solar-system object the engine owns.
-    if (['moon', 'sun', 'mercury', 'venus', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune'].includes(object.id)) {
-      problems.push(`${object.id}: collides with a solar-system id the engine supplies itself`);
-    }
   }
   return problems;
 }
@@ -700,6 +747,7 @@ async function main() {
   const addendumRows = parseSemicolonCsv(addendumText);
   const hygRows = parseQuotedCsv(hygText);
   const curated = JSON.parse(curatedText).asterisms;
+  const solarSystemCurated = JSON.parse(await readFile(join(HERE, 'solar_system.json'), 'utf8'));
 
   // The shipped catalogue's own display names, so the importer never renames an
   // object somebody has already written a script about. Absent on a fresh clone that
@@ -716,11 +764,12 @@ async function main() {
   }
 
   const dropped = [];
+  const solarSystem = buildSolarSystem(solarSystemCurated);
   const messier = buildMessier(ngcRows, addendumRows, dropped, existingNames);
   const stars = buildStars(hygRows, dropped, existingNames);
   const constellations = buildConstellations(hygRows, dropped);
   const asterisms = buildAsterisms(hygRows, curated, dropped);
-  const objects = [...messier, ...stars, ...constellations, ...asterisms];
+  const objects = [...solarSystem, ...messier, ...stars, ...constellations, ...asterisms];
 
   // An import that silently loses a live object is a regression, not an import. The
   // shipped catalogue holds things these four sources cannot produce — the Double
@@ -825,6 +874,7 @@ async function main() {
     generatedFrom: sources,
     counts: {
       total: objects.length,
+      solarSystem: solarSystem.length,
       deepSky: messier.length,
       stars: stars.length,
       constellations: constellations.length,
@@ -846,7 +896,7 @@ async function main() {
 
   console.log(`✓ ${objects.length} objects → tools/catalog/catalog-import.json`);
   console.log(
-    `  ${messier.length} Messier · ${stars.length} named stars · ` +
+    `  ${solarSystem.length} solar-system · ${messier.length} Messier · ${stars.length} named stars · ` +
       `${constellations.length} constellations · ${asterisms.length} asterisms`,
   );
   console.log(

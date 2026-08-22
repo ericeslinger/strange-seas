@@ -20,7 +20,10 @@ export const StageId = z
   .string()
   .regex(/^[a-z][a-z0-9-]{1,40}$/, 'a stage id is a lowercase slug')
   .refine(
-    (id) => !['overallPrompt', 'object', 'catalogRow', 'type', 'typePrompt', 'prev'].includes(id),
+    (id) =>
+      !['overallPrompt', 'object', 'catalogRow', 'type', 'typePrompt', 'prev', 'sources'].includes(
+        id,
+      ),
     { message: 'this name is a built-in template variable' },
   );
 export type StageId = z.infer<typeof StageId>;
@@ -51,8 +54,9 @@ export type StageGenSettings = z.infer<typeof StageGenSettings>;
 
 /**
  * One stage: two templates over {{overallPrompt}}, {{object}}, {{catalogRow}},
- * {{type}}, {{typePrompt}}, {{prev}} (the previous stage's output) and
- * {{<stageId>}} (any earlier stage's output by name).
+ * {{type}}, {{typePrompt}}, {{sources}} (the fetched research texts from
+ * research/{objectId}/sources — see research.ts), {{prev}} (the previous
+ * stage's output) and {{<stageId>}} (any earlier stage's output by name).
  */
 export const PipelineStageSpec = z
   .object({
@@ -146,9 +150,13 @@ export const DEFAULT_PIPELINE: PipelineSpec = {
         'Research {{object}} for a {{type}}-register narration.\n\n' +
         'Register notes: {{typePrompt}}\n\n' +
         'Catalog row (authoritative for identity and magnitude):\n{{catalogRow}}\n\n' +
+        'Fetched source material (authoritative over your memory — prefer its numbers):\n' +
+        '{{sources}}\n\n' +
         'List 10-15 verifiable facts relevant to the {{type}} register: distances, ' +
         'discovery history, physical nature, cultural notes as fits the register. ' +
-        'Give a source-quality hint per fact (well-established / approximate / uncertain). ' +
+        'For each fact name where it came from: a fetched source by name, or ' +
+        '"memory" if no fetched source covers it, with a quality hint ' +
+        '(well-established / approximate / uncertain). ' +
         'Numbers must be the currently accepted values.',
     },
     {
@@ -174,9 +182,14 @@ export const DEFAULT_PIPELINE: PipelineSpec = {
         'order of magnitude read to a trusting listener is the worst failure this ' +
         'pipeline can produce.',
       prompt:
-        'Check every claim in this script against the catalog row and research notes. ' +
-        'Correct anything wrong. Anything you cannot verify, flag.\n\n' +
+        'Check every claim in this script against the catalog row, the fetched ' +
+        'sources and the research notes — in that order of authority. The fetched ' +
+        'sources are recorded reference text, not model memory: a claim that ' +
+        'contradicts them is wrong, and a claim none of them support deserves a flag ' +
+        'unless it is common knowledge. Correct anything wrong. Anything you cannot ' +
+        'verify, flag.\n\n' +
         'Catalog row (authoritative):\n{{catalogRow}}\n\n' +
+        'Fetched sources:\n{{sources}}\n\n' +
         'Research notes:\n{{researcher}}\n\nScript:\n{{prev}}\n\n' +
         'Reply in exactly this format:\nCORRECTED SCRIPT:\n<the full corrected script>\n' +
         'FLAGS:\n<one unverified-or-corrected claim per line, or "none">',

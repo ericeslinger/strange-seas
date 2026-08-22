@@ -6,6 +6,7 @@ import { vi } from 'vitest';
 import { BackendService } from './backend.service';
 import { CatalogObjectRow, CatalogObjectsService } from './catalog-objects.service';
 import { CorpusService, ScriptRow } from './corpus.service';
+import { FIREBASE_FIRESTORE } from './firebase.providers';
 import { ObjectDetailPage } from './object-detail.page';
 
 const VEGA: CatalogObjectRow = {
@@ -49,6 +50,9 @@ describe('ObjectDetailPage', () => {
         { provide: CatalogObjectsService, useClass: CatalogStub },
         { provide: CorpusService, useClass: CorpusStub },
         { provide: BackendService, useValue: backend },
+        // An empty object: collection() throws on it, and the page's research
+        // effect treats that as "no sources fetched".
+        { provide: FIREBASE_FIRESTORE, useValue: {} },
       ],
     });
   });

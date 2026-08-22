@@ -36,7 +36,12 @@ import {
 import { writeAudit } from './audit.js';
 import { parseRequest, requireAdmin, requireLiveGrant } from './guards.js';
 import { callLlm } from './llm.js';
-import { parseFactCheck, renderTemplate, resolvePipeline } from './pipeline.js';
+import {
+  loadResearchSources,
+  parseFactCheck,
+  renderTemplate,
+  resolvePipeline,
+} from './pipeline.js';
 
 // Anthropic only — Gemini authenticates as the runtime service account
 // through Vertex (llm.ts / PLAN §3, decision 13).
@@ -428,6 +433,12 @@ export const agentRunWorker = onDocumentCreated(
     // Pre-M16 queued docs carry no spec; the default is what they would have run.
     const spec = run.pipeline ?? DEFAULT_PIPELINE;
 
+    // The fetched ground truth (research/{objectId}/sources). Recorded on the
+    // run before any stage spends a token, so provenance says what the model
+    // was shown even if the run then dies.
+    const research = await loadResearchSources(run.objectId);
+    await ref.update({ researchSourceIds: research.ids });
+
     // The template variables: built-ins plus every finished stage by id, plus
     // {{prev}} — whatever flowed out of the stage before (a fact-check stage
     // contributes its CORRECTED text, not its raw reply).
@@ -437,6 +448,7 @@ export const agentRunWorker = onDocumentCreated(
       catalogRow: JSON.stringify(catalogObject),
       type: run.tag,
       typePrompt: run.typePrompt ?? '',
+      sources: research.text,
       prev: '',
     };
 
