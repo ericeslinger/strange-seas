@@ -6,6 +6,7 @@ import {
   repeatedOpeners,
   fixturePrompt,
   lintFixture,
+  slotBand,
   slotCompassPoint,
   splitFixtureDraft,
 } from './fixture-writing.js';
@@ -104,6 +105,30 @@ describe('lintFixture', () => {
     expect(rules('fx-dir-high-west', 'Turn to a place high in the east.')).toContain('compass');
     expect(rules('fx-dir-high-west', 'Turn your mind somewhere well above you.')).toContain('compass');
     expect(rules('fx-dir-overhead', 'Straight up, in the north.')).toContain('compass');
+  });
+
+  it('holds a cue to its altitude band as well as its bearing', () => {
+    // The half that drifts. The first real batch of 196 direction cues passed every other
+    // rule and got the height wrong 34 times — "overhead" for a band that stops at eighty
+    // degrees, and "low" twenty-eight times for one that starts a third of the way up.
+    expect(rules('fx-dir-high-west', 'Overhead and leaning west, a long stretch of night.')).toContain('band');
+    expect(rules('fx-dir-mid-west', 'Low in the west, a broad and quiet stretch of sky.')).toContain('band');
+    expect(rules('fx-dir-mid-west', 'High in the west, a broad and quiet stretch of sky.')).toContain('band');
+    expect(rules('fx-dir-low-west', 'Straight up and to the west, the dark is open.')).toContain('band');
+    expect(rules('fx-dir-overhead', 'Just above the horizon, the dark is open and still.')).toContain('band');
+    clean('fx-dir-mid-west', 'Out toward the west, halfway up, a broad and quiet stretch of sky.');
+    // Negations are how the good writing says it, and the rule is about what a clip
+    // *claims*. Reading "neither high nor low" as a claim would reject the best line in
+    // the batch — which is the way a lint stops being run.
+    clean('fx-dir-mid-west', 'Out in the west, in the middle band of sky, neither high nor low.');
+    clean('fx-dir-high-west', 'Across the west and far up, though short of the highest point.');
+    clean('fx-dir-overhead', 'Directly above you, the dark is open and entirely still.');
+  });
+
+  it('knows which band a slot is filed under', () => {
+    expect(slotBand('fx-dir-high-west')).toBe('high');
+    expect(slotBand('fx-dir-mid-south-southeast')).toBe('mid');
+    expect(slotBand('fx-dir-overhead')).toBe('overhead');
   });
 
   it('reads a compound bearing as one bearing', () => {

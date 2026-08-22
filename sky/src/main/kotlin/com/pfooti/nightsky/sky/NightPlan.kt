@@ -224,6 +224,25 @@ object Fixtures {
         val brief: String,
     )
 
+    /**
+     * What the band actually means, for whoever is writing the clip.
+     *
+     * The phrase alone leaves a hole: `mid-north` reads "in the north" and says nothing at
+     * all about height, so a writer fills it — and the first real batch filled it with
+     * "low" twenty-eight times, for a band that starts a third of the way up the sky. This
+     * is guidance for the writer and never text for the listener; the clip itself still may
+     * not be more precise than the band.
+     */
+    private fun bandGloss(cueSlot: String): String = when {
+        cueSlot == SkyEvent.OVERHEAD_SLOT -> "the very top of the sky, where a compass direction " +
+            "stops meaning anything"
+        cueSlot.startsWith("high-") -> "well up, most of the way from the horizon to straight " +
+            "overhead, but not the top itself"
+        cueSlot.startsWith("mid-") -> "about halfway up — a third to two thirds of the way " +
+            "from the horizon to the top"
+        else -> "well down toward the horizon, though never touching it"
+    }
+
     /** The whole stock corpus as rows, for seeding `catalogObjects/`. */
     val CATALOG: List<Spec> = buildList {
         add(
@@ -261,9 +280,10 @@ object Fixtures {
             add(
                 Spec(
                     direction(slot), "direction", "Direction — ${phrase(slot)}",
-                    "Turns the mind's eye to a place ${phrase(slot)}. Nothing may be more precise " +
-                        "than that band — up to 25 degrees of altitude and 22.5 of azimuth — so no " +
-                        "numbers, no degrees, no rooftops, no named object.",
+                    "Turns the mind's eye to a place ${phrase(slot)} — ${bandGloss(slot)}. Nothing " +
+                        "in the writing may be more precise than that band — up to 25 degrees of " +
+                        "altitude and 22.5 of azimuth — so no numbers, no degrees, no rooftops, no " +
+                        "named object.",
                 )
             )
         }

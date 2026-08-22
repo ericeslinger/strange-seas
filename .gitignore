@@ -60,3 +60,8 @@ packages/admin-frontend/.angular/
 # generated catalog-import.json — so it is refetchable, and committing it would put
 # a third-party database in this repo's history for no gain.
 tools/catalog/.cache/
+
+# Intermediate model output from tools/fixtures/write_fixtures.mjs. Firestore is the
+# source of truth for script text and content/scripts/ is its git mirror; these are the
+# raw replies on the way there, kept only so a bad batch can be re-read without re-billing.
+tools/fixtures/drafts/

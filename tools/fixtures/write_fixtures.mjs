@@ -7,6 +7,11 @@
  *   node tools/fixtures/write_fixtures.mjs --collect <runId>            # read and lint
  *   node tools/fixtures/write_fixtures.mjs --collect <runId> --write    # …and create them
  *
+ * A whole family at once — 49 runs for the directions, one per slot:
+ *
+ *   node tools/fixtures/write_fixtures.mjs --start direction --count 4
+ *   node tools/fixtures/write_fixtures.mjs --collect direction --write
+ *
  * This laptop has no ADC of its own, so every invocation wants:
  *   GOOGLE_APPLICATION_CREDENTIALS=~/.config/gcloud/legacy_credentials/<you>/adc.json
  *
@@ -43,6 +48,7 @@ import { initializeApp } from 'firebase-admin/app';
 import { getFirestore } from 'firebase-admin/firestore';
 
 import {
+  FIXTURES,
   FIXTURES_BY_ID,
   FIXTURE_SYSTEM,
   fixturePrompt,
@@ -87,7 +93,7 @@ function pipelineFor(fixture, count) {
   };
 }
 
-async function start(fixtureId, count) {
+async function start(fixtureId, count, { quiet = false } = {}) {
   const fixture = FIXTURES_BY_ID.get(fixtureId);
   if (!fixture) throw new Error(`no fixture called ${fixtureId}`);
 
@@ -120,6 +126,10 @@ async function start(fixtureId, count) {
   };
 
   const ref = await db.collection('agentRuns').add(run);
+  if (quiet) {
+    console.log(`  ${fixture.id} → ${ref.id}`);
+    return;
+  }
   console.log(`✓ started ${fixture.id} ×${count} on ${PROVIDER}/${MODEL}`);
   console.log(`  run ${ref.id}`);
   console.log(`  node tools/fixtures/write_fixtures.mjs --collect ${ref.id}`);
@@ -129,6 +139,10 @@ async function collect(runId, write) {
   const snapshot = await db.collection('agentRuns').doc(runId).get();
   if (!snapshot.exists) throw new Error(`no run ${runId}`);
   const run = snapshot.data();
+  if (run.fixturesCollectedAt && write) {
+    console.log(`run ${runId} was already written at ${run.fixturesCollectedAt} — skipping`);
+    return;
+  }
   if (run.status !== 'done') {
     console.log(`run ${runId} is ${run.status}${run.error ? `: ${run.error}` : ''}`);
     return;
@@ -228,16 +242,60 @@ async function collect(runId, write) {
     });
     created += 1;
   }
+  // Stamped so a family collect can be re-run as the slower runs finish without writing
+  // the same phrasings twice. --write appends variants by design, so nothing else would
+  // stop a second pass over the same run from doubling the corpus.
+  await db.collection('agentRuns').doc(runId).update({ fixturesCollectedAt: now });
   console.log(`✓ ${created} scripts created, disabled and unpublished — publish from the console`);
 }
 
-const startId = value('--start');
-const runId = value('--collect');
-if (startId) {
-  await start(startId, Number(value('--count', '12')));
-} else if (runId) {
-  await collect(runId, has('--write'));
+const FAMILIES = ['opening', 'direction', 'settle', 'transition', 'release'];
+
+/**
+ * Every slot in a family, one run each.
+ *
+ * One run per slot rather than one for the lot: a direction cue's whole job is to be about
+ * its own patch of sky, and a single call asked for all forty-nine would have to hold
+ * forty-nine different constraints at once. The variants *within* a slot still come from
+ * one call, which is where seeing the others actually helps.
+ */
+async function startFamily(family, count) {
+  const slots = FIXTURES.filter((f) => f.family === family);
+  console.log(`${slots.length} slots in ${family}, ${count} phrasings each\n`);
+  for (const fixture of slots) await start(fixture.id, count, { quiet: true });
+  console.log(`\n✓ ${slots.length} runs queued`);
+  console.log(`  node tools/fixtures/write_fixtures.mjs --collect ${family}` + (has('--write') ? ' --write' : ''));
+}
+
+/** Every finished, uncollected run in a family. */
+async function collectFamily(family, write) {
+  const snapshot = await db
+    .collection('agentRuns')
+    .where('batchId', '==', `fixtures-${family}`)
+    .get();
+  const runs = snapshot.docs.filter((doc) => doc.data().status === 'done');
+  const pending = snapshot.docs.length - runs.length;
+  const fresh = runs.filter((doc) => !doc.data().fixturesCollectedAt);
+
+  console.log(`${snapshot.docs.length} runs in fixtures-${family}: ${runs.length} done, ${pending} not yet, ${fresh.length} uncollected\n`);
+  for (const doc of fresh) await collect(doc.id, write);
+  if (pending) console.log(`\n${pending} still running — re-run this to pick them up.`);
+}
+
+const startArg = value('--start');
+const collectArg = value('--collect');
+if (startArg && FAMILIES.includes(startArg)) {
+  await startFamily(startArg, Number(value('--count', '4')));
+} else if (startArg) {
+  await start(startArg, Number(value('--count', '12')));
+} else if (collectArg && FAMILIES.includes(collectArg)) {
+  await collectFamily(collectArg, has('--write'));
+} else if (collectArg) {
+  await collect(collectArg, has('--write'));
 } else {
-  console.error('usage: --start <fixtureId> [--count N] | --collect <runId> [--write]');
+  console.error(
+    'usage: --start <fixtureId|family> [--count N] | --collect <runId|family> [--write]\n' +
+      `       families: ${FAMILIES.join(', ')}`,
+  );
   process.exitCode = 1;
 }

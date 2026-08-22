@@ -81,7 +81,7 @@
       "tier": 1,
       "constellation": null,
       "objectType": "direction",
-      "note": "Turns the mind's eye to a place almost directly overhead. Nothing may be more precise than that band — up to 25 degrees of altitude and 22.5 of azimuth — so no numbers, no degrees, no rooftops, no named object.",
+      "note": "Turns the mind's eye to a place almost directly overhead — the very top of the sky, where a compass direction stops meaning anything. Nothing in the writing may be more precise than that band — up to 25 degrees of altitude and 22.5 of azimuth — so no numbers, no degrees, no rooftops, no named object.",
       "aliases": [],
       "catalog": {},
       "source": "fixtures"
@@ -95,7 +95,7 @@
       "tier": 1,
       "constellation": null,
       "objectType": "direction",
-      "note": "Turns the mind's eye to a place high in the north. Nothing may be more precise than that band — up to 25 degrees of altitude and 22.5 of azimuth — so no numbers, no degrees, no rooftops, no named object.",
+      "note": "Turns the mind's eye to a place high in the north — well up, most of the way from the horizon to straight overhead, but not the top itself. Nothing in the writing may be more precise than that band — up to 25 degrees of altitude and 22.5 of azimuth — so no numbers, no degrees, no rooftops, no named object.",
       "aliases": [],
       "catalog": {},
       "source": "fixtures"
@@ -109,7 +109,7 @@
       "tier": 1,
       "constellation": null,
       "objectType": "direction",
-      "note": "Turns the mind's eye to a place high in the north-northeast. Nothing may be more precise than that band — up to 25 degrees of altitude and 22.5 of azimuth — so no numbers, no degrees, no rooftops, no named object.",
+      "note": "Turns the mind's eye to a place high in the north-northeast — well up, most of the way from the horizon to straight overhead, but not the top itself. Nothing in the writing may be more precise than that band — up to 25 degrees of altitude and 22.5 of azimuth — so no numbers, no degrees, no rooftops, no named object.",
       "aliases": [],
       "catalog": {},
       "source": "fixtures"
@@ -123,7 +123,7 @@
       "tier": 1,
       "constellation": null,
       "objectType": "direction",
-      "note": "Turns the mind's eye to a place high in the northeast. Nothing may be more precise than that band — up to 25 degrees of altitude and 22.5 of azimuth — so no numbers, no degrees, no rooftops, no named object.",
+      "note": "Turns the mind's eye to a place high in the northeast — well up, most of the way from the horizon to straight overhead, but not the top itself. Nothing in the writing may be more precise than that band — up to 25 degrees of altitude and 22.5 of azimuth — so no numbers, no degrees, no rooftops, no named object.",
       "aliases": [],
       "catalog": {},
       "source": "fixtures"
@@ -137,7 +137,7 @@
       "tier": 1,
       "constellation": null,
       "objectType": "direction",
-      "note": "Turns the mind's eye to a place high in the east-northeast. Nothing may be more precise than that band — up to 25 degrees of altitude and 22.5 of azimuth — so no numbers, no degrees, no rooftops, no named object.",
+      "note": "Turns the mind's eye to a place high in the east-northeast — well up, most of the way from the horizon to straight overhead, but not the top itself. Nothing in the writing may be more precise than that band — up to 25 degrees of altitude and 22.5 of azimuth — so no numbers, no degrees, no rooftops, no named object.",
       "aliases": [],
       "catalog": {},
       "source": "fixtures"
@@ -151,7 +151,7 @@
       "tier": 1,
       "constellation": null,
       "objectType": "direction",
-      "note": "Turns the mind's eye to a place high in the east. Nothing may be more precise than that band — up to 25 degrees of altitude and 22.5 of azimuth — so no numbers, no degrees, no rooftops, no named object.",
+      "note": "Turns the mind's eye to a place high in the east — well up, most of the way from the horizon to straight overhead, but not the top itself. Nothing in the writing may be more precise than that band — up to 25 degrees of altitude and 22.5 of azimuth — so no numbers, no degrees, no rooftops, no named object.",
       "aliases": [],
       "catalog": {},
       "source": "fixtures"
@@ -165,7 +165,7 @@
       "tier": 1,
       "constellation": null,
       "objectType": "direction",
-      "note": "Turns the mind's eye to a place high in the east-southeast. Nothing may be more precise than that band — up to 25 degrees of altitude and 22.5 of azimuth — so no numbers, no degrees, no rooftops, no named object.",
+      "note": "Turns the mind's eye to a place high in the east-southeast — well up, most of the way from the horizon to straight overhead, but not the top itself. Nothing in the writing may be more precise than that band — up to 25 degrees of altitude and 22.5 of azimuth — so no numbers, no degrees, no rooftops, no named object.",
       "aliases": [],
       "catalog": {},
       "source": "fixtures"
@@ -179,7 +179,7 @@
       "tier": 1,
       "constellation": null,
       "objectType": "direction",
-      "note": "Turns the mind's eye to a place high in the southeast. Nothing may be more precise than that band — up to 25 degrees of altitude and 22.5 of azimuth — so no numbers, no degrees, no rooftops, no named object.",
+      "note": "Turns the mind's eye to a place high in the southeast — well up, most of the way from the horizon to straight overhead, but not the top itself. Nothing in the writing may be more precise than that band — up to 25 degrees of altitude and 22.5 of azimuth — so no numbers, no degrees, no rooftops, no named object.",
       "aliases": [],
       "catalog": {},
       "source": "fixtures"
@@ -193,7 +193,7 @@
       "tier": 1,
       "constellation": null,
       "objectType": "direction",
-      "note": "Turns the mind's eye to a place high in the south-southeast. Nothing may be more precise than that band — up to 25 degrees of altitude and 22.5 of azimuth — so no numbers, no degrees, no rooftops, no named object.",
+      "note": "Turns the mind's eye to a place high in the south-southeast — well up, most of the way from the horizon to straight overhead, but not the top itself. Nothing in the writing may be more precise than that band — up to 25 degrees of altitude and 22.5 of azimuth — so no numbers, no degrees, no rooftops, no named object.",
       "aliases": [],
       "catalog": {},
       "source": "fixtures"
@@ -207,7 +207,7 @@
       "tier": 1,
       "constellation": null,
       "objectType": "direction",
-      "note": "Turns the mind's eye to a place high in the south. Nothing may be more precise than that band — up to 25 degrees of altitude and 22.5 of azimuth — so no numbers, no degrees, no rooftops, no named object.",
+      "note": "Turns the mind's eye to a place high in the south — well up, most of the way from the horizon to straight overhead, but not the top itself. Nothing in the writing may be more precise than that band — up to 25 degrees of altitude and 22.5 of azimuth — so no numbers, no degrees, no rooftops, no named object.",
       "aliases": [],
       "catalog": {},
       "source": "fixtures"
@@ -221,7 +221,7 @@
       "tier": 1,
       "constellation": null,
       "objectType": "direction",
-      "note": "Turns the mind's eye to a place high in the south-southwest. Nothing may be more precise than that band — up to 25 degrees of altitude and 22.5 of azimuth — so no numbers, no degrees, no rooftops, no named object.",
+      "note": "Turns the mind's eye to a place high in the south-southwest — well up, most of the way from the horizon to straight overhead, but not the top itself. Nothing in the writing may be more precise than that band — up to 25 degrees of altitude and 22.5 of azimuth — so no numbers, no degrees, no rooftops, no named object.",
       "aliases": [],
       "catalog": {},
       "source": "fixtures"
@@ -235,7 +235,7 @@
       "tier": 1,
       "constellation": null,
       "objectType": "direction",
-      "note": "Turns the mind's eye to a place high in the southwest. Nothing may be more precise than that band — up to 25 degrees of altitude and 22.5 of azimuth — so no numbers, no degrees, no rooftops, no named object.",
+      "note": "Turns the mind's eye to a place high in the southwest — well up, most of the way from the horizon to straight overhead, but not the top itself. Nothing in the writing may be more precise than that band — up to 25 degrees of altitude and 22.5 of azimuth — so no numbers, no degrees, no rooftops, no named object.",
       "aliases": [],
       "catalog": {},
       "source": "fixtures"
@@ -249,7 +249,7 @@
       "tier": 1,
       "constellation": null,
       "objectType": "direction",
-      "note": "Turns the mind's eye to a place high in the west-southwest. Nothing may be more precise than that band — up to 25 degrees of altitude and 22.5 of azimuth — so no numbers, no degrees, no rooftops, no named object.",
+      "note": "Turns the mind's eye to a place high in the west-southwest — well up, most of the way from the horizon to straight overhead, but not the top itself. Nothing in the writing may be more precise than that band — up to 25 degrees of altitude and 22.5 of azimuth — so no numbers, no degrees, no rooftops, no named object.",
       "aliases": [],
       "catalog": {},
       "source": "fixtures"
@@ -263,7 +263,7 @@
       "tier": 1,
       "constellation": null,
       "objectType": "direction",
-      "note": "Turns the mind's eye to a place high in the west. Nothing may be more precise than that band — up to 25 degrees of altitude and 22.5 of azimuth — so no numbers, no degrees, no rooftops, no named object.",
+      "note": "Turns the mind's eye to a place high in the west — well up, most of the way from the horizon to straight overhead, but not the top itself. Nothing in the writing may be more precise than that band — up to 25 degrees of altitude and 22.5 of azimuth — so no numbers, no degrees, no rooftops, no named object.",
       "aliases": [],
       "catalog": {},
       "source": "fixtures"
@@ -277,7 +277,7 @@
       "tier": 1,
       "constellation": null,
       "objectType": "direction",
-      "note": "Turns the mind's eye to a place high in the west-northwest. Nothing may be more precise than that band — up to 25 degrees of altitude and 22.5 of azimuth — so no numbers, no degrees, no rooftops, no named object.",
+      "note": "Turns the mind's eye to a place high in the west-northwest — well up, most of the way from the horizon to straight overhead, but not the top itself. Nothing in the writing may be more precise than that band — up to 25 degrees of altitude and 22.5 of azimuth — so no numbers, no degrees, no rooftops, no named object.",
       "aliases": [],
       "catalog": {},
       "source": "fixtures"
@@ -291,7 +291,7 @@
       "tier": 1,
       "constellation": null,
       "objectType": "direction",
-      "note": "Turns the mind's eye to a place high in the northwest. Nothing may be more precise than that band — up to 25 degrees of altitude and 22.5 of azimuth — so no numbers, no degrees, no rooftops, no named object.",
+      "note": "Turns the mind's eye to a place high in the northwest — well up, most of the way from the horizon to straight overhead, but not the top itself. Nothing in the writing may be more precise than that band — up to 25 degrees of altitude and 22.5 of azimuth — so no numbers, no degrees, no rooftops, no named object.",
       "aliases": [],
       "catalog": {},
       "source": "fixtures"
@@ -305,7 +305,7 @@
       "tier": 1,
       "constellation": null,
       "objectType": "direction",
-      "note": "Turns the mind's eye to a place high in the north-northwest. Nothing may be more precise than that band — up to 25 degrees of altitude and 22.5 of azimuth — so no numbers, no degrees, no rooftops, no named object.",
+      "note": "Turns the mind's eye to a place high in the north-northwest — well up, most of the way from the horizon to straight overhead, but not the top itself. Nothing in the writing may be more precise than that band — up to 25 degrees of altitude and 22.5 of azimuth — so no numbers, no degrees, no rooftops, no named object.",
       "aliases": [],
       "catalog": {},
       "source": "fixtures"
@@ -319,7 +319,7 @@
       "tier": 1,
       "constellation": null,
       "objectType": "direction",
-      "note": "Turns the mind's eye to a place in the north. Nothing may be more precise than that band — up to 25 degrees of altitude and 22.5 of azimuth — so no numbers, no degrees, no rooftops, no named object.",
+      "note": "Turns the mind's eye to a place in the north — about halfway up — a third to two thirds of the way from the horizon to the top. Nothing in the writing may be more precise than that band — up to 25 degrees of altitude and 22.5 of azimuth — so no numbers, no degrees, no rooftops, no named object.",
       "aliases": [],
       "catalog": {},
       "source": "fixtures"
@@ -333,7 +333,7 @@
       "tier": 1,
       "constellation": null,
       "objectType": "direction",
-      "note": "Turns the mind's eye to a place in the north-northeast. Nothing may be more precise than that band — up to 25 degrees of altitude and 22.5 of azimuth — so no numbers, no degrees, no rooftops, no named object.",
+      "note": "Turns the mind's eye to a place in the north-northeast — about halfway up — a third to two thirds of the way from the horizon to the top. Nothing in the writing may be more precise than that band — up to 25 degrees of altitude and 22.5 of azimuth — so no numbers, no degrees, no rooftops, no named object.",
       "aliases": [],
       "catalog": {},
       "source": "fixtures"
@@ -347,7 +347,7 @@
       "tier": 1,
       "constellation": null,
       "objectType": "direction",
-      "note": "Turns the mind's eye to a place in the northeast. Nothing may be more precise than that band — up to 25 degrees of altitude and 22.5 of azimuth — so no numbers, no degrees, no rooftops, no named object.",
+      "note": "Turns the mind's eye to a place in the northeast — about halfway up — a third to two thirds of the way from the horizon to the top. Nothing in the writing may be more precise than that band — up to 25 degrees of altitude and 22.5 of azimuth — so no numbers, no degrees, no rooftops, no named object.",
       "aliases": [],
       "catalog": {},
       "source": "fixtures"
@@ -361,7 +361,7 @@
       "tier": 1,
       "constellation": null,
       "objectType": "direction",
-      "note": "Turns the mind's eye to a place in the east-northeast. Nothing may be more precise than that band — up to 25 degrees of altitude and 22.5 of azimuth — so no numbers, no degrees, no rooftops, no named object.",
+      "note": "Turns the mind's eye to a place in the east-northeast — about halfway up — a third to two thirds of the way from the horizon to the top. Nothing in the writing may be more precise than that band — up to 25 degrees of altitude and 22.5 of azimuth — so no numbers, no degrees, no rooftops, no named object.",
       "aliases": [],
       "catalog": {},
       "source": "fixtures"
@@ -375,7 +375,7 @@
       "tier": 1,
       "constellation": null,
       "objectType": "direction",
-      "note": "Turns the mind's eye to a place in the east. Nothing may be more precise than that band — up to 25 degrees of altitude and 22.5 of azimuth — so no numbers, no degrees, no rooftops, no named object.",
+      "note": "Turns the mind's eye to a place in the east — about halfway up — a third to two thirds of the way from the horizon to the top. Nothing in the writing may be more precise than that band — up to 25 degrees of altitude and 22.5 of azimuth — so no numbers, no degrees, no rooftops, no named object.",
       "aliases": [],
       "catalog": {},
       "source": "fixtures"
@@ -389,7 +389,7 @@
       "tier": 1,
       "constellation": null,
       "objectType": "direction",
-      "note": "Turns the mind's eye to a place in the east-southeast. Nothing may be more precise than that band — up to 25 degrees of altitude and 22.5 of azimuth — so no numbers, no degrees, no rooftops, no named object.",
+      "note": "Turns the mind's eye to a place in the east-southeast — about halfway up — a third to two thirds of the way from the horizon to the top. Nothing in the writing may be more precise than that band — up to 25 degrees of altitude and 22.5 of azimuth — so no numbers, no degrees, no rooftops, no named object.",
       "aliases": [],
       "catalog": {},
       "source": "fixtures"
@@ -403,7 +403,7 @@
       "tier": 1,
       "constellation": null,
       "objectType": "direction",
-      "note": "Turns the mind's eye to a place in the southeast. Nothing may be more precise than that band — up to 25 degrees of altitude and 22.5 of azimuth — so no numbers, no degrees, no rooftops, no named object.",
+      "note": "Turns the mind's eye to a place in the southeast — about halfway up — a third to two thirds of the way from the horizon to the top. Nothing in the writing may be more precise than that band — up to 25 degrees of altitude and 22.5 of azimuth — so no numbers, no degrees, no rooftops, no named object.",
       "aliases": [],
       "catalog": {},
       "source": "fixtures"
@@ -417,7 +417,7 @@
       "tier": 1,
       "constellation": null,
       "objectType": "direction",
-      "note": "Turns the mind's eye to a place in the south-southeast. Nothing may be more precise than that band — up to 25 degrees of altitude and 22.5 of azimuth — so no numbers, no degrees, no rooftops, no named object.",
+      "note": "Turns the mind's eye to a place in the south-southeast — about halfway up — a third to two thirds of the way from the horizon to the top. Nothing in the writing may be more precise than that band — up to 25 degrees of altitude and 22.5 of azimuth — so no numbers, no degrees, no rooftops, no named object.",
       "aliases": [],
       "catalog": {},
       "source": "fixtures"
@@ -431,7 +431,7 @@
       "tier": 1,
       "constellation": null,
       "objectType": "direction",
-      "note": "Turns the mind's eye to a place in the south. Nothing may be more precise than that band — up to 25 degrees of altitude and 22.5 of azimuth — so no numbers, no degrees, no rooftops, no named object.",
+      "note": "Turns the mind's eye to a place in the south — about halfway up — a third to two thirds of the way from the horizon to the top. Nothing in the writing may be more precise than that band — up to 25 degrees of altitude and 22.5 of azimuth — so no numbers, no degrees, no rooftops, no named object.",
       "aliases": [],
       "catalog": {},
       "source": "fixtures"
@@ -445,7 +445,7 @@
       "tier": 1,
       "constellation": null,
       "objectType": "direction",
-      "note": "Turns the mind's eye to a place in the south-southwest. Nothing may be more precise than that band — up to 25 degrees of altitude and 22.5 of azimuth — so no numbers, no degrees, no rooftops, no named object.",
+      "note": "Turns the mind's eye to a place in the south-southwest — about halfway up — a third to two thirds of the way from the horizon to the top. Nothing in the writing may be more precise than that band — up to 25 degrees of altitude and 22.5 of azimuth — so no numbers, no degrees, no rooftops, no named object.",
       "aliases": [],
       "catalog": {},
       "source": "fixtures"
@@ -459,7 +459,7 @@
       "tier": 1,
       "constellation": null,
       "objectType": "direction",
-      "note": "Turns the mind's eye to a place in the southwest. Nothing may be more precise than that band — up to 25 degrees of altitude and 22.5 of azimuth — so no numbers, no degrees, no rooftops, no named object.",
+      "note": "Turns the mind's eye to a place in the southwest — about halfway up — a third to two thirds of the way from the horizon to the top. Nothing in the writing may be more precise than that band — up to 25 degrees of altitude and 22.5 of azimuth — so no numbers, no degrees, no rooftops, no named object.",
       "aliases": [],
       "catalog": {},
       "source": "fixtures"
@@ -473,7 +473,7 @@
       "tier": 1,
       "constellation": null,
       "objectType": "direction",
-      "note": "Turns the mind's eye to a place in the west-southwest. Nothing may be more precise than that band — up to 25 degrees of altitude and 22.5 of azimuth — so no numbers, no degrees, no rooftops, no named object.",
+      "note": "Turns the mind's eye to a place in the west-southwest — about halfway up — a third to two thirds of the way from the horizon to the top. Nothing in the writing may be more precise than that band — up to 25 degrees of altitude and 22.5 of azimuth — so no numbers, no degrees, no rooftops, no named object.",
       "aliases": [],
       "catalog": {},
       "source": "fixtures"
@@ -487,7 +487,7 @@
       "tier": 1,
       "constellation": null,
       "objectType": "direction",
-      "note": "Turns the mind's eye to a place in the west. Nothing may be more precise than that band — up to 25 degrees of altitude and 22.5 of azimuth — so no numbers, no degrees, no rooftops, no named object.",
+      "note": "Turns the mind's eye to a place in the west — about halfway up — a third to two thirds of the way from the horizon to the top. Nothing in the writing may be more precise than that band — up to 25 degrees of altitude and 22.5 of azimuth — so no numbers, no degrees, no rooftops, no named object.",
       "aliases": [],
       "catalog": {},
       "source": "fixtures"
@@ -501,7 +501,7 @@
       "tier": 1,
       "constellation": null,
       "objectType": "direction",
-      "note": "Turns the mind's eye to a place in the west-northwest. Nothing may be more precise than that band — up to 25 degrees of altitude and 22.5 of azimuth — so no numbers, no degrees, no rooftops, no named object.",
+      "note": "Turns the mind's eye to a place in the west-northwest — about halfway up — a third to two thirds of the way from the horizon to the top. Nothing in the writing may be more precise than that band — up to 25 degrees of altitude and 22.5 of azimuth — so no numbers, no degrees, no rooftops, no named object.",
       "aliases": [],
       "catalog": {},
       "source": "fixtures"
@@ -515,7 +515,7 @@
       "tier": 1,
       "constellation": null,
       "objectType": "direction",
-      "note": "Turns the mind's eye to a place in the northwest. Nothing may be more precise than that band — up to 25 degrees of altitude and 22.5 of azimuth — so no numbers, no degrees, no rooftops, no named object.",
+      "note": "Turns the mind's eye to a place in the northwest — about halfway up — a third to two thirds of the way from the horizon to the top. Nothing in the writing may be more precise than that band — up to 25 degrees of altitude and 22.5 of azimuth — so no numbers, no degrees, no rooftops, no named object.",
       "aliases": [],
       "catalog": {},
       "source": "fixtures"
@@ -529,7 +529,7 @@
       "tier": 1,
       "constellation": null,
       "objectType": "direction",
-      "note": "Turns the mind's eye to a place in the north-northwest. Nothing may be more precise than that band — up to 25 degrees of altitude and 22.5 of azimuth — so no numbers, no degrees, no rooftops, no named object.",
+      "note": "Turns the mind's eye to a place in the north-northwest — about halfway up — a third to two thirds of the way from the horizon to the top. Nothing in the writing may be more precise than that band — up to 25 degrees of altitude and 22.5 of azimuth — so no numbers, no degrees, no rooftops, no named object.",
       "aliases": [],
       "catalog": {},
       "source": "fixtures"
@@ -543,7 +543,7 @@
       "tier": 1,
       "constellation": null,
       "objectType": "direction",
-      "note": "Turns the mind's eye to a place low in the north. Nothing may be more precise than that band — up to 25 degrees of altitude and 22.5 of azimuth — so no numbers, no degrees, no rooftops, no named object.",
+      "note": "Turns the mind's eye to a place low in the north — well down toward the horizon, though never touching it. Nothing in the writing may be more precise than that band — up to 25 degrees of altitude and 22.5 of azimuth — so no numbers, no degrees, no rooftops, no named object.",
       "aliases": [],
       "catalog": {},
       "source": "fixtures"
@@ -557,7 +557,7 @@
       "tier": 1,
       "constellation": null,
       "objectType": "direction",
-      "note": "Turns the mind's eye to a place low in the north-northeast. Nothing may be more precise than that band — up to 25 degrees of altitude and 22.5 of azimuth — so no numbers, no degrees, no rooftops, no named object.",
+      "note": "Turns the mind's eye to a place low in the north-northeast — well down toward the horizon, though never touching it. Nothing in the writing may be more precise than that band — up to 25 degrees of altitude and 22.5 of azimuth — so no numbers, no degrees, no rooftops, no named object.",
       "aliases": [],
       "catalog": {},
       "source": "fixtures"
@@ -571,7 +571,7 @@
       "tier": 1,
       "constellation": null,
       "objectType": "direction",
-      "note": "Turns the mind's eye to a place low in the northeast. Nothing may be more precise than that band — up to 25 degrees of altitude and 22.5 of azimuth — so no numbers, no degrees, no rooftops, no named object.",
+      "note": "Turns the mind's eye to a place low in the northeast — well down toward the horizon, though never touching it. Nothing in the writing may be more precise than that band — up to 25 degrees of altitude and 22.5 of azimuth — so no numbers, no degrees, no rooftops, no named object.",
       "aliases": [],
       "catalog": {},
       "source": "fixtures"
@@ -585,7 +585,7 @@
       "tier": 1,
       "constellation": null,
       "objectType": "direction",
-      "note": "Turns the mind's eye to a place low in the east-northeast. Nothing may be more precise than that band — up to 25 degrees of altitude and 22.5 of azimuth — so no numbers, no degrees, no rooftops, no named object.",
+      "note": "Turns the mind's eye to a place low in the east-northeast — well down toward the horizon, though never touching it. Nothing in the writing may be more precise than that band — up to 25 degrees of altitude and 22.5 of azimuth — so no numbers, no degrees, no rooftops, no named object.",
       "aliases": [],
       "catalog": {},
       "source": "fixtures"
@@ -599,7 +599,7 @@
       "tier": 1,
       "constellation": null,
       "objectType": "direction",
-      "note": "Turns the mind's eye to a place low in the east. Nothing may be more precise than that band — up to 25 degrees of altitude and 22.5 of azimuth — so no numbers, no degrees, no rooftops, no named object.",
+      "note": "Turns the mind's eye to a place low in the east — well down toward the horizon, though never touching it. Nothing in the writing may be more precise than that band — up to 25 degrees of altitude and 22.5 of azimuth — so no numbers, no degrees, no rooftops, no named object.",
       "aliases": [],
       "catalog": {},
       "source": "fixtures"
@@ -613,7 +613,7 @@
       "tier": 1,
       "constellation": null,
       "objectType": "direction",
-      "note": "Turns the mind's eye to a place low in the east-southeast. Nothing may be more precise than that band — up to 25 degrees of altitude and 22.5 of azimuth — so no numbers, no degrees, no rooftops, no named object.",
+      "note": "Turns the mind's eye to a place low in the east-southeast — well down toward the horizon, though never touching it. Nothing in the writing may be more precise than that band — up to 25 degrees of altitude and 22.5 of azimuth — so no numbers, no degrees, no rooftops, no named object.",
       "aliases": [],
       "catalog": {},
       "source": "fixtures"
@@ -627,7 +627,7 @@
       "tier": 1,
       "constellation": null,
       "objectType": "direction",
-      "note": "Turns the mind's eye to a place low in the southeast. Nothing may be more precise than that band — up to 25 degrees of altitude and 22.5 of azimuth — so no numbers, no degrees, no rooftops, no named object.",
+      "note": "Turns the mind's eye to a place low in the southeast — well down toward the horizon, though never touching it. Nothing in the writing may be more precise than that band — up to 25 degrees of altitude and 22.5 of azimuth — so no numbers, no degrees, no rooftops, no named object.",
       "aliases": [],
       "catalog": {},
       "source": "fixtures"
@@ -641,7 +641,7 @@
       "tier": 1,
       "constellation": null,
       "objectType": "direction",
-      "note": "Turns the mind's eye to a place low in the south-southeast. Nothing may be more precise than that band — up to 25 degrees of altitude and 22.5 of azimuth — so no numbers, no degrees, no rooftops, no named object.",
+      "note": "Turns the mind's eye to a place low in the south-southeast — well down toward the horizon, though never touching it. Nothing in the writing may be more precise than that band — up to 25 degrees of altitude and 22.5 of azimuth — so no numbers, no degrees, no rooftops, no named object.",
       "aliases": [],
       "catalog": {},
       "source": "fixtures"
@@ -655,7 +655,7 @@
       "tier": 1,
       "constellation": null,
       "objectType": "direction",
-      "note": "Turns the mind's eye to a place low in the south. Nothing may be more precise than that band — up to 25 degrees of altitude and 22.5 of azimuth — so no numbers, no degrees, no rooftops, no named object.",
+      "note": "Turns the mind's eye to a place low in the south — well down toward the horizon, though never touching it. Nothing in the writing may be more precise than that band — up to 25 degrees of altitude and 22.5 of azimuth — so no numbers, no degrees, no rooftops, no named object.",
       "aliases": [],
       "catalog": {},
       "source": "fixtures"
@@ -669,7 +669,7 @@
       "tier": 1,
       "constellation": null,
       "objectType": "direction",
-      "note": "Turns the mind's eye to a place low in the south-southwest. Nothing may be more precise than that band — up to 25 degrees of altitude and 22.5 of azimuth — so no numbers, no degrees, no rooftops, no named object.",
+      "note": "Turns the mind's eye to a place low in the south-southwest — well down toward the horizon, though never touching it. Nothing in the writing may be more precise than that band — up to 25 degrees of altitude and 22.5 of azimuth — so no numbers, no degrees, no rooftops, no named object.",
       "aliases": [],
       "catalog": {},
       "source": "fixtures"
@@ -683,7 +683,7 @@
       "tier": 1,
       "constellation": null,
       "objectType": "direction",
-      "note": "Turns the mind's eye to a place low in the southwest. Nothing may be more precise than that band — up to 25 degrees of altitude and 22.5 of azimuth — so no numbers, no degrees, no rooftops, no named object.",
+      "note": "Turns the mind's eye to a place low in the southwest — well down toward the horizon, though never touching it. Nothing in the writing may be more precise than that band — up to 25 degrees of altitude and 22.5 of azimuth — so no numbers, no degrees, no rooftops, no named object.",
       "aliases": [],
       "catalog": {},
       "source": "fixtures"
@@ -697,7 +697,7 @@
       "tier": 1,
       "constellation": null,
       "objectType": "direction",
-      "note": "Turns the mind's eye to a place low in the west-southwest. Nothing may be more precise than that band — up to 25 degrees of altitude and 22.5 of azimuth — so no numbers, no degrees, no rooftops, no named object.",
+      "note": "Turns the mind's eye to a place low in the west-southwest — well down toward the horizon, though never touching it. Nothing in the writing may be more precise than that band — up to 25 degrees of altitude and 22.5 of azimuth — so no numbers, no degrees, no rooftops, no named object.",
       "aliases": [],
       "catalog": {},
       "source": "fixtures"
@@ -711,7 +711,7 @@
       "tier": 1,
       "constellation": null,
       "objectType": "direction",
-      "note": "Turns the mind's eye to a place low in the west. Nothing may be more precise than that band — up to 25 degrees of altitude and 22.5 of azimuth — so no numbers, no degrees, no rooftops, no named object.",
+      "note": "Turns the mind's eye to a place low in the west — well down toward the horizon, though never touching it. Nothing in the writing may be more precise than that band — up to 25 degrees of altitude and 22.5 of azimuth — so no numbers, no degrees, no rooftops, no named object.",
       "aliases": [],
       "catalog": {},
       "source": "fixtures"
@@ -725,7 +725,7 @@
       "tier": 1,
       "constellation": null,
       "objectType": "direction",
-      "note": "Turns the mind's eye to a place low in the west-northwest. Nothing may be more precise than that band — up to 25 degrees of altitude and 22.5 of azimuth — so no numbers, no degrees, no rooftops, no named object.",
+      "note": "Turns the mind's eye to a place low in the west-northwest — well down toward the horizon, though never touching it. Nothing in the writing may be more precise than that band — up to 25 degrees of altitude and 22.5 of azimuth — so no numbers, no degrees, no rooftops, no named object.",
       "aliases": [],
       "catalog": {},
       "source": "fixtures"
@@ -739,7 +739,7 @@
       "tier": 1,
       "constellation": null,
       "objectType": "direction",
-      "note": "Turns the mind's eye to a place low in the northwest. Nothing may be more precise than that band — up to 25 degrees of altitude and 22.5 of azimuth — so no numbers, no degrees, no rooftops, no named object.",
+      "note": "Turns the mind's eye to a place low in the northwest — well down toward the horizon, though never touching it. Nothing in the writing may be more precise than that band — up to 25 degrees of altitude and 22.5 of azimuth — so no numbers, no degrees, no rooftops, no named object.",
       "aliases": [],
       "catalog": {},
       "source": "fixtures"
@@ -753,7 +753,7 @@
       "tier": 1,
       "constellation": null,
       "objectType": "direction",
-      "note": "Turns the mind's eye to a place low in the north-northwest. Nothing may be more precise than that band — up to 25 degrees of altitude and 22.5 of azimuth — so no numbers, no degrees, no rooftops, no named object.",
+      "note": "Turns the mind's eye to a place low in the north-northwest — well down toward the horizon, though never touching it. Nothing in the writing may be more precise than that band — up to 25 degrees of altitude and 22.5 of azimuth — so no numbers, no degrees, no rooftops, no named object.",
       "aliases": [],
       "catalog": {},
       "source": "fixtures"

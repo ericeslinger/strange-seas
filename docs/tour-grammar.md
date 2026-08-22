@@ -65,7 +65,8 @@ carries the listener between narrations. Five families:
 with N11's angular-separation util, which is the thing that can tell the difference. Seeding rows
 nothing can ask for would put two permanently silent objects in the writing queue, so they wait.
 
-**53 fixture objects today (55 with N11), ~250 short clips.** That is the entire reachable space, it never grows with
+**53 fixture objects today (55 with N11), ~250 short clips — written 2026-08-22, 248 of them,
+every one disabled and unpublished until a person has read it.** That is the entire reachable space, it never grows with
 the object catalogue, and it is the same on every night everywhere — which is why it can be
 pre-rendered once in the product voice before a single object script exists. This is what replaced
 the on-device-voice hope from N12: the same latency win, without a seam between two speakers.

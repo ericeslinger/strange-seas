@@ -466,8 +466,8 @@ is a second pass over every script.
     wants N14's tags — a directional cue is exactly where a pause tag earns
     its place. Neither blocks starting: N13's first half is a design and an
     engine change, and both of those land before a single script is generated.
-  - **Build order.** Steps 1–4 are done; step 5 (write the corpus,
-    openings first) is next.
+  - **Build order.** Steps 1–5 are done; step 6 (the density settings)
+    and step 7 (the app side) are what is left.
     1. ~~Decide the segment grammar on paper~~ — **done 2026-08-22,
        `docs/tour-grammar.md`.** It was the cheapest thing to get wrong and the
        most expensive to discover after 250 clips are rendered, and settling it
@@ -520,10 +520,11 @@ is a second pass over every script.
        - The console needed no change: its kind filter is derived from the data,
          and Health counts the 53 as silent objects, which is exactly right —
          they are the writing queue.
-    5. **Write the fixture corpus** — **the machinery is built and the 15
-       openings are written** (2026-08-22); the other four families remain.
-       ~250 clips as ordinary scripts under the `fx-` ids, writer-only
-       pipeline, direction lint instead of a fact-checker. This is the piece that unblocks the TTS schedule, because
+    5. ~~**Write the fixture corpus**~~ — **done 2026-08-22: 248 clips across
+       all 53 slots, every one disabled and unpublished.** 194 directions, 30
+       openings, 8 each of settle, transition and release. Writer-only
+       pipeline, lint instead of a fact-checker, nothing audible until a person
+       publishes it. This is the piece that unblocks the TTS schedule, because
        every night needs all of it regardless of which objects are up — so it
        can be pre-rendered before a single object script exists. **The ten to
        twenty session openings are the first family to write** (Eric,
@@ -591,6 +592,34 @@ is a second pass over every script.
          and losing the output to a taken variant number is not a useful way to
          find out. Eric is also writing openings by hand; those are the same
          shape of document and want no new machinery.
+       - **The other four families cost the lint one more rule, and it was the
+         expensive one.** The first 196 direction cues passed every rule there
+         was — and 34 of them had the *height* wrong: "overhead" for a band that
+         stops at 80°, and "low" twenty-eight times for one that starts a third
+         of the way up. The bearing had a rule and the band did not, and the
+         band is the half that drifts, because a model writing about a high
+         patch of sky reaches for "overhead" since it is the better word.
+         - The deeper cause was upstream: `mid-north`'s brief read "in the
+           north" and said **nothing whatever about height**, so the writer
+           filled the hole. `Fixtures.bandGloss` now tells it what the band
+           means — guidance for the writer, never text for the listener.
+         - That fix caused the next one. Told what the band was, the model
+           started *explaining* it: "resting neither near the ground nor
+           overhead", "neither lifted tall nor sinking low". Definitions, not
+           cues. So the direction prompt gained **"point, do not define"**, and
+           the lint learned that a negation is not a claim — the same
+           locating-versus-mentioning distinction the compass rule already
+           makes.
+         - Third batch: **194 of 196 clean**, and the writing points again
+           ("Halfway up into the northern dark, open and level"). The two
+           rejects say "halfway between the low edge and the top", where the
+           band words are reference points rather than claims. **They stay
+           rejected.** Teaching the lint a "between X and Y" pattern to rescue
+           two lines in a hundred and ninety-six would make it forgive more
+           than it catches, and each slot keeps three good phrasings anyway.
+         - Two batches of directions were written and then deleted before this
+           one landed. Nothing was ever enabled or published, which is the
+           whole reason that was cheap rather than frightening.
        - `repeatedOpeners` reports batch-level sameness in `--collect`, and is
          deliberately **not** a lint rule: sameness is taste and a property of
          the whole batch, while the lint judges one clip against something it

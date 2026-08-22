@@ -35,6 +35,20 @@ const CALENDAR = [
   'tonight', 'midnight', 'hemisphere',
 ];
 
+/**
+ * Words that claim the zenith. They belong to `fx-dir-overhead` and to nothing else: the
+ * high band starts at 55°, and "overhead" about something two-thirds of the way up is the
+ * precise sort of overreach these cues exist to avoid. Found by reading the first real
+ * batch, where one high-north phrasing opened "Overhead and leaning north".
+ */
+const ZENITH_WORDS = [
+  'overhead', 'straight up', 'directly above', 'directly overhead', 'zenith',
+  'top of the sky', 'highest point',
+];
+
+/** The mirror image: the overhead slot cannot describe something near the ground. */
+const HORIZON_WORDS = ['horizon', 'near the ground', 'ground level', 'skyline', 'rooftop'];
+
 /** The only bracketed markup allowed through: N14's two tags, and nothing else. */
 const ALLOWED_TAGS = ['[whisper]', '[breathe]'];
 
@@ -71,7 +85,12 @@ export const FAMILY_PROMPTS: Record<FixtureFamily, string> = {
     'Each line turns the mind\'s eye to one region of sky and then stops. It is followed ' +
     'by music, so it needs no hand-off and no closing thought. The region is a band, not a ' +
     'point: never a number, never a degree, never a rooftop or a treeline, never a named ' +
-    'object. Do not mention any compass direction other than the one given.',
+    'object. Do not mention any compass direction other than the one given. The height ' +
+    'matters as much as the bearing and is the half that slips: "overhead", "straight up" ' +
+    'and "directly above" mean the very top of the sky and belong only to the cue that ' +
+    'says so — a high cue is high, not overhead, and a middle one is neither. **Point, do ' +
+    'not define.** Say where it is the way you would to someone lying beside you, in one ' +
+    'move; do not explain the region, and do not describe it by listing what it is not.',
   settle:
     'The beat between "go there" and "here is what it is". Two to five words. A statement, ' +
     'never a question — a question asks a half-asleep listener for an answer.',
@@ -237,6 +256,36 @@ export function slotCompassPoint(fixtureId: string): string | null {
   return slot.replace(/^(high|mid|low)-/, '');
 }
 
+/** Which altitude band a direction fixture is filed under. */
+export function slotBand(fixtureId: string): 'overhead' | 'high' | 'mid' | 'low' | null {
+  const slot = fixtureId.replace(/^fx-dir-/, '');
+  if (slot === 'overhead') return 'overhead';
+  const band = slot.match(/^(high|mid|low)-/)?.[1];
+  return (band as 'high' | 'mid' | 'low') ?? null;
+}
+
+/**
+ * The text with its negations removed, so the band check sees only what the clip *claims*.
+ *
+ * The same distinction the compass rule makes between locating and mentioning. "Neither
+ * high nor low" and "short of the highest point" are the right words for a middle band and
+ * a high one, and a rule that reads them as claims rejects the best writing in the batch —
+ * which is how a lint gets switched off. So the negated span goes before the check runs.
+ */
+function withoutNegations(text: string): string {
+  return text
+    .replace(/neither\b[^.;]*?\bnor\b[^.;,]*/gi, ' ')
+    .replace(
+      /\b(?:not|never|nor|short of|beneath|below|under|without reaching|well below|clear of|away from)\s+(?:the\s+)?(?:highest point|very top|top|crest|overhead|zenith|high|low)\b/gi,
+      ' ',
+    );
+}
+
+function mentionsAny(text: string, words: string[]): string | null {
+  const lower = text.toLowerCase();
+  return words.find((word) => lower.includes(word)) ?? null;
+}
+
 /**
  * Everything that can be checked without a model. Empty means the text may go in.
  *
@@ -285,6 +334,31 @@ export function lintFixture(fixtureId: string, text: string): LintFinding[] {
       const wrong = [...new Set(mentions.filter((m) => m !== expected))];
       if (wrong.length) {
         findings.push({ rule: 'compass', detail: `points ${wrong.join(', ')} as well as ${expected}` });
+      }
+    }
+
+    // The band is as much of the claim as the bearing is, and it is the half that drifts:
+    // a model writing about a high patch of sky reaches for "overhead" because it is the
+    // better word, and it is wrong by up to twenty-five degrees.
+    const band = slotBand(fixture.id);
+    const claimed = withoutNegations(bare);
+    const zenith = mentionsAny(claimed, ZENITH_WORDS);
+    const horizon = mentionsAny(claimed, HORIZON_WORDS);
+    if (band === 'overhead') {
+      if (horizon) findings.push({ rule: 'band', detail: `"${horizon}" is not overhead` });
+      if (/\blow\b/i.test(claimed)) findings.push({ rule: 'band', detail: '"low" is not overhead' });
+    } else {
+      if (zenith) {
+        findings.push({ rule: 'band', detail: `"${zenith}" belongs to fx-dir-overhead, not the ${band} band` });
+      }
+      if (band === 'high' && /\blow\b/i.test(claimed)) {
+        findings.push({ rule: 'band', detail: '"low" in a high cue' });
+      }
+      if (band === 'low' && /\bhigh\b/i.test(claimed)) {
+        findings.push({ rule: 'band', detail: '"high" in a low cue' });
+      }
+      if (band === 'mid' && /\b(high|low)\b/i.test(claimed)) {
+        findings.push({ rule: 'band', detail: 'the middle band is claimed as high or low' });
       }
     }
   } else {
