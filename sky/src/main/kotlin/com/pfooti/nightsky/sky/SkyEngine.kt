@@ -252,6 +252,7 @@ class SkyEngine(private val catalog: List<SkyObject> = SkyCatalog.ALL) {
             magnitude = magnitude,
             score = (appealWeight * obj.appeal + (1.0 - appealWeight) * altitudeScore + kindBonus) *
                 repeatFactor(obj, config),
+            spanDegrees = obj.spanDegrees,
         )
     }
 

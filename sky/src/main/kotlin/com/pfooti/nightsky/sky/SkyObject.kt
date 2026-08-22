@@ -8,6 +8,21 @@ enum class ObjectKind {
     PLANET,
     STAR,
     DEEP_SKY,
+
+    /**
+     * A named pattern rather than a thing: Orion, Lyra. It is the *anchor* of a tour
+     * (`docs/tour-grammar.md`) — "here is the shape, now closer in" — so the engine has to be able
+     * to plan one, which is why these two kinds finally exist here and not only in
+     * `catalogObjects/`.
+     */
+    CONSTELLATION,
+
+    /** A pattern that is not one of the 88: the Big Dipper, the Summer Triangle. */
+    ASTERISM,
+    ;
+
+    /** Patterns are extended; everything else is treated as a point. See [SkyObject.spanDegrees]. */
+    val isPattern: Boolean get() = this == CONSTELLATION || this == ASTERISM
 }
 
 /**
@@ -33,6 +48,16 @@ data class SkyObject(
     val decDegrees: Double? = null,
     val constellation: String? = null,
     /**
+     * How far a pattern reaches from the position given, in degrees. Null for point sources.
+     *
+     * It never moves the anchor — the anchor is the brightness-weighted centroid the importer
+     * computes, and that is what the altitude floor and the direction cue are both measured
+     * against. All this does is let narration widen the *phrase*: "spread right across the west"
+     * rather than "in the west". Saying a 25-degree shape is at a point would be false in a way
+     * the listener can check; moving the point to compensate would be false in a way they cannot.
+     */
+    val spanDegrees: Double? = null,
+    /**
      * Hand-tuned 0..1 weight for "how much does a half-asleep listener care about this".
      * Breaks ties when several objects are well placed at the same moment.
      */
@@ -43,6 +68,9 @@ data class SkyObject(
     init {
         require((body != null) != (raHours != null)) {
             "$id must have either a Body (solar system) or J2000 coordinates (fixed), not both"
+        }
+        if (spanDegrees != null) {
+            require(spanDegrees in 0.0..180.0) { "$id: spanDegrees=$spanDegrees out of range" }
         }
         if (raHours != null) {
             require(raHours in 0.0..24.0) { "$id: raHours=$raHours out of range" }

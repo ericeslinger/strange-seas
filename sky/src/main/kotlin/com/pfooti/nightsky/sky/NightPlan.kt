@@ -30,6 +30,8 @@ data class SkyEvent(
     val magnitude: Double,
     /** Ranking weight used to resolve scheduling conflicts. Higher wins. */
     val score: Double,
+    /** Copied from [SkyObject.spanDegrees]: how wide the pattern is, or null for a point source. */
+    val spanDegrees: Double? = null,
 ) {
     /** Rough compass direction, for narration like "low in the south-east". */
     val compassPoint: String
@@ -40,25 +42,89 @@ data class SkyEvent(
         }
 
     /**
+     * Which of the three altitude bands this sits in, or null near the zenith. Both
+     * [positionPhrase] and [cueSlot] are built from it so the words and the lookup key can never
+     * disagree about where something is.
+     */
+    private val altitudeBand: String?
+        get() = when {
+            altitudeDegrees >= OVERHEAD_DEGREES -> null
+            altitudeDegrees >= 55.0 -> "high"
+            altitudeDegrees >= 30.0 -> "mid"
+            else -> "low"
+        }
+
+    /**
      * How a narrator would place the object in the sky. Near the zenith the azimuth stops meaning
      * anything useful — "north-northeast" is technically true and completely unhelpful when the
      * thing is 89 degrees up — so that case gets its own phrasing.
      */
     val positionPhrase: String
-        get() = when {
-            altitudeDegrees >= 80.0 -> "almost directly overhead"
-            altitudeDegrees >= 55.0 -> "high in the $compassPoint"
-            altitudeDegrees >= 30.0 -> "in the $compassPoint"
+        get() = when (altitudeBand) {
+            null -> "almost directly overhead"
+            "high" -> "high in the $compassPoint"
+            "mid" -> "in the $compassPoint"
             else -> "low in the $compassPoint"
         }
 
-    private companion object {
-        val COMPASS = listOf(
+    /**
+     * The same placement as an id: `overhead`, `high-west`, `mid-south-southeast`, `low-northeast`.
+     *
+     * This is the join key to a direction fixture — `fx-dir-$cueSlot` in the corpus, one of exactly
+     * [ALL_CUE_SLOTS] — so the stock line the listener hears is a *lookup*, not a synthesis, and
+     * stays true because it comes from the same numbers the narration does. See
+     * `docs/tour-grammar.md` §2.
+     *
+     * A slot is a band, not a bearing: up to 25 degrees of altitude and 22.5 of azimuth. No wording
+     * filed under one may be more precise than that.
+     */
+    val cueSlot: String
+        get() = altitudeBand?.let { "$it-$compassPoint" } ?: OVERHEAD_SLOT
+
+    /**
+     * For a pattern too wide to be honestly "at" a point, the phrase that says so. Null for
+     * everything else, including patterns small enough that [positionPhrase] is not a lie.
+     *
+     * It widens the words and never moves the anchor — see [SkyObject.spanDegrees] for why that
+     * asymmetry is the honest one.
+     */
+    val spanPhrase: String?
+        get() {
+            val span = spanDegrees ?: return null
+            if (span < WIDE_PATTERN_DEGREES) return null
+            return if (altitudeBand == null) "spread right across the sky overhead"
+            else "spread right across the $compassPoint"
+        }
+
+    companion object {
+        /** Above this altitude a compass direction stops being useful. */
+        const val OVERHEAD_DEGREES = 80.0
+
+        /**
+         * A pattern reaching this far cannot be placed at a point. Chosen so that the compact
+         * shapes a listener pictures whole (Lyra at 7 degrees, Orion at 20) keep the point phrasing
+         * and the sprawling ones (Serpens at 30, Virgo at 28) get the wide one.
+         */
+        const val WIDE_PATTERN_DEGREES = 20.5
+
+        const val OVERHEAD_SLOT = "overhead"
+
+        private val BANDS = listOf("high", "mid", "low")
+
+        private val COMPASS = listOf(
             "north", "north-northeast", "northeast", "east-northeast",
             "east", "east-southeast", "southeast", "south-southeast",
             "south", "south-southwest", "southwest", "west-southwest",
             "west", "west-northwest", "northwest", "north-northwest",
         )
+
+        /**
+         * Every slot [cueSlot] can return, and therefore the entire direction-fixture corpus: three
+         * bands across sixteen compass points, plus overhead. Forty-nine, permanently — which is
+         * what makes the stock cues pre-renderable. The seeding script reads this list.
+         */
+        val ALL_CUE_SLOTS: List<String> =
+            listOf(OVERHEAD_SLOT) + BANDS.flatMap { band -> COMPASS.map { "$band-$it" } }
     }
 }
 

@@ -296,6 +296,85 @@ class SkyEngineTest {
         assertEquals("north", pointAt(359.0))
     }
 
+    // --- the tour grammar's half of :sky (docs/tour-grammar.md, PLAN N13 step 2) ---------------
+
+    @Test
+    fun `there are exactly forty-nine cue slots and nothing can land outside them`() {
+        // The whole economics of the stock corpus rests on this number: three bands across sixteen
+        // compass points plus overhead, permanently, whatever the catalogue grows into.
+        assertEquals(49, SkyEvent.ALL_CUE_SLOTS.size)
+        assertEquals(49, SkyEvent.ALL_CUE_SLOTS.toSet().size)
+
+        for (azimuth in 0 until 360) {
+            for (altitude in 0..90) {
+                val slot = sampleEvent(azimuth.toDouble(), altitude.toDouble()).cueSlot
+                assertTrue("$azimuth/$altitude produced $slot", slot in SkyEvent.ALL_CUE_SLOTS)
+            }
+        }
+    }
+
+    @Test
+    fun `the cue slot and the spoken phrase never disagree`() {
+        // They are the fixture lookup key and the words read over it, so a divergence would play a
+        // clip that contradicts the narration around it.
+        for (azimuth in 0 until 360 step 3) {
+            for (altitude in 0..90 step 3) {
+                val event = sampleEvent(azimuth.toDouble(), altitude.toDouble())
+                val expected = when {
+                    event.cueSlot == SkyEvent.OVERHEAD_SLOT -> "almost directly overhead"
+                    event.cueSlot.startsWith("high-") -> "high in the ${event.compassPoint}"
+                    event.cueSlot.startsWith("mid-") -> "in the ${event.compassPoint}"
+                    else -> "low in the ${event.compassPoint}"
+                }
+                assertEquals(expected, event.positionPhrase)
+            }
+        }
+    }
+
+    @Test
+    fun `overhead drops the compass point from both the phrase and the slot`() {
+        val zenith = sampleEvent(azimuth = 200.0, altitude = 85.0)
+        assertEquals(SkyEvent.OVERHEAD_SLOT, zenith.cueSlot)
+        assertEquals("almost directly overhead", zenith.positionPhrase)
+    }
+
+    @Test
+    fun `a wide pattern widens the phrase and leaves the anchor alone`() {
+        val serpens = SkyCatalog.CONSTELLATIONS.single { it.id == "con-serpens" }
+        val lyra = SkyCatalog.CONSTELLATIONS.single { it.id == "con-lyra" }
+        val wide = sampleEvent(azimuth = 270.0, altitude = 45.0).copy(spanDegrees = serpens.spanDegrees)
+        val compact = sampleEvent(azimuth = 270.0, altitude = 45.0).copy(spanDegrees = lyra.spanDegrees)
+
+        assertEquals("spread right across the west", wide.spanPhrase)
+        assertEquals(null, compact.spanPhrase)
+        // The anchor is untouched either way — that is the asymmetry the design turns on.
+        assertEquals("in the west", wide.positionPhrase)
+        assertEquals(wide.cueSlot, compact.cueSlot)
+        assertEquals(null, sampleEvent(270.0).spanPhrase)
+    }
+
+    @Test
+    fun `every constellation anchor has members and is not itself planned yet`() {
+        assertTrue(SkyCatalog.CONSTELLATIONS.isNotEmpty())
+        for (shape in SkyCatalog.CONSTELLATIONS) {
+            assertEquals(ObjectKind.CONSTELLATION, shape.kind)
+            assertTrue("${shape.id} has no span", (shape.spanDegrees ?: 0.0) > 0.0)
+            val members = SkyCatalog.membersOf(shape.displayName)
+            assertTrue("${shape.id} has no members", members.isNotEmpty())
+            // The anchor must never come back as one of its own members.
+            assertFalse(members.any { it.id == shape.id })
+            // Step 3 turns these on; until then the plan must not contain a scriptless shape.
+            assertFalse("${shape.id} leaked into ALL", SkyCatalog.ALL.any { it.id == shape.id })
+        }
+    }
+
+    @Test
+    fun `planets belong to no shape, which is why tours exclude them`() {
+        val wanderers = SkyCatalog.ALL.filter { it.kind == ObjectKind.PLANET || it.kind == ObjectKind.MOON }
+        assertEquals(7, wanderers.size)
+        assertTrue(wanderers.all { it.constellation == null })
+    }
+
     private fun sampleEvent(azimuth: Double, altitude: Double = 45.0) = SkyEvent(
         objectId = "x", displayName = "x", kind = EventKind.CULMINATING,
         timeUtcMillis = 0L, altitudeDegrees = altitude, azimuthDegrees = azimuth,
