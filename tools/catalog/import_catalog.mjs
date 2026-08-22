@@ -81,7 +81,7 @@ async function main() {
 
   let objects = parsed.data.objects;
   const total = objects.length;
-  if (tiers) objects = objects.filter((object) => tiers.includes(object.tier));
+  if (tiers) objects = objects.filter((object) => tiers.includes(String(object.tier)));
   if (kinds) objects = objects.filter((object) => kinds.includes(object.kind));
   if (minPriority !== null) objects = objects.filter((object) => object.priority >= minPriority);
   if (maxSouth !== null) objects = objects.filter((object) => object.decDegrees >= maxSouth);

@@ -4,10 +4,12 @@ import { vi } from 'vitest';
 
 import { VoiceCluster } from '@nightsky/schema';
 
+import { AuditionHistoryRow, AuditionHistoryService } from './audition-history.service';
 import { AuditionPage } from './audition.page';
 import { BackendService } from './backend.service';
 import { ClustersService } from './clusters.service';
 import { CorpusService, ScriptRow } from './corpus.service';
+import { FIREBASE_STORAGE } from './firebase.providers';
 
 const clusters: VoiceCluster[] = [
   { id: 'deep-field', label: 'Deep field', description: '', provider: 'gemini',
@@ -21,6 +23,13 @@ class ClustersStub {
   loading = signal(false);
   subscribe = vi.fn();
   watchHistory = vi.fn();
+}
+
+class HistoryStub {
+  entries = signal<AuditionHistoryRow[]>([]);
+  loading = signal(false);
+  error = signal<string | null>(null);
+  subscribe = vi.fn();
 }
 
 class CorpusStub {
@@ -55,6 +64,8 @@ describe('AuditionPage', () => {
       providers: [
         { provide: ClustersService, useClass: ClustersStub },
         { provide: CorpusService, useClass: CorpusStub },
+        { provide: AuditionHistoryService, useClass: HistoryStub },
+        { provide: FIREBASE_STORAGE, useValue: {} },
         { provide: BackendService, useValue: backend },
       ],
     });

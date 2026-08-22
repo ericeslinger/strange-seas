@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 import { IsoTimestamp, Uid } from './common.js';
-import { PipelineSpec, StageId, UpdatePipelineRequest } from './pipeline.js';
+import { PipelineSpec, StageGenSettings, StageId, UpdatePipelineRequest } from './pipeline.js';
 import { ScriptTag } from './scripts.js';
 
 // The scriptwriting harness (frontend/PLAN.md §8/M11). Runs are jobs, not
@@ -53,8 +53,20 @@ export const AgentRun = z.object({
   typePrompt: z.string().optional(),
   /** Set when the run was created by startScriptBatch (M17); groups the console view. */
   batchId: z.string().optional(),
+  /**
+   * An experiment run (the Lab page): the worker writes NO draft — the output
+   * stays here as finalText, reviewed in the Lab's viewer, and only
+   * adoptExperimentScript turns it into a draft on the real script.
+   */
+  experiment: z.boolean().optional(),
   status: z.enum(['queued', 'running', 'done', 'error']),
   stages: z.array(AgentStage),
+  /**
+   * What flowed out of the last stage — the script as it would have been
+   * drafted (for a fact-check final stage, the CORRECTED text, which the raw
+   * stage output does not preserve). Absent on runs from before this field.
+   */
+  finalText: z.string().optional(),
   /** The scripts whose drafts this run wrote, once done. */
   resultScriptIds: z.array(z.string()),
   totalInputTokens: z.number().int(),
@@ -74,6 +86,15 @@ export const StartScriptRunRequest = z.object({
   prompt: z.string().min(1).max(20_000),
   /** Advanced (M16): a one-run spec, outranking config/scriptPipeline. Recorded on the run. */
   pipeline: UpdatePipelineRequest.optional(),
+  /**
+   * Per-stage generation overrides (N9a/N10, the Lab page), keyed by stage id
+   * in the resolved spec — an unknown key is refused so a typo cannot silently
+   * run the wrong experiment. Merged onto the resolved spec's stages, so the
+   * run doc records exactly what each stage ran with.
+   */
+  stageSettings: z.record(StageId, StageGenSettings).optional(),
+  /** Lab run: no draft is written; the output stays on the run as finalText. */
+  experiment: z.boolean().optional(),
 });
 // No `variant` knob: the produced script id is object__sleep__any__{tag} — the TYPE is the
 // variant, so each type is its own script and a re-run of the same type stacks versions on it.
@@ -146,3 +167,18 @@ export const StartScriptBatchResponse = z.object({
   runIds: z.array(z.string()),
 });
 export type StartScriptBatchResponse = z.infer<typeof StartScriptBatchResponse>;
+
+// The Lab's adoption path: an experiment run's finalText becomes an agent
+// draft on the real script — same provenance shape as a normal run's draft,
+// and still nothing reaches a listener without a human pressing publish.
+
+export const AdoptExperimentScriptRequest = z.object({
+  runId: z.string().min(1).max(100),
+});
+export type AdoptExperimentScriptRequest = z.infer<typeof AdoptExperimentScriptRequest>;
+
+export const AdoptExperimentScriptResponse = z.object({
+  ok: z.literal(true),
+  scriptId: z.string(),
+});
+export type AdoptExperimentScriptResponse = z.infer<typeof AdoptExperimentScriptResponse>;

@@ -23,7 +23,9 @@ export class RunsService {
     if (this.subscribed) return;
     this.subscribed = true;
     onSnapshot(
-      query(collection(this.db, 'agentRuns'), orderBy('createdAt', 'desc'), limit(25)),
+      // 50, not 25: the Writer and the Lab split this list between them, and
+      // one typed batch plus a Lab session should not push either off the page.
+      query(collection(this.db, 'agentRuns'), orderBy('createdAt', 'desc'), limit(50)),
       (snapshot) => {
         this.runs.set(
           snapshot.docs.map((doc) => ({ ...(doc.data() as AgentRun), id: doc.id })),

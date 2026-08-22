@@ -32,6 +32,7 @@ const ADMIN_READABLE = [
   'usage/uid-1/months/2026-08',
   'adminUsage/uid-1/days/2026-08-17',
   'agentRuns/run-1',
+  'auditionHistory/entry-1',
   'config/limits',
   'catalogObjects/m1',
 ];

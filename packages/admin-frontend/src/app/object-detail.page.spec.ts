@@ -9,7 +9,7 @@ import { CorpusService, ScriptRow } from './corpus.service';
 import { ObjectDetailPage } from './object-detail.page';
 
 const VEGA: CatalogObjectRow = {
-  id: 'vega', displayName: 'Vega', kind: 'STAR', tier: 'core',
+  id: 'vega', displayName: 'Vega', kind: 'STAR', tier: 1,
   raHours: 18.62, decDegrees: 38.78, magnitude: 0.03, constellation: 'Lyra',
   appeal: 0.9, priority: 0.95, aliases: ['Alpha Lyrae'], catalog: { hip: 91262 },
 };

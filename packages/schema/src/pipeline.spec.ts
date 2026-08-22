@@ -32,4 +32,35 @@ describe('PipelineSpec', () => {
   it('rejects an empty chain — something has to write the script', () => {
     expect(UpdatePipelineRequest.safeParse({ ...valid, stages: [] }).success).toBe(false);
   });
+
+  // N9a/N10: a stage may carry its own generation settings, so a run's
+  // resolved spec records which model checked which stage's work.
+  it('accepts per-stage generation settings and rejects nonsense values', () => {
+    const tuned = {
+      ...valid,
+      stages: [
+        {
+          ...valid.stages[0],
+          provider: 'gemini',
+          model: 'gemini-2.5-pro',
+          temperature: 0.2,
+          reasoning: 'high',
+        },
+        ...valid.stages.slice(1),
+      ],
+    };
+    expect(UpdatePipelineRequest.safeParse(tuned).success).toBe(true);
+    expect(
+      UpdatePipelineRequest.safeParse({
+        ...valid,
+        stages: [{ ...valid.stages[0], temperature: 3 }, ...valid.stages.slice(1)],
+      }).success,
+    ).toBe(false);
+    expect(
+      UpdatePipelineRequest.safeParse({
+        ...valid,
+        stages: [{ ...valid.stages[0], reasoning: 'ultra' }, ...valid.stages.slice(1)],
+      }).success,
+    ).toBe(false);
+  });
 });

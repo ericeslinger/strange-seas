@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
-import { geminiRequestBody, vertexCountTokensUrl, vertexGenerateContentUrl } from './llm.js';
+import {
+  anthropicRequestBody,
+  geminiRequestBody,
+  vertexCountTokensUrl,
+  vertexGenerateContentUrl,
+} from './llm.js';
 
 // The emulator specs never reach callGemini — the fixture path answers first,
 // which is the point. These pin the parts the fixture blinds us to: the URL
@@ -51,5 +56,63 @@ describe('geminiRequestBody', () => {
       generationConfig: { maxOutputTokens: number };
     };
     expect(body.generationConfig.maxOutputTokens).toBe(512);
+  });
+
+  // N10: generation settings. The emulator fixture blinds the suite to these,
+  // so the body shapes are pinned pure.
+  it('sends temperature only when asked', () => {
+    const plain = geminiRequestBody({ system: 's', prompt: 'p', model: 'gemini-2.5-pro' }) as {
+      generationConfig: Record<string, unknown>;
+    };
+    expect('temperature' in plain.generationConfig).toBe(false);
+    const warm = geminiRequestBody({
+      system: 's', prompt: 'p', model: 'gemini-2.5-pro', temperature: 1.2,
+    }) as { generationConfig: Record<string, unknown> };
+    expect(warm.generationConfig['temperature']).toBe(1.2);
+  });
+
+  it('maps reasoning to a budget for gemini-2.x and a level for gemini-3', () => {
+    const budget = geminiRequestBody({
+      system: 's', prompt: 'p', model: 'gemini-2.5-flash', reasoning: 'high',
+    }) as { generationConfig: { thinkingConfig: { thinkingBudget: number } } };
+    expect(budget.generationConfig.thinkingConfig.thinkingBudget).toBe(24576);
+
+    const off = geminiRequestBody({
+      system: 's', prompt: 'p', model: 'gemini-2.5-flash', reasoning: 'none',
+    }) as { generationConfig: { thinkingConfig: { thinkingBudget: number } } };
+    expect(off.generationConfig.thinkingConfig.thinkingBudget).toBe(0);
+
+    const level = geminiRequestBody({
+      system: 's', prompt: 'p', model: 'gemini-3-pro', reasoning: 'medium',
+    }) as { generationConfig: { thinkingConfig: { thinkingLevel: string } } };
+    expect(level.generationConfig.thinkingConfig.thinkingLevel).toBe('high');
+  });
+});
+
+describe('anthropicRequestBody', () => {
+  it('sends temperature on a non-thinking call and never alongside thinking', () => {
+    const warm = anthropicRequestBody({
+      system: 's', prompt: 'p', model: 'claude-opus-5', temperature: 0.3,
+    });
+    expect(warm.temperature).toBe(0.3);
+    expect(warm.thinking).toBeUndefined();
+
+    // The API refuses temperature ≠ 1 with thinking on; the body must drop it
+    // rather than let one knob invalidate the other.
+    const thinking = anthropicRequestBody({
+      system: 's', prompt: 'p', model: 'claude-opus-5', temperature: 0.3, reasoning: 'medium',
+    });
+    expect(thinking.temperature).toBeUndefined();
+    expect(thinking.thinking).toEqual({ type: 'enabled', budget_tokens: 8192 });
+    // The budget rides on top of the output cap, not inside it.
+    expect(thinking.max_tokens).toBe(4096 + 8192);
+  });
+
+  it("treats reasoning 'none' as an ordinary call", () => {
+    const body = anthropicRequestBody({
+      system: 's', prompt: 'p', model: 'claude-opus-5', reasoning: 'none',
+    });
+    expect(body.thinking).toBeUndefined();
+    expect(body.max_tokens).toBe(4096);
   });
 });

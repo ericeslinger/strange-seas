@@ -6,6 +6,7 @@ import { DEFAULT_PIPELINE, LlmModelInfo, LlmProvider, ScriptgenDefaults } from '
 
 import { BackendService } from './backend.service';
 import { CatalogObjectsService } from './catalog-objects.service';
+import { ObjectPickerComponent } from './object-picker.component';
 import { PipelineService } from './pipeline.service';
 import { ScriptTypesService } from './script-types.service';
 import { RunsService } from './runs.service';
@@ -17,7 +18,7 @@ import { RunsService } from './runs.service';
  */
 @Component({
   selector: 'app-writer',
-  imports: [FormsModule, RouterLink],
+  imports: [FormsModule, RouterLink, ObjectPickerComponent],
   template: `
     <h2>Writer</h2>
     <p class="quiet">
@@ -30,14 +31,7 @@ import { RunsService } from './runs.service';
       <h3>Generate scripts</h3>
       <div class="row">
         <label>Object
-          <input
-            name="batchObjectId"
-            class="mono"
-            list="catalog-objects"
-            [(ngModel)]="batchObjectId"
-            placeholder="m42"
-            aria-label="Batch object id"
-          />
+          <app-object-picker name="batchObjectId" label="Batch object id" [(value)]="batchObjectId" />
         </label>
         <button class="primary" (click)="startBatch()" [disabled]="busy() || !knownObject(batchObjectId())">
           Generate all types
@@ -59,14 +53,7 @@ import { RunsService } from './runs.service';
     <section class="card">
       <div class="grid">
         <label>Object
-          <input
-            name="objectId"
-            class="mono"
-            list="catalog-objects"
-            [(ngModel)]="objectId"
-            placeholder="vega"
-            aria-label="Run object id"
-          />
+          <app-object-picker name="objectId" label="Run object id" [(value)]="objectId" />
         </label>
         <label>Type
           <select name="tag" [(ngModel)]="tag" (ngModelChange)="tagTouchedByUser()">
@@ -108,15 +95,8 @@ import { RunsService } from './runs.service';
     </section>
     </details>
 
-    <!-- Shared by both object inputs: type-ahead over all 688 catalogObjects. -->
-    <datalist id="catalog-objects">
-      @for (object of catalog.objects(); track object.id) {
-        <option [value]="object.id">{{ object.displayName }}</option>
-      }
-    </datalist>
-
     <h3>Runs</h3>
-    @for (run of runs.runs(); track run.id) {
+    @for (run of writerRuns(); track run.id) {
       <section class="card">
         <div class="bar">
           <span class="mono">{{ run.objectId }} · {{ run.tag }}</span>
@@ -160,6 +140,9 @@ import { RunsService } from './runs.service';
       </section>
     } @empty {
       @if (!runs.loading()) { <p class="quiet">No runs yet.</p> }
+    }
+    @if (runs.runs().length > writerRuns().length) {
+      <p class="quiet">Lab experiment runs are listed on the <a routerLink="/lab">Lab</a> page.</p>
     }
   `,
   styles: `
@@ -215,6 +198,10 @@ export class WriterPage {
   protected readonly prompt = signal('');
   protected readonly busy = signal(false);
   protected readonly error = signal<string | null>(null);
+
+  // Lab experiments share the agentRuns collection but are a different
+  // activity — they never leave drafts, so they would only be noise here.
+  protected readonly writerRuns = computed(() => this.runs.runs().filter((r) => !r.experiment));
 
   protected readonly selected = computed<{ provider: LlmProvider; model: string }>(() => {
     const fromList = this.models().find((c) => c.id === this.modelChoice());

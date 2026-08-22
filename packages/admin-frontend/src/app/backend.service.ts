@@ -2,6 +2,8 @@ import { Injectable, inject } from '@angular/core';
 import { httpsCallable } from 'firebase/functions';
 
 import {
+  AdoptExperimentScriptRequest,
+  AdoptExperimentScriptResponse,
   CreateScriptRequest,
   ListLlmModelsRequest,
   ListLlmModelsResponse,
@@ -60,6 +62,8 @@ export class BackendService {
     this.call<UpdateConfigLimitsRequest, OkResponse>('updateConfigLimits');
   readonly startScriptRun =
     this.call<StartScriptRunRequest, StartScriptRunResponse>('startScriptRun');
+  readonly adoptExperimentScript =
+    this.call<AdoptExperimentScriptRequest, AdoptExperimentScriptResponse>('adoptExperimentScript');
   readonly listLlmModels =
     this.call<ListLlmModelsRequest, ListLlmModelsResponse>('listLlmModels');
   readonly upsertScriptType = this.call<UpsertScriptTypeRequest, OkResponse>('upsertScriptType');

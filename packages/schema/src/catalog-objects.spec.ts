@@ -12,7 +12,7 @@ const valid = {
   washesOutUnderMoon: true,
   appeal: 0.95,
   priority: 0.8,
-  tier: 'core' as const,
+  tier: 1,
   source: 'openngc',
 };
 
@@ -67,6 +67,18 @@ describe('catalogObjectSchema', () => {
 
   it('rejects a span that is more than the whole sky', () => {
     expect(() => catalogObjectSchema.parse({ ...valid, spanDegrees: 200 })).toThrow();
+  });
+
+  // Tier is the scriptwriting-spend rank, 1..6 (fame × hemisphere). The old
+  // core/strong/deep strings must fail loudly — a stale import file should be
+  // rebuilt, not half-accepted.
+  it.each([
+    ['the retired core/strong/deep strings', { tier: 'core' }],
+    ['tier zero', { tier: 0 }],
+    ['tier past six', { tier: 7 }],
+    ['a fractional tier', { tier: 2.5 }],
+  ])('rejects %s', (_label, override) => {
+    expect(() => catalogObjectSchema.parse({ ...valid, ...override })).toThrow();
   });
 });
 

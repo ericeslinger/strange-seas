@@ -23,7 +23,8 @@ export interface CatalogObjectRow {
   washesOutUnderMoon?: boolean;
   appeal?: number;
   priority?: number;
-  tier?: string;
+  /** Scriptwriting-spend rank, 1..6 (fame × hemisphere) — see catalogObjectSchema. */
+  tier?: number;
   aliases?: string[];
   members?: string[];
   memberCount?: number;

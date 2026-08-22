@@ -12,6 +12,7 @@ import { getStorage } from 'firebase-admin/storage';
 import { HttpsError, onCall } from 'firebase-functions/v2/https';
 
 import {
+  AuditionHistoryEntry,
   PreviewSynthesisRequest,
   PreviewSynthesisResponse,
   VoiceCluster,
@@ -123,6 +124,29 @@ export const previewSynthesis = onCall({ timeoutSeconds: 120 }, async (request) 
   } catch {
     archivedPath = null;
   }
+
+  // The replayable record (auditionHistory/): unlike the audit log, this one
+  // carries the words themselves, so "which prompt was that good take?" is
+  // answerable from the Audition page a week later. The mp3 at previewPath
+  // ages out under the 30-day Storage lifecycle rule; the row remains as the
+  // description of what was rendered.
+  await getFirestore()
+    .collection('auditionHistory')
+    .add(
+      AuditionHistoryEntry.parse({
+        text,
+        scriptId: payload.scriptId ?? null,
+        clusterId: payload.clusterId ?? null,
+        provider: voice.provider,
+        voice: voice.voice,
+        promptText: voice.promptText,
+        speed: voice.speed,
+        characters: text.length,
+        previewPath: archivedPath,
+        createdAt: new Date().toISOString(),
+        createdBy: actor,
+      }),
+    );
 
   await writeAudit({
     actorUid: actor,

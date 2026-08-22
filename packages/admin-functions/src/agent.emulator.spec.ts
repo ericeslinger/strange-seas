@@ -167,3 +167,88 @@ describe('startScriptRun with a one-run pipeline override (M16)', () => {
     expect(run.resultScriptIds).toEqual([`${OBJECT}__sleep__any__historical`]);
   });
 });
+
+describe('experiment runs (the Lab, N9a/N10)', () => {
+  it('refuses stage settings naming a stage the resolved pipeline does not have', async () => {
+    const r = await call(
+      'startScriptRun',
+      {
+        objectId: OBJECT, tag: 'dreamy', provider: 'anthropic',
+        model: 'claude-opus-5', prompt: 'p', experiment: true,
+        stageSettings: { 'not-a-stage': { temperature: 0.5 } },
+      },
+      admin.idToken,
+    );
+    expect(r.error?.status).toBe('INVALID_ARGUMENT');
+  });
+
+  it('runs with per-stage settings, writes no draft, and is adoptable', async () => {
+    await db.recursiveDelete(db.collection('scripts').doc(`${OBJECT}__sleep__any__dreamy`));
+
+    const r = await call(
+      'startScriptRun',
+      {
+        objectId: OBJECT, tag: 'dreamy', provider: 'anthropic',
+        model: 'claude-opus-5', prompt: 'Experiment prompt.', experiment: true,
+        stageSettings: {
+          // The cross-check shape: a different provider fact-checks the writing.
+          'fact-checker': { provider: 'gemini', model: 'gemini-2.5-pro', reasoning: 'high' },
+          writer: { temperature: 1.1 },
+        },
+      },
+      admin.idToken,
+    );
+    expect(r.result?.ok, JSON.stringify(r.error)).toBe(true);
+
+    const run = await waitForRun(r.result.runId);
+    expect(run.status, run.error ?? '').toBe('done');
+    expect(run.experiment).toBe(true);
+    // The recorded spec carries the merged settings — the run is self-describing.
+    const checker = run.pipeline?.stages.find((s) => s.id === 'fact-checker');
+    expect(checker?.provider).toBe('gemini');
+    expect(checker?.model).toBe('gemini-2.5-pro');
+    expect(checker?.reasoning).toBe('high');
+    expect(run.pipeline?.stages.find((s) => s.id === 'writer')?.temperature).toBe(1.1);
+    // No draft: the output lives on the run alone.
+    expect(run.resultScriptIds).toEqual([]);
+    expect(run.finalText ?? '').not.toBe('');
+    expect((await db.collection('scripts').doc(`${OBJECT}__sleep__any__dreamy`).get()).exists)
+      .toBe(false);
+
+    // Adoption turns the finalText into an ordinary agent draft.
+    const adopted = await call(
+      'adoptExperimentScript',
+      { runId: r.result.runId },
+      admin.idToken,
+    );
+    expect(adopted.result?.ok, JSON.stringify(adopted.error)).toBe(true);
+    expect(adopted.result.scriptId).toBe(`${OBJECT}__sleep__any__dreamy`);
+
+    const head = ScriptHead.parse(
+      (await db.collection('scripts').doc(`${OBJECT}__sleep__any__dreamy`).get()).data(),
+    );
+    expect(head.enabled).toBe(false); // still nothing reaches a listener unreviewed
+    const version = ScriptVersion.parse(
+      (await db.collection('scripts').doc(`${OBJECT}__sleep__any__dreamy`)
+        .collection('versions').doc(head.draftVersionId!).get()).data(),
+    );
+    expect(version.authorKind).toBe('agent');
+    expect(version.agentRunId).toBe(r.result.runId);
+    expect(version.text).toBe(run.finalText);
+  });
+
+  it('refuses to adopt a non-experiment run', async () => {
+    const normal = await db
+      .collection('agentRuns')
+      .where('objectId', '==', OBJECT)
+      .where('tag', '==', 'scientific')
+      .limit(1)
+      .get();
+    const adopted = await call(
+      'adoptExperimentScript',
+      { runId: normal.docs[0].id },
+      admin.idToken,
+    );
+    expect(adopted.error?.status).toBe('FAILED_PRECONDITION');
+  });
+});

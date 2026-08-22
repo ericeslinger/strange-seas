@@ -18,7 +18,7 @@ import Anthropic from '@anthropic-ai/sdk';
 import { HttpsError } from 'firebase-functions/v2/https';
 import { GoogleAuth } from 'google-auth-library';
 
-import { LlmProvider } from '@nightsky/schema';
+import { LlmProvider, ReasoningEffort } from '@nightsky/schema';
 
 /** Set by the emulator itself; cannot arrive over the wire. */
 export const IS_EMULATOR = process.env.FUNCTIONS_EMULATOR === 'true';
@@ -28,7 +28,34 @@ export interface LlmRequest {
   prompt: string;
   model: string;
   maxTokens?: number;
+  /** Absent = the provider's default. Anthropic ignores it when reasoning is on (pinned to 1). */
+  temperature?: number;
+  /** Absent = the provider's default behaviour; 'none' explicitly asks for no thinking. */
+  reasoning?: ReasoningEffort;
 }
+
+/**
+ * Effort → Anthropic extended-thinking budget, in tokens. The Anthropic API
+ * has no named levels, only budgets; these sit inside the 4096 output cap's
+ * order of magnitude so a high-effort stage thinks longer than it speaks.
+ */
+export const ANTHROPIC_THINKING_BUDGETS: Record<Exclude<ReasoningEffort, 'none'>, number> = {
+  low: 2048,
+  medium: 8192,
+  high: 16384,
+};
+
+/**
+ * Effort → Gemini thinkingBudget for 2.x models (0 switches thinking off).
+ * Gemini 3 models take a named thinkingLevel instead and cannot go below
+ * 'low' — geminiRequestBody maps by model-id prefix.
+ */
+export const GEMINI_THINKING_BUDGETS: Record<ReasoningEffort, number> = {
+  none: 0,
+  low: 1024,
+  medium: 8192,
+  high: 24576,
+};
 
 export interface LlmResponse {
   text: string;
@@ -68,10 +95,28 @@ export function vertexCountTokensUrl(project: string, model: string): string {
 
 /** The request body Vertex and AI Studio share — exported pure for the spec. */
 export function geminiRequestBody(request: LlmRequest): object {
+  const generationConfig: Record<string, unknown> = {
+    maxOutputTokens: request.maxTokens ?? 4096,
+  };
+  if (request.temperature != null) generationConfig['temperature'] = request.temperature;
+  if (request.reasoning) {
+    // Gemini 3 replaced numeric budgets with named levels and has no true
+    // off-switch, so 'none'/'low' floor at 'low' and 'medium'/'high' become
+    // 'high'. Everything older takes a budget, where 0 really is off.
+    if (/^gemini-3/.test(request.model)) {
+      generationConfig['thinkingConfig'] = {
+        thinkingLevel: request.reasoning === 'medium' || request.reasoning === 'high' ? 'high' : 'low',
+      };
+    } else {
+      generationConfig['thinkingConfig'] = {
+        thinkingBudget: GEMINI_THINKING_BUDGETS[request.reasoning],
+      };
+    }
+  }
   return {
     systemInstruction: { parts: [{ text: request.system }] },
     contents: [{ role: 'user', parts: [{ text: request.prompt }] }],
-    generationConfig: { maxOutputTokens: request.maxTokens ?? 4096 },
+    generationConfig,
   };
 }
 
@@ -104,6 +149,32 @@ function fixtureReply(request: LlmRequest): LlmResponse {
   };
 }
 
+/** The Anthropic message params — exported pure so the spec can pin the thinking/temperature rules. */
+export function anthropicRequestBody(request: LlmRequest): Anthropic.MessageCreateParamsNonStreaming {
+  const thinking = request.reasoning && request.reasoning !== 'none';
+  return {
+    model: request.model,
+    // Thinking tokens come out of max_tokens, so the budget rides on top of
+    // the output cap rather than eating it.
+    max_tokens:
+      (request.maxTokens ?? 4096) + (thinking ? ANTHROPIC_THINKING_BUDGETS[request.reasoning as 'low' | 'medium' | 'high'] : 0),
+    system: request.system,
+    messages: [{ role: 'user', content: request.prompt }],
+    ...(thinking
+      ? {
+          thinking: {
+            type: 'enabled' as const,
+            budget_tokens: ANTHROPIC_THINKING_BUDGETS[request.reasoning as 'low' | 'medium' | 'high'],
+          },
+        }
+      : // The API refuses temperature ≠ 1 with thinking on, so it only rides
+        // along on non-thinking calls.
+        request.temperature != null
+        ? { temperature: request.temperature }
+        : {}),
+  };
+}
+
 async function callAnthropic(request: LlmRequest): Promise<LlmResponse> {
   const apiKey = process.env.ANTHROPIC_API_KEY;
   if (!apiKey) {
@@ -113,12 +184,7 @@ async function callAnthropic(request: LlmRequest): Promise<LlmResponse> {
     );
   }
   const client = new Anthropic({ apiKey });
-  const response = await client.messages.create({
-    model: request.model,
-    max_tokens: request.maxTokens ?? 4096,
-    system: request.system,
-    messages: [{ role: 'user', content: request.prompt }],
-  });
+  const response = await client.messages.create(anthropicRequestBody(request));
   if (response.stop_reason === 'refusal') {
     throw new HttpsError('internal', 'The model declined this request.');
   }

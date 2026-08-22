@@ -5,4 +5,5 @@ export const EMULATOR_PORTS = {
   auth: 9099,
   functions: 5001,
   firestore: 8080,
+  storage: 9299,
 } as const;

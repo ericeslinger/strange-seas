@@ -1,12 +1,15 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { getDownloadURL, ref } from 'firebase/storage';
 
 import { PreviewSynthesisRequest, VoiceClusterId, VoiceProvider } from '@nightsky/schema';
 
+import { AuditionHistoryService } from './audition-history.service';
 import { BackendService } from './backend.service';
 import { ClustersService } from './clusters.service';
 import { CorpusService } from './corpus.service';
 import { estimateCostUsd } from './cost';
+import { FIREBASE_STORAGE } from './firebase.providers';
 
 interface AuditionResult {
   label: string;
@@ -116,6 +119,43 @@ export function base64ToObjectUrl(base64: string): string {
         </div>
       </section>
     }
+
+    <section class="card history">
+      <h3>Past auditions <span class="quiet">(last 30 days — as long as the archived audio lives)</span></h3>
+      @if (history.error(); as err) { <p class="error">{{ err }}</p> }
+      @for (entry of history.entries(); track entry.id) {
+        <details>
+          <summary>
+            <span class="quiet">{{ entry.createdAt.slice(0, 16).replace('T', ' ') }}</span>
+            <span class="mono">{{ entry.scriptId ?? 'raw text' }}</span>
+            <span class="quiet">
+              {{ entry.clusterId ? entry.clusterId + ' · ' : '' }}{{ entry.provider }} · {{ entry.voice }}
+              · {{ entry.characters }} chars
+            </span>
+          </summary>
+          <div class="entry-body">
+            @if (entry.promptText) { <p class="quiet">Style prompt: “{{ entry.promptText }}”</p> }
+            @if (entry.speed != null) { <p class="quiet">Speed: {{ entry.speed }}</p> }
+            @if (entry.previewPath) {
+              @if (playbackUrls().get(entry.id); as url) {
+                <audio controls autoplay [src]="url"></audio>
+              } @else {
+                <button (click)="load(entry.id, entry.previewPath!)"
+                        [disabled]="loadingPlayback().has(entry.id)">
+                  {{ loadingPlayback().has(entry.id) ? 'Loading…' : 'Play the archived take' }}
+                </button>
+              }
+              @if (playbackErrors().get(entry.id); as err) { <p class="error">{{ err }}</p> }
+            } @else {
+              <p class="quiet">No archived audio for this one (Storage was unavailable).</p>
+            }
+            <pre>{{ entry.text }}</pre>
+          </div>
+        </details>
+      } @empty {
+        @if (!history.loading()) { <p class="quiet">Nothing auditioned in the last month.</p> }
+      }
+    </section>
   `,
   styles: `
     .columns { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
@@ -126,12 +166,25 @@ export function base64ToObjectUrl(base64: string): string {
     .results { display: grid; grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr)); gap: 1rem; }
     .result p { margin: 0.25rem 0; }
     audio { width: 100%; }
+    .history { margin-top: 1.5rem; }
+    .history summary { display: flex; gap: 0.75rem; align-items: baseline; cursor: pointer;
+                       flex-wrap: wrap; padding: 0.25rem 0; }
+    .entry-body { padding: 0.5rem 0 0.75rem 1.1rem; }
+    .entry-body pre { white-space: pre-wrap; background: var(--bg); border: 1px solid var(--line);
+                      border-radius: 6px; padding: 0.6rem; }
   `,
 })
 export class AuditionPage {
   protected readonly corpus = inject(CorpusService);
   protected readonly clusters = inject(ClustersService);
+  protected readonly history = inject(AuditionHistoryService);
   private readonly backend = inject(BackendService);
+  private readonly storage = inject(FIREBASE_STORAGE);
+
+  /** Resolved playback URLs by history-entry id, fetched on demand. */
+  protected readonly playbackUrls = signal(new Map<string, string>());
+  protected readonly playbackErrors = signal(new Map<string, string>());
+  protected readonly loadingPlayback = signal(new Set<string>());
 
   protected readonly selectedScripts = signal<string[]>([]);
   protected readonly rawText = signal('');
@@ -204,6 +257,36 @@ export class AuditionPage {
   constructor() {
     this.corpus.subscribe();
     this.clusters.subscribe();
+    this.history.subscribe();
+  }
+
+  /**
+   * Resolve the archived mp3 on demand — a page-load of 200 signed-URL
+   * fetches would be slow and pointless when most rows are never replayed.
+   * An aged-out file (the 30-day lifecycle) reports rather than plays.
+   */
+  protected async load(entryId: string, previewPath: string): Promise<void> {
+    this.loadingPlayback.update((s) => new Set(s).add(entryId));
+    try {
+      const url = await getDownloadURL(ref(this.storage, previewPath));
+      this.playbackUrls.update((m) => new Map(m).set(entryId, url));
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err);
+      this.playbackErrors.update((m) =>
+        new Map(m).set(
+          entryId,
+          message.includes('object-not-found')
+            ? 'The audio has aged out of the 30-day archive.'
+            : message,
+        ),
+      );
+    } finally {
+      this.loadingPlayback.update((s) => {
+        const next = new Set(s);
+        next.delete(entryId);
+        return next;
+      });
+    }
   }
 
   protected toggleCluster(id: VoiceClusterId): void {

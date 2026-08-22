@@ -71,7 +71,15 @@ export const catalogObjectSchema = z.object({
    * appeal ranks two objects that are both up, priority ranks the backlog.
    */
   priority: z.number().min(0).max(1),
-  tier: z.enum(['core', 'strong', 'deep']),
+  /**
+   * Scriptwriting-spend rank, 1 (write these first) to 6. Fame × hemisphere:
+   * 1 named Messier + Moon/planets, 2 well-known stars and shapes, 3 the
+   * numbered-Messier / lesser-known rest — for objects visible from North
+   * America at some point in the year (dec ≥ −35°); the same three ranks land
+   * at 4/5/6 for southern-only objects. Replaced the core/strong/deep enum
+   * (2026-08-21, Eric); tools/catalog/well_known.json is the fame list.
+   */
+  tier: z.number().int().min(1).max(6),
   aliases: z.array(z.string()).default([]),
   members: z.array(z.string()).optional(),
   memberCount: z.number().int().min(0).optional(),

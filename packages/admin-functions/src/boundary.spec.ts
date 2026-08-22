@@ -28,6 +28,7 @@ const CALLABLES: [string, AnyCallable][] = [
   ['previewSynthesis', adminFunctions.previewSynthesis],
   ['updateConfigLimits', adminFunctions.updateConfigLimits],
   ['startScriptRun', adminFunctions.startScriptRun],
+  ['adoptExperimentScript', adminFunctions.adoptExperimentScript],
   ['listLlmModels', adminFunctions.listLlmModels],
   ['upsertScriptType', adminFunctions.upsertScriptType],
   ['updatePipeline', adminFunctions.updatePipeline],

@@ -22,6 +22,26 @@ describe('StartScriptRunRequest', () => {
   ])('rejects %s', (_name, payload) => {
     expect(StartScriptRunRequest.safeParse(payload).success).toBe(false);
   });
+
+  // The Lab (N9a/N10): per-stage overrides ride the request keyed by stage id;
+  // the values are validated here, the keys against the resolved spec in the
+  // callable (the schema cannot know which pipeline will resolve).
+  it('accepts experiment runs with per-stage generation settings', () => {
+    const lab = {
+      ...request,
+      experiment: true,
+      stageSettings: {
+        writer: { provider: 'anthropic', model: 'claude-opus-5', temperature: 1 },
+        'fact-checker': { provider: 'gemini', model: 'gemini-2.5-pro', reasoning: 'high' },
+      },
+    };
+    expect(StartScriptRunRequest.safeParse(lab).success).toBe(true);
+  });
+
+  it('rejects stage settings with out-of-range values', () => {
+    const bad = { ...request, stageSettings: { writer: { temperature: -1 } } };
+    expect(StartScriptRunRequest.safeParse(bad).success).toBe(false);
+  });
 });
 
 describe('AgentRun', () => {

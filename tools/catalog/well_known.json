@@ -1,0 +1,32 @@
+{
+  "_comment": [
+    "The fame half of the tier computation (build_catalog.mjs, tierForObject).",
+    "Being listed here makes a star, constellation or asterism 'well-known'",
+    "(tier 2 north / 5 south); stars also qualify by magnitude <= 1.5, so this",
+    "list only needs the famous-but-faint ones, though bright ones are listed",
+    "anyway for readability. Edit freely and re-run build + import — this file",
+    "is a judgement, not a measurement.",
+    "Stars match on the HYG proper name (case-insensitive); constellations on",
+    "the IAU name; asterisms on the asterisms.json id."
+  ],
+  "stars": [
+    "Polaris", "Sirius", "Vega", "Betelgeuse", "Rigel", "Arcturus", "Capella",
+    "Procyon", "Altair", "Deneb", "Aldebaran", "Antares", "Spica", "Pollux",
+    "Castor", "Regulus", "Fomalhaut", "Canopus", "Achernar", "Rigil Kentaurus",
+    "Proxima Centauri", "Barnard's Star", "Mizar", "Alcor", "Albireo", "Algol",
+    "Dubhe", "Merak", "Alioth", "Alkaid", "Bellatrix", "Alnilam", "Alnitak",
+    "Mintaka", "Denebola", "Alphard", "Thuban", "Acrux", "Mimosa"
+  ],
+  "constellations": [
+    "Orion", "Ursa Major", "Ursa Minor", "Cassiopeia", "Cygnus", "Lyra",
+    "Aquila", "Leo", "Taurus", "Gemini", "Scorpius", "Sagittarius",
+    "Canis Major", "Canis Minor", "Pegasus", "Andromeda", "Perseus",
+    "Boötes", "Draco", "Hercules", "Crux", "Centaurus", "Aries", "Cancer",
+    "Virgo", "Libra", "Capricornus", "Aquarius", "Pisces"
+  ],
+  "asterisms": [
+    "ast-big-dipper", "ast-little-dipper", "ast-orions-belt",
+    "ast-summer-triangle", "ast-northern-cross", "ast-teapot",
+    "ast-great-square", "ast-hyades", "ast-pointers"
+  ]
+}

@@ -71,6 +71,24 @@ describe('previewSynthesis', () => {
       voice: 'Leda',
       clusterId: 'deep-field',
     });
+
+    // The replayable record: unlike the audit row, it carries the words and
+    // every resolved setting, so the Audition page can list the last month.
+    const history = await db
+      .collection('auditionHistory')
+      .where('createdBy', '==', admin.uid)
+      .where('scriptId', '==', SCRIPT_ID)
+      .get();
+    expect(history.size).toBe(1);
+    expect(history.docs[0].data()).toMatchObject({
+      text: SCRIPT_TEXT,
+      clusterId: 'deep-field',
+      provider: 'gemini',
+      voice: 'Leda',
+      promptText: 'Low and soft.',
+      characters: SCRIPT_TEXT.length,
+    });
+    expect(history.docs[0].data()['previewPath']).toBe(r.result.previewPath);
   });
 
   it('a style override replaces the cluster prompt, resolved values in the response', async () => {

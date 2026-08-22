@@ -260,7 +260,58 @@ function priorityFor({ kind, magnitude, appeal, named }) {
   return round(Math.max(0, Math.min(1, base + (named ? 0.12 : 0))), 3);
 }
 
-const tierFor = (priority) => (priority >= 0.66 ? 'core' : priority >= 0.4 ? 'strong' : 'deep');
+// ---------------------------------------------------------------------------
+// Tier — the scriptwriting-spend rank (Eric, 2026-08-21), replacing the old
+// priority-derived core/strong/deep. Two independent axes multiply out to 1..6:
+//
+//   fame:        1 = a deep-sky object with a real name (and the Moon/planets,
+//                    which are the sky most people actually know);
+//                2 = a well-known star or pattern (well_known.json, or any
+//                    star brighter than magnitude 1.5);
+//                3 = the rest — the numbered Messiers, the lesser stars.
+//   hemisphere:  +3 if it never rises usefully for North America.
+//
+// "Visible from North America at some point in the year" is dec ≥ −35°: that
+// culminates ~15° up from the southern US, and it puts Fomalhaut and Antares
+// north of the line while Canopus and the Southern Cross fall south of it.
+// Unlike priority this is not a formula over brightness — it is a shelving
+// decision about where the scriptgen budget goes first, which is why the fame
+// half lives in an editable JSON file rather than in code.
+// ---------------------------------------------------------------------------
+
+const NORTH_VISIBLE_MIN_DEC = -35;
+
+function tierForObject(object, wellKnown) {
+  const fame = (() => {
+    switch (object.kind) {
+      case 'MOON':
+      case 'PLANET':
+        return 1;
+      case 'DEEP_SKY': {
+        // "Named" means the display name is more than the catalogue label —
+        // "the Crab Nebula" rather than "M2". Carried non-Messier rows (the
+        // Double Cluster kind) always have real names, so they land at 1 too.
+        const label = object.catalog?.messier ?? object.catalog?.openngc;
+        return label && object.displayName === label ? 3 : 1;
+      }
+      case 'STAR':
+        return wellKnown.stars.has(object.displayName.toLowerCase()) || object.magnitude <= 1.5
+          ? 2
+          : 3;
+      case 'CONSTELLATION':
+        return wellKnown.constellations.has(object.displayName.toLowerCase()) ? 2 : 3;
+      case 'ASTERISM':
+        return wellKnown.asterisms.has(object.id) ? 2 : 3;
+      default:
+        return 3;
+    }
+  })();
+  // The Moon and planets wander the ecliptic — no fixed declination, never
+  // southern-only. Everything else shifts down three tiers below the line.
+  const southernOnly =
+    object.kind !== 'MOON' && object.kind !== 'PLANET' && object.decDegrees < NORTH_VISIBLE_MIN_DEC;
+  return fame + (southernOnly ? 3 : 0);
+}
 
 // ---------------------------------------------------------------------------
 // Builders
@@ -336,7 +387,7 @@ function buildMessier(ngcRows, addendumRows, dropped, existingNames) {
       appeal,
       named: object.displayName !== object.catalog.messier,
     });
-    return { ...object, appeal, priority, tier: tierFor(priority) };
+    return { ...object, appeal, priority };
   });
 }
 
@@ -389,7 +440,7 @@ function buildStars(hygRows, dropped, existingNames) {
       },
       appeal,
       priority,
-      tier: tierFor(priority),
+      
       source: 'hyg',
     });
   }
@@ -482,7 +533,7 @@ function buildConstellations(hygRows, dropped) {
       catalog: { iau: abbreviation },
       appeal: meta.appeal,
       priority,
-      tier: tierFor(priority),
+      
       source: 'hyg-aggregate',
     });
   }
@@ -526,7 +577,7 @@ function buildAsterisms(hygRows, curated, dropped) {
         spanDegrees,
         memberCount: 0,
         priority,
-        tier: tierFor(priority),
+        
         source: 'asterism-override',
       });
       continue;
@@ -597,7 +648,7 @@ function buildAsterisms(hygRows, curated, dropped) {
       memberCount: members.length,
       members: entry.members,
       priority,
-      tier: tierFor(priority),
+      
     });
   }
 
@@ -726,7 +777,7 @@ async function main() {
       catalog: { openngc: row.Name },
       appeal: object.appeal ?? 0.5,
       priority,
-      tier: tierFor(priority),
+      
       source: 'shipped-catalog',
     });
   }
@@ -743,6 +794,16 @@ async function main() {
   // or a note that says "M102" still finds the galaxy it means.
   const m101 = objects.find((object) => object.id === 'm101');
   if (m101 && !m101.aliases.includes('M102')) m101.aliases.push('M102');
+
+  // Tier is applied in one pass over the finished set, not per builder: the
+  // fame list is one file, and every kind goes through the same two axes.
+  const wellKnownRaw = JSON.parse(await readFile(join(HERE, 'well_known.json'), 'utf8'));
+  const wellKnown = {
+    stars: new Set(wellKnownRaw.stars.map((name) => name.toLowerCase())),
+    constellations: new Set(wellKnownRaw.constellations.map((name) => name.toLowerCase())),
+    asterisms: new Set(wellKnownRaw.asterisms),
+  };
+  for (const object of objects) object.tier = tierForObject(object, wellKnown);
 
   const problems = assertSane(objects);
   if (problems.length) {
@@ -769,9 +830,12 @@ async function main() {
       constellations: constellations.length,
       asterisms: asterisms.length,
       carriedFromShippedCatalog: carried.length,
-      core: objects.filter((o) => o.tier === 'core').length,
-      strong: objects.filter((o) => o.tier === 'strong').length,
-      deep: objects.filter((o) => o.tier === 'deep').length,
+      ...Object.fromEntries(
+        [1, 2, 3, 4, 5, 6].map((tier) => [
+          `tier${tier}`,
+          objects.filter((o) => o.tier === tier).length,
+        ]),
+      ),
     },
     dropped,
     objects,
@@ -786,7 +850,9 @@ async function main() {
       `${constellations.length} constellations · ${asterisms.length} asterisms`,
   );
   console.log(
-    `  tiers: ${payload.counts.core} core, ${payload.counts.strong} strong, ${payload.counts.deep} deep`,
+    `  tiers: ${[1, 2, 3, 4, 5, 6]
+      .map((tier) => `${payload.counts[`tier${tier}`]} t${tier}`)
+      .join(', ')}`,
   );
   console.log(`  digest ${createHash('sha256').update(json).digest('hex').slice(0, 16)}`);
   if (dropped.length) {
@@ -796,13 +862,14 @@ async function main() {
   }
 
   if (process.argv.includes('--report')) {
-    console.log('\ncore tier, by kind:');
-    for (const kind of ['DEEP_SKY', 'STAR', 'CONSTELLATION', 'ASTERISM']) {
-      const top = objects
-        .filter((o) => o.kind === kind && o.tier === 'core')
-        .sort((a, b) => b.priority - a.priority)
-        .slice(0, 12);
-      console.log(`  ${kind}: ${top.map((o) => o.displayName).join(', ')}`);
+    for (const tier of [1, 2, 3, 4, 5, 6]) {
+      const inTier = objects.filter((o) => o.tier === tier);
+      if (!inTier.length) continue;
+      const shown = inTier.sort((a, b) => b.priority - a.priority).slice(0, 15);
+      console.log(
+        `\ntier ${tier} (${inTier.length}): ${shown.map((o) => o.displayName).join(', ')}` +
+          (inTier.length > shown.length ? ', …' : ''),
+      );
     }
   }
 }

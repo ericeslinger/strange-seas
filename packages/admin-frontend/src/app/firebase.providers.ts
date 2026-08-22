@@ -3,6 +3,7 @@ import { FirebaseApp, initializeApp } from 'firebase/app';
 import { Auth, connectAuthEmulator, getAuth } from 'firebase/auth';
 import { Firestore, connectFirestoreEmulator, getFirestore } from 'firebase/firestore';
 import { Functions, connectFunctionsEmulator, getFunctions } from 'firebase/functions';
+import { FirebaseStorage, connectStorageEmulator, getStorage } from 'firebase/storage';
 
 import { EMULATOR_PORTS } from './emulator-ports';
 
@@ -10,6 +11,7 @@ export const FIREBASE_APP = new InjectionToken<FirebaseApp>('FIREBASE_APP');
 export const FIREBASE_AUTH = new InjectionToken<Auth>('FIREBASE_AUTH');
 export const FIREBASE_FUNCTIONS = new InjectionToken<Functions>('FIREBASE_FUNCTIONS');
 export const FIREBASE_FIRESTORE = new InjectionToken<Firestore>('FIREBASE_FIRESTORE');
+export const FIREBASE_STORAGE = new InjectionToken<FirebaseStorage>('FIREBASE_STORAGE');
 
 // In dev builds, point every SDK at the local emulator suite (ports from
 // firebase.json). The config comes from main.ts — Hosting's reserved URL in
@@ -45,6 +47,16 @@ export function provideFirebase(firebaseConfig: Record<string, string>): Provide
           connectFirestoreEmulator(firestore, 'localhost', EMULATOR_PORTS.firestore);
         }
         return firestore;
+      },
+    },
+    {
+      provide: FIREBASE_STORAGE,
+      useFactory: () => {
+        const storage = getStorage(inject(FIREBASE_APP));
+        if (isDevMode()) {
+          connectStorageEmulator(storage, 'localhost', EMULATOR_PORTS.storage);
+        }
+        return storage;
       },
     },
   ];

@@ -197,7 +197,9 @@ the big-ticket objects (core tier first; nobody intends all 688 in one pass).
   second algorithm; each pane joins back to its source exactly, and that
   invariant is the spec). The interleaved word view survives behind a
   "word diff" toggle on the editor's Versions card for the rare true edit.
-- **N9 — Fact-checker calibration** (booked 2026-08-21). Observed: runs
+- **N9 — Fact-checker calibration** (booked 2026-08-21; *(a) built 2026-08-21
+  — the per-stage override exists, see N10's Lab; (b) the poisoned-draft
+  experiment is now runnable from the Lab and still needs running*). Observed: runs
   written by Anthropic models flag scripts (reasonably); Gemini runs have
   flagged nothing. Confound before concluding it's temperament: **the same
   model checks its own writing** — a run has one provider/model for every
@@ -209,7 +211,12 @@ the big-ticket objects (core tier first; nobody intends all 688 in one pass).
   catches it. (b) is the real measure: zero flags on clean input is fine,
   zero flags on a poisoned input is a broken stage.
 - **N10 — Model-settings research** (booked 2026-08-21; *shape settled
-  2026-08-21, Eric*). Nothing sets temperature/top-p anywhere:
+  2026-08-21, Eric; **the Lab is built 2026-08-21** — see the session note:
+  `/lab` runs N parallel experiment runs with per-stage provider/model/
+  temperature/reasoning, results stay on the run docs until adopted; what
+  remains of N10 is *using* it to pick the winning values and landing them on
+  the saved pipeline's stages, which the schema now carries*).
+  Nothing sets temperature/top-p anywhere:
   `geminiRequestBody` sends only `maxOutputTokens` (`llm.ts`), the Anthropic
   call only `max_tokens`. Folk wisdom is warm writer / cold checker — verify
   against real practice. **The deliverable is a durable script-research UI in
@@ -263,6 +270,49 @@ the big-ticket objects (core tier first; nobody intends all 688 in one pass).
 
 ### Session notes (newest first)
 
+- **2026-08-21 (late — Eric's console feedback round: Lab, tiers, audition
+  history, object combobox)** — Four pieces, from one feedback message.
+  (1) **The Lab (`/lab`) — N10's durable experiment UI, built, with N9(a)
+  inside it.** Pick object + type, then a table of experiment rows, each row
+  setting model / temperature / reasoning **per pipeline stage** (the
+  cross-check shape: Anthropic checks Gemini and vice versa); "Run N" fires
+  them in parallel. The plumbing: `StageGenSettings` lives ON
+  `PipelineStageSpec` (the N9a/N10 landing place — a run's resolved spec
+  records exactly what each stage ran with), `startScriptRun` gained
+  `stageSettings` (unknown stage id = refusal) and `experiment: true`, and
+  an experiment run **writes no draft** — its script lands on the run doc as
+  `finalText` (a new field, now written for normal runs too, since the raw
+  fact-check stage output does not preserve the corrected text). The modal
+  viewer shows script + per-stage settings + flags; `adoptExperimentScript`
+  (new callable, boundary row added) turns a liked one into an ordinary agent
+  draft — publish stays human. Reasoning maps provider-side in `llm.ts`:
+  Anthropic thinking budgets (2k/8k/16k, temperature dropped when thinking —
+  the API refuses both), Gemini `thinkingConfig` (budget for 2.x, level for
+  3.x). Temperature rides `generationConfig` / message params only when set.
+  Writer's run list hides experiment runs; RunsService limit 25→50.
+  (2) **Tiers are now the 1..6 spend rank** (Eric's spec, replacing
+  core/strong/deep everywhere): fame 1/2/3 (named-Messier + Moon/planets /
+  well-known star-or-shape / the rest) +3 if southern-only (dec < −35°).
+  Fame list is `tools/catalog/well_known.json` (curated ∪ star mag ≤ 1.5);
+  distribution came out 32 t1 · 69 t2 · 484 t3 · 0 t4 · 11 t5 · 92 t6.
+  Schema `tier` is now `int 1..6` — old string tiers fail the parse, so
+  REBUILD + REIMPORT is mandatory with the deploy. Objects page filter shows
+  labelled tiers.
+  (3) **Audition history**: `previewSynthesis` writes `auditionHistory/`
+  (words + every resolved setting incl. the Gemini style prompt +
+  previewPath), the Audition page lists the last 30 days with on-demand
+  playback via a new Storage SDK provider (`getDownloadURL` on previewPath).
+  30 days is deliberate: it matches the previews/ lifecycle rule, so a row
+  outlives its audio but the page says so. Rules: `auditionHistory` admin
+  read.
+  (4) **The object combobox** (`object-picker.component.ts`) replaces the
+  688-option datalist in Writer (and is the Lab's picker): ranked typeahead
+  over id / name / aliases / designations, keyboard nav. Trap for next time:
+  binding `[name]` on a control that carries `ngModel` feeds the DIRECTIVE,
+  not the DOM — use `[attr.name]`; and ngModel writing into plain row
+  objects is invisible to signals — `touch()` republishes the rows array so
+  `runnable()` recomputes. Gate, 93/93 emulator specs, 12/12 journeys (one
+  new: lab.journey) green.
 - **2026-08-21 (evening — two real-use bugs from Eric's phone test)** — Both
   found minutes after N6/N12 landed on the Pixel over wireless adb (which
   works from plain WSL on a home network — the GBUS block was the network,

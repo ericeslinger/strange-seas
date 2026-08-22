@@ -26,21 +26,47 @@ export const StageId = z
 export type StageId = z.infer<typeof StageId>;
 
 /**
+ * How hard a stage's model should think. Provider-mapped in llm.ts: Anthropic
+ * extended-thinking budgets, Gemini thinkingConfig. 'none' explicitly asks for
+ * no reasoning; absent means the provider's default behaviour.
+ */
+export const ReasoningEffort = z.enum(['none', 'low', 'medium', 'high']);
+export type ReasoningEffort = z.infer<typeof ReasoningEffort>;
+
+/**
+ * Per-stage generation settings (N9a/N10). Every field optional: absent means
+ * "inherit the run's provider/model and the provider's own defaults". These
+ * live on the stage spec — not on the run — so the run doc's resolved
+ * pipeline records exactly which model checked which stage's work, which is
+ * the whole point of the cross-check experiment.
+ */
+export const StageGenSettings = z.object({
+  provider: z.enum(['anthropic', 'gemini']).optional(),
+  model: z.string().min(1).max(100).optional(),
+  /** Anthropic caveat: ignored when reasoning is on — thinking pins it to 1. */
+  temperature: z.number().min(0).max(2).optional(),
+  reasoning: ReasoningEffort.optional(),
+});
+export type StageGenSettings = z.infer<typeof StageGenSettings>;
+
+/**
  * One stage: two templates over {{overallPrompt}}, {{object}}, {{catalogRow}},
  * {{type}}, {{typePrompt}}, {{prev}} (the previous stage's output) and
  * {{<stageId>}} (any earlier stage's output by name).
  */
-export const PipelineStageSpec = z.object({
-  id: StageId,
-  title: z.string().min(1).max(100),
-  system: z.string().min(1).max(20_000),
-  prompt: z.string().min(1).max(20_000),
-  /**
-   * A fact-check stage's reply is parsed as CORRECTED SCRIPT / FLAGS; the
-   * corrected text is what flows on, the flags land on the run.
-   */
-  factCheck: z.boolean().optional(),
-});
+export const PipelineStageSpec = z
+  .object({
+    id: StageId,
+    title: z.string().min(1).max(100),
+    system: z.string().min(1).max(20_000),
+    prompt: z.string().min(1).max(20_000),
+    /**
+     * A fact-check stage's reply is parsed as CORRECTED SCRIPT / FLAGS; the
+     * corrected text is what flows on, the flags land on the run.
+     */
+    factCheck: z.boolean().optional(),
+  })
+  .extend(StageGenSettings.shape);
 export type PipelineStageSpec = z.infer<typeof PipelineStageSpec>;
 
 /** Retired (N5) — kept only so pre-N5 saved configs and run records parse. */

@@ -8,15 +8,15 @@ import { CorpusService, ScriptRow } from './corpus.service';
 import { ObjectsPage, filterObjects, matchesObject } from './objects.page';
 
 const M11: CatalogObjectRow = {
-  id: 'm11', displayName: 'Wild Duck Cluster', kind: 'DEEP_SKY', tier: 'core',
+  id: 'm11', displayName: 'Wild Duck Cluster', kind: 'DEEP_SKY', tier: 1,
   aliases: ['the Wild Duck Cluster'], catalog: { messier: 'M11', openngc: 'NGC6705' },
 };
 const VEGA: CatalogObjectRow = {
-  id: 'vega', displayName: 'Vega', kind: 'STAR', tier: 'core',
+  id: 'vega', displayName: 'Vega', kind: 'STAR', tier: 1,
   aliases: ['Alpha Lyrae'], catalog: { hip: 91262 },
 };
 const HYDRA: CatalogObjectRow = {
-  id: 'hydra', displayName: 'Hydra', kind: 'CONSTELLATION', tier: 'deep',
+  id: 'hydra', displayName: 'Hydra', kind: 'CONSTELLATION', tier: 3,
   aliases: [], catalog: {},
 };
 
@@ -51,7 +51,7 @@ describe('filterObjects', () => {
 
   it('kind and tier are exact filters', () => {
     expect(filterObjects(all, filters({ kind: 'STAR' }), counts, audible)).toEqual([VEGA]);
-    expect(filterObjects(all, filters({ tier: 'deep' }), counts, audible)).toEqual([HYDRA]);
+    expect(filterObjects(all, filters({ tier: '3' }), counts, audible)).toEqual([HYDRA]);
   });
 
   it('has-scripts keeps objects with any script; silent keeps the not-yet-audible', () => {
@@ -63,7 +63,7 @@ describe('filterObjects', () => {
   });
 
   it('search composes with the other filters', () => {
-    expect(filterObjects(all, filters({ needle: 'wild', tier: 'core' }), counts, audible))
+    expect(filterObjects(all, filters({ needle: 'wild', tier: '1' }), counts, audible))
       .toEqual([M11]);
   });
 });

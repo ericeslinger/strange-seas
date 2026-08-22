@@ -18,6 +18,8 @@ import { onDocumentCreated } from 'firebase-functions/v2/firestore';
 import { HttpsError, onCall } from 'firebase-functions/v2/https';
 
 import {
+  AdoptExperimentScriptRequest,
+  AdoptExperimentScriptResponse,
   AgentRun,
   AgentStage,
   DEFAULT_PIPELINE,
@@ -66,7 +68,29 @@ export const startScriptRun = onCall(async (request) => {
     );
   }
 
-  const { spec, promptVersion } = await resolvePipeline(payload.pipeline);
+  const { spec: resolved, promptVersion } = await resolvePipeline(payload.pipeline);
+
+  // Per-stage generation overrides (N9a/N10) are merged onto the resolved
+  // spec's stages before the run doc is stamped, so the recorded pipeline is
+  // exactly what each stage will run with. An unknown key is a refusal —
+  // silently ignoring a typo'd stage id would run the wrong experiment.
+  let spec = resolved;
+  if (payload.stageSettings) {
+    const known = new Set(resolved.stages.map((s) => s.id));
+    for (const stageId of Object.keys(payload.stageSettings)) {
+      if (!known.has(stageId)) {
+        throw new HttpsError(
+          'invalid-argument',
+          `stageSettings names '${stageId}', which is not a stage of the resolved pipeline.`,
+        );
+      }
+    }
+    spec = {
+      ...resolved,
+      stages: resolved.stages.map((s) => ({ ...s, ...(payload.stageSettings?.[s.id] ?? {}) })),
+    };
+  }
+
   // The type's addendum as it stands NOW — recorded so a later retune of the
   // registry cannot rewrite what this run was steered by.
   const typeDoc = await getFirestore().collection('scriptTypes').doc(payload.tag).get();
@@ -82,6 +106,7 @@ export const startScriptRun = onCall(async (request) => {
     pipeline: spec,
     typePrompt,
     actor,
+    experiment: payload.experiment,
   });
 
   await writeAudit({
@@ -110,6 +135,7 @@ interface NewRun {
   typePrompt: string;
   actor: string;
   batchId?: string;
+  experiment?: boolean;
 }
 
 /** One queued run doc; creating it IS starting it (the trigger does the rest). */
@@ -124,6 +150,7 @@ async function createRunDoc(params: NewRun): Promise<string> {
     pipeline: params.pipeline,
     typePrompt: params.typePrompt,
     ...(params.batchId ? { batchId: params.batchId } : {}),
+    ...(params.experiment ? { experiment: true } : {}),
     status: 'queued',
     stages: params.pipeline.stages.map((stage) => ({
       name: stage.id,
@@ -318,6 +345,52 @@ async function writeAgentDraft(
 }
 
 /**
+ * The Lab's adoption path: turn a finished experiment run's finalText into an
+ * agent draft on the real script — same id convention, same provenance shape
+ * as a normal run's draft, so the review-then-publish flow is unchanged. The
+ * text comes from the run doc, never the request: the client names a run it
+ * liked, it does not get to supply words under an agent's byline.
+ */
+export const adoptExperimentScript = onCall(async (request) => {
+  const actor = requireAdmin(request);
+  const payload = parseRequest(AdoptExperimentScriptRequest, request.data);
+  await requireLiveGrant(actor);
+
+  const snapshot = await getFirestore().collection('agentRuns').doc(payload.runId).get();
+  if (!snapshot.exists) {
+    throw new HttpsError('not-found', `No run called ${payload.runId}.`);
+  }
+  const run = AgentRun.parse(snapshot.data());
+  if (!run.experiment) {
+    throw new HttpsError(
+      'failed-precondition',
+      'That run already wrote its draft — only experiment runs are adopted.',
+    );
+  }
+  if (run.status !== 'done' || !run.finalText) {
+    throw new HttpsError('failed-precondition', 'The run has no finished script to adopt.');
+  }
+
+  const scriptId = `${run.objectId}__sleep__any__${run.tag}`;
+  await writeAgentDraft(
+    scriptId,
+    { objectId: run.objectId, mode: 'sleep', tag: run.tag, variant: run.tag },
+    run.finalText,
+    { runId: payload.runId, model: run.model, promptVersion: run.promptVersion },
+  );
+  await snapshot.ref.update({ resultScriptIds: [scriptId] });
+
+  await writeAudit({
+    actorUid: actor,
+    action: 'agentRun.adoptExperiment',
+    target: payload.runId,
+    after: { scriptId },
+  });
+  const response: AdoptExperimentScriptResponse = { ok: true, scriptId };
+  return response;
+});
+
+/**
  * The worker. One Firestore write starts it; everything it learns goes back on
  * the run doc, so a good script can be traced to what produced it and a bad
  * batch found by its run.
@@ -370,17 +443,28 @@ export const agentRunWorker = onDocumentCreated(
     const update = (fields: Record<string, unknown>) => ref.update({ ...fields });
     const runStage = async (
       name: string,
-      templates: { system: string; prompt: string },
+      templates: {
+        system: string;
+        prompt: string;
+        provider?: 'anthropic' | 'gemini';
+        model?: string;
+        temperature?: number;
+        reasoning?: 'none' | 'low' | 'medium' | 'high';
+      },
     ): Promise<string> => {
       const stage = stages.find((s) => s.name === name)!;
       stage.status = 'running';
       stage.startedAt = new Date().toISOString();
       await update({ status: 'running', stages });
 
-      const reply = await callLlm(run.provider, {
+      // A stage's own settings outrank the run's (N9a: this is how Anthropic
+      // gets to check Gemini's writing inside one run, and vice versa).
+      const reply = await callLlm(templates.provider ?? run.provider, {
         system: renderTemplate(templates.system, vars),
         prompt: renderTemplate(templates.prompt, vars),
-        model: run.model,
+        model: templates.model ?? run.model,
+        ...(templates.temperature != null ? { temperature: templates.temperature } : {}),
+        ...(templates.reasoning ? { reasoning: templates.reasoning } : {}),
       });
       stage.status = 'done';
       stage.output = reply.text;
@@ -418,6 +502,18 @@ export const agentRunWorker = onDocumentCreated(
       // — which is what the review diff wants. (Before this, all five typed
       // runs of a batch landed on `${objectId}__sleep__any__a1` and only the
       // last one was visible as the draft.)
+      // An experiment run (the Lab) stops here: its script lives on the run
+      // doc as finalText, is compared against its siblings in the Lab's
+      // viewer, and becomes a draft only through adoptExperimentScript.
+      if (run.experiment) {
+        await update({
+          status: 'done',
+          finalText: vars['prev'],
+          finishedAt: new Date().toISOString(),
+        });
+        return;
+      }
+
       const sleepId = `${run.objectId}__sleep__any__${run.tag}`;
       const provenance = { runId, model: run.model, promptVersion: run.promptVersion };
       await writeAgentDraft(
@@ -429,6 +525,7 @@ export const agentRunWorker = onDocumentCreated(
 
       await update({
         status: 'done',
+        finalText: vars['prev'],
         resultScriptIds: [sleepId],
         finishedAt: new Date().toISOString(),
       });

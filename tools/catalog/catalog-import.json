@@ -34,9 +34,12 @@
     "constellations": 88,
     "asterisms": 26,
     "carriedFromShippedCatalog": 1,
-    "core": 320,
-    "strong": 195,
-    "deep": 173
+    "tier1": 32,
+    "tier2": 69,
+    "tier3": 484,
+    "tier4": 0,
+    "tier5": 11,
+    "tier6": 92
   },
   "dropped": [
     "M101: duplicate entry (M102)"
@@ -64,7 +67,7 @@
       "source": "openngc",
       "appeal": 0.24,
       "priority": 0.317,
-      "tier": "deep"
+      "tier": 1
     },
     {
       "id": "m2",
@@ -87,7 +90,7 @@
       "source": "openngc",
       "appeal": 0.43,
       "priority": 0.39,
-      "tier": "deep"
+      "tier": 3
     },
     {
       "id": "m3",
@@ -110,7 +113,7 @@
       "source": "openngc",
       "appeal": 0.42,
       "priority": 0.379,
-      "tier": "deep"
+      "tier": 3
     },
     {
       "id": "m4",
@@ -133,7 +136,7 @@
       "source": "openngc",
       "appeal": 0.51,
       "priority": 0.469,
-      "tier": "strong"
+      "tier": 3
     },
     {
       "id": "m5",
@@ -156,7 +159,7 @@
       "source": "openngc",
       "appeal": 0.46,
       "priority": 0.419,
-      "tier": "strong"
+      "tier": 3
     },
     {
       "id": "m6",
@@ -180,7 +183,7 @@
       "source": "openngc",
       "appeal": 0.62,
       "priority": 0.698,
-      "tier": "core"
+      "tier": 1
     },
     {
       "id": "m7",
@@ -204,7 +207,7 @@
       "source": "openngc",
       "appeal": 0.7,
       "priority": 0.779,
-      "tier": "core"
+      "tier": 1
     },
     {
       "id": "m8",
@@ -228,7 +231,7 @@
       "source": "openngc",
       "appeal": 0.47,
       "priority": 0.55,
-      "tier": "strong"
+      "tier": 1
     },
     {
       "id": "m9",
@@ -251,7 +254,7 @@
       "source": "openngc",
       "appeal": 0.23,
       "priority": 0.191,
-      "tier": "deep"
+      "tier": 3
     },
     {
       "id": "m10",
@@ -274,7 +277,7 @@
       "source": "openngc",
       "appeal": 0.55,
       "priority": 0.508,
-      "tier": "strong"
+      "tier": 3
     },
     {
       "id": "m11",
@@ -298,7 +301,7 @@
       "source": "openngc",
       "appeal": 0.47,
       "priority": 0.55,
-      "tier": "strong"
+      "tier": 1
     },
     {
       "id": "m12",
@@ -321,7 +324,7 @@
       "source": "openngc",
       "appeal": 0.45,
       "priority": 0.408,
-      "tier": "strong"
+      "tier": 3
     },
     {
       "id": "m13",
@@ -345,7 +348,7 @@
       "source": "openngc",
       "appeal": 0.47,
       "priority": 0.55,
-      "tier": "strong"
+      "tier": 1
     },
     {
       "id": "m14",
@@ -368,7 +371,7 @@
       "source": "openngc",
       "appeal": 0.48,
       "priority": 0.439,
-      "tier": "strong"
+      "tier": 3
     },
     {
       "id": "m15",
@@ -391,7 +394,7 @@
       "source": "openngc",
       "appeal": 0.43,
       "priority": 0.388,
-      "tier": "deep"
+      "tier": 3
     },
     {
       "id": "m16",
@@ -415,7 +418,7 @@
       "source": "openngc",
       "appeal": 0.45,
       "priority": 0.531,
-      "tier": "strong"
+      "tier": 1
     },
     {
       "id": "m17",
@@ -439,7 +442,7 @@
       "source": "openngc",
       "appeal": 0.36,
       "priority": 0.441,
-      "tier": "strong"
+      "tier": 1
     },
     {
       "id": "m18",
@@ -462,7 +465,7 @@
       "source": "openngc",
       "appeal": 0.37,
       "priority": 0.33,
-      "tier": "deep"
+      "tier": 3
     },
     {
       "id": "m19",
@@ -485,7 +488,7 @@
       "source": "openngc",
       "appeal": 0.49,
       "priority": 0.451,
-      "tier": "strong"
+      "tier": 3
     },
     {
       "id": "m20",
@@ -509,7 +512,7 @@
       "source": "openngc",
       "appeal": 0.23,
       "priority": 0.308,
-      "tier": "deep"
+      "tier": 1
     },
     {
       "id": "m21",
@@ -532,7 +535,7 @@
       "source": "openngc",
       "appeal": 0.46,
       "priority": 0.421,
-      "tier": "strong"
+      "tier": 3
     },
     {
       "id": "m22",
@@ -555,7 +558,7 @@
       "source": "openngc",
       "appeal": 0.44,
       "priority": 0.519,
-      "tier": "strong"
+      "tier": 1
     },
     {
       "id": "m23",
@@ -578,7 +581,7 @@
       "source": "openngc",
       "appeal": 0.5,
       "priority": 0.459,
-      "tier": "strong"
+      "tier": 3
     },
     {
       "id": "m24",
@@ -602,7 +605,7 @@
       "source": "openngc",
       "appeal": 0.59,
       "priority": 0.669,
-      "tier": "core"
+      "tier": 1
     },
     {
       "id": "m25",
@@ -625,7 +628,7 @@
       "source": "openngc",
       "appeal": 0.58,
       "priority": 0.54,
-      "tier": "strong"
+      "tier": 3
     },
     {
       "id": "m26",
@@ -648,7 +651,7 @@
       "source": "openngc",
       "appeal": 0.2,
       "priority": 0.156,
-      "tier": "deep"
+      "tier": 3
     },
     {
       "id": "m27",
@@ -672,7 +675,7 @@
       "source": "openngc",
       "appeal": 0.33,
       "priority": 0.408,
-      "tier": "strong"
+      "tier": 1
     },
     {
       "id": "m28",
@@ -695,7 +698,7 @@
       "source": "openngc",
       "appeal": 0.37,
       "priority": 0.33,
-      "tier": "deep"
+      "tier": 3
     },
     {
       "id": "m29",
@@ -718,7 +721,7 @@
       "source": "openngc",
       "appeal": 0.4,
       "priority": 0.359,
-      "tier": "deep"
+      "tier": 3
     },
     {
       "id": "m30",
@@ -741,7 +744,7 @@
       "source": "openngc",
       "appeal": 0.35,
       "priority": 0.311,
-      "tier": "deep"
+      "tier": 3
     },
     {
       "id": "m31",
@@ -765,7 +768,7 @@
       "source": "openngc",
       "appeal": 0.69,
       "priority": 0.768,
-      "tier": "core"
+      "tier": 1
     },
     {
       "id": "m32",
@@ -788,7 +791,7 @@
       "source": "openngc",
       "appeal": 0.26,
       "priority": 0.219,
-      "tier": "deep"
+      "tier": 3
     },
     {
       "id": "m33",
@@ -812,7 +815,7 @@
       "source": "openngc",
       "appeal": 0.47,
       "priority": 0.551,
-      "tier": "strong"
+      "tier": 1
     },
     {
       "id": "m34",
@@ -835,7 +838,7 @@
       "source": "openngc",
       "appeal": 0.53,
       "priority": 0.488,
-      "tier": "strong"
+      "tier": 3
     },
     {
       "id": "m35",
@@ -858,7 +861,7 @@
       "source": "openngc",
       "appeal": 0.54,
       "priority": 0.497,
-      "tier": "strong"
+      "tier": 3
     },
     {
       "id": "m36",
@@ -881,7 +884,7 @@
       "source": "openngc",
       "appeal": 0.45,
       "priority": 0.411,
-      "tier": "strong"
+      "tier": 3
     },
     {
       "id": "m37",
@@ -904,7 +907,7 @@
       "source": "openngc",
       "appeal": 0.49,
       "priority": 0.45,
-      "tier": "strong"
+      "tier": 3
     },
     {
       "id": "m38",
@@ -927,7 +930,7 @@
       "source": "openngc",
       "appeal": 0.42,
       "priority": 0.378,
-      "tier": "deep"
+      "tier": 3
     },
     {
       "id": "m39",
@@ -950,7 +953,7 @@
       "source": "openngc",
       "appeal": 0.58,
       "priority": 0.54,
-      "tier": "strong"
+      "tier": 3
     },
     {
       "id": "m40",
@@ -973,7 +976,7 @@
       "source": "openngc",
       "appeal": 0.27,
       "priority": 0.23,
-      "tier": "deep"
+      "tier": 3
     },
     {
       "id": "m41",
@@ -996,7 +999,7 @@
       "source": "openngc",
       "appeal": 0.59,
       "priority": 0.549,
-      "tier": "strong"
+      "tier": 3
     },
     {
       "id": "m42",
@@ -1020,7 +1023,7 @@
       "source": "openngc",
       "appeal": 0.64,
       "priority": 0.717,
-      "tier": "core"
+      "tier": 1
     },
     {
       "id": "m43",
@@ -1044,7 +1047,7 @@
       "source": "openngc",
       "appeal": 0.2,
       "priority": 0.271,
-      "tier": "deep"
+      "tier": 1
     },
     {
       "id": "m44",
@@ -1068,7 +1071,7 @@
       "source": "openngc",
       "appeal": 0.72,
       "priority": 0.798,
-      "tier": "core"
+      "tier": 1
     },
     {
       "id": "m45",
@@ -1092,7 +1095,7 @@
       "source": "openngc",
       "appeal": 0.89,
       "priority": 0.97,
-      "tier": "core"
+      "tier": 1
     },
     {
       "id": "m46",
@@ -1115,7 +1118,7 @@
       "source": "openngc",
       "appeal": 0.45,
       "priority": 0.407,
-      "tier": "strong"
+      "tier": 3
     },
     {
       "id": "m47",
@@ -1138,7 +1141,7 @@
       "source": "openngc",
       "appeal": 0.6,
       "priority": 0.559,
-      "tier": "strong"
+      "tier": 3
     },
     {
       "id": "m48",
@@ -1161,7 +1164,7 @@
       "source": "openngc",
       "appeal": 0.47,
       "priority": 0.43,
-      "tier": "strong"
+      "tier": 3
     },
     {
       "id": "m49",
@@ -1184,7 +1187,7 @@
       "source": "openngc",
       "appeal": 0.25,
       "priority": 0.208,
-      "tier": "deep"
+      "tier": 3
     },
     {
       "id": "m50",
@@ -1207,7 +1210,7 @@
       "source": "openngc",
       "appeal": 0.46,
       "priority": 0.421,
-      "tier": "strong"
+      "tier": 3
     },
     {
       "id": "m51",
@@ -1231,7 +1234,7 @@
       "source": "openngc",
       "appeal": 0.24,
       "priority": 0.319,
-      "tier": "deep"
+      "tier": 1
     },
     {
       "id": "m52",
@@ -1254,7 +1257,7 @@
       "source": "openngc",
       "appeal": 0.37,
       "priority": 0.33,
-      "tier": "deep"
+      "tier": 3
     },
     {
       "id": "m53",
@@ -1277,7 +1280,7 @@
       "source": "openngc",
       "appeal": 0.29,
       "priority": 0.25,
-      "tier": "deep"
+      "tier": 3
     },
     {
       "id": "m54",
@@ -1300,7 +1303,7 @@
       "source": "openngc",
       "appeal": 0.3,
       "priority": 0.259,
-      "tier": "deep"
+      "tier": 3
     },
     {
       "id": "m55",
@@ -1323,7 +1326,7 @@
       "source": "openngc",
       "appeal": 0.41,
       "priority": 0.369,
-      "tier": "deep"
+      "tier": 3
     },
     {
       "id": "m56",
@@ -1346,7 +1349,7 @@
       "source": "openngc",
       "appeal": 0.24,
       "priority": 0.197,
-      "tier": "deep"
+      "tier": 3
     },
     {
       "id": "m57",
@@ -1370,7 +1373,7 @@
       "source": "openngc",
       "appeal": 0.2,
       "priority": 0.279,
-      "tier": "deep"
+      "tier": 1
     },
     {
       "id": "m58",
@@ -1393,7 +1396,7 @@
       "source": "openngc",
       "appeal": 0.2,
       "priority": 0.11,
-      "tier": "deep"
+      "tier": 3
     },
     {
       "id": "m59",
@@ -1416,7 +1419,7 @@
       "source": "openngc",
       "appeal": 0.2,
       "priority": 0.128,
-      "tier": "deep"
+      "tier": 3
     },
     {
       "id": "m60",
@@ -1439,7 +1442,7 @@
       "source": "openngc",
       "appeal": 0.2,
       "priority": 0.16,
-      "tier": "deep"
+      "tier": 3
     },
     {
       "id": "m61",
@@ -1462,7 +1465,7 @@
       "source": "openngc",
       "appeal": 0.2,
       "priority": 0.11,
-      "tier": "deep"
+      "tier": 3
     },
     {
       "id": "m62",
@@ -1485,7 +1488,7 @@
       "source": "openngc",
       "appeal": 0.33,
       "priority": 0.288,
-      "tier": "deep"
+      "tier": 3
     },
     {
       "id": "m63",
@@ -1509,7 +1512,7 @@
       "source": "openngc",
       "appeal": 0.22,
       "priority": 0.298,
-      "tier": "deep"
+      "tier": 1
     },
     {
       "id": "m64",
@@ -1533,7 +1536,7 @@
       "source": "openngc",
       "appeal": 0.23,
       "priority": 0.307,
-      "tier": "deep"
+      "tier": 1
     },
     {
       "id": "m65",
@@ -1556,7 +1559,7 @@
       "source": "openngc",
       "appeal": 0.2,
       "priority": 0.138,
-      "tier": "deep"
+      "tier": 3
     },
     {
       "id": "m66",
@@ -1579,7 +1582,7 @@
       "source": "openngc",
       "appeal": 0.2,
       "priority": 0.154,
-      "tier": "deep"
+      "tier": 3
     },
     {
       "id": "m67",
@@ -1602,7 +1605,7 @@
       "source": "openngc",
       "appeal": 0.37,
       "priority": 0.33,
-      "tier": "deep"
+      "tier": 3
     },
     {
       "id": "m68",
@@ -1625,7 +1628,7 @@
       "source": "openngc",
       "appeal": 0.28,
       "priority": 0.237,
-      "tier": "deep"
+      "tier": 3
     },
     {
       "id": "m69",
@@ -1648,7 +1651,7 @@
       "source": "openngc",
       "appeal": 0.24,
       "priority": 0.201,
-      "tier": "deep"
+      "tier": 3
     },
     {
       "id": "m70",
@@ -1671,7 +1674,7 @@
       "source": "openngc",
       "appeal": 0.2,
       "priority": 0.148,
-      "tier": "deep"
+      "tier": 3
     },
     {
       "id": "m71",
@@ -1694,7 +1697,7 @@
       "source": "openngc",
       "appeal": 0.45,
       "priority": 0.407,
-      "tier": "strong"
+      "tier": 3
     },
     {
       "id": "m72",
@@ -1717,7 +1720,7 @@
       "source": "openngc",
       "appeal": 0.2,
       "priority": 0.153,
-      "tier": "deep"
+      "tier": 3
     },
     {
       "id": "m73",
@@ -1740,7 +1743,7 @@
       "source": "openngc",
       "appeal": 0.2,
       "priority": 0.155,
-      "tier": "deep"
+      "tier": 3
     },
     {
       "id": "m74",
@@ -1763,7 +1766,7 @@
       "source": "openngc",
       "appeal": 0.2,
       "priority": 0.138,
-      "tier": "deep"
+      "tier": 3
     },
     {
       "id": "m75",
@@ -1786,7 +1789,7 @@
       "source": "openngc",
       "appeal": 0.25,
       "priority": 0.209,
-      "tier": "deep"
+      "tier": 3
     },
     {
       "id": "m76",
@@ -1810,7 +1813,7 @@
       "source": "openngc",
       "appeal": 0.2,
       "priority": 0.23,
-      "tier": "deep"
+      "tier": 1
     },
     {
       "id": "m77",
@@ -1833,7 +1836,7 @@
       "source": "openngc",
       "appeal": 0.2,
       "priority": 0.139,
-      "tier": "deep"
+      "tier": 3
     },
     {
       "id": "m78",
@@ -1856,7 +1859,7 @@
       "source": "openngc",
       "appeal": 0.27,
       "priority": 0.23,
-      "tier": "deep"
+      "tier": 3
     },
     {
       "id": "m79",
@@ -1879,7 +1882,7 @@
       "source": "openngc",
       "appeal": 0.26,
       "priority": 0.218,
-      "tier": "deep"
+      "tier": 3
     },
     {
       "id": "m80",
@@ -1902,7 +1905,7 @@
       "source": "openngc",
       "appeal": 0.34,
       "priority": 0.297,
-      "tier": "deep"
+      "tier": 3
     },
     {
       "id": "m81",
@@ -1926,7 +1929,7 @@
       "source": "openngc",
       "appeal": 0.37,
       "priority": 0.45,
-      "tier": "strong"
+      "tier": 1
     },
     {
       "id": "m82",
@@ -1950,7 +1953,7 @@
       "source": "openngc",
       "appeal": 0.25,
       "priority": 0.327,
-      "tier": "deep"
+      "tier": 1
     },
     {
       "id": "m83",
@@ -1974,7 +1977,7 @@
       "source": "openngc",
       "appeal": 0.34,
       "priority": 0.421,
-      "tier": "strong"
+      "tier": 1
     },
     {
       "id": "m84",
@@ -1997,7 +2000,7 @@
       "source": "openngc",
       "appeal": 0.2,
       "priority": 0.119,
-      "tier": "deep"
+      "tier": 3
     },
     {
       "id": "m85",
@@ -2020,7 +2023,7 @@
       "source": "openngc",
       "appeal": 0.2,
       "priority": 0.149,
-      "tier": "deep"
+      "tier": 3
     },
     {
       "id": "m86",
@@ -2043,7 +2046,7 @@
       "source": "openngc",
       "appeal": 0.2,
       "priority": 0.157,
-      "tier": "deep"
+      "tier": 3
     },
     {
       "id": "m87",
@@ -2067,7 +2070,7 @@
       "source": "openngc",
       "appeal": 0.2,
       "priority": 0.271,
-      "tier": "deep"
+      "tier": 1
     },
     {
       "id": "m88",
@@ -2090,7 +2093,7 @@
       "source": "openngc",
       "appeal": 0.2,
       "priority": 0.11,
-      "tier": "deep"
+      "tier": 3
     },
     {
       "id": "m89",
@@ -2113,7 +2116,7 @@
       "source": "openngc",
       "appeal": 0.2,
       "priority": 0.11,
-      "tier": "deep"
+      "tier": 3
     },
     {
       "id": "m90",
@@ -2136,7 +2139,7 @@
       "source": "openngc",
       "appeal": 0.2,
       "priority": 0.129,
-      "tier": "deep"
+      "tier": 3
     },
     {
       "id": "m91",
@@ -2159,7 +2162,7 @@
       "source": "openngc",
       "appeal": 0.2,
       "priority": 0.11,
-      "tier": "deep"
+      "tier": 3
     },
     {
       "id": "m92",
@@ -2182,7 +2185,7 @@
       "source": "openngc",
       "appeal": 0.41,
       "priority": 0.368,
-      "tier": "deep"
+      "tier": 3
     },
     {
       "id": "m93",
@@ -2205,7 +2208,7 @@
       "source": "openngc",
       "appeal": 0.44,
       "priority": 0.397,
-      "tier": "deep"
+      "tier": 3
     },
     {
       "id": "m94",
@@ -2228,7 +2231,7 @@
       "source": "openngc",
       "appeal": 0.25,
       "priority": 0.21,
-      "tier": "deep"
+      "tier": 3
     },
     {
       "id": "m95",
@@ -2251,7 +2254,7 @@
       "source": "openngc",
       "appeal": 0.2,
       "priority": 0.119,
-      "tier": "deep"
+      "tier": 3
     },
     {
       "id": "m96",
@@ -2274,7 +2277,7 @@
       "source": "openngc",
       "appeal": 0.2,
       "priority": 0.142,
-      "tier": "deep"
+      "tier": 3
     },
     {
       "id": "m97",
@@ -2298,7 +2301,7 @@
       "source": "openngc",
       "appeal": 0.2,
       "priority": 0.234,
-      "tier": "deep"
+      "tier": 1
     },
     {
       "id": "m98",
@@ -2321,7 +2324,7 @@
       "source": "openngc",
       "appeal": 0.2,
       "priority": 0.11,
-      "tier": "deep"
+      "tier": 3
     },
     {
       "id": "m99",
@@ -2345,7 +2348,7 @@
       "source": "openngc",
       "appeal": 0.2,
       "priority": 0.237,
-      "tier": "deep"
+      "tier": 1
     },
     {
       "id": "m100",
@@ -2368,7 +2371,7 @@
       "source": "openngc",
       "appeal": 0.2,
       "priority": 0.132,
-      "tier": "deep"
+      "tier": 3
     },
     {
       "id": "m101",
@@ -2392,7 +2395,7 @@
       "source": "openngc",
       "appeal": 0.28,
       "priority": 0.36,
-      "tier": "deep"
+      "tier": 1
     },
     {
       "id": "m103",
@@ -2415,7 +2418,7 @@
       "source": "openngc",
       "appeal": 0.33,
       "priority": 0.288,
-      "tier": "deep"
+      "tier": 3
     },
     {
       "id": "m104",
@@ -2439,7 +2442,7 @@
       "source": "openngc",
       "appeal": 0.22,
       "priority": 0.299,
-      "tier": "deep"
+      "tier": 1
     },
     {
       "id": "m105",
@@ -2462,7 +2465,7 @@
       "source": "openngc",
       "appeal": 0.2,
       "priority": 0.14,
-      "tier": "deep"
+      "tier": 3
     },
     {
       "id": "m106",
@@ -2485,7 +2488,7 @@
       "source": "openngc",
       "appeal": 0.2,
       "priority": 0.139,
-      "tier": "deep"
+      "tier": 3
     },
     {
       "id": "m107",
@@ -2508,7 +2511,7 @@
       "source": "openngc",
       "appeal": 0.2,
       "priority": 0.157,
-      "tier": "deep"
+      "tier": 3
     },
     {
       "id": "m108",
@@ -2531,7 +2534,7 @@
       "source": "openngc",
       "appeal": 0.2,
       "priority": 0.11,
-      "tier": "deep"
+      "tier": 3
     },
     {
       "id": "m109",
@@ -2554,7 +2557,7 @@
       "source": "openngc",
       "appeal": 0.2,
       "priority": 0.115,
-      "tier": "deep"
+      "tier": 3
     },
     {
       "id": "m110",
@@ -2577,7 +2580,7 @@
       "source": "openngc",
       "appeal": 0.26,
       "priority": 0.219,
-      "tier": "deep"
+      "tier": 3
     },
     {
       "id": "sirius",
@@ -2599,8 +2602,8 @@
       },
       "appeal": 0.95,
       "priority": 1,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 2
     },
     {
       "id": "canopus",
@@ -2622,8 +2625,8 @@
       },
       "appeal": 0.95,
       "priority": 1,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 5
     },
     {
       "id": "arcturus",
@@ -2645,8 +2648,8 @@
       },
       "appeal": 0.95,
       "priority": 1,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 2
     },
     {
       "id": "rigil-kentaurus",
@@ -2668,8 +2671,8 @@
       },
       "appeal": 0.95,
       "priority": 1,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 5
     },
     {
       "id": "vega",
@@ -2691,8 +2694,8 @@
       },
       "appeal": 0.95,
       "priority": 1,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 2
     },
     {
       "id": "capella",
@@ -2714,8 +2717,8 @@
       },
       "appeal": 0.95,
       "priority": 1,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 2
     },
     {
       "id": "rigel",
@@ -2737,8 +2740,8 @@
       },
       "appeal": 0.95,
       "priority": 1,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 2
     },
     {
       "id": "procyon",
@@ -2760,8 +2763,8 @@
       },
       "appeal": 0.94,
       "priority": 0.993,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 2
     },
     {
       "id": "achernar",
@@ -2783,8 +2786,8 @@
       },
       "appeal": 0.94,
       "priority": 0.988,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 5
     },
     {
       "id": "betelgeuse",
@@ -2806,8 +2809,8 @@
       },
       "appeal": 0.94,
       "priority": 0.988,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 2
     },
     {
       "id": "hadar",
@@ -2829,8 +2832,8 @@
       },
       "appeal": 0.91,
       "priority": 0.974,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 5
     },
     {
       "id": "altair",
@@ -2852,8 +2855,8 @@
       },
       "appeal": 0.89,
       "priority": 0.96,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 2
     },
     {
       "id": "acrux",
@@ -2875,8 +2878,8 @@
       },
       "appeal": 0.89,
       "priority": 0.959,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 5
     },
     {
       "id": "aldebaran",
@@ -2898,8 +2901,8 @@
       },
       "appeal": 0.88,
       "priority": 0.95,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 2
     },
     {
       "id": "spica",
@@ -2921,8 +2924,8 @@
       },
       "appeal": 0.86,
       "priority": 0.94,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 2
     },
     {
       "id": "antares",
@@ -2944,8 +2947,8 @@
       },
       "appeal": 0.85,
       "priority": 0.933,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 2
     },
     {
       "id": "pollux",
@@ -2967,8 +2970,8 @@
       },
       "appeal": 0.83,
       "priority": 0.924,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 2
     },
     {
       "id": "fomalhaut",
@@ -2990,8 +2993,8 @@
       },
       "appeal": 0.83,
       "priority": 0.923,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 2
     },
     {
       "id": "mimosa",
@@ -3013,8 +3016,8 @@
       },
       "appeal": 0.82,
       "priority": 0.915,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 5
     },
     {
       "id": "deneb",
@@ -3036,8 +3039,8 @@
       },
       "appeal": 0.82,
       "priority": 0.915,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 2
     },
     {
       "id": "toliman",
@@ -3059,8 +3062,8 @@
       },
       "appeal": 0.81,
       "priority": 0.906,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 5
     },
     {
       "id": "regulus",
@@ -3082,8 +3085,8 @@
       },
       "appeal": 0.81,
       "priority": 0.905,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 2
     },
     {
       "id": "adhara",
@@ -3105,8 +3108,8 @@
       },
       "appeal": 0.79,
       "priority": 0.893,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 2
     },
     {
       "id": "castor",
@@ -3128,8 +3131,8 @@
       },
       "appeal": 0.77,
       "priority": 0.885,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 2
     },
     {
       "id": "gacrux",
@@ -3151,8 +3154,8 @@
       },
       "appeal": 0.77,
       "priority": 0.885,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 6
     },
     {
       "id": "shaula",
@@ -3174,8 +3177,8 @@
       },
       "appeal": 0.77,
       "priority": 0.882,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 6
     },
     {
       "id": "bellatrix",
@@ -3197,8 +3200,8 @@
       },
       "appeal": 0.77,
       "priority": 0.88,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 2
     },
     {
       "id": "elnath",
@@ -3220,8 +3223,8 @@
       },
       "appeal": 0.76,
       "priority": 0.879,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "miaplacidus",
@@ -3243,8 +3246,8 @@
       },
       "appeal": 0.76,
       "priority": 0.877,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 6
     },
     {
       "id": "alnilam",
@@ -3266,8 +3269,8 @@
       },
       "appeal": 0.76,
       "priority": 0.875,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 2
     },
     {
       "id": "alnair",
@@ -3289,8 +3292,8 @@
       },
       "appeal": 0.75,
       "priority": 0.872,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 6
     },
     {
       "id": "alnitak",
@@ -3312,8 +3315,8 @@
       },
       "appeal": 0.75,
       "priority": 0.871,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 2
     },
     {
       "id": "alioth",
@@ -3335,8 +3338,8 @@
       },
       "appeal": 0.75,
       "priority": 0.869,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 2
     },
     {
       "id": "mirfak",
@@ -3358,8 +3361,8 @@
       },
       "appeal": 0.74,
       "priority": 0.866,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "kaus-australis",
@@ -3381,8 +3384,8 @@
       },
       "appeal": 0.74,
       "priority": 0.866,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "dubhe",
@@ -3404,8 +3407,8 @@
       },
       "appeal": 0.74,
       "priority": 0.865,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 2
     },
     {
       "id": "wezen",
@@ -3427,8 +3430,8 @@
       },
       "appeal": 0.74,
       "priority": 0.863,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "alkaid",
@@ -3450,8 +3453,8 @@
       },
       "appeal": 0.74,
       "priority": 0.861,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 2
     },
     {
       "id": "avior",
@@ -3473,8 +3476,8 @@
       },
       "appeal": 0.73,
       "priority": 0.86,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 6
     },
     {
       "id": "sargas",
@@ -3496,8 +3499,8 @@
       },
       "appeal": 0.73,
       "priority": 0.86,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 6
     },
     {
       "id": "menkalinan",
@@ -3519,8 +3522,8 @@
       },
       "appeal": 0.73,
       "priority": 0.856,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "atria",
@@ -3542,8 +3545,8 @@
       },
       "appeal": 0.73,
       "priority": 0.855,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 6
     },
     {
       "id": "alhena",
@@ -3565,8 +3568,8 @@
       },
       "appeal": 0.72,
       "priority": 0.854,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "alsephina",
@@ -3588,8 +3591,8 @@
       },
       "appeal": 0.72,
       "priority": 0.854,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 6
     },
     {
       "id": "peacock",
@@ -3611,8 +3614,8 @@
       },
       "appeal": 0.72,
       "priority": 0.853,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 6
     },
     {
       "id": "polaris",
@@ -3634,8 +3637,8 @@
       },
       "appeal": 0.72,
       "priority": 0.85,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 2
     },
     {
       "id": "mirzam",
@@ -3657,8 +3660,8 @@
       },
       "appeal": 0.72,
       "priority": 0.849,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "alphard",
@@ -3680,8 +3683,8 @@
       },
       "appeal": 0.72,
       "priority": 0.848,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 2
     },
     {
       "id": "hamal",
@@ -3703,8 +3706,8 @@
       },
       "appeal": 0.71,
       "priority": 0.846,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "algieba",
@@ -3726,8 +3729,8 @@
       },
       "appeal": 0.71,
       "priority": 0.846,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "diphda",
@@ -3749,8 +3752,8 @@
       },
       "appeal": 0.71,
       "priority": 0.844,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "nunki",
@@ -3772,8 +3775,8 @@
       },
       "appeal": 0.71,
       "priority": 0.843,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "menkent",
@@ -3795,8 +3798,8 @@
       },
       "appeal": 0.71,
       "priority": 0.842,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 6
     },
     {
       "id": "alpheratz",
@@ -3818,8 +3821,8 @@
       },
       "appeal": 0.7,
       "priority": 0.841,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "mirach",
@@ -3841,8 +3844,8 @@
       },
       "appeal": 0.7,
       "priority": 0.841,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "saiph",
@@ -3864,8 +3867,8 @@
       },
       "appeal": 0.7,
       "priority": 0.841,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "kochab",
@@ -3887,8 +3890,8 @@
       },
       "appeal": 0.7,
       "priority": 0.841,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "tiaki",
@@ -3910,8 +3913,8 @@
       },
       "appeal": 0.7,
       "priority": 0.841,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 6
     },
     {
       "id": "rasalhague",
@@ -3933,8 +3936,8 @@
       },
       "appeal": 0.7,
       "priority": 0.84,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "algol",
@@ -3956,8 +3959,8 @@
       },
       "appeal": 0.7,
       "priority": 0.839,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 2
     },
     {
       "id": "almach",
@@ -3979,8 +3982,8 @@
       },
       "appeal": 0.7,
       "priority": 0.838,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "denebola",
@@ -4002,8 +4005,8 @@
       },
       "appeal": 0.69,
       "priority": 0.835,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 2
     },
     {
       "id": "cih",
@@ -4025,8 +4028,8 @@
       },
       "appeal": 0.69,
       "priority": 0.834,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "naos",
@@ -4048,8 +4051,8 @@
       },
       "appeal": 0.68,
       "priority": 0.828,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 6
     },
     {
       "id": "aspidiske",
@@ -4071,8 +4074,8 @@
       },
       "appeal": 0.68,
       "priority": 0.828,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 6
     },
     {
       "id": "alphecca",
@@ -4094,8 +4097,8 @@
       },
       "appeal": 0.68,
       "priority": 0.827,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "suhail",
@@ -4117,8 +4120,8 @@
       },
       "appeal": 0.68,
       "priority": 0.826,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 6
     },
     {
       "id": "mizar",
@@ -4140,8 +4143,8 @@
       },
       "appeal": 0.68,
       "priority": 0.826,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 2
     },
     {
       "id": "sadr",
@@ -4163,8 +4166,8 @@
       },
       "appeal": 0.68,
       "priority": 0.826,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "schedar",
@@ -4186,8 +4189,8 @@
       },
       "appeal": 0.68,
       "priority": 0.825,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "eltanin",
@@ -4209,8 +4212,8 @@
       },
       "appeal": 0.68,
       "priority": 0.825,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "mintaka",
@@ -4232,8 +4235,8 @@
       },
       "appeal": 0.68,
       "priority": 0.825,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 2
     },
     {
       "id": "caph",
@@ -4255,8 +4258,8 @@
       },
       "appeal": 0.67,
       "priority": 0.822,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "dschubba",
@@ -4278,8 +4281,8 @@
       },
       "appeal": 0.67,
       "priority": 0.821,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "larawag",
@@ -4301,8 +4304,8 @@
       },
       "appeal": 0.67,
       "priority": 0.821,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "merak",
@@ -4324,8 +4327,8 @@
       },
       "appeal": 0.67,
       "priority": 0.816,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 2
     },
     {
       "id": "izar",
@@ -4347,8 +4350,8 @@
       },
       "appeal": 0.66,
       "priority": 0.815,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "enif",
@@ -4370,8 +4373,8 @@
       },
       "appeal": 0.66,
       "priority": 0.813,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "ankaa",
@@ -4393,8 +4396,8 @@
       },
       "appeal": 0.66,
       "priority": 0.811,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 6
     },
     {
       "id": "phecda",
@@ -4416,8 +4419,8 @@
       },
       "appeal": 0.66,
       "priority": 0.81,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "sabik",
@@ -4439,8 +4442,8 @@
       },
       "appeal": 0.65,
       "priority": 0.808,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "scheat",
@@ -4462,8 +4465,8 @@
       },
       "appeal": 0.65,
       "priority": 0.807,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "aludra",
@@ -4485,8 +4488,8 @@
       },
       "appeal": 0.65,
       "priority": 0.806,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "alderamin",
@@ -4508,8 +4511,8 @@
       },
       "appeal": 0.65,
       "priority": 0.806,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "markeb",
@@ -4531,8 +4534,8 @@
       },
       "appeal": 0.65,
       "priority": 0.805,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 6
     },
     {
       "id": "aljanah",
@@ -4554,8 +4557,8 @@
       },
       "appeal": 0.65,
       "priority": 0.804,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "markab",
@@ -4577,8 +4580,8 @@
       },
       "appeal": 0.64,
       "priority": 0.803,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "menkar",
@@ -4600,8 +4603,8 @@
       },
       "appeal": 0.64,
       "priority": 0.798,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "zosma",
@@ -4623,8 +4626,8 @@
       },
       "appeal": 0.63,
       "priority": 0.796,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "acrab",
@@ -4646,8 +4649,8 @@
       },
       "appeal": 0.63,
       "priority": 0.796,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "arneb",
@@ -4669,8 +4672,8 @@
       },
       "appeal": 0.63,
       "priority": 0.795,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "gienah",
@@ -4692,8 +4695,8 @@
       },
       "appeal": 0.63,
       "priority": 0.795,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "ascella",
@@ -4715,8 +4718,8 @@
       },
       "appeal": 0.63,
       "priority": 0.793,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "zubeneschamali",
@@ -4738,8 +4741,8 @@
       },
       "appeal": 0.63,
       "priority": 0.792,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "unukalhai",
@@ -4761,8 +4764,8 @@
       },
       "appeal": 0.62,
       "priority": 0.79,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "sheratan",
@@ -4784,8 +4787,8 @@
       },
       "appeal": 0.62,
       "priority": 0.789,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "phact",
@@ -4807,8 +4810,8 @@
       },
       "appeal": 0.62,
       "priority": 0.788,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "mahasim",
@@ -4830,8 +4833,8 @@
       },
       "appeal": 0.62,
       "priority": 0.788,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "kraz",
@@ -4853,8 +4856,8 @@
       },
       "appeal": 0.62,
       "priority": 0.788,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "ruchbah",
@@ -4876,8 +4879,8 @@
       },
       "appeal": 0.62,
       "priority": 0.787,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "muphrid",
@@ -4899,8 +4902,8 @@
       },
       "appeal": 0.62,
       "priority": 0.785,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "hassaleh",
@@ -4922,8 +4925,8 @@
       },
       "appeal": 0.62,
       "priority": 0.785,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "lesath",
@@ -4945,8 +4948,8 @@
       },
       "appeal": 0.61,
       "priority": 0.784,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 6
     },
     {
       "id": "kaus-media",
@@ -4968,8 +4971,8 @@
       },
       "appeal": 0.61,
       "priority": 0.782,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "tarazed",
@@ -4991,8 +4994,8 @@
       },
       "appeal": 0.61,
       "priority": 0.782,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "yed-prior",
@@ -5014,8 +5017,8 @@
       },
       "appeal": 0.61,
       "priority": 0.781,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "athebyne",
@@ -5037,8 +5040,8 @@
       },
       "appeal": 0.61,
       "priority": 0.781,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "porrima",
@@ -5060,8 +5063,8 @@
       },
       "appeal": 0.61,
       "priority": 0.78,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "hatysa",
@@ -5083,8 +5086,8 @@
       },
       "appeal": 0.61,
       "priority": 0.779,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "zubenelgenubi",
@@ -5106,8 +5109,8 @@
       },
       "appeal": 0.61,
       "priority": 0.779,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "cebalrai",
@@ -5129,8 +5132,8 @@
       },
       "appeal": 0.61,
       "priority": 0.778,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "cursa",
@@ -5152,8 +5155,8 @@
       },
       "appeal": 0.6,
       "priority": 0.776,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "kornephoros",
@@ -5175,8 +5178,8 @@
       },
       "appeal": 0.6,
       "priority": 0.776,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "rasalgethi",
@@ -5198,8 +5201,8 @@
       },
       "appeal": 0.6,
       "priority": 0.776,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "imai",
@@ -5221,8 +5224,8 @@
       },
       "appeal": 0.6,
       "priority": 0.775,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 6
     },
     {
       "id": "rastaban",
@@ -5244,8 +5247,8 @@
       },
       "appeal": 0.6,
       "priority": 0.775,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "nihal",
@@ -5267,8 +5270,8 @@
       },
       "appeal": 0.6,
       "priority": 0.774,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "paikauhale",
@@ -5290,8 +5293,8 @@
       },
       "appeal": 0.6,
       "priority": 0.773,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "kaus-borealis",
@@ -5313,8 +5316,8 @@
       },
       "appeal": 0.6,
       "priority": 0.773,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "algenib",
@@ -5336,8 +5339,8 @@
       },
       "appeal": 0.6,
       "priority": 0.772,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "tureis",
@@ -5359,8 +5362,8 @@
       },
       "appeal": 0.6,
       "priority": 0.772,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "alcyone",
@@ -5382,8 +5385,8 @@
       },
       "appeal": 0.59,
       "priority": 0.77,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "vindemiatrix",
@@ -5405,8 +5408,8 @@
       },
       "appeal": 0.59,
       "priority": 0.77,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "deneb-algedi",
@@ -5428,8 +5431,8 @@
       },
       "appeal": 0.59,
       "priority": 0.77,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "castor-b",
@@ -5451,8 +5454,8 @@
       },
       "appeal": 0.59,
       "priority": 0.77,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "fawaris",
@@ -5474,8 +5477,8 @@
       },
       "appeal": 0.59,
       "priority": 0.769,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "tejat",
@@ -5497,8 +5500,8 @@
       },
       "appeal": 0.59,
       "priority": 0.768,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "acamar",
@@ -5520,8 +5523,8 @@
       },
       "appeal": 0.59,
       "priority": 0.767,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 6
     },
     {
       "id": "albaldah",
@@ -5543,8 +5546,8 @@
       },
       "appeal": 0.59,
       "priority": 0.767,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "gomeisa",
@@ -5566,8 +5569,8 @@
       },
       "appeal": 0.59,
       "priority": 0.766,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "cor-caroli",
@@ -5589,8 +5592,8 @@
       },
       "appeal": 0.59,
       "priority": 0.766,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "fang",
@@ -5612,8 +5615,8 @@
       },
       "appeal": 0.59,
       "priority": 0.766,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "alniyat",
@@ -5635,8 +5638,8 @@
       },
       "appeal": 0.59,
       "priority": 0.765,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "sadalsuud",
@@ -5658,8 +5661,8 @@
       },
       "appeal": 0.59,
       "priority": 0.765,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "matar",
@@ -5681,8 +5684,8 @@
       },
       "appeal": 0.58,
       "priority": 0.763,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "algorab",
@@ -5704,8 +5707,8 @@
       },
       "appeal": 0.58,
       "priority": 0.762,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "sadalmelik",
@@ -5727,8 +5730,8 @@
       },
       "appeal": 0.58,
       "priority": 0.761,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "zaurak",
@@ -5750,8 +5753,8 @@
       },
       "appeal": 0.58,
       "priority": 0.759,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "tianguan",
@@ -5773,8 +5776,8 @@
       },
       "appeal": 0.58,
       "priority": 0.759,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "ras-elased-australis",
@@ -5796,8 +5799,8 @@
       },
       "appeal": 0.58,
       "priority": 0.759,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "alnasl",
@@ -5819,8 +5822,8 @@
       },
       "appeal": 0.57,
       "priority": 0.758,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "okab",
@@ -5842,8 +5845,8 @@
       },
       "appeal": 0.57,
       "priority": 0.757,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "pherkad",
@@ -5865,8 +5868,8 @@
       },
       "appeal": 0.57,
       "priority": 0.756,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "xamidimura",
@@ -5888,8 +5891,8 @@
       },
       "appeal": 0.57,
       "priority": 0.756,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 6
     },
     {
       "id": "aldhanab",
@@ -5911,8 +5914,8 @@
       },
       "appeal": 0.57,
       "priority": 0.756,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 6
     },
     {
       "id": "furud",
@@ -5934,8 +5937,8 @@
       },
       "appeal": 0.57,
       "priority": 0.755,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "almaaz",
@@ -5957,8 +5960,8 @@
       },
       "appeal": 0.57,
       "priority": 0.754,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "seginus",
@@ -5980,8 +5983,8 @@
       },
       "appeal": 0.57,
       "priority": 0.753,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "albireo",
@@ -6003,8 +6006,8 @@
       },
       "appeal": 0.56,
       "priority": 0.752,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 2
     },
     {
       "id": "dabih",
@@ -6026,8 +6029,8 @@
       },
       "appeal": 0.56,
       "priority": 0.752,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "mebsuta",
@@ -6049,8 +6052,8 @@
       },
       "appeal": 0.56,
       "priority": 0.751,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "tania-australis",
@@ -6072,8 +6075,8 @@
       },
       "appeal": 0.56,
       "priority": 0.751,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "altais",
@@ -6095,8 +6098,8 @@
       },
       "appeal": 0.56,
       "priority": 0.75,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "wazn",
@@ -6118,8 +6121,8 @@
       },
       "appeal": 0.55,
       "priority": 0.745,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 6
     },
     {
       "id": "talitha",
@@ -6141,8 +6144,8 @@
       },
       "appeal": 0.55,
       "priority": 0.745,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "sarin",
@@ -6164,8 +6167,8 @@
       },
       "appeal": 0.55,
       "priority": 0.745,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "aldhibah",
@@ -6187,8 +6190,8 @@
       },
       "appeal": 0.55,
       "priority": 0.741,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "haedus",
@@ -6210,8 +6213,8 @@
       },
       "appeal": 0.55,
       "priority": 0.74,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "tabit",
@@ -6233,8 +6236,8 @@
       },
       "appeal": 0.54,
       "priority": 0.739,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "fuyue",
@@ -6254,8 +6257,8 @@
       },
       "appeal": 0.54,
       "priority": 0.739,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 6
     },
     {
       "id": "errai",
@@ -6277,8 +6280,8 @@
       },
       "appeal": 0.54,
       "priority": 0.737,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "yed-posterior",
@@ -6300,8 +6303,8 @@
       },
       "appeal": 0.54,
       "priority": 0.735,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "alfirk",
@@ -6323,8 +6326,8 @@
       },
       "appeal": 0.54,
       "priority": 0.735,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "brachium",
@@ -6346,8 +6349,8 @@
       },
       "appeal": 0.54,
       "priority": 0.734,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "sulafat",
@@ -6369,8 +6372,8 @@
       },
       "appeal": 0.54,
       "priority": 0.734,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "skat",
@@ -6392,8 +6395,8 @@
       },
       "appeal": 0.53,
       "priority": 0.732,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "edasich",
@@ -6415,8 +6418,8 @@
       },
       "appeal": 0.53,
       "priority": 0.73,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "propus",
@@ -6438,8 +6441,8 @@
       },
       "appeal": 0.53,
       "priority": 0.728,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "megrez",
@@ -6461,8 +6464,8 @@
       },
       "appeal": 0.53,
       "priority": 0.727,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "chertan",
@@ -6484,8 +6487,8 @@
       },
       "appeal": 0.52,
       "priority": 0.726,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "azmidi",
@@ -6507,8 +6510,8 @@
       },
       "appeal": 0.52,
       "priority": 0.725,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "segin",
@@ -6530,8 +6533,8 @@
       },
       "appeal": 0.52,
       "priority": 0.725,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "alzirr",
@@ -6553,8 +6556,8 @@
       },
       "appeal": 0.52,
       "priority": 0.725,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "muscida",
@@ -6576,8 +6579,8 @@
       },
       "appeal": 0.52,
       "priority": 0.725,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "ashlesha",
@@ -6599,8 +6602,8 @@
       },
       "appeal": 0.52,
       "priority": 0.722,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "heze",
@@ -6622,8 +6625,8 @@
       },
       "appeal": 0.52,
       "priority": 0.722,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "meissa",
@@ -6645,8 +6648,8 @@
       },
       "appeal": 0.52,
       "priority": 0.721,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "minelauva",
@@ -6668,8 +6671,8 @@
       },
       "appeal": 0.52,
       "priority": 0.721,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "chamukuy",
@@ -6691,8 +6694,8 @@
       },
       "appeal": 0.51,
       "priority": 0.72,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "homam",
@@ -6714,8 +6717,8 @@
       },
       "appeal": 0.51,
       "priority": 0.719,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "mothallah",
@@ -6737,8 +6740,8 @@
       },
       "appeal": 0.51,
       "priority": 0.718,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "adhafera",
@@ -6760,8 +6763,8 @@
       },
       "appeal": 0.51,
       "priority": 0.717,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "tania-borealis",
@@ -6783,8 +6786,8 @@
       },
       "appeal": 0.51,
       "priority": 0.715,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "achird",
@@ -6806,8 +6809,8 @@
       },
       "appeal": 0.51,
       "priority": 0.715,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "kaffaljidhma",
@@ -6829,8 +6832,8 @@
       },
       "appeal": 0.5,
       "priority": 0.714,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "nganurganity",
@@ -6852,8 +6855,8 @@
       },
       "appeal": 0.5,
       "priority": 0.712,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "alula-borealis",
@@ -6875,8 +6878,8 @@
       },
       "appeal": 0.5,
       "priority": 0.712,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "nekkar",
@@ -6898,8 +6901,8 @@
       },
       "appeal": 0.5,
       "priority": 0.712,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "wasat",
@@ -6921,8 +6924,8 @@
       },
       "appeal": 0.5,
       "priority": 0.711,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "sadalbari",
@@ -6944,8 +6947,8 @@
       },
       "appeal": 0.5,
       "priority": 0.71,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "rana",
@@ -6967,8 +6970,8 @@
       },
       "appeal": 0.5,
       "priority": 0.709,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "subra",
@@ -6990,8 +6993,8 @@
       },
       "appeal": 0.5,
       "priority": 0.709,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "sheliak",
@@ -7013,8 +7016,8 @@
       },
       "appeal": 0.5,
       "priority": 0.709,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "biham",
@@ -7036,8 +7039,8 @@
       },
       "appeal": 0.5,
       "priority": 0.709,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "ain",
@@ -7059,8 +7062,8 @@
       },
       "appeal": 0.5,
       "priority": 0.708,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "tarf",
@@ -7082,8 +7085,8 @@
       },
       "appeal": 0.5,
       "priority": 0.708,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "pipirima",
@@ -7105,8 +7108,8 @@
       },
       "appeal": 0.49,
       "priority": 0.705,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 6
     },
     {
       "id": "alkaphrah",
@@ -7128,8 +7131,8 @@
       },
       "appeal": 0.49,
       "priority": 0.705,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "algedi",
@@ -7151,8 +7154,8 @@
       },
       "appeal": 0.49,
       "priority": 0.704,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "nembus",
@@ -7172,8 +7175,8 @@
       },
       "appeal": 0.49,
       "priority": 0.703,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "zavijava",
@@ -7195,8 +7198,8 @@
       },
       "appeal": 0.49,
       "priority": 0.703,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "ginan",
@@ -7218,8 +7221,8 @@
       },
       "appeal": 0.49,
       "priority": 0.703,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 6
     },
     {
       "id": "bharani",
@@ -7239,8 +7242,8 @@
       },
       "appeal": 0.48,
       "priority": 0.701,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "alpherg",
@@ -7262,8 +7265,8 @@
       },
       "appeal": 0.48,
       "priority": 0.7,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "atlas",
@@ -7283,8 +7286,8 @@
       },
       "appeal": 0.48,
       "priority": 0.7,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "rotanev",
@@ -7306,8 +7309,8 @@
       },
       "appeal": 0.48,
       "priority": 0.698,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "prima-hyadum",
@@ -7329,8 +7332,8 @@
       },
       "appeal": 0.48,
       "priority": 0.697,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "nusakan",
@@ -7352,8 +7355,8 @@
       },
       "appeal": 0.48,
       "priority": 0.696,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "thuban",
@@ -7375,8 +7378,8 @@
       },
       "appeal": 0.48,
       "priority": 0.695,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 2
     },
     {
       "id": "fulu",
@@ -7398,8 +7401,8 @@
       },
       "appeal": 0.47,
       "priority": 0.694,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "saclateni",
@@ -7421,8 +7424,8 @@
       },
       "appeal": 0.47,
       "priority": 0.694,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "taiyangshou",
@@ -7444,8 +7447,8 @@
       },
       "appeal": 0.47,
       "priority": 0.694,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "nashira",
@@ -7467,8 +7470,8 @@
       },
       "appeal": 0.47,
       "priority": 0.694,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "alshain",
@@ -7490,8 +7493,8 @@
       },
       "appeal": 0.47,
       "priority": 0.692,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "ran",
@@ -7513,8 +7516,8 @@
       },
       "appeal": 0.47,
       "priority": 0.691,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "electra",
@@ -7534,8 +7537,8 @@
       },
       "appeal": 0.47,
       "priority": 0.691,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "grumium",
@@ -7557,8 +7560,8 @@
       },
       "appeal": 0.47,
       "priority": 0.69,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "baten-kaitos",
@@ -7580,8 +7583,8 @@
       },
       "appeal": 0.47,
       "priority": 0.689,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "miram",
@@ -7603,8 +7606,8 @@
       },
       "appeal": 0.46,
       "priority": 0.686,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "secunda-hyadum",
@@ -7626,8 +7629,8 @@
       },
       "appeal": 0.46,
       "priority": 0.686,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "sualocin",
@@ -7649,8 +7652,8 @@
       },
       "appeal": 0.46,
       "priority": 0.686,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "albali",
@@ -7672,8 +7675,8 @@
       },
       "appeal": 0.46,
       "priority": 0.685,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "misam",
@@ -7695,8 +7698,8 @@
       },
       "appeal": 0.46,
       "priority": 0.685,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "praecipua",
@@ -7716,8 +7719,8 @@
       },
       "appeal": 0.46,
       "priority": 0.685,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "dalim",
@@ -7739,8 +7742,8 @@
       },
       "appeal": 0.46,
       "priority": 0.684,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "theemin",
@@ -7762,8 +7765,8 @@
       },
       "appeal": 0.46,
       "priority": 0.683,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "alrescha",
@@ -7785,8 +7788,8 @@
       },
       "appeal": 0.45,
       "priority": 0.682,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "giausar",
@@ -7808,8 +7811,8 @@
       },
       "appeal": 0.45,
       "priority": 0.682,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "marfik",
@@ -7831,8 +7834,8 @@
       },
       "appeal": 0.45,
       "priority": 0.682,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "atik",
@@ -7854,8 +7857,8 @@
       },
       "appeal": 0.45,
       "priority": 0.68,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "polis",
@@ -7877,8 +7880,8 @@
       },
       "appeal": 0.45,
       "priority": 0.68,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "sceptrum",
@@ -7898,8 +7901,8 @@
       },
       "appeal": 0.45,
       "priority": 0.678,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "sadachbia",
@@ -7921,8 +7924,8 @@
       },
       "appeal": 0.45,
       "priority": 0.678,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "maia",
@@ -7942,8 +7945,8 @@
       },
       "appeal": 0.45,
       "priority": 0.677,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "iklil",
@@ -7965,8 +7968,8 @@
       },
       "appeal": 0.45,
       "priority": 0.677,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "mesarthim",
@@ -7988,8 +7991,8 @@
       },
       "appeal": 0.45,
       "priority": 0.676,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "rasalas",
@@ -8011,8 +8014,8 @@
       },
       "appeal": 0.45,
       "priority": 0.676,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "azha",
@@ -8034,8 +8037,8 @@
       },
       "appeal": 0.44,
       "priority": 0.675,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "zaniah",
@@ -8057,8 +8060,8 @@
       },
       "appeal": 0.44,
       "priority": 0.675,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "ukdah",
@@ -8080,8 +8083,8 @@
       },
       "appeal": 0.44,
       "priority": 0.675,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "zubenelhakrabi",
@@ -8103,8 +8106,8 @@
       },
       "appeal": 0.44,
       "priority": 0.674,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "kitalpha",
@@ -8126,8 +8129,8 @@
       },
       "appeal": 0.44,
       "priority": 0.673,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "wurren",
@@ -8149,8 +8152,8 @@
       },
       "appeal": 0.44,
       "priority": 0.671,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 6
     },
     {
       "id": "asellus-australis",
@@ -8172,8 +8175,8 @@
       },
       "appeal": 0.44,
       "priority": 0.671,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "arkab-prior",
@@ -8195,8 +8198,8 @@
       },
       "appeal": 0.43,
       "priority": 0.669,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 6
     },
     {
       "id": "rukbat",
@@ -8218,8 +8221,8 @@
       },
       "appeal": 0.43,
       "priority": 0.669,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 6
     },
     {
       "id": "beemim",
@@ -8239,8 +8242,8 @@
       },
       "appeal": 0.43,
       "priority": 0.668,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "menkib",
@@ -8262,8 +8265,8 @@
       },
       "appeal": 0.43,
       "priority": 0.667,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "alcor",
@@ -8283,8 +8286,8 @@
       },
       "appeal": 0.43,
       "priority": 0.666,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 2
     },
     {
       "id": "jabbah",
@@ -8306,8 +8309,8 @@
       },
       "appeal": 0.43,
       "priority": 0.665,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "mekbuda",
@@ -8329,8 +8332,8 @@
       },
       "appeal": 0.43,
       "priority": 0.665,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "alchiba",
@@ -8352,8 +8355,8 @@
       },
       "appeal": 0.43,
       "priority": 0.664,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "aldulfin",
@@ -8375,8 +8378,8 @@
       },
       "appeal": 0.42,
       "priority": 0.663,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "beid",
@@ -8398,8 +8401,8 @@
       },
       "appeal": 0.42,
       "priority": 0.662,
-      "tier": "core",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "syrma",
@@ -8421,8 +8424,8 @@
       },
       "appeal": 0.42,
       "priority": 0.659,
-      "tier": "strong",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "alkes",
@@ -8444,8 +8447,8 @@
       },
       "appeal": 0.42,
       "priority": 0.658,
-      "tier": "strong",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "gudja",
@@ -8467,8 +8470,8 @@
       },
       "appeal": 0.42,
       "priority": 0.657,
-      "tier": "strong",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "titawin",
@@ -8490,8 +8493,8 @@
       },
       "appeal": 0.41,
       "priority": 0.656,
-      "tier": "strong",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "muliphein",
@@ -8513,8 +8516,8 @@
       },
       "appeal": 0.41,
       "priority": 0.655,
-      "tier": "strong",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "zhang",
@@ -8536,8 +8539,8 @@
       },
       "appeal": 0.41,
       "priority": 0.655,
-      "tier": "strong",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "meridiana",
@@ -8559,8 +8562,8 @@
       },
       "appeal": 0.41,
       "priority": 0.655,
-      "tier": "strong",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 6
     },
     {
       "id": "merope",
@@ -8580,8 +8583,8 @@
       },
       "appeal": 0.41,
       "priority": 0.653,
-      "tier": "strong",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "ancha",
@@ -8603,8 +8606,8 @@
       },
       "appeal": 0.4,
       "priority": 0.65,
-      "tier": "strong",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "kang",
@@ -8626,8 +8629,8 @@
       },
       "appeal": 0.4,
       "priority": 0.649,
-      "tier": "strong",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "xuange",
@@ -8649,8 +8652,8 @@
       },
       "appeal": 0.4,
       "priority": 0.649,
-      "tier": "strong",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "chara",
@@ -8672,8 +8675,8 @@
       },
       "appeal": 0.39,
       "priority": 0.644,
-      "tier": "strong",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "alsciaukat",
@@ -8693,8 +8696,8 @@
       },
       "appeal": 0.39,
       "priority": 0.643,
-      "tier": "strong",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "torcular",
@@ -8716,8 +8719,8 @@
       },
       "appeal": 0.39,
       "priority": 0.642,
-      "tier": "strong",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "82-g-eri",
@@ -8737,8 +8740,8 @@
       },
       "appeal": 0.39,
       "priority": 0.642,
-      "tier": "strong",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 6
     },
     {
       "id": "acubens",
@@ -8760,8 +8763,8 @@
       },
       "appeal": 0.39,
       "priority": 0.642,
-      "tier": "strong",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "kurhah",
@@ -8783,8 +8786,8 @@
       },
       "appeal": 0.39,
       "priority": 0.642,
-      "tier": "strong",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "arkab-posterior",
@@ -8806,8 +8809,8 @@
       },
       "appeal": 0.39,
       "priority": 0.641,
-      "tier": "strong",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 6
     },
     {
       "id": "taygeta",
@@ -8827,8 +8830,8 @@
       },
       "appeal": 0.39,
       "priority": 0.638,
-      "tier": "strong",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "alkalurops",
@@ -8850,8 +8853,8 @@
       },
       "appeal": 0.38,
       "priority": 0.637,
-      "tier": "strong",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "alterf",
@@ -8873,8 +8876,8 @@
       },
       "appeal": 0.38,
       "priority": 0.636,
-      "tier": "strong",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "diadem",
@@ -8896,8 +8899,8 @@
       },
       "appeal": 0.38,
       "priority": 0.636,
-      "tier": "strong",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "guniibuu",
@@ -8917,8 +8920,8 @@
       },
       "appeal": 0.38,
       "priority": 0.635,
-      "tier": "strong",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "alula-australis",
@@ -8940,8 +8943,8 @@
       },
       "appeal": 0.38,
       "priority": 0.635,
-      "tier": "strong",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "botein",
@@ -8963,8 +8966,8 @@
       },
       "appeal": 0.38,
       "priority": 0.634,
-      "tier": "strong",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "yildun",
@@ -8986,8 +8989,8 @@
       },
       "appeal": 0.38,
       "priority": 0.634,
-      "tier": "strong",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "sham",
@@ -9009,8 +9012,8 @@
       },
       "appeal": 0.37,
       "priority": 0.63,
-      "tier": "strong",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "maasym",
@@ -9032,8 +9035,8 @@
       },
       "appeal": 0.37,
       "priority": 0.628,
-      "tier": "strong",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "alkarab",
@@ -9055,8 +9058,8 @@
       },
       "appeal": 0.37,
       "priority": 0.627,
-      "tier": "strong",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "keid",
@@ -9078,8 +9081,8 @@
       },
       "appeal": 0.37,
       "priority": 0.626,
-      "tier": "strong",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "aladfar",
@@ -9101,8 +9104,8 @@
       },
       "appeal": 0.37,
       "priority": 0.626,
-      "tier": "strong",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "anser",
@@ -9124,8 +9127,8 @@
       },
       "appeal": 0.37,
       "priority": 0.625,
-      "tier": "strong",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "minchir",
@@ -9147,8 +9150,8 @@
       },
       "appeal": 0.36,
       "priority": 0.625,
-      "tier": "strong",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "fumalsamakah",
@@ -9170,8 +9173,8 @@
       },
       "appeal": 0.36,
       "priority": 0.622,
-      "tier": "strong",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "lilii-borea",
@@ -9191,8 +9194,8 @@
       },
       "appeal": 0.35,
       "priority": 0.618,
-      "tier": "strong",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "khambalia",
@@ -9214,8 +9217,8 @@
       },
       "appeal": 0.35,
       "priority": 0.618,
-      "tier": "strong",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "cujam",
@@ -9237,8 +9240,8 @@
       },
       "appeal": 0.35,
       "priority": 0.614,
-      "tier": "strong",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "dziban",
@@ -9260,8 +9263,8 @@
       },
       "appeal": 0.35,
       "priority": 0.614,
-      "tier": "strong",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "salm",
@@ -9283,8 +9286,8 @@
       },
       "appeal": 0.35,
       "priority": 0.613,
-      "tier": "strong",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "castula",
@@ -9306,8 +9309,8 @@
       },
       "appeal": 0.34,
       "priority": 0.609,
-      "tier": "strong",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "alya",
@@ -9329,8 +9332,8 @@
       },
       "appeal": 0.34,
       "priority": 0.609,
-      "tier": "strong",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "asellus-borealis",
@@ -9352,8 +9355,8 @@
       },
       "appeal": 0.33,
       "priority": 0.605,
-      "tier": "strong",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "tegmine",
@@ -9375,8 +9378,8 @@
       },
       "appeal": 0.33,
       "priority": 0.605,
-      "tier": "strong",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "alsafi",
@@ -9398,8 +9401,8 @@
       },
       "appeal": 0.33,
       "priority": 0.605,
-      "tier": "strong",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "bunda",
@@ -9421,8 +9424,8 @@
       },
       "appeal": 0.33,
       "priority": 0.604,
-      "tier": "strong",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "azelfafage",
@@ -9444,8 +9447,8 @@
       },
       "appeal": 0.33,
       "priority": 0.603,
-      "tier": "strong",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "terebellum",
@@ -9467,8 +9470,8 @@
       },
       "appeal": 0.33,
       "priority": 0.602,
-      "tier": "strong",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "libertas",
@@ -9490,8 +9493,8 @@
       },
       "appeal": 0.33,
       "priority": 0.601,
-      "tier": "strong",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "angetenar",
@@ -9513,8 +9516,8 @@
       },
       "appeal": 0.32,
       "priority": 0.596,
-      "tier": "strong",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "alshat",
@@ -9536,8 +9539,8 @@
       },
       "appeal": 0.32,
       "priority": 0.595,
-      "tier": "strong",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "zibal",
@@ -9559,8 +9562,8 @@
       },
       "appeal": 0.31,
       "priority": 0.593,
-      "tier": "strong",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "alula-australis-b",
@@ -9582,8 +9585,8 @@
       },
       "appeal": 0.31,
       "priority": 0.593,
-      "tier": "strong",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "elgafar",
@@ -9605,8 +9608,8 @@
       },
       "appeal": 0.31,
       "priority": 0.592,
-      "tier": "strong",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "fafnir",
@@ -9626,8 +9629,8 @@
       },
       "appeal": 0.31,
       "priority": 0.591,
-      "tier": "strong",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "graffias",
@@ -9649,8 +9652,8 @@
       },
       "appeal": 0.31,
       "priority": 0.589,
-      "tier": "strong",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "ainalrami",
@@ -9672,8 +9675,8 @@
       },
       "appeal": 0.31,
       "priority": 0.587,
-      "tier": "strong",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "adhil",
@@ -9695,8 +9698,8 @@
       },
       "appeal": 0.3,
       "priority": 0.586,
-      "tier": "strong",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "jishui",
@@ -9718,8 +9721,8 @@
       },
       "appeal": 0.3,
       "priority": 0.585,
-      "tier": "strong",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "acrab-b",
@@ -9741,8 +9744,8 @@
       },
       "appeal": 0.3,
       "priority": 0.584,
-      "tier": "strong",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "felis",
@@ -9762,8 +9765,8 @@
       },
       "appeal": 0.29,
       "priority": 0.58,
-      "tier": "strong",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "alya-b",
@@ -9785,8 +9788,8 @@
       },
       "appeal": 0.29,
       "priority": 0.576,
-      "tier": "strong",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "elkurud",
@@ -9808,8 +9811,8 @@
       },
       "appeal": 0.29,
       "priority": 0.575,
-      "tier": "strong",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 6
     },
     {
       "id": "marsic",
@@ -9831,8 +9834,8 @@
       },
       "appeal": 0.29,
       "priority": 0.575,
-      "tier": "strong",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "chalawan",
@@ -9852,8 +9855,8 @@
       },
       "appeal": 0.28,
       "priority": 0.572,
-      "tier": "strong",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "situla",
@@ -9875,8 +9878,8 @@
       },
       "appeal": 0.28,
       "priority": 0.571,
-      "tier": "strong",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "pleione",
@@ -9896,8 +9899,8 @@
       },
       "appeal": 0.28,
       "priority": 0.57,
-      "tier": "strong",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "guniibuu-b",
@@ -9917,8 +9920,8 @@
       },
       "appeal": 0.28,
       "priority": 0.568,
-      "tier": "strong",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "cervantes",
@@ -9940,8 +9943,8 @@
       },
       "appeal": 0.27,
       "priority": 0.564,
-      "tier": "strong",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 6
     },
     {
       "id": "albireo-b",
@@ -9963,8 +9966,8 @@
       },
       "appeal": 0.27,
       "priority": 0.564,
-      "tier": "strong",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "nahn",
@@ -9986,8 +9989,8 @@
       },
       "appeal": 0.26,
       "priority": 0.56,
-      "tier": "strong",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "revati",
@@ -10009,8 +10012,8 @@
       },
       "appeal": 0.26,
       "priority": 0.555,
-      "tier": "strong",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "veritate",
@@ -10030,8 +10033,8 @@
       },
       "appeal": 0.25,
       "priority": 0.555,
-      "tier": "strong",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "taiyi",
@@ -10051,8 +10054,8 @@
       },
       "appeal": 0.25,
       "priority": 0.554,
-      "tier": "strong",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "intercrus",
@@ -10072,8 +10075,8 @@
       },
       "appeal": 0.23,
       "priority": 0.538,
-      "tier": "strong",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "la-superba",
@@ -10093,8 +10096,8 @@
       },
       "appeal": 0.23,
       "priority": 0.536,
-      "tier": "strong",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "tianyi",
@@ -10114,8 +10117,8 @@
       },
       "appeal": 0.22,
       "priority": 0.535,
-      "tier": "strong",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "celaeno",
@@ -10135,8 +10138,8 @@
       },
       "appeal": 0.22,
       "priority": 0.534,
-      "tier": "strong",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "polaris-australis",
@@ -10158,8 +10161,8 @@
       },
       "appeal": 0.22,
       "priority": 0.534,
-      "tier": "strong",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 6
     },
     {
       "id": "helvetios",
@@ -10179,8 +10182,8 @@
       },
       "appeal": 0.22,
       "priority": 0.534,
-      "tier": "strong",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "musica",
@@ -10200,8 +10203,8 @@
       },
       "appeal": 0.21,
       "priority": 0.528,
-      "tier": "strong",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "cor-caroli-b",
@@ -10223,8 +10226,8 @@
       },
       "appeal": 0.2,
       "priority": 0.519,
-      "tier": "strong",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "alrakis",
@@ -10246,8 +10249,8 @@
       },
       "appeal": 0.2,
       "priority": 0.517,
-      "tier": "strong",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "96-g-psc",
@@ -10267,8 +10270,8 @@
       },
       "appeal": 0.2,
       "priority": 0.507,
-      "tier": "strong",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "alruba",
@@ -10288,8 +10291,8 @@
       },
       "appeal": 0.2,
       "priority": 0.506,
-      "tier": "strong",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "p-eridani",
@@ -10309,8 +10312,8 @@
       },
       "appeal": 0.2,
       "priority": 0.505,
-      "tier": "strong",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 6
     },
     {
       "id": "asterope",
@@ -10330,8 +10333,8 @@
       },
       "appeal": 0.2,
       "priority": 0.505,
-      "tier": "strong",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "merga",
@@ -10351,8 +10354,8 @@
       },
       "appeal": 0.2,
       "priority": 0.505,
-      "tier": "strong",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "tonatiuh",
@@ -10372,8 +10375,8 @@
       },
       "appeal": 0.2,
       "priority": 0.504,
-      "tier": "strong",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "268-g-cet",
@@ -10393,8 +10396,8 @@
       },
       "appeal": 0.2,
       "priority": 0.503,
-      "tier": "strong",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "p-eridani-eri",
@@ -10414,8 +10417,8 @@
       },
       "appeal": 0.2,
       "priority": 0.502,
-      "tier": "strong",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 6
     },
     {
       "id": "dziban-b",
@@ -10437,8 +10440,8 @@
       },
       "appeal": 0.2,
       "priority": 0.501,
-      "tier": "strong",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "piautos",
@@ -10460,8 +10463,8 @@
       },
       "appeal": 0.2,
       "priority": 0.491,
-      "tier": "strong",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "copernicus",
@@ -10483,8 +10486,8 @@
       },
       "appeal": 0.2,
       "priority": 0.487,
-      "tier": "strong",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "xihe",
@@ -10504,8 +10507,8 @@
       },
       "appeal": 0.2,
       "priority": 0.48,
-      "tier": "strong",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "marsic-b",
@@ -10527,8 +10530,8 @@
       },
       "appeal": 0.2,
       "priority": 0.461,
-      "tier": "strong",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "gumala",
@@ -10548,8 +10551,8 @@
       },
       "appeal": 0.2,
       "priority": 0.461,
-      "tier": "strong",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "citala",
@@ -10569,8 +10572,8 @@
       },
       "appeal": 0.2,
       "priority": 0.457,
-      "tier": "strong",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "meleph",
@@ -10592,8 +10595,8 @@
       },
       "appeal": 0.2,
       "priority": 0.457,
-      "tier": "strong",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "groombridge-1830",
@@ -10613,8 +10616,8 @@
       },
       "appeal": 0.2,
       "priority": 0.445,
-      "tier": "strong",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "mago",
@@ -10634,8 +10637,8 @@
       },
       "appeal": 0.2,
       "priority": 0.445,
-      "tier": "strong",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "revati-b",
@@ -10657,8 +10660,8 @@
       },
       "appeal": 0.2,
       "priority": 0.444,
-      "tier": "strong",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "chechia",
@@ -10678,8 +10681,8 @@
       },
       "appeal": 0.2,
       "priority": 0.444,
-      "tier": "strong",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "formosa",
@@ -10699,8 +10702,8 @@
       },
       "appeal": 0.2,
       "priority": 0.443,
-      "tier": "strong",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "mira",
@@ -10722,8 +10725,8 @@
       },
       "appeal": 0.2,
       "priority": 0.441,
-      "tier": "strong",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "alkalurops-b",
@@ -10745,8 +10748,8 @@
       },
       "appeal": 0.2,
       "priority": 0.437,
-      "tier": "strong",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "kamuy",
@@ -10766,8 +10769,8 @@
       },
       "appeal": 0.2,
       "priority": 0.432,
-      "tier": "strong",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "inquill",
@@ -10787,8 +10790,8 @@
       },
       "appeal": 0.2,
       "priority": 0.423,
-      "tier": "strong",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 6
     },
     {
       "id": "bubup",
@@ -10808,8 +10811,8 @@
       },
       "appeal": 0.2,
       "priority": 0.421,
-      "tier": "strong",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 6
     },
     {
       "id": "lacaille-8760",
@@ -10829,8 +10832,8 @@
       },
       "appeal": 0.2,
       "priority": 0.421,
-      "tier": "strong",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 6
     },
     {
       "id": "baekdu",
@@ -10850,8 +10853,8 @@
       },
       "appeal": 0.2,
       "priority": 0.408,
-      "tier": "strong",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "timir",
@@ -10871,8 +10874,8 @@
       },
       "appeal": 0.2,
       "priority": 0.403,
-      "tier": "strong",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "tupa",
@@ -10892,8 +10895,8 @@
       },
       "appeal": 0.2,
       "priority": 0.394,
-      "tier": "deep",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 6
     },
     {
       "id": "matza",
@@ -10913,8 +10916,8 @@
       },
       "appeal": 0.2,
       "priority": 0.392,
-      "tier": "deep",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 6
     },
     {
       "id": "belenos",
@@ -10934,8 +10937,8 @@
       },
       "appeal": 0.2,
       "priority": 0.382,
-      "tier": "deep",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "tupi",
@@ -10955,8 +10958,8 @@
       },
       "appeal": 0.2,
       "priority": 0.382,
-      "tier": "deep",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 6
     },
     {
       "id": "dofida",
@@ -10976,8 +10979,8 @@
       },
       "appeal": 0.2,
       "priority": 0.377,
-      "tier": "deep",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 6
     },
     {
       "id": "buna",
@@ -10997,8 +11000,8 @@
       },
       "appeal": 0.2,
       "priority": 0.367,
-      "tier": "deep",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "lacaille-9352",
@@ -11018,8 +11021,8 @@
       },
       "appeal": 0.2,
       "priority": 0.361,
-      "tier": "deep",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 6
     },
     {
       "id": "aiolos",
@@ -11039,8 +11042,8 @@
       },
       "appeal": 0.2,
       "priority": 0.36,
-      "tier": "deep",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 6
     },
     {
       "id": "rapeto",
@@ -11060,8 +11063,8 @@
       },
       "appeal": 0.2,
       "priority": 0.357,
-      "tier": "deep",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 6
     },
     {
       "id": "uklun",
@@ -11081,8 +11084,8 @@
       },
       "appeal": 0.2,
       "priority": 0.35,
-      "tier": "deep",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 6
     },
     {
       "id": "itonda",
@@ -11102,8 +11105,8 @@
       },
       "appeal": 0.2,
       "priority": 0.35,
-      "tier": "deep",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 6
     },
     {
       "id": "lalande-21185",
@@ -11123,8 +11126,8 @@
       },
       "appeal": 0.2,
       "priority": 0.348,
-      "tier": "deep",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "belel",
@@ -11144,8 +11147,8 @@
       },
       "appeal": 0.2,
       "priority": 0.343,
-      "tier": "deep",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "lionrock",
@@ -11165,8 +11168,8 @@
       },
       "appeal": 0.2,
       "priority": 0.338,
-      "tier": "deep",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "illyrian",
@@ -11186,8 +11189,8 @@
       },
       "appeal": 0.2,
       "priority": 0.336,
-      "tier": "deep",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "nenque",
@@ -11207,8 +11210,8 @@
       },
       "appeal": 0.2,
       "priority": 0.327,
-      "tier": "deep",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 6
     },
     {
       "id": "cocibolca",
@@ -11228,8 +11231,8 @@
       },
       "appeal": 0.2,
       "priority": 0.322,
-      "tier": "deep",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "arcalis",
@@ -11249,8 +11252,8 @@
       },
       "appeal": 0.2,
       "priority": 0.32,
-      "tier": "deep",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "ayeyarwady",
@@ -11270,8 +11273,8 @@
       },
       "appeal": 0.2,
       "priority": 0.319,
-      "tier": "deep",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "poerava",
@@ -11291,8 +11294,8 @@
       },
       "appeal": 0.2,
       "priority": 0.318,
-      "tier": "deep",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 6
     },
     {
       "id": "sika",
@@ -11312,8 +11315,8 @@
       },
       "appeal": 0.2,
       "priority": 0.316,
-      "tier": "deep",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "aniara",
@@ -11333,8 +11336,8 @@
       },
       "appeal": 0.2,
       "priority": 0.315,
-      "tier": "deep",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "nikawiy",
@@ -11354,8 +11357,8 @@
       },
       "appeal": 0.2,
       "priority": 0.313,
-      "tier": "deep",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "lucilinburhuc",
@@ -11375,8 +11378,8 @@
       },
       "appeal": 0.2,
       "priority": 0.312,
-      "tier": "deep",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "rosaliadecastro",
@@ -11396,8 +11399,8 @@
       },
       "appeal": 0.2,
       "priority": 0.312,
-      "tier": "deep",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "mouhoun",
@@ -11417,8 +11420,8 @@
       },
       "appeal": 0.2,
       "priority": 0.31,
-      "tier": "deep",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "alasia",
@@ -11438,8 +11441,8 @@
       },
       "appeal": 0.2,
       "priority": 0.306,
-      "tier": "deep",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "kaveh",
@@ -11459,8 +11462,8 @@
       },
       "appeal": 0.2,
       "priority": 0.3,
-      "tier": "deep",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "stribor",
@@ -11480,8 +11483,8 @@
       },
       "appeal": 0.2,
       "priority": 0.299,
-      "tier": "deep",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "monch",
@@ -11501,8 +11504,8 @@
       },
       "appeal": 0.2,
       "priority": 0.298,
-      "tier": "deep",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "nosaxa",
@@ -11522,8 +11525,8 @@
       },
       "appeal": 0.2,
       "priority": 0.297,
-      "tier": "deep",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 6
     },
     {
       "id": "hunahpu",
@@ -11543,8 +11546,8 @@
       },
       "appeal": 0.2,
       "priority": 0.297,
-      "tier": "deep",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "liesma",
@@ -11564,8 +11567,8 @@
       },
       "appeal": 0.2,
       "priority": 0.297,
-      "tier": "deep",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "emiw",
@@ -11585,8 +11588,8 @@
       },
       "appeal": 0.2,
       "priority": 0.296,
-      "tier": "deep",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 6
     },
     {
       "id": "flegetonte",
@@ -11606,8 +11609,8 @@
       },
       "appeal": 0.2,
       "priority": 0.295,
-      "tier": "deep",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "groombridge-34",
@@ -11627,8 +11630,8 @@
       },
       "appeal": 0.2,
       "priority": 0.294,
-      "tier": "deep",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "lusitania",
@@ -11648,8 +11651,8 @@
       },
       "appeal": 0.2,
       "priority": 0.293,
-      "tier": "deep",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "nervia",
@@ -11669,8 +11672,8 @@
       },
       "appeal": 0.2,
       "priority": 0.293,
-      "tier": "deep",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "tapecue",
@@ -11690,8 +11693,8 @@
       },
       "appeal": 0.2,
       "priority": 0.293,
-      "tier": "deep",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 6
     },
     {
       "id": "ogma",
@@ -11711,8 +11714,8 @@
       },
       "appeal": 0.2,
       "priority": 0.288,
-      "tier": "deep",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "nushagak",
@@ -11732,8 +11735,8 @@
       },
       "appeal": 0.2,
       "priority": 0.286,
-      "tier": "deep",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "nasti",
@@ -11753,8 +11756,8 @@
       },
       "appeal": 0.2,
       "priority": 0.284,
-      "tier": "deep",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "dingolay",
@@ -11774,8 +11777,8 @@
       },
       "appeal": 0.2,
       "priority": 0.283,
-      "tier": "deep",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "gakyid",
@@ -11795,8 +11798,8 @@
       },
       "appeal": 0.2,
       "priority": 0.281,
-      "tier": "deep",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "kalausi",
@@ -11816,8 +11819,8 @@
       },
       "appeal": 0.2,
       "priority": 0.281,
-      "tier": "deep",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 6
     },
     {
       "id": "axolotl",
@@ -11837,8 +11840,8 @@
       },
       "appeal": 0.2,
       "priority": 0.281,
-      "tier": "deep",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "macondo",
@@ -11858,8 +11861,8 @@
       },
       "appeal": 0.2,
       "priority": 0.275,
-      "tier": "deep",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "bosona",
@@ -11879,8 +11882,8 @@
       },
       "appeal": 0.2,
       "priority": 0.271,
-      "tier": "deep",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "citadelle",
@@ -11900,8 +11903,8 @@
       },
       "appeal": 0.2,
       "priority": 0.269,
-      "tier": "deep",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "hoggar",
@@ -11921,8 +11924,8 @@
       },
       "appeal": 0.2,
       "priority": 0.267,
-      "tier": "deep",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "mahsati",
@@ -11942,8 +11945,8 @@
       },
       "appeal": 0.2,
       "priority": 0.267,
-      "tier": "deep",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "sagarmatha",
@@ -11963,8 +11966,8 @@
       },
       "appeal": 0.2,
       "priority": 0.264,
-      "tier": "deep",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "natasha",
@@ -11984,8 +11987,8 @@
       },
       "appeal": 0.2,
       "priority": 0.253,
-      "tier": "deep",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 6
     },
     {
       "id": "samaya",
@@ -12005,8 +12008,8 @@
       },
       "appeal": 0.2,
       "priority": 0.251,
-      "tier": "deep",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "ebla",
@@ -12026,8 +12029,8 @@
       },
       "appeal": 0.2,
       "priority": 0.248,
-      "tier": "deep",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "karaka",
@@ -12047,8 +12050,8 @@
       },
       "appeal": 0.2,
       "priority": 0.237,
-      "tier": "deep",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 6
     },
     {
       "id": "hunor",
@@ -12068,8 +12071,8 @@
       },
       "appeal": 0.2,
       "priority": 0.236,
-      "tier": "deep",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "bibha",
@@ -12089,8 +12092,8 @@
       },
       "appeal": 0.2,
       "priority": 0.235,
-      "tier": "deep",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "funi",
@@ -12110,8 +12113,8 @@
       },
       "appeal": 0.2,
       "priority": 0.234,
-      "tier": "deep",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "babcock-s-star",
@@ -12131,8 +12134,8 @@
       },
       "appeal": 0.2,
       "priority": 0.226,
-      "tier": "deep",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "cygnus-x-1",
@@ -12152,8 +12155,8 @@
       },
       "appeal": 0.2,
       "priority": 0.225,
-      "tier": "deep",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "red-rectangle",
@@ -12173,8 +12176,8 @@
       },
       "appeal": 0.2,
       "priority": 0.225,
-      "tier": "deep",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "kapteyn-s-star",
@@ -12194,8 +12197,8 @@
       },
       "appeal": 0.2,
       "priority": 0.224,
-      "tier": "deep",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 6
     },
     {
       "id": "struve-2398-a",
@@ -12215,8 +12218,8 @@
       },
       "appeal": 0.2,
       "priority": 0.216,
-      "tier": "deep",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "uruk",
@@ -12236,8 +12239,8 @@
       },
       "appeal": 0.2,
       "priority": 0.214,
-      "tier": "deep",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "amadioha",
@@ -12257,8 +12260,8 @@
       },
       "appeal": 0.2,
       "priority": 0.213,
-      "tier": "deep",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "shama",
@@ -12278,8 +12281,8 @@
       },
       "appeal": 0.2,
       "priority": 0.202,
-      "tier": "deep",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "ceibo",
@@ -12299,8 +12302,8 @@
       },
       "appeal": 0.2,
       "priority": 0.177,
-      "tier": "deep",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 6
     },
     {
       "id": "barnard-s-star",
@@ -12320,8 +12323,8 @@
       },
       "appeal": 0.2,
       "priority": 0.162,
-      "tier": "deep",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 2
     },
     {
       "id": "kruger-60",
@@ -12341,8 +12344,8 @@
       },
       "appeal": 0.2,
       "priority": 0.157,
-      "tier": "deep",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "felixvarela",
@@ -12362,8 +12365,8 @@
       },
       "appeal": 0.2,
       "priority": 0.155,
-      "tier": "deep",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "pincoya",
@@ -12383,8 +12386,8 @@
       },
       "appeal": 0.2,
       "priority": 0.155,
-      "tier": "deep",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "struve-2398-b",
@@ -12404,8 +12407,8 @@
       },
       "appeal": 0.2,
       "priority": 0.147,
-      "tier": "deep",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "solaris",
@@ -12425,8 +12428,8 @@
       },
       "appeal": 0.2,
       "priority": 0.14,
-      "tier": "deep",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "uuba",
@@ -12446,8 +12449,8 @@
       },
       "appeal": 0.2,
       "priority": 0.139,
-      "tier": "deep",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 6
     },
     {
       "id": "luyten-s-star",
@@ -12467,8 +12470,8 @@
       },
       "appeal": 0.2,
       "priority": 0.135,
-      "tier": "deep",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "intan",
@@ -12488,8 +12491,8 @@
       },
       "appeal": 0.2,
       "priority": 0.127,
-      "tier": "deep",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "campbell-s-hydrogen-star",
@@ -12509,8 +12512,8 @@
       },
       "appeal": 0.2,
       "priority": 0.12,
-      "tier": "deep",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "wolf-1061",
@@ -12530,8 +12533,8 @@
       },
       "appeal": 0.2,
       "priority": 0.12,
-      "tier": "deep",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "ananuca",
@@ -12551,8 +12554,8 @@
       },
       "appeal": 0.2,
       "priority": 0.12,
-      "tier": "deep",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 6
     },
     {
       "id": "koeia",
@@ -12572,8 +12575,8 @@
       },
       "appeal": 0.2,
       "priority": 0.12,
-      "tier": "deep",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "ross-154",
@@ -12593,8 +12596,8 @@
       },
       "appeal": 0.2,
       "priority": 0.12,
-      "tier": "deep",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "noquisi",
@@ -12614,8 +12617,8 @@
       },
       "appeal": 0.2,
       "priority": 0.12,
-      "tier": "deep",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "proxima-centauri",
@@ -12635,8 +12638,8 @@
       },
       "appeal": 0.2,
       "priority": 0.12,
-      "tier": "deep",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 5
     },
     {
       "id": "danfeng",
@@ -12656,8 +12659,8 @@
       },
       "appeal": 0.2,
       "priority": 0.12,
-      "tier": "deep",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 6
     },
     {
       "id": "ross-614",
@@ -12677,8 +12680,8 @@
       },
       "appeal": 0.2,
       "priority": 0.12,
-      "tier": "deep",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "ross-128",
@@ -12698,8 +12701,8 @@
       },
       "appeal": 0.2,
       "priority": 0.12,
-      "tier": "deep",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "sharjah",
@@ -12719,8 +12722,8 @@
       },
       "appeal": 0.2,
       "priority": 0.12,
-      "tier": "deep",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "gar",
@@ -12740,8 +12743,8 @@
       },
       "appeal": 0.2,
       "priority": 0.12,
-      "tier": "deep",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "ross-248",
@@ -12761,8 +12764,8 @@
       },
       "appeal": 0.2,
       "priority": 0.12,
-      "tier": "deep",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "kaewkosin",
@@ -12782,8 +12785,8 @@
       },
       "appeal": 0.2,
       "priority": 0.12,
-      "tier": "deep",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "van-maanen-s-star",
@@ -12803,8 +12806,8 @@
       },
       "appeal": 0.2,
       "priority": 0.12,
-      "tier": "deep",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "ross-687",
@@ -12824,8 +12827,8 @@
       },
       "appeal": 0.2,
       "priority": 0.12,
-      "tier": "deep",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "ez-aqr",
@@ -12845,8 +12848,8 @@
       },
       "appeal": 0.2,
       "priority": 0.12,
-      "tier": "deep",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "ross-686",
@@ -12866,8 +12869,8 @@
       },
       "appeal": 0.2,
       "priority": 0.12,
-      "tier": "deep",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "3c-273",
@@ -12887,8 +12890,8 @@
       },
       "appeal": 0.2,
       "priority": 0.12,
-      "tier": "deep",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "wolf-359",
@@ -12908,8 +12911,8 @@
       },
       "appeal": 0.2,
       "priority": 0.12,
-      "tier": "deep",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "maru",
@@ -12929,8 +12932,8 @@
       },
       "appeal": 0.2,
       "priority": 0.12,
-      "tier": "deep",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 6
     },
     {
       "id": "onkaria",
@@ -12950,8 +12953,8 @@
       },
       "appeal": 0.2,
       "priority": 0.12,
-      "tier": "deep",
-      "source": "hyg"
+      "source": "hyg",
+      "tier": 3
     },
     {
       "id": "con-canis-major",
@@ -12974,8 +12977,8 @@
       },
       "appeal": 0.8,
       "priority": 1,
-      "tier": "core",
-      "source": "hyg-aggregate"
+      "source": "hyg-aggregate",
+      "tier": 2
     },
     {
       "id": "con-centaurus",
@@ -12998,8 +13001,8 @@
       },
       "appeal": 0.6,
       "priority": 0.86,
-      "tier": "core",
-      "source": "hyg-aggregate"
+      "source": "hyg-aggregate",
+      "tier": 5
     },
     {
       "id": "con-orion",
@@ -13022,8 +13025,8 @@
       },
       "appeal": 0.98,
       "priority": 1,
-      "tier": "core",
-      "source": "hyg-aggregate"
+      "source": "hyg-aggregate",
+      "tier": 2
     },
     {
       "id": "con-carina",
@@ -13046,8 +13049,8 @@
       },
       "appeal": 0.55,
       "priority": 0.857,
-      "tier": "core",
-      "source": "hyg-aggregate"
+      "source": "hyg-aggregate",
+      "tier": 6
     },
     {
       "id": "con-scorpius",
@@ -13070,8 +13073,8 @@
       },
       "appeal": 0.9,
       "priority": 0.981,
-      "tier": "core",
-      "source": "hyg-aggregate"
+      "source": "hyg-aggregate",
+      "tier": 2
     },
     {
       "id": "con-auriga",
@@ -13094,8 +13097,8 @@
       },
       "appeal": 0.6,
       "priority": 0.856,
-      "tier": "core",
-      "source": "hyg-aggregate"
+      "source": "hyg-aggregate",
+      "tier": 3
     },
     {
       "id": "con-bootes",
@@ -13118,8 +13121,8 @@
       },
       "appeal": 0.65,
       "priority": 0.889,
-      "tier": "core",
-      "source": "hyg-aggregate"
+      "source": "hyg-aggregate",
+      "tier": 2
     },
     {
       "id": "con-eridanus",
@@ -13142,8 +13145,8 @@
       },
       "appeal": 0.4,
       "priority": 0.731,
-      "tier": "core",
-      "source": "hyg-aggregate"
+      "source": "hyg-aggregate",
+      "tier": 3
     },
     {
       "id": "con-ursa-major",
@@ -13166,8 +13169,8 @@
       },
       "appeal": 0.9,
       "priority": 0.952,
-      "tier": "core",
-      "source": "hyg-aggregate"
+      "source": "hyg-aggregate",
+      "tier": 2
     },
     {
       "id": "con-taurus",
@@ -13190,8 +13193,8 @@
       },
       "appeal": 0.8,
       "priority": 0.934,
-      "tier": "core",
-      "source": "hyg-aggregate"
+      "source": "hyg-aggregate",
+      "tier": 2
     },
     {
       "id": "con-gemini",
@@ -13214,8 +13217,8 @@
       },
       "appeal": 0.75,
       "priority": 0.894,
-      "tier": "core",
-      "source": "hyg-aggregate"
+      "source": "hyg-aggregate",
+      "tier": 2
     },
     {
       "id": "con-crux",
@@ -13238,8 +13241,8 @@
       },
       "appeal": 0.85,
       "priority": 0.965,
-      "tier": "core",
-      "source": "hyg-aggregate"
+      "source": "hyg-aggregate",
+      "tier": 5
     },
     {
       "id": "con-lyra",
@@ -13262,8 +13265,8 @@
       },
       "appeal": 0.8,
       "priority": 0.968,
-      "tier": "core",
-      "source": "hyg-aggregate"
+      "source": "hyg-aggregate",
+      "tier": 2
     },
     {
       "id": "con-cygnus",
@@ -13286,8 +13289,8 @@
       },
       "appeal": 0.85,
       "priority": 0.945,
-      "tier": "core",
-      "source": "hyg-aggregate"
+      "source": "hyg-aggregate",
+      "tier": 2
     },
     {
       "id": "con-leo",
@@ -13310,8 +13313,8 @@
       },
       "appeal": 0.75,
       "priority": 0.886,
-      "tier": "core",
-      "source": "hyg-aggregate"
+      "source": "hyg-aggregate",
+      "tier": 2
     },
     {
       "id": "con-sagittarius",
@@ -13334,8 +13337,8 @@
       },
       "appeal": 0.8,
       "priority": 0.896,
-      "tier": "core",
-      "source": "hyg-aggregate"
+      "source": "hyg-aggregate",
+      "tier": 2
     },
     {
       "id": "con-vela",
@@ -13358,8 +13361,8 @@
       },
       "appeal": 0.35,
       "priority": 0.65,
-      "tier": "strong",
-      "source": "hyg-aggregate"
+      "source": "hyg-aggregate",
+      "tier": 6
     },
     {
       "id": "con-ophiuchus",
@@ -13382,8 +13385,8 @@
       },
       "appeal": 0.5,
       "priority": 0.719,
-      "tier": "core",
-      "source": "hyg-aggregate"
+      "source": "hyg-aggregate",
+      "tier": 3
     },
     {
       "id": "con-perseus",
@@ -13406,8 +13409,8 @@
       },
       "appeal": 0.65,
       "priority": 0.813,
-      "tier": "core",
-      "source": "hyg-aggregate"
+      "source": "hyg-aggregate",
+      "tier": 2
     },
     {
       "id": "con-virgo",
@@ -13430,8 +13433,8 @@
       },
       "appeal": 0.55,
       "priority": 0.791,
-      "tier": "core",
-      "source": "hyg-aggregate"
+      "source": "hyg-aggregate",
+      "tier": 2
     },
     {
       "id": "con-aquila",
@@ -13454,8 +13457,8 @@
       },
       "appeal": 0.65,
       "priority": 0.856,
-      "tier": "core",
-      "source": "hyg-aggregate"
+      "source": "hyg-aggregate",
+      "tier": 2
     },
     {
       "id": "con-puppis",
@@ -13478,8 +13481,8 @@
       },
       "appeal": 0.3,
       "priority": 0.604,
-      "tier": "strong",
-      "source": "hyg-aggregate"
+      "source": "hyg-aggregate",
+      "tier": 6
     },
     {
       "id": "con-hercules",
@@ -13502,8 +13505,8 @@
       },
       "appeal": 0.6,
       "priority": 0.745,
-      "tier": "core",
-      "source": "hyg-aggregate"
+      "source": "hyg-aggregate",
+      "tier": 2
     },
     {
       "id": "con-lupus",
@@ -13526,8 +13529,8 @@
       },
       "appeal": 0.25,
       "priority": 0.573,
-      "tier": "strong",
-      "source": "hyg-aggregate"
+      "source": "hyg-aggregate",
+      "tier": 6
     },
     {
       "id": "con-canis-minor",
@@ -13550,8 +13553,8 @@
       },
       "appeal": 0.45,
       "priority": 0.76,
-      "tier": "core",
-      "source": "hyg-aggregate"
+      "source": "hyg-aggregate",
+      "tier": 2
     },
     {
       "id": "con-andromeda",
@@ -13574,8 +13577,8 @@
       },
       "appeal": 0.7,
       "priority": 0.829,
-      "tier": "core",
-      "source": "hyg-aggregate"
+      "source": "hyg-aggregate",
+      "tier": 2
     },
     {
       "id": "con-hydra",
@@ -13598,8 +13601,8 @@
       },
       "appeal": 0.35,
       "priority": 0.64,
-      "tier": "strong",
-      "source": "hyg-aggregate"
+      "source": "hyg-aggregate",
+      "tier": 3
     },
     {
       "id": "con-pegasus",
@@ -13622,8 +13625,8 @@
       },
       "appeal": 0.7,
       "priority": 0.817,
-      "tier": "core",
-      "source": "hyg-aggregate"
+      "source": "hyg-aggregate",
+      "tier": 2
     },
     {
       "id": "con-draco",
@@ -13646,8 +13649,8 @@
       },
       "appeal": 0.55,
       "priority": 0.74,
-      "tier": "core",
-      "source": "hyg-aggregate"
+      "source": "hyg-aggregate",
+      "tier": 2
     },
     {
       "id": "con-cassiopeia",
@@ -13670,8 +13673,8 @@
       },
       "appeal": 0.85,
       "priority": 0.909,
-      "tier": "core",
-      "source": "hyg-aggregate"
+      "source": "hyg-aggregate",
+      "tier": 2
     },
     {
       "id": "con-cetus",
@@ -13694,8 +13697,8 @@
       },
       "appeal": 0.4,
       "priority": 0.666,
-      "tier": "core",
-      "source": "hyg-aggregate"
+      "source": "hyg-aggregate",
+      "tier": 3
     },
     {
       "id": "con-aquarius",
@@ -13718,8 +13721,8 @@
       },
       "appeal": 0.55,
       "priority": 0.713,
-      "tier": "core",
-      "source": "hyg-aggregate"
+      "source": "hyg-aggregate",
+      "tier": 2
     },
     {
       "id": "con-grus",
@@ -13742,8 +13745,8 @@
       },
       "appeal": 0.3,
       "priority": 0.623,
-      "tier": "strong",
-      "source": "hyg-aggregate"
+      "source": "hyg-aggregate",
+      "tier": 6
     },
     {
       "id": "con-cepheus",
@@ -13766,8 +13769,8 @@
       },
       "appeal": 0.45,
       "priority": 0.676,
-      "tier": "core",
-      "source": "hyg-aggregate"
+      "source": "hyg-aggregate",
+      "tier": 3
     },
     {
       "id": "con-lepus",
@@ -13790,8 +13793,8 @@
       },
       "appeal": 0.35,
       "priority": 0.616,
-      "tier": "strong",
-      "source": "hyg-aggregate"
+      "source": "hyg-aggregate",
+      "tier": 3
     },
     {
       "id": "con-ursa-minor",
@@ -13814,8 +13817,8 @@
       },
       "appeal": 0.75,
       "priority": 0.861,
-      "tier": "core",
-      "source": "hyg-aggregate"
+      "source": "hyg-aggregate",
+      "tier": 2
     },
     {
       "id": "con-piscis-austrinus",
@@ -13838,8 +13841,8 @@
       },
       "appeal": 0.35,
       "priority": 0.674,
-      "tier": "core",
-      "source": "hyg-aggregate"
+      "source": "hyg-aggregate",
+      "tier": 3
     },
     {
       "id": "con-pavo",
@@ -13862,8 +13865,8 @@
       },
       "appeal": 0.25,
       "priority": 0.587,
-      "tier": "strong",
-      "source": "hyg-aggregate"
+      "source": "hyg-aggregate",
+      "tier": 6
     },
     {
       "id": "con-serpens",
@@ -13886,8 +13889,8 @@
       },
       "appeal": 0.3,
       "priority": 0.587,
-      "tier": "strong",
-      "source": "hyg-aggregate"
+      "source": "hyg-aggregate",
+      "tier": 3
     },
     {
       "id": "con-ara",
@@ -13910,8 +13913,8 @@
       },
       "appeal": 0.25,
       "priority": 0.55,
-      "tier": "strong",
-      "source": "hyg-aggregate"
+      "source": "hyg-aggregate",
+      "tier": 6
     },
     {
       "id": "con-capricornus",
@@ -13934,8 +13937,8 @@
       },
       "appeal": 0.45,
       "priority": 0.66,
-      "tier": "core",
-      "source": "hyg-aggregate"
+      "source": "hyg-aggregate",
+      "tier": 2
     },
     {
       "id": "con-triangulum-australe",
@@ -13958,8 +13961,8 @@
       },
       "appeal": 0.25,
       "priority": 0.588,
-      "tier": "strong",
-      "source": "hyg-aggregate"
+      "source": "hyg-aggregate",
+      "tier": 6
     },
     {
       "id": "con-libra",
@@ -13982,8 +13985,8 @@
       },
       "appeal": 0.4,
       "priority": 0.642,
-      "tier": "strong",
-      "source": "hyg-aggregate"
+      "source": "hyg-aggregate",
+      "tier": 2
     },
     {
       "id": "con-corvus",
@@ -14006,8 +14009,8 @@
       },
       "appeal": 0.45,
       "priority": 0.671,
-      "tier": "core",
-      "source": "hyg-aggregate"
+      "source": "hyg-aggregate",
+      "tier": 3
     },
     {
       "id": "con-phoenix",
@@ -14030,8 +14033,8 @@
       },
       "appeal": 0.2,
       "priority": 0.541,
-      "tier": "strong",
-      "source": "hyg-aggregate"
+      "source": "hyg-aggregate",
+      "tier": 6
     },
     {
       "id": "con-aries",
@@ -14054,8 +14057,8 @@
       },
       "appeal": 0.5,
       "priority": 0.722,
-      "tier": "core",
-      "source": "hyg-aggregate"
+      "source": "hyg-aggregate",
+      "tier": 2
     },
     {
       "id": "con-pisces",
@@ -14078,8 +14081,8 @@
       },
       "appeal": 0.45,
       "priority": 0.629,
-      "tier": "strong",
-      "source": "hyg-aggregate"
+      "source": "hyg-aggregate",
+      "tier": 2
     },
     {
       "id": "con-musca",
@@ -14102,8 +14105,8 @@
       },
       "appeal": 0.2,
       "priority": 0.529,
-      "tier": "strong",
-      "source": "hyg-aggregate"
+      "source": "hyg-aggregate",
+      "tier": 6
     },
     {
       "id": "con-columba",
@@ -14126,8 +14129,8 @@
       },
       "appeal": 0.2,
       "priority": 0.531,
-      "tier": "strong",
-      "source": "hyg-aggregate"
+      "source": "hyg-aggregate",
+      "tier": 6
     },
     {
       "id": "con-hydrus",
@@ -14150,8 +14153,8 @@
       },
       "appeal": 0.1,
       "priority": 0.469,
-      "tier": "strong",
-      "source": "hyg-aggregate"
+      "source": "hyg-aggregate",
+      "tier": 6
     },
     {
       "id": "con-corona-borealis",
@@ -14174,8 +14177,8 @@
       },
       "appeal": 0.55,
       "priority": 0.741,
-      "tier": "core",
-      "source": "hyg-aggregate"
+      "source": "hyg-aggregate",
+      "tier": 3
     },
     {
       "id": "con-monoceros",
@@ -14198,8 +14201,8 @@
       },
       "appeal": 0.3,
       "priority": 0.54,
-      "tier": "strong",
-      "source": "hyg-aggregate"
+      "source": "hyg-aggregate",
+      "tier": 3
     },
     {
       "id": "con-tucana",
@@ -14222,8 +14225,8 @@
       },
       "appeal": 0.2,
       "priority": 0.522,
-      "tier": "strong",
-      "source": "hyg-aggregate"
+      "source": "hyg-aggregate",
+      "tier": 6
     },
     {
       "id": "con-lynx",
@@ -14246,8 +14249,8 @@
       },
       "appeal": 0.15,
       "priority": 0.483,
-      "tier": "strong",
-      "source": "hyg-aggregate"
+      "source": "hyg-aggregate",
+      "tier": 3
     },
     {
       "id": "con-volans",
@@ -14270,8 +14273,8 @@
       },
       "appeal": 0.1,
       "priority": 0.43,
-      "tier": "strong",
-      "source": "hyg-aggregate"
+      "source": "hyg-aggregate",
+      "tier": 6
     },
     {
       "id": "con-triangulum",
@@ -14294,8 +14297,8 @@
       },
       "appeal": 0.3,
       "priority": 0.571,
-      "tier": "strong",
-      "source": "hyg-aggregate"
+      "source": "hyg-aggregate",
+      "tier": 3
     },
     {
       "id": "con-delphinus",
@@ -14318,8 +14321,8 @@
       },
       "appeal": 0.5,
       "priority": 0.655,
-      "tier": "strong",
-      "source": "hyg-aggregate"
+      "source": "hyg-aggregate",
+      "tier": 3
     },
     {
       "id": "con-indus",
@@ -14342,8 +14345,8 @@
       },
       "appeal": 0.1,
       "priority": 0.457,
-      "tier": "strong",
-      "source": "hyg-aggregate"
+      "source": "hyg-aggregate",
+      "tier": 6
     },
     {
       "id": "con-lacerta",
@@ -14366,8 +14369,8 @@
       },
       "appeal": 0.15,
       "priority": 0.458,
-      "tier": "strong",
-      "source": "hyg-aggregate"
+      "source": "hyg-aggregate",
+      "tier": 3
     },
     {
       "id": "con-dorado",
@@ -14390,8 +14393,8 @@
       },
       "appeal": 0.25,
       "priority": 0.532,
-      "tier": "strong",
-      "source": "hyg-aggregate"
+      "source": "hyg-aggregate",
+      "tier": 6
     },
     {
       "id": "con-cancer",
@@ -14414,8 +14417,8 @@
       },
       "appeal": 0.5,
       "priority": 0.66,
-      "tier": "core",
-      "source": "hyg-aggregate"
+      "source": "hyg-aggregate",
+      "tier": 2
     },
     {
       "id": "con-reticulum",
@@ -14438,8 +14441,8 @@
       },
       "appeal": 0.1,
       "priority": 0.448,
-      "tier": "strong",
-      "source": "hyg-aggregate"
+      "source": "hyg-aggregate",
+      "tier": 6
     },
     {
       "id": "con-sagitta",
@@ -14462,8 +14465,8 @@
       },
       "appeal": 0.25,
       "priority": 0.523,
-      "tier": "strong",
-      "source": "hyg-aggregate"
+      "source": "hyg-aggregate",
+      "tier": 3
     },
     {
       "id": "con-canes-venatici",
@@ -14486,8 +14489,8 @@
       },
       "appeal": 0.35,
       "priority": 0.603,
-      "tier": "strong",
-      "source": "hyg-aggregate"
+      "source": "hyg-aggregate",
+      "tier": 3
     },
     {
       "id": "con-chamaeleon",
@@ -14510,8 +14513,8 @@
       },
       "appeal": 0.1,
       "priority": 0.418,
-      "tier": "strong",
-      "source": "hyg-aggregate"
+      "source": "hyg-aggregate",
+      "tier": 6
     },
     {
       "id": "con-crater",
@@ -14534,8 +14537,8 @@
       },
       "appeal": 0.25,
       "priority": 0.521,
-      "tier": "strong",
-      "source": "hyg-aggregate"
+      "source": "hyg-aggregate",
+      "tier": 3
     },
     {
       "id": "con-camelopardalis",
@@ -14558,8 +14561,8 @@
       },
       "appeal": 0.2,
       "priority": 0.474,
-      "tier": "strong",
-      "source": "hyg-aggregate"
+      "source": "hyg-aggregate",
+      "tier": 3
     },
     {
       "id": "con-pictor",
@@ -14582,8 +14585,8 @@
       },
       "appeal": 0.1,
       "priority": 0.452,
-      "tier": "strong",
-      "source": "hyg-aggregate"
+      "source": "hyg-aggregate",
+      "tier": 6
     },
     {
       "id": "con-circinus",
@@ -14606,8 +14609,8 @@
       },
       "appeal": 0.1,
       "priority": 0.454,
-      "tier": "strong",
-      "source": "hyg-aggregate"
+      "source": "hyg-aggregate",
+      "tier": 6
     },
     {
       "id": "con-pyxis",
@@ -14630,8 +14633,8 @@
       },
       "appeal": 0.1,
       "priority": 0.434,
-      "tier": "strong",
-      "source": "hyg-aggregate"
+      "source": "hyg-aggregate",
+      "tier": 3
     },
     {
       "id": "con-telescopium",
@@ -14654,8 +14657,8 @@
       },
       "appeal": 0.1,
       "priority": 0.441,
-      "tier": "strong",
-      "source": "hyg-aggregate"
+      "source": "hyg-aggregate",
+      "tier": 6
     },
     {
       "id": "con-apus",
@@ -14678,8 +14681,8 @@
       },
       "appeal": 0.15,
       "priority": 0.455,
-      "tier": "strong",
-      "source": "hyg-aggregate"
+      "source": "hyg-aggregate",
+      "tier": 6
     },
     {
       "id": "con-octans",
@@ -14702,8 +14705,8 @@
       },
       "appeal": 0.15,
       "priority": 0.459,
-      "tier": "strong",
-      "source": "hyg-aggregate"
+      "source": "hyg-aggregate",
+      "tier": 6
     },
     {
       "id": "con-leo-minor",
@@ -14726,8 +14729,8 @@
       },
       "appeal": 0.15,
       "priority": 0.457,
-      "tier": "strong",
-      "source": "hyg-aggregate"
+      "source": "hyg-aggregate",
+      "tier": 3
     },
     {
       "id": "con-corona-australis",
@@ -14750,8 +14753,8 @@
       },
       "appeal": 0.25,
       "priority": 0.499,
-      "tier": "strong",
-      "source": "hyg-aggregate"
+      "source": "hyg-aggregate",
+      "tier": 6
     },
     {
       "id": "con-scutum",
@@ -14774,8 +14777,8 @@
       },
       "appeal": 0.25,
       "priority": 0.509,
-      "tier": "strong",
-      "source": "hyg-aggregate"
+      "source": "hyg-aggregate",
+      "tier": 3
     },
     {
       "id": "con-fornax",
@@ -14798,8 +14801,8 @@
       },
       "appeal": 0.15,
       "priority": 0.456,
-      "tier": "strong",
-      "source": "hyg-aggregate"
+      "source": "hyg-aggregate",
+      "tier": 3
     },
     {
       "id": "con-coma-berenices",
@@ -14822,8 +14825,8 @@
       },
       "appeal": 0.4,
       "priority": 0.576,
-      "tier": "strong",
-      "source": "hyg-aggregate"
+      "source": "hyg-aggregate",
+      "tier": 3
     },
     {
       "id": "con-equuleus",
@@ -14846,8 +14849,8 @@
       },
       "appeal": 0.1,
       "priority": 0.424,
-      "tier": "strong",
-      "source": "hyg-aggregate"
+      "source": "hyg-aggregate",
+      "tier": 3
     },
     {
       "id": "con-norma",
@@ -14870,8 +14873,8 @@
       },
       "appeal": 0.1,
       "priority": 0.42,
-      "tier": "strong",
-      "source": "hyg-aggregate"
+      "source": "hyg-aggregate",
+      "tier": 6
     },
     {
       "id": "con-sculptor",
@@ -14894,8 +14897,8 @@
       },
       "appeal": 0.15,
       "priority": 0.436,
-      "tier": "strong",
-      "source": "hyg-aggregate"
+      "source": "hyg-aggregate",
+      "tier": 3
     },
     {
       "id": "con-horologium",
@@ -14918,8 +14921,8 @@
       },
       "appeal": 0.1,
       "priority": 0.427,
-      "tier": "strong",
-      "source": "hyg-aggregate"
+      "source": "hyg-aggregate",
+      "tier": 6
     },
     {
       "id": "con-antlia",
@@ -14942,8 +14945,8 @@
       },
       "appeal": 0.15,
       "priority": 0.436,
-      "tier": "strong",
-      "source": "hyg-aggregate"
+      "source": "hyg-aggregate",
+      "tier": 3
     },
     {
       "id": "con-vulpecula",
@@ -14966,8 +14969,8 @@
       },
       "appeal": 0.15,
       "priority": 0.43,
-      "tier": "strong",
-      "source": "hyg-aggregate"
+      "source": "hyg-aggregate",
+      "tier": 3
     },
     {
       "id": "con-caelum",
@@ -14990,8 +14993,8 @@
       },
       "appeal": 0.1,
       "priority": 0.402,
-      "tier": "strong",
-      "source": "hyg-aggregate"
+      "source": "hyg-aggregate",
+      "tier": 6
     },
     {
       "id": "con-microscopium",
@@ -15014,8 +15017,8 @@
       },
       "appeal": 0.1,
       "priority": 0.393,
-      "tier": "deep",
-      "source": "hyg-aggregate"
+      "source": "hyg-aggregate",
+      "tier": 3
     },
     {
       "id": "con-sextans",
@@ -15038,8 +15041,8 @@
       },
       "appeal": 0.1,
       "priority": 0.401,
-      "tier": "strong",
-      "source": "hyg-aggregate"
+      "source": "hyg-aggregate",
+      "tier": 3
     },
     {
       "id": "con-mensa",
@@ -15062,8 +15065,8 @@
       },
       "appeal": 0.1,
       "priority": 0.376,
-      "tier": "deep",
-      "source": "hyg-aggregate"
+      "source": "hyg-aggregate",
+      "tier": 6
     },
     {
       "id": "ast-summer-triangle",
@@ -15088,7 +15091,7 @@
         "Altair"
       ],
       "priority": 1,
-      "tier": "core"
+      "tier": 2
     },
     {
       "id": "ast-winter-triangle",
@@ -15113,7 +15116,7 @@
         "Procyon"
       ],
       "priority": 1,
-      "tier": "core"
+      "tier": 3
     },
     {
       "id": "ast-winter-hexagon",
@@ -15143,7 +15146,7 @@
         "Sirius"
       ],
       "priority": 1,
-      "tier": "core"
+      "tier": 3
     },
     {
       "id": "ast-orions-belt",
@@ -15168,7 +15171,7 @@
         "Mintaka"
       ],
       "priority": 0.982,
-      "tier": "core"
+      "tier": 2
     },
     {
       "id": "ast-big-dipper",
@@ -15200,7 +15203,7 @@
         "Alkaid"
       ],
       "priority": 0.98,
-      "tier": "core"
+      "tier": 2
     },
     {
       "id": "ast-hyades",
@@ -15220,7 +15223,7 @@
       "spanDegrees": 5.5,
       "memberCount": 0,
       "priority": 0.949,
-      "tier": "core"
+      "tier": 2
     },
     {
       "id": "ast-northern-cross",
@@ -15247,7 +15250,7 @@
         "Albireo"
       ],
       "priority": 0.945,
-      "tier": "core"
+      "tier": 2
     },
     {
       "id": "ast-teapot",
@@ -15277,7 +15280,7 @@
         "Phi Sgr"
       ],
       "priority": 0.923,
-      "tier": "core"
+      "tier": 2
     },
     {
       "id": "ast-great-square",
@@ -15303,7 +15306,7 @@
         "Alpheratz"
       ],
       "priority": 0.884,
-      "tier": "core"
+      "tier": 2
     },
     {
       "id": "ast-great-diamond",
@@ -15332,7 +15335,7 @@
         "Cor Caroli"
       ],
       "priority": 0.861,
-      "tier": "core"
+      "tier": 3
     },
     {
       "id": "ast-pointers",
@@ -15356,7 +15359,7 @@
         "Hadar"
       ],
       "priority": 0.86,
-      "tier": "core"
+      "tier": 5
     },
     {
       "id": "ast-sickle",
@@ -15384,7 +15387,7 @@
         "Eps Leo"
       ],
       "priority": 0.858,
-      "tier": "core"
+      "tier": 3
     },
     {
       "id": "ast-little-dipper",
@@ -15413,7 +15416,7 @@
         "Eta UMi"
       ],
       "priority": 0.834,
-      "tier": "core"
+      "tier": 2
     },
     {
       "id": "ast-keystone",
@@ -15439,7 +15442,7 @@
         "Pi Her"
       ],
       "priority": 0.772,
-      "tier": "core"
+      "tier": 3
     },
     {
       "id": "ast-milk-dipper",
@@ -15466,7 +15469,7 @@
         "Kaus Borealis"
       ],
       "priority": 0.748,
-      "tier": "core"
+      "tier": 3
     },
     {
       "id": "ast-false-cross",
@@ -15492,7 +15495,7 @@
         "Kap Vel"
       ],
       "priority": 0.728,
-      "tier": "core"
+      "tier": 6
     },
     {
       "id": "ast-guardians-of-the-pole",
@@ -15516,7 +15519,7 @@
         "Pherkad"
       ],
       "priority": 0.719,
-      "tier": "core"
+      "tier": 3
     },
     {
       "id": "ast-coathanger",
@@ -15539,7 +15542,7 @@
       "spanDegrees": 0.5,
       "memberCount": 0,
       "priority": 0.712,
-      "tier": "core"
+      "tier": 3
     },
     {
       "id": "ast-segment-of-perseus",
@@ -15565,7 +15568,7 @@
         "Eps Per"
       ],
       "priority": 0.703,
-      "tier": "core"
+      "tier": 3
     },
     {
       "id": "ast-sail-of-corvus",
@@ -15593,7 +15596,7 @@
         "Alchiba"
       ],
       "priority": 0.699,
-      "tier": "core"
+      "tier": 3
     },
     {
       "id": "ast-diamond-cross",
@@ -15619,7 +15622,7 @@
         "Ome Car"
       ],
       "priority": 0.681,
-      "tier": "core"
+      "tier": 6
     },
     {
       "id": "ast-kids",
@@ -15646,7 +15649,7 @@
         "Eta Aur"
       ],
       "priority": 0.68,
-      "tier": "core"
+      "tier": 3
     },
     {
       "id": "ast-water-jar",
@@ -15673,7 +15676,7 @@
         "Zet Aqr"
       ],
       "priority": 0.658,
-      "tier": "strong"
+      "tier": 3
     },
     {
       "id": "ast-jobs-coffin",
@@ -15699,7 +15702,7 @@
         "Del Del"
       ],
       "priority": 0.655,
-      "tier": "strong"
+      "tier": 3
     },
     {
       "id": "ast-head-of-cetus",
@@ -15726,7 +15729,7 @@
         "Lam Cet"
       ],
       "priority": 0.645,
-      "tier": "strong"
+      "tier": 3
     },
     {
       "id": "ast-circlet",
@@ -15753,7 +15756,7 @@
         "Kap Psc"
       ],
       "priority": 0.625,
-      "tier": "strong"
+      "tier": 3
     },
     {
       "id": "ngc869",
@@ -15774,8 +15777,8 @@
       },
       "appeal": 0.75,
       "priority": 0.766,
-      "tier": "core",
-      "source": "shipped-catalog"
+      "source": "shipped-catalog",
+      "tier": 1
     }
   ]
 }

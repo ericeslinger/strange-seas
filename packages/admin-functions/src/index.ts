@@ -18,7 +18,12 @@ export { setAdminGrant } from './grants.js';
 export { upsertVoiceCluster } from './clusters.js';
 export { previewSynthesis } from './audition.js';
 export { updateConfigLimits, updatePipeline, updateScriptgenDefaults } from './config.js';
-export { agentRunWorker, startScriptBatch, startScriptRun } from './agent.js';
+export {
+  adoptExperimentScript,
+  agentRunWorker,
+  startScriptBatch,
+  startScriptRun,
+} from './agent.js';
 export { listLlmModels } from './models.js';
 export { upsertScriptType } from './script-types.js';
 export {

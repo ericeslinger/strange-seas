@@ -25,9 +25,20 @@ export function matchesObject(o: CatalogObjectRow, needle: string): boolean {
 export interface ObjectFilters {
   needle: string;
   kind: string;
+  /** '' or '1'..'6' — the select's string value for the numeric tier. */
   tier: string;
   scripted: '' | 'has-scripts' | 'silent';
 }
+
+/** The 1..6 spend ranks, labelled for the filter dropdown. */
+export const TIER_LABELS: Record<number, string> = {
+  1: '1 · named Messier + planets',
+  2: '2 · well-known stars & shapes',
+  3: '3 · the northern rest',
+  4: '4 · named Messier (southern)',
+  5: '5 · well-known (southern)',
+  6: '6 · the southern rest',
+};
 
 export function filterObjects(
   objects: CatalogObjectRow[],
@@ -37,7 +48,7 @@ export function filterObjects(
 ): CatalogObjectRow[] {
   return objects.filter((o) => {
     if (filters.kind && o.kind !== filters.kind) return false;
-    if (filters.tier && o.tier !== filters.tier) return false;
+    if (filters.tier && String(o.tier) !== filters.tier) return false;
     if (filters.scripted === 'has-scripts' && !scriptCounts.has(o.id)) return false;
     if (filters.scripted === 'silent' && sleepAudible.has(o.id)) return false;
     return matchesObject(o, filters.needle);
@@ -77,7 +88,7 @@ export function filterObjects(
         <select [(ngModel)]="tierFilter" name="tierFilter" aria-label="Filter by tier">
           <option value="">any tier</option>
           @for (tier of allTiers(); track tier) {
-            <option [value]="tier">{{ tier }}</option>
+            <option [value]="String(tier)">{{ tierLabel(tier) }}</option>
           }
         </select>
         <select [(ngModel)]="scriptedFilter" name="scriptedFilter" aria-label="Filter by script state">
@@ -146,12 +157,16 @@ export class ObjectsPage {
     [...new Set(this.catalog.objects().map((o) => o.kind).filter((k): k is string => !!k))].sort(),
   );
 
-  // Fixed order — 'core' before 'strong' before 'deep' reads as the priority it is.
+  // 1..6 is already the priority order — tier 1 is where the scriptgen spend goes first.
   protected readonly allTiers = computed(() =>
-    ['core', 'strong', 'deep'].filter((t) =>
-      this.catalog.objects().some((o) => o.tier === t),
-    ),
+    [1, 2, 3, 4, 5, 6].filter((t) => this.catalog.objects().some((o) => o.tier === t)),
   );
+
+  protected readonly String = String;
+
+  protected tierLabel(tier: number): string {
+    return TIER_LABELS[tier] ?? String(tier);
+  }
 
   protected readonly scriptCounts = computed(() => {
     const counts = new Map<string, number>();

@@ -59,6 +59,14 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // Replayable audition records, written by previewSynthesis. The Audition
+    // page lists the last month of them; the mp3s they point at live under
+    // previews/ in Storage with its own 30-day lifecycle rule.
+    match /auditionHistory/{entryId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+
     // The script-type registry (M15) — the open set behind the tag slugs.
     match /scriptTypes/{typeId} {
       allow read: if isAdmin();

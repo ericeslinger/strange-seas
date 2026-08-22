@@ -91,7 +91,7 @@ export async function seedCatalogObject(
     washesOutUnderMoon: false,
     appeal: 0.7,
     priority: 0.8,
-    tier: 'core',
+    tier: 2,
     aliases: [],
     catalog: {},
     source: 'spec',
