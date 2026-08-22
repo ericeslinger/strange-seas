@@ -480,8 +480,12 @@ scripts, addressed by `frontend/PLAN.md` N11.
 
 ### The night is a sequence, not a list
 
-Backlog, booked 2026-08-22 as `frontend/PLAN.md` N13 — the engine half is the part that lives
-here, and it inverts what `SkyEngine.schedule()` optimises for today.
+**This is the next piece of work** (Eric, 2026-08-22) — `frontend/PLAN.md` N13 has the full design
+and a build order; the engine half is the part that lives here, and it inverts what
+`SkyEngine.schedule()` optimises for today. It went to the front of the queue because the tour
+design decides what the corpus must contain and what gets pre-rendered, so settling it after the
+scripts are generated would mean generating the wrong ones. Steps 1–3 there are `:sky`-only and
+need no Android.
 
 Right now a plan is fourteen unrelated narrations spread as evenly as a 12-minute minimum gap and
 a greedy score walk will spread them. Listening to that, the missing thing is not the scripts —

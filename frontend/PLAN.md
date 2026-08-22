@@ -54,18 +54,35 @@ goal of the N9/N10/N11 block is settling the *shape* of the script workflow —
 checker calibration, generation settings, differentiation — before generating
 the big-ticket objects (core tier first; nobody intends all 688 in one pass).
 
-**Proposed re-order (2026-08-22, awaiting Eric): N9b → N11(1) → N14 → N15(1)
-+ the tier-1/2 corpus build → N15(2)/N4 → N13.** The principle: everything
-that changes *what gets generated* must land before the batch that generates
-it. A poisoned-draft test that proves the checker (N9b), the nearby-object
-context that stops the scripts converging (N11 phase 1) and the audio tags
-(N14) are all prompt-side, and retrofitting any of them onto a finished corpus
-is a second pass over every script. N13 comes last of the group because it is
-the largest, it touches `:sky` + `:app` + the corpus at once, and its
-stock-phrase clips are rendered by the machinery N15 builds. The competing
-order — N13 first, because it is what most changes how a night actually
-*sounds*, and it can be built against the 15 scripts that already exist — is a
-real argument and Eric's call.
+**Agreed order (Eric, 2026-08-22, and it overrides the proposal that sat here):
+N13 first**, then N11(1) → N14 → N15(1) + the tier-1/2 corpus build →
+N15(2)/N4.
+
+The reason is better than the one it replaces. N13 was proposed last because it
+is the largest and because its stock clips get rendered by machinery N15
+builds. But **the tour design is what shapes the scriptwriting and TTS
+schedules**, so deciding it late means generating the wrong corpus and
+pre-rendering the wrong queue:
+
+- **It changes what the corpus must contain.** A tour is anchored on a
+  constellation, so all 88 of them need narrations — and today they sit in the
+  silent queue with everything else, because a tier ranking sorts by fame and
+  has no idea that a shape is the thing a tour opens with. It also adds the
+  stock phrase families, which are content and belong in the corpus (N13),
+  not a second system.
+- **It changes what a member script has to be.** An object narration inside a
+  tour is read *after* its constellation, as "closer in" — which is a different
+  brief from the same script read cold, and it is the same brief N11's
+  nearby-object context is already reaching for. Better to settle both before
+  the batch than to rewrite 540 scripts afterwards.
+- **It answers N4's open question.** "Which narrations to preload" stops being
+  "top-N objects × registers" and becomes "tour anchors, their members, and the
+  ~250 stock clips" — a queue derived from how a night is actually assembled
+  rather than from a ranking.
+
+Everything after N13 keeps its old reason: N11(1), N14 and the researcher
+précis are all prompt-side, and retrofitting any of them onto a finished corpus
+is a second pass over every script.
 
 - ~~**N1 — Fix the `setGlobalOptions` ordering bug**~~ — **code done 2026-08-18**
   (same day, later session): `src/init.ts` now holds `initializeApp()` +
@@ -365,7 +382,9 @@ real argument and Eric's call.
       deployed in prod** until the next `--only functions` deploy offers to
       delete it. Nothing calls it: the app no longer knows the name.
 - **N13 — The neighbourhood tour: stock cues, and a plan that stays put**
-  (booked 2026-08-22, Eric's design). Today a night is fourteen unrelated
+  — **NEXT** (booked 2026-08-22, Eric's design; promoted to the front of the
+  queue the same day because it shapes the scriptwriting and TTS schedules —
+  see the agreed order above). Today a night is fourteen unrelated
   narrations spread evenly across eight hours. It should be a handful of
   *tours*: point the mind's eye somewhere, let the music hold it, then say
   three to five things about that patch of sky before moving on. Constellations
@@ -441,7 +460,26 @@ real argument and Eric's call.
     hundred short lines would be two of everything for no gain.
   - Depends on N11's angular-separation util (same code, second caller) and
     wants N14's tags — a directional cue is exactly where a pause tag earns
-    its place.
+    its place. Neither blocks starting: N13's first half is a design and an
+    engine change, and both of those land before a single script is generated.
+  - **Suggested build order**, since this is now the front of the queue and the
+    early steps are cheap:
+    1. **Decide the segment grammar on paper first** — how long the music
+       holds, whether the settle line is a word or a silence, how a tour ends.
+       It is the cheapest thing to get wrong and the most expensive to
+       discover after 250 clips are rendered.
+    2. **`ObjectKind.CONSTELLATION` and `ASTERISM` in `:sky`** (N3-leftover
+       #2), positioned by the brightness-weighted centroid, with `spanDegrees`
+       widening the phrase and never moving the anchor. Pure `:sky` work,
+       `./gradlew :sky:test`, no Android needed.
+    3. **`schedule()`'s two gaps** — the burst-and-silence rework, with
+       `previewNights` as the way to look at what it produces before any of it
+       is spoken.
+    4. **Write the stock phrase corpus** as ordinary scripts under the reserved
+       id namespace. This is the piece that unblocks the TTS schedule, because
+       it is ~250 clips that every night needs regardless of which objects are
+       up — so it can be pre-rendered before a single object script exists.
+    5. Only then the app side, which is where the grammar becomes audible.
 - **N14 — Audio tags in the narration** (booked 2026-08-22). Verified
   2026-08-22 against both doc sets: **Gemini-TTS through Cloud TTS honours
   bracketed markup inside `input.text`** — `[sigh]`, `[laughing]`,
@@ -602,6 +640,19 @@ real argument and Eric's call.
 
 ### Session notes (newest first)
 
+- **2026-08-22 (late — N13 goes to the front)** — Eric's call, and the reason
+  is the one that matters: **the tour design shapes the scriptwriting and TTS
+  schedules**, so settling it late means generating the wrong corpus and
+  pre-rendering the wrong queue. Concretely it promotes all 88 constellations
+  out of the silent queue (a tier ranking sorts by fame and has no idea a shape
+  is what a tour opens with), it changes the brief for a member script — read
+  *after* its constellation, as "closer in" — and it answers N4's open "which
+  narrations to preload" with a queue derived from how a night is assembled
+  rather than from a ranking. Agreed order is now N13 → N11(1) → N14 → N15(1)
+  + the tier-1/2 corpus build → N15(2)/N4. The N13 entry carries a suggested
+  build order; steps 1–3 are `:sky`-only and need no Android, and step 4 (the
+  ~250 stock clips) is what unblocks the TTS schedule, since every night needs
+  them whatever is up. Docs only this session — no code.
 - **2026-08-22 (decisions round: prompts move to code, one model everywhere,
   N12 deleted)** — Eric settled six things and the work followed the same day.
   **Decisions 18 and 19** (§3): prompts are edited in `DEFAULT_PIPELINE` and
