@@ -33,6 +33,7 @@ const CALLABLES: [string, AnyCallable][] = [
   ['upsertScriptType', adminFunctions.upsertScriptType],
   ['updatePipeline', adminFunctions.updatePipeline],
   ['startScriptBatch', adminFunctions.startScriptBatch],
+  ['startCorpusBatch', adminFunctions.startCorpusBatch],
   ['updateScriptgenDefaults', adminFunctions.updateScriptgenDefaults],
 ];
 

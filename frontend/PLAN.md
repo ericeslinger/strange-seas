@@ -763,7 +763,61 @@ is a second pass over every script.
     by ear, which is the only way these questions have ever been settled here.
   - This closes PROGRESS §3 launch blocker 1 ("work out what the models
     actually honour, then write script generation as a prompt aimed at it").
-- **N15 — The batch APIs: half price for everything that is not interactive**
+- **N15 — The corpus build, and why it is not a batch API**
+  — **built 2026-08-22, and the premise did not survive being measured.**
+  - **The finding first, because it changes the item.** A scriptgen run costs
+    about **half a cent** — measured, not estimated, from the 22 real finished
+    runs in `agentRuns` (median $0.0056, worst $0.021, four-stage pipeline with
+    sources). And TTS is 25 audio tokens per second of speech (N16). So:
+
+    | | standard | batched |
+    |---|---|---|
+    | scriptgen, tier 1+2 × 5 types | $4 | $2 |
+    | scriptgen, all 695 × 5 types | $24 | $12 |
+    | TTS, the 248-clip fixture corpus | $1 | 50c |
+    | TTS, tier 1+2 × 5 types | $25 | $12 |
+
+    **The whole corpus — every script and every clip — is about fifty dollars,
+    and batching saves about twenty-five.** Against that: a GCS bucket, a JSONL
+    writer, a completion poller or a "check for done" button, a second failure
+    surface, and a twenty-four-hour turnaround on every mistake. That is not a
+    good trade for a solo dev's first pass, and it would be a strange thing to
+    build before knowing whether the scripts are any good. *(Price assumption:
+    Gemini flash-class list rates. Even at ten times those numbers the saving is
+    an evening's work, not a week's.)*
+  - **What was actually blocking the corpus was the absence of a way to press
+    "write these"** — so that is what got built. `startCorpusBatch` takes
+    objects × types, and the Objects page grew a build bar under its existing
+    filters: a checkbox per row, select-all, the enabled types, "skip what
+    exists", and a button that says how many scripts it is about to write.
+    - **Select-all acts on the filtered set and *adds*** rather than replacing,
+      so "tier 1, then everything matching nebula" is one build. A replace would
+      silently undo the first half.
+    - **`skipExisting` defaults on.** The natural way to use this is to press it
+      again after adding objects or editing a prompt, and the natural
+      expectation is that it fills the gaps rather than stacking a version on
+      three thousand scripts that were already fine.
+    - **The count is on the button.** "Write 12 scripts" and "write 900" are
+      different presses, and finding out which one it was afterwards is not a
+      choice. It is computed client-side *and* enforced server-side.
+    - **250 runs per press**, and the cap is about blast radius rather than
+      money: each run is a document that triggers a 540-second function, and a
+      mis-click on select-all with every type ticked has no recall easier than
+      deleting documents. The refusal says how many it would have been.
+    - Concurrency needs no queue: `agentRunWorker` has `maxInstances: 4`, so N
+      documents drain four at a time whatever this creates.
+  - **If the numbers change, here is what to build.** The batch tier is real and
+    it is 50%: Anthropic Message Batches (inline requests, poll
+    `processing_status`, results keyed by `custom_id` **in any order**) and
+    Vertex `batchPredictionJobs` (regional, GCS or BigQuery JSONL — which
+    conflicts with `llm.ts`'s deliberate `locations/global` pin, so that is the
+    first thing to probe). The completion question Eric raised answers itself:
+    neither fires a webhook, so it is a poller — and since a run doc already *is*
+    the state, the honest shape is a scheduled function that advances jobs, with
+    a "check now" button in the console for impatience rather than as the
+    mechanism.
+  - The old entry, with the pricing research that led here:
+- **N15 (original) — The batch APIs: half price for everything that is not interactive**
   (booked 2026-08-22, Eric). Both providers run asynchronous batch tiers at
   **50% of standard**, and the rule Eric set is the right one: **immediate for
   the Lab and auditions — fast turnaround is the product there — batch for the

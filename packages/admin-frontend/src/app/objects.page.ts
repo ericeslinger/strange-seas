@@ -2,9 +2,13 @@ import { Component, computed, effect, inject, input, signal } from '@angular/cor
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 
+import { MAX_CORPUS_BATCH_RUNS } from '@nightsky/schema';
+
+import { BackendService } from './backend.service';
 import { CatalogObjectRow, CatalogObjectsService } from './catalog-objects.service';
 import { CorpusService } from './corpus.service';
 import { sleepAudibleObjectIds } from './health.page';
+import { ScriptTypesService } from './script-types.service';
 
 /**
  * Search that resolves the names people actually use (PLAN §1 N7): "the Wild
@@ -98,9 +102,54 @@ export function filterObjects(
         </select>
         <span class="quiet">{{ filtered().length }} of {{ catalog.objects().length }} objects</span>
       </div>
+
+      <!--
+        The corpus build. It sits under the filters because that is what it acts on: whatever
+        the filters have narrowed to is what "select all" means, so the way to write the tier-1
+        historical scripts is to filter to tier 1, tick historical, and press.
+      -->
+      <div class="build">
+        <label class="pick">
+          <input
+            type="checkbox"
+            [checked]="allFilteredSelected()"
+            (change)="toggleAllFiltered()"
+            aria-label="Select every object the filters show"
+          />
+          select all {{ filtered().length }}
+        </label>
+        <span class="quiet">{{ selected().size }} selected</span>
+        <span class="types">
+          @for (type of types.enabledTypes(); track type.id) {
+            <label class="pick">
+              <input type="checkbox" [checked]="chosenTypes().has(type.id)" (change)="toggleType(type.id)" />
+              {{ type.label }}
+            </label>
+          }
+        </span>
+        <label class="pick">
+          <input type="checkbox" [checked]="skipExisting()" (change)="skipExisting.set(!skipExisting())" />
+          skip what exists
+        </label>
+        <button
+          class="primary"
+          [disabled]="busy() || plannedRuns() === 0 || plannedRuns() > MAX_RUNS"
+          (click)="writeScripts()"
+        >
+          {{ busy() ? 'starting…' : 'Write ' + plannedRuns() + ' scripts' }}
+        </button>
+        @if (plannedRuns() > MAX_RUNS) {
+          <span class="draft">
+            {{ plannedRuns() }} is over the {{ MAX_RUNS }}-per-press limit — narrow the filter or
+            pick fewer types.
+          </span>
+        }
+        @if (note()) { <span class="quiet">{{ note() }}</span> }
+      </div>
       <table>
         <thead>
           <tr>
+            <th></th>
             <th>id</th>
             <th>name</th>
             <th>kind</th>
@@ -113,6 +162,14 @@ export function filterObjects(
         <tbody>
           @for (object of filtered(); track object.id) {
             <tr>
+              <td>
+                <input
+                  type="checkbox"
+                  [checked]="selected().has(object.id)"
+                  (change)="toggle(object.id)"
+                  [attr.aria-label]="'Select ' + object.displayName"
+                />
+              </td>
               <td class="mono"><a [routerLink]="['/objects', object.id]">{{ object.id }}</a></td>
               <td>{{ object.displayName }}</td>
               <td class="quiet">{{ object.kind?.toLowerCase() }}</td>
@@ -129,7 +186,7 @@ export function filterObjects(
               </td>
             </tr>
           } @empty {
-            <tr><td colspan="7" class="quiet">Nothing matches.</td></tr>
+            <tr><td colspan="8" class="quiet">Nothing matches.</td></tr>
           }
         </tbody>
       </table>
@@ -139,6 +196,9 @@ export function filterObjects(
     .filters { display: flex; gap: 0.75rem; align-items: baseline; margin: 0.5rem 0 1rem; flex-wrap: wrap; }
     .filters input { flex: 1; max-width: 24rem; min-width: 14rem; }
     .draft { color: var(--accent); }
+    .build { display: flex; gap: 0.75rem; align-items: baseline; margin: 0 0 1rem; flex-wrap: wrap; }
+    .build .types { display: flex; gap: 0.75rem; flex-wrap: wrap; }
+    .pick { display: inline-flex; gap: 0.3rem; align-items: baseline; white-space: nowrap; }
   `,
 })
 export class ObjectsPage {
@@ -195,9 +255,97 @@ export class ObjectsPage {
     ),
   );
 
+  // --- the corpus build ---------------------------------------------------------------
+
+  private readonly backend = inject(BackendService);
+  protected readonly types = inject(ScriptTypesService);
+
+  protected readonly MAX_RUNS = MAX_CORPUS_BATCH_RUNS;
+  protected readonly selected = signal<ReadonlySet<string>>(new Set());
+  protected readonly chosenTypes = signal<ReadonlySet<string>>(new Set());
+  protected readonly skipExisting = signal(true);
+  protected readonly busy = signal(false);
+  protected readonly note = signal('');
+
+  protected toggle(id: string): void {
+    const next = new Set(this.selected());
+    next.has(id) ? next.delete(id) : next.add(id);
+    this.selected.set(next);
+  }
+
+  protected toggleType(id: string): void {
+    const next = new Set(this.chosenTypes());
+    next.has(id) ? next.delete(id) : next.add(id);
+    this.chosenTypes.set(next);
+  }
+
+  protected readonly allFilteredSelected = computed(() => {
+    const shown = this.filtered();
+    return shown.length > 0 && shown.every((o) => this.selected().has(o.id));
+  });
+
+  /**
+   * Select-all acts on the *filtered* set and adds to the selection rather than replacing it,
+   * so two filters can be combined into one build — tier 1, then search "nebula" — which is
+   * the thing a replace would silently undo.
+   */
+  protected toggleAllFiltered(): void {
+    const next = new Set(this.selected());
+    if (this.allFilteredSelected()) {
+      for (const o of this.filtered()) next.delete(o.id);
+    } else {
+      for (const o of this.filtered()) next.add(o.id);
+    }
+    this.selected.set(next);
+  }
+
+  /**
+   * Objects × types, minus what already exists. Computed here as well as on the server
+   * because the number is the decision: "write 12 scripts" and "write 900" are different
+   * presses, and finding out which after the fact is not a choice.
+   */
+  protected readonly plannedRuns = computed(() => {
+    const types = [...this.chosenTypes()];
+    if (types.length === 0) return 0;
+    const existing = new Set(
+      this.corpus.scripts().flatMap((s) => (s.tags ?? []).map((t) => `${s.objectId}\u0000${t}`)),
+    );
+    let n = 0;
+    for (const id of this.selected()) {
+      for (const type of types) {
+        if (this.skipExisting() && existing.has(`${id}\u0000${type}`)) continue;
+        n += 1;
+      }
+    }
+    return n;
+  });
+
+  protected async writeScripts(): Promise<void> {
+    this.busy.set(true);
+    this.note.set('');
+    try {
+      const result = await this.backend.startCorpusBatch({
+        objectIds: [...this.selected()],
+        types: [...this.chosenTypes()],
+        skipExisting: this.skipExisting(),
+      });
+      this.note.set(
+        `${result.runIds.length} runs queued` +
+          (result.skipped ? `, ${result.skipped} already written` : '') +
+          ' — watch them on the Runs page.',
+      );
+      this.selected.set(new Set());
+    } catch (error) {
+      this.note.set(error instanceof Error ? error.message : String(error));
+    } finally {
+      this.busy.set(false);
+    }
+  }
+
   constructor() {
     this.catalog.subscribe();
     this.corpus.subscribe();
+    this.types.subscribe();
     // Hydrate the script-state filter from the query param; the select stays
     // the user's afterwards (the effect only re-fires if the param changes).
     effect(() => {

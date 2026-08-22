@@ -21,6 +21,7 @@ export const AuditAction = z.enum([
   'scriptType.upsert',
   'pipeline.update',
   'agentRun.startBatch',
+  'agentRun.startCorpusBatch',
   'agentRun.adoptExperiment',
   'config.updateScriptgen',
 ]);

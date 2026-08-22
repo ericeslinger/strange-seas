@@ -3,9 +3,11 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { vi } from 'vitest';
 
+import { BackendService } from './backend.service';
 import { CatalogObjectRow, CatalogObjectsService } from './catalog-objects.service';
 import { CorpusService, ScriptRow } from './corpus.service';
 import { ObjectsPage, filterObjects, matchesObject } from './objects.page';
+import { ScriptTypesService } from './script-types.service';
 
 const M11: CatalogObjectRow = {
   id: 'm11', displayName: 'Wild Duck Cluster', kind: 'DEEP_SKY', tier: 1,
@@ -68,6 +70,19 @@ describe('filterObjects', () => {
   });
 });
 
+class TypesStub {
+  types = signal([
+    { id: 'historical', label: 'Historical', enabled: true, sortOrder: 1 },
+    { id: 'retired', label: 'Retired', enabled: false, sortOrder: 2 },
+  ]);
+  enabledTypes = computed(() => this.types().filter((t) => t.enabled));
+  subscribe = vi.fn();
+}
+
+const backend = {
+  startCorpusBatch: vi.fn(async () => ({ ok: true, batchId: 'b-1', runIds: ['r1'], skipped: 0 })),
+};
+
 describe('ObjectsPage', () => {
   class CatalogStub {
     objects = signal<CatalogObjectRow[]>([M11, VEGA, HYDRA]);
@@ -79,8 +94,8 @@ describe('ObjectsPage', () => {
   class CorpusStub {
     scripts = signal<ScriptRow[]>([
       {
-        id: 'vega__sleep__any__01', objectId: 'vega', mode: 'sleep',
-        enabled: true, publishedVersionId: 'v1',
+        id: 'vega__sleep__any__historical', objectId: 'vega', mode: 'sleep',
+        tags: ['historical'], enabled: true, publishedVersionId: 'v1',
       },
     ]);
     loading = signal(false);
@@ -95,6 +110,8 @@ describe('ObjectsPage', () => {
         provideRouter([]),
         { provide: CatalogObjectsService, useClass: CatalogStub },
         { provide: CorpusService, useClass: CorpusStub },
+        { provide: BackendService, useValue: backend },
+        { provide: ScriptTypesService, useClass: TypesStub },
       ],
     });
   });
@@ -133,5 +150,74 @@ describe('ObjectsPage', () => {
     expect(fixture.componentInstance['scriptedFilter']()).toBe('silent');
     const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
     expect(text).toContain('2 of 3 objects');
+  });
+
+  describe('the corpus build', () => {
+    it('select-all adds the filtered set instead of replacing the selection', async () => {
+      // Two filters into one build — tier 1, then a search — is the natural way to say
+      // "these and those", and a replace would silently undo the first half.
+      const fixture = await render();
+      const page = fixture.componentInstance;
+      page['search'].set('alpha lyrae');
+      await fixture.whenStable();
+      page['toggleAllFiltered']();
+      expect([...page['selected']()]).toEqual(['vega']);
+
+      page['search'].set('wild duck');
+      await fixture.whenStable();
+      page['toggleAllFiltered']();
+      expect([...page['selected']()].sort()).toEqual(['m11', 'vega']);
+    });
+
+    it('offers only enabled types', async () => {
+      const fixture = await render();
+      const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
+      expect(text).toContain('Historical');
+      expect(text).not.toContain('Retired');
+    });
+
+    it('counts what it would actually write, not what was ticked', async () => {
+      const fixture = await render();
+      const page = fixture.componentInstance;
+      page['toggleAllFiltered']();
+      page['toggleType']('historical');
+      await fixture.whenStable();
+      // vega already has a historical script in the stub corpus, so it is not re-run.
+      expect(page['plannedRuns']()).toBe(2);
+      page['skipExisting'].set(false);
+      expect(page['plannedRuns']()).toBe(3);
+    });
+
+    it('sends the selection and clears it, and reports what was skipped', async () => {
+      const fixture = await render();
+      const page = fixture.componentInstance;
+      backend.startCorpusBatch.mockResolvedValueOnce({
+        ok: true, batchId: 'b-2', runIds: ['r1', 'r2'], skipped: 1,
+      } as never);
+      page['toggleAllFiltered']();
+      page['toggleType']('historical');
+      await page['writeScripts']();
+      expect(backend.startCorpusBatch).toHaveBeenCalledWith({
+        objectIds: ['m11', 'vega', 'hydra'],
+        types: ['historical'],
+        skipExisting: true,
+      });
+      expect(page['selected']().size).toBe(0);
+      expect(page['note']()).toContain('2 runs queued');
+      expect(page['note']()).toContain('1 already written');
+    });
+
+    it('says so rather than throwing when the callable refuses', async () => {
+      const fixture = await render();
+      const page = fixture.componentInstance;
+      backend.startCorpusBatch.mockRejectedValueOnce(new Error('That is 900 runs; the limit is 250'));
+      page['toggleAllFiltered']();
+      page['toggleType']('historical');
+      await page['writeScripts']();
+      expect(page['note']()).toContain('the limit is 250');
+      // The selection survives a refusal — narrowing it is the fix, and losing it would
+      // mean starting the whole pick again.
+      expect(page['selected']().size).toBe(3);
+    });
   });
 });

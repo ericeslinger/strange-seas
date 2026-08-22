@@ -27,6 +27,9 @@ import {
   ScriptTypeDoc,
   ScriptVersion,
   ScriptgenDefaults,
+  MAX_CORPUS_BATCH_RUNS,
+  StartCorpusBatchRequest,
+  StartCorpusBatchResponse,
   StartScriptBatchRequest,
   StartScriptBatchResponse,
   StartScriptRunRequest,
@@ -262,6 +265,153 @@ export const startScriptBatch = onCall(async (request) => {
     },
   });
   const response: StartScriptBatchResponse = { ok: true, batchId, runIds };
+  return response;
+});
+
+/**
+ * Write the corpus: many objects × many types, one press (PLAN N15).
+ *
+ * Deliberately the *immediate* path rather than a provider batch API. The measurement that
+ * settled it (N15, 2026-08-22): a run costs about half a cent, so every script for all 695
+ * objects at five types each is roughly twenty-five dollars, and batching halves a number
+ * that was never large. What batching would cost instead is a GCS bucket, a JSONL writer, a
+ * completion poller and a second failure surface — against a saving smaller than an evening.
+ * Latency is no argument either: the batch tier targets twenty-four hours.
+ *
+ * The real constraint is concurrency, and this respects it by accident of design: the worker
+ * is an `onDocumentCreated` trigger with maxInstances 4, so N run documents drain four at a
+ * time whatever this creates. That is a throttle, not a queue to build.
+ */
+export const startCorpusBatch = onCall(async (request) => {
+  const actor = requireAdmin(request);
+  const payload = parseRequest(StartCorpusBatchRequest, request.data);
+  await requireLiveGrant(actor);
+
+  const db = getFirestore();
+
+  const defaultsSnapshot = await db.collection('config').doc('scriptgen').get();
+  const defaults = defaultsSnapshot.exists
+    ? ScriptgenDefaults.parse(defaultsSnapshot.data())
+    : undefined;
+  const provider = payload.provider ?? defaults?.provider;
+  const model = payload.model ?? defaults?.model;
+  if (!provider || !model) {
+    throw new HttpsError(
+      'failed-precondition',
+      'No model defaults set — save them in the Pipeline panel or pass provider and model.',
+    );
+  }
+
+  const typesSnapshot = await db.collection('scriptTypes').orderBy('sortOrder').get();
+  const registry = typesSnapshot.docs.map((doc) => ScriptTypeDoc.parse(doc.data()));
+  const types = payload.types
+    ? payload.types.map((id) => {
+        const found = registry.find((t) => t.id === id);
+        if (!found) {
+          throw new HttpsError('failed-precondition', `${id} is not in the type registry.`);
+        }
+        return found;
+      })
+    : registry.filter((t) => t.enabled);
+  if (types.length === 0) {
+    throw new HttpsError(
+      'failed-precondition',
+      'No enabled script types — seed or enable some in the Types panel.',
+    );
+  }
+
+  // Every object is checked before anything is created. A run for an object that is not in
+  // the catalogue would produce a script that can never play, and finding that out on run
+  // 180 of 200 is finding it out too late.
+  const unknown: string[] = [];
+  for (const objectId of payload.objectIds) {
+    if (!(await getCatalogObject(objectId))) unknown.push(objectId);
+  }
+  if (unknown.length) {
+    throw new HttpsError(
+      'failed-precondition',
+      `Not in the catalog: ${unknown.slice(0, 10).join(', ')}${unknown.length > 10 ? `, and ${unknown.length - 10} more` : ''}.`,
+    );
+  }
+
+  // What already exists, so a repeat press fills gaps instead of stacking versions. One read
+  // of the collection rather than one per pair: at corpus scale that is the difference
+  // between a query and a thousand.
+  const skipExisting = payload.skipExisting ?? true;
+  const written = new Set<string>();
+  if (skipExisting) {
+    const scripts = await db.collection('scripts').get();
+    for (const doc of scripts.docs) {
+      const data = doc.data();
+      if (data['objectId'] && Array.isArray(data['tags'])) {
+        for (const tag of data['tags']) written.add(`${data['objectId']}\u0000${tag}`);
+      }
+    }
+  }
+
+  const wanted: Array<{ objectId: string; type: ScriptTypeDoc }> = [];
+  let skipped = 0;
+  for (const objectId of payload.objectIds) {
+    for (const type of types) {
+      if (skipExisting && written.has(`${objectId}\u0000${type.id}`)) {
+        skipped += 1;
+        continue;
+      }
+      wanted.push({ objectId, type });
+    }
+  }
+
+  if (wanted.length === 0) {
+    throw new HttpsError(
+      'failed-precondition',
+      `Every one of those ${skipped} scripts already exists. Untick "skip what exists" to rewrite them.`,
+    );
+  }
+  if (wanted.length > MAX_CORPUS_BATCH_RUNS) {
+    throw new HttpsError(
+      'invalid-argument',
+      `That is ${wanted.length} runs; the limit is ${MAX_CORPUS_BATCH_RUNS} per press. ` +
+        'Narrow the filter or pick fewer types.',
+    );
+  }
+
+  // One spec for the whole build, resolved once: a pipeline save halfway through must not
+  // split a corpus across two prompt versions, which is the same reason startScriptBatch
+  // resolves once.
+  const { spec, promptVersion } = await resolvePipeline(undefined);
+  const batchId = db.collection('agentRuns').doc().id;
+  const runIds: string[] = [];
+  for (const { objectId, type } of wanted) {
+    runIds.push(
+      await createRunDoc({
+        objectId,
+        tag: type.id,
+        provider,
+        model,
+        prompt: spec.overallPrompt,
+        promptVersion,
+        pipeline: spec,
+        typePrompt: type.promptAddendum,
+        actor,
+        batchId,
+      }),
+    );
+  }
+
+  await writeAudit({
+    actorUid: actor,
+    action: 'agentRun.startCorpusBatch',
+    target: batchId,
+    after: {
+      objects: payload.objectIds.length,
+      types: types.map((t) => t.id),
+      provider,
+      model,
+      runCount: runIds.length,
+      skipped,
+    },
+  });
+  const response: StartCorpusBatchResponse = { ok: true, batchId, runIds, skipped };
   return response;
 });
 

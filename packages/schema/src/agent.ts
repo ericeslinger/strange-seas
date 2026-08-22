@@ -174,6 +174,50 @@ export const StartScriptBatchResponse = z.object({
 });
 export type StartScriptBatchResponse = z.infer<typeof StartScriptBatchResponse>;
 
+/**
+ * A corpus build: many objects × many types in one press (PLAN N15).
+ *
+ * `startScriptBatch` covers one object's typed set, which is the unit of "write this object
+ * properly". This is the unit of "write the tier-1 corpus", and the difference is not just
+ * scale — it needs `skipExisting`, because a corpus build is run repeatedly as the catalogue
+ * and the pipeline change, and a second press must not stack a version on three thousand
+ * scripts that were already fine.
+ */
+export const StartCorpusBatchRequest = z.object({
+  objectIds: z.array(z.string().min(1).max(100)).min(1).max(1000),
+  /** Omitted: every enabled type, in sort order. */
+  types: z.array(ScriptTag).min(1).max(20).optional(),
+  provider: LlmProvider.optional(),
+  model: z.string().min(1).max(100).optional(),
+  /**
+   * Skip an (object, type) that already has a script. Default true, and the default is the
+   * point: the natural way to use this is to press it again after adding objects or changing
+   * a prompt, and the natural expectation is that it fills the gaps.
+   */
+  skipExisting: z.boolean().optional(),
+});
+export type StartCorpusBatchRequest = z.infer<typeof StartCorpusBatchRequest>;
+
+/**
+ * How many runs one press may create.
+ *
+ * Not a cost guard — a corpus build is a few tens of dollars end to end (N15) — but a
+ * blast-radius one. Each run is a Firestore document that triggers a 540-second function, so
+ * a mis-click on "select all" with every type ticked would queue thousands of them with no
+ * way to call them back that is easier than deleting documents. A refusal that says how many
+ * it would have been is recoverable; a silent truncation is not.
+ */
+export const MAX_CORPUS_BATCH_RUNS = 250;
+
+export const StartCorpusBatchResponse = z.object({
+  ok: z.literal(true),
+  batchId: z.string(),
+  runIds: z.array(z.string()),
+  /** (object, type) pairs that already had a script and were left alone. */
+  skipped: z.number().int(),
+});
+export type StartCorpusBatchResponse = z.infer<typeof StartCorpusBatchResponse>;
+
 // The Lab's adoption path: an experiment run's finalText becomes an agent
 // draft on the real script — same provenance shape as a normal run's draft,
 // and still nothing reaches a listener without a human pressing publish.

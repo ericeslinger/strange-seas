@@ -21,6 +21,7 @@ export { updateConfigLimits, updatePipeline, updateScriptgenDefaults } from './c
 export {
   adoptExperimentScript,
   agentRunWorker,
+  startCorpusBatch,
   startScriptBatch,
   startScriptRun,
 } from './agent.js';
