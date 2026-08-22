@@ -57,10 +57,15 @@ carries the listener between narrations. Five families:
 | opening | `fx-open` | 1 | 10–20 | welcomes, closes the eyes, hands over to the music |
 | direction | `fx-dir-<slot>` | 49 | ~4 | "turn your mind's eye to a spot high in the west" |
 | settle | `fx-settle` | 1 | ~6 | the beat between "go there" and "here is what it is" |
-| transition | `fx-transition-<rel>` | 3 | ~6 | "closer in, near its western shoulder…" |
+| transition | `fx-transition-<rel>` | 3¹ | ~6 | "closer in, near its western shoulder…" |
 | release | `fx-release` | 1 | ~6 | ends a tour and gives the sky back |
 
-**55 fixture objects, ~250 short clips.** That is the entire reachable space, it never grows with
+¹ **One of the three exists today.** Everything in a tour is inside the anchor's shape, so
+`fx-transition-within` is the only relation the engine can emit; `-nearby` and `-elsewhere` arrive
+with N11's angular-separation util, which is the thing that can tell the difference. Seeding rows
+nothing can ask for would put two permanently silent objects in the writing queue, so they wait.
+
+**53 fixture objects today (55 with N11), ~250 short clips.** That is the entire reachable space, it never grows with
 the object catalogue, and it is the same on every night everywhere — which is why it can be
 pre-rendered once in the product voice before a single object script exists. This is what replaced
 the on-device-voice hope from N12: the same latency win, without a seam between two speakers.
@@ -81,7 +86,13 @@ phrase's own slug: `overhead`, `high-west`, `mid-south-southeast`, `low-northeas
 ### Fixtures are catalog objects
 
 They go in `catalogObjects/` with `kind: 'FIXTURE'` and an `objectType` naming the family, under a
-reserved `fx-` id prefix. Their scripts are ordinary scripts — `mode: sleep`, `kind: any`, the
+reserved `fx-` id prefix. **Built and seeded 2026-08-22**: the rows are generated from
+`Fixtures.CATALOG` in `:sky` — the same Kotlin the engine emits cue ids from — through
+`./gradlew :sky:exportCatalog` → `packages/schema/src/fixtures.json` →
+`tools/catalog/build_fixtures.mjs` → `import_catalog.mjs --file fixtures-import.json`. Generated
+rather than typed for one reason: a slot the engine can ask for and a row that exists to be written
+cannot then drift apart. Each row carries its **brief** in `note`, so the console shows a writer
+what the clip must do next to the empty script. Their scripts are ordinary scripts — `mode: sleep`, `kind: any`, the
 phrasings carried on the existing `variant` field, exactly the way hand-written scripts already
 use `'01'`. Consequences, all of them free:
 
@@ -93,9 +104,14 @@ use `'01'`. Consequences, all of them free:
   documents why selection lives there), so there is **no new backend and no new app path** — a
   fixture is fetched and spoken by the code that fetches and speaks a narration today.
 
-Two small schema edits pay for all of that: add `FIXTURE` to `CATALOG_OBJECT_KINDS`, and extend the
-"coordinates absent" rule from MOON/PLANET to MOON/PLANET/FIXTURE. A fixture has no position; it
-*is* a position, or it is nothing.
+The schema edits that paid for all of that: `FIXTURE` in `CATALOG_OBJECT_KINDS`; the "coordinates
+absent" rule extended from MOON/PLANET to MOON/PLANET/FIXTURE; `magnitude` and `appeal` made
+optional and then *required back* for everything that is in the sky; and the `fx-` prefix enforced
+in both directions, so a fixture cannot be named like an object and an object cannot be named like a
+fixture. A fixture has no position; it *is* a position, or it is nothing.
+
+Storing `magnitude: 0` instead of leaving it absent was the tempting shortcut and the wrong one:
+zero reads as *very bright* to anything that does not first check the kind.
 
 > **Ids are `fx-…`, not `__cue__…`.** Catalog ids are validated `^[a-z0-9-]+$` — no underscores.
 > The namespace sketched in PLAN N13 would have failed validation on import.

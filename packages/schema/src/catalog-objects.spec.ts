@@ -97,6 +97,47 @@ describe('catalogObjectSchema', () => {
   });
 });
 
+describe('fixtures in the catalogue', () => {
+  const fixture = {
+    id: 'fx-dir-high-west',
+    displayName: 'Direction — high in the west',
+    kind: 'FIXTURE' as const,
+    washesOutUnderMoon: false,
+    priority: 1,
+    tier: 1,
+    objectType: 'direction',
+    source: 'fixtures',
+  };
+
+  it('accepts a fixture with no position, magnitude or appeal', () => {
+    const parsed = catalogObjectSchema.parse(fixture);
+    expect(parsed.magnitude).toBeUndefined();
+    expect(parsed.appeal).toBeUndefined();
+  });
+
+  it('refuses a fixture that claims to be somewhere', () => {
+    // A direction cue is about a 25°×22.5° band of sky rather than a place in it. The
+    // moment one carries coordinates, something will eventually schedule it as an object.
+    expect(() => catalogObjectSchema.parse({ ...fixture, raHours: 12, decDegrees: 0 })).toThrow(
+      /not in the sky/,
+    );
+  });
+
+  it('keeps the fx- namespace in both directions', () => {
+    expect(() => catalogObjectSchema.parse({ ...fixture, id: 'high-west' })).toThrow(/must start/);
+    expect(() =>
+      catalogObjectSchema.parse({ ...valid, id: 'fx-m31' }),
+    ).toThrow(/reserved/);
+  });
+
+  it('still demands a magnitude and an appeal from anything that is in the sky', () => {
+    const { magnitude, ...noMagnitude } = valid;
+    const { appeal, ...noAppeal } = valid;
+    expect(() => catalogObjectSchema.parse(noMagnitude)).toThrow(/magnitude/);
+    expect(() => catalogObjectSchema.parse(noAppeal)).toThrow(/appeal/);
+  });
+});
+
 describe('catalogImportSchema', () => {
   it('accepts the generated file shape', () => {
     const parsed = catalogImportSchema.parse({ dropped: [], objects: [valid] });

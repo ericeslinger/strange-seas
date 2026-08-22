@@ -54,7 +54,12 @@ tasks.register<JavaExec>("exportCatalog") {
     description = "Export SkyCatalog to packages/schema/src/catalog.json for the admin console"
     mainClass.set("com.pfooti.nightsky.sky.ExportCatalog")
     classpath = sourceSets["main"].runtimeClasspath
-    args = listOf("--out=${rootProject.projectDir}/packages/schema/src/catalog.json")
+    args = listOf(
+        "--out=${rootProject.projectDir}/packages/schema/src/catalog.json",
+        // The stock-narration manifest, generated from the same Kotlin the engine emits cues
+        // from — see docs/tour-grammar.md §2.
+        "--fixtures=${rootProject.projectDir}/packages/schema/src/fixtures.json",
+    )
 }
 
 tasks.register<JavaExec>("previewNights") {

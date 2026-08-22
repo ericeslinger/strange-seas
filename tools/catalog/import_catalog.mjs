@@ -9,6 +9,7 @@
  *   node tools/catalog/import_catalog.mjs --min-priority 0.5
  *   node tools/catalog/import_catalog.mjs --max-south -35        # things that rise where you are
  *   node tools/catalog/import_catalog.mjs                        # all 688, against prod
+ *   node tools/catalog/import_catalog.mjs --file fixtures-import.json   # the stock corpus
  *
  * Read the generated file before running this. Deleting rows from it is the blunt way
  * to drop objects; the filters above are the way that survives a rebuild.
@@ -59,22 +60,31 @@ const tiers = value('--tier')?.split(',').map((t) => t.trim());
 const kinds = value('--kind')?.split(',').map((k) => k.trim().toUpperCase());
 const minPriority = value('--min-priority') ? Number(value('--min-priority')) : null;
 const maxSouth = value('--max-south') ? Number(value('--max-south')) : null;
+// The sky catalogue is one generated file; the stock-narration corpus
+// (tools/catalog/build_fixtures.mjs) is another, in the same shape and wanting the same
+// validate-everything-first, merge, never-delete handling. One flag is cheaper than a
+// second importer that would drift from this one.
+const file = value('--file', 'catalog-import.json');
 
 async function main() {
-  const raw = JSON.parse(await readFile(join(HERE, 'catalog-import.json'), 'utf8'));
+  const raw = JSON.parse(await readFile(join(HERE, file), 'utf8'));
 
   // Validate the whole file up front. A row that fails after 300 writes have landed
   // leaves the collection in a state nobody chose, and "run it again" does not undo it.
   const parsed = catalogImportSchema.safeParse(raw);
   if (!parsed.success) {
-    console.error('✗ catalog-import.json does not match catalogObjectSchema:');
+    console.error(`✗ ${file} does not match catalogObjectSchema:`);
     for (const issue of parsed.error.issues.slice(0, 20)) {
       console.error(`  · ${issue.path.join('.')}: ${issue.message}`);
     }
     if (parsed.error.issues.length > 20) {
       console.error(`  · …and ${parsed.error.issues.length - 20} more`);
     }
-    console.error('  Rebuild with: node tools/catalog/build_catalog.mjs');
+    console.error(
+      file === 'catalog-import.json'
+        ? '  Rebuild with: node tools/catalog/build_catalog.mjs'
+        : '  Rebuild with: ./gradlew :sky:exportCatalog && node tools/catalog/build_fixtures.mjs',
+    );
     process.exitCode = 1;
     return;
   }
@@ -129,7 +139,12 @@ async function main() {
     console.log('  reporting on the file alone — counts below are of rows, not of writes');
   }
 
-  if (showPrune) {
+  if (showPrune && file !== 'catalog-import.json') {
+    // --prune answers "what is in Firestore that this file no longer builds", which is only a
+    // question when the file is the whole catalogue. Against a partial import it would list every
+    // other object in the collection as stale, which reads as alarming and means nothing.
+    console.log('  (--prune ignored: it only makes sense against the full catalogue)');
+  } else if (showPrune) {
     const incoming = new Set(objects.map((object) => object.id));
     const stale = [...existing.keys()].filter((id) => !incoming.has(id));
     console.log(

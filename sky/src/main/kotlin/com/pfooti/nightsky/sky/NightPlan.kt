@@ -109,12 +109,7 @@ data class SkyEvent(
      * thing is 89 degrees up — so that case gets its own phrasing.
      */
     val positionPhrase: String
-        get() = when (altitudeBand) {
-            null -> "almost directly overhead"
-            "high" -> "high in the $compassPoint"
-            "mid" -> "in the $compassPoint"
-            else -> "low in the $compassPoint"
-        }
+        get() = Fixtures.phrase(cueSlot)
 
     /**
      * The same placement as an id: `overhead`, `high-west`, `mid-south-southeast`, `low-northeast`.
@@ -199,9 +194,80 @@ object Fixtures {
     /** The direction cue for a cue slot: `fx-dir-high-west`. */
     fun direction(cueSlot: String): String = "fx-dir-$cueSlot"
 
+    /**
+     * The words a slot stands for. [SkyEvent.positionPhrase] *is* this function, so the wording a
+     * narration uses and the wording a stock clip was written to are the same string by
+     * construction rather than by agreement.
+     */
+    fun phrase(cueSlot: String): String = when {
+        cueSlot == SkyEvent.OVERHEAD_SLOT -> "almost directly overhead"
+        cueSlot.startsWith("high-") -> "high in the ${cueSlot.removePrefix("high-")}"
+        cueSlot.startsWith("mid-") -> "in the ${cueSlot.removePrefix("mid-")}"
+        cueSlot.startsWith("low-") -> "low in the ${cueSlot.removePrefix("low-")}"
+        else -> error("not a cue slot: $cueSlot")
+    }
+
     /** Every fixture id there will ever be, for seeding and for the pre-render's work list. */
     val ALL: List<String> =
         listOf(OPENING, SETTLE, RELEASE, TRANSITION_WITHIN) + SkyEvent.ALL_CUE_SLOTS.map(::direction)
+
+    /**
+     * One fixture as the corpus needs it: an id, the family it belongs to, a label for the console,
+     * and the brief a writer works from. The brief lives here because it is a property of the slot
+     * rather than of any one phrasing — every variant of `fx-dir-high-west` is written to the same
+     * instruction, and that instruction is also what the direction lint checks against.
+     */
+    data class Spec(
+        val id: String,
+        val family: String,
+        val displayName: String,
+        val brief: String,
+    )
+
+    /** The whole stock corpus as rows, for seeding `catalogObjects/`. */
+    val CATALOG: List<Spec> = buildList {
+        add(
+            Spec(
+                OPENING, "opening", "Opening",
+                "The session's welcome, over music, to someone whose eyes are already closed. " +
+                    "Names no object, constellation, season, hemisphere or hour: it is played on a " +
+                    "night nobody has chosen yet, from a place nobody has chosen yet. Ends outward.",
+            )
+        )
+        add(
+            Spec(
+                SETTLE, "settle", "Settle",
+                "The beat between \"go there\" and \"here is what it is\". Two or three words, and a " +
+                    "statement rather than a question — a question asks a half-asleep listener for " +
+                    "an answer, which is the opposite of the job.",
+            )
+        )
+        add(
+            Spec(
+                TRANSITION_WITHIN, "transition", "Transition — inside the shape",
+                "Moves from the constellation to something inside it: closer in, further along. " +
+                    "Says nothing about direction or distance, because it is read before objects " +
+                    "it cannot know.",
+            )
+        )
+        add(
+            Spec(
+                RELEASE, "release", "Release",
+                "Ends a tour and gives the sky back. Promises nothing about what comes next; the " +
+                    "listener may not be awake for it.",
+            )
+        )
+        for (slot in SkyEvent.ALL_CUE_SLOTS) {
+            add(
+                Spec(
+                    direction(slot), "direction", "Direction — ${phrase(slot)}",
+                    "Turns the mind's eye to a place ${phrase(slot)}. Nothing may be more precise " +
+                        "than that band — up to 25 degrees of altitude and 22.5 of azimuth — so no " +
+                        "numbers, no degrees, no rooftops, no named object.",
+                )
+            )
+        }
+    }
 }
 
 /**

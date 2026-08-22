@@ -31,9 +31,20 @@ object ExportCatalog {
         return "  { ${fields.joinToString(", ")} }"
     }
 
+    private fun Fixtures.Spec.toJson(): String = listOf(
+        "\"id\": \"${escape(id)}\"",
+        "\"family\": \"${escape(family)}\"",
+        "\"displayName\": \"${escape(displayName)}\"",
+        "\"brief\": \"${escape(brief)}\"",
+    ).joinToString(", ", prefix = "  { ", postfix = " }")
+
     @JvmStatic
     fun main(args: Array<String>) {
-        val out = args.firstOrNull()?.removePrefix("--out=")
+        val out = args.firstOrNull { it.startsWith("--out=") }?.removePrefix("--out=")
+        // The stock corpus is generated from the same Kotlin that emits the cues, so the ids the
+        // engine asks for and the ids that get written can never drift apart.
+        val fixturesOut = args.firstOrNull { it.startsWith("--fixtures=") }?.removePrefix("--fixtures=")
+
         val json = buildString {
             appendLine("[")
             appendLine(SkyCatalog.ALL.joinToString(",\n") { it.toJson() })
@@ -44,6 +55,16 @@ object ExportCatalog {
         } else {
             File(out).writeText(json)
             println("wrote ${SkyCatalog.ALL.size} objects to $out")
+        }
+
+        if (fixturesOut != null) {
+            val fixtures = buildString {
+                appendLine("[")
+                appendLine(Fixtures.CATALOG.joinToString(",\n") { it.toJson() })
+                appendLine("]")
+            }
+            File(fixturesOut).writeText(fixtures)
+            println("wrote ${Fixtures.CATALOG.size} fixtures to $fixturesOut")
         }
     }
 }

@@ -22,12 +22,19 @@
 import { z } from 'zod';
 
 /**
- * The two kinds beyond SkyObject's four.
+ * The three kinds beyond SkyObject's four.
  *
- * `ObjectKind` in `:sky` is MOON/PLANET/STAR/DEEP_SKY, and adding these to it is an
- * engine change that has not happened (it needs a decision about how the planner
- * treats an extended object, which is exactly what `spanDegrees` is for). Until then
- * an importer row of either kind is corpus data that the engine does not plan from.
+ * CONSTELLATION and ASTERISM are now in `:sky` too (2026-08-22, the tour grammar):
+ * the engine plans a shape as the *anchor* of a tour and never as an ordinary
+ * candidate, and `spanDegrees` widens the phrase without moving the anchor.
+ *
+ * FIXTURE is the odd one and the reason this list is worth reading. A fixture is
+ * stock narration that is not about a sky object at all — the session opening, the
+ * forty-nine directional cues, the settle, the transitions, the release
+ * (`docs/tour-grammar.md` §2). It lives here rather than in a content system of its
+ * own so that versioning, publish/rollback, audition, the git mirror and the
+ * pre-render all apply to it unchanged. It has no position, no brightness and no
+ * appeal; what it has is a `fx-` id the engine emits and the app looks up.
  */
 export const CATALOG_OBJECT_KINDS = [
   'MOON',
@@ -36,7 +43,11 @@ export const CATALOG_OBJECT_KINDS = [
   'DEEP_SKY',
   'CONSTELLATION',
   'ASTERISM',
+  'FIXTURE',
 ] as const;
+
+/** A fixture's id namespace. Reserved: nothing in the sky may be called `fx-…`. */
+export const FIXTURE_ID_PREFIX = 'fx-';
 
 export const catalogObjectSchema = z.object({
   /** Stable key. Scripts bind to this, so renaming one orphans its narration. */
@@ -59,8 +70,11 @@ export const catalogObjectSchema = z.object({
    * The magnitude you *find* it by: for a pattern, its brightest member. A pattern
    * has no single brightness, and the anchor is the honest scalar — lose it and the
    * shape is unfindable whatever the rest are doing.
+   *
+   * Absent only for FIXTURE, which is not in the sky. Storing a 0 there would be a
+   * number that reads as "very bright" to anything that does not check the kind.
    */
-  magnitude: z.number(),
+  magnitude: z.number().optional(),
   /** Faintest member, where membership is exactly known. See the header. */
   patternMagnitude: z.number().optional(),
   /** Angular reach from the position given. Absent for point sources. */
@@ -69,8 +83,12 @@ export const catalogObjectSchema = z.object({
   /** Free text from the source catalogue — 'globular cluster', 'asterism'. */
   objectType: z.string().optional(),
   washesOutUnderMoon: z.boolean(),
-  /** 0..1 scheduling tie-breaker. Same meaning as SkyObject.appeal. */
-  appeal: z.number().min(0).max(1),
+  /**
+   * 0..1 scheduling tie-breaker. Same meaning as SkyObject.appeal. Absent for
+   * FIXTURE: a fixture is never one of two things competing for the same slot, it is
+   * what plays between them.
+   */
+  appeal: z.number().min(0).max(1).optional(),
   /**
    * 0..1 "is this worth writing a script for at all". Deliberately not `appeal`:
    * appeal ranks two objects that are both up, priority ranks the backlog.
@@ -97,17 +115,43 @@ export const catalogObjectSchema = z.object({
   // A fixed object without a position is a cue that can never be true; a
   // solar-system object WITH one is a wanderer pinned to a wall. Both
   // directions are enforced, so neither lie can reach Firestore.
-  const solarSystem = object.kind === 'MOON' || object.kind === 'PLANET';
-  if (!solarSystem && (object.raHours == null || object.decDegrees == null)) {
+  //
+  // A fixture is a third case: it is not in the sky, so *any* position on one is
+  // wrong. A direction fixture is about a 25°×22.5° band of sky rather than about a
+  // place in it, and the moment one carries coordinates something will eventually
+  // schedule it as an object.
+  const fixture = object.kind === 'FIXTURE';
+  const positionless = object.kind === 'MOON' || object.kind === 'PLANET' || fixture;
+  if (!positionless && (object.raHours == null || object.decDegrees == null)) {
     ctx.addIssue({
       code: 'custom',
       message: `${object.id}: a fixed object needs raHours and decDegrees`,
     });
   }
-  if (solarSystem && (object.raHours != null || object.decDegrees != null)) {
+  if (positionless && (object.raHours != null || object.decDegrees != null)) {
     ctx.addIssue({
       code: 'custom',
-      message: `${object.id}: the engine computes solar-system positions — do not store one`,
+      message: fixture
+        ? `${object.id}: a fixture is not in the sky — it cannot have a position`
+        : `${object.id}: the engine computes solar-system positions — do not store one`,
+    });
+  }
+  if (!fixture && object.magnitude == null) {
+    ctx.addIssue({ code: 'custom', message: `${object.id}: needs a magnitude` });
+  }
+  if (!fixture && object.appeal == null) {
+    ctx.addIssue({ code: 'custom', message: `${object.id}: needs an appeal` });
+  }
+  if (fixture && !object.id.startsWith(FIXTURE_ID_PREFIX)) {
+    ctx.addIssue({
+      code: 'custom',
+      message: `${object.id}: a fixture id must start with '${FIXTURE_ID_PREFIX}'`,
+    });
+  }
+  if (!fixture && object.id.startsWith(FIXTURE_ID_PREFIX)) {
+    ctx.addIssue({
+      code: 'custom',
+      message: `${object.id}: '${FIXTURE_ID_PREFIX}' is reserved for fixtures`,
     });
   }
 });

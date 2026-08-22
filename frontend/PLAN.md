@@ -466,7 +466,8 @@ is a second pass over every script.
     wants N14's tags — a directional cue is exactly where a pause tag earns
     its place. Neither blocks starting: N13's first half is a design and an
     engine change, and both of those land before a single script is generated.
-  - **Build order.** Steps 1–3 are done; step 4 is next.
+  - **Build order.** Steps 1–4 are done; step 5 (write the corpus,
+    openings first) is next.
     1. ~~Decide the segment grammar on paper~~ — **done 2026-08-22,
        `docs/tour-grammar.md`.** It was the cheapest thing to get wrong and the
        most expensive to discover after 250 clips are rendered, and settling it
@@ -496,10 +497,29 @@ is a second pass over every script.
        that matters is the engine's — a pattern anchors a tour or is not
        planned — which leaves the untoured plan byte-identical while making the
        catalogue honest. `catalog.json` regenerated to 83 rows, gate green.
-    4. **`FIXTURE` in the catalog schema** — two edits in
-       `packages/schema/src/catalog-objects.ts` (the kind, and extending the
-       "coordinates absent" rule to cover it), then seed the 55 fixture rows.
-       `npm run gate` before committing.
+    4. ~~**`FIXTURE` in the catalog schema**~~ — **done 2026-08-22, and the 53
+       rows are in prod** (`catalogObjects/` is 748; 53 created, 0 updated,
+       nothing overwritten). More than the two edits expected: `magnitude` and
+       `appeal` had to become optional and then be *required back* for anything
+       in the sky, because storing `0` for a fixture's brightness is a number
+       that reads as "very bright" to any code that does not first check the
+       kind. The `fx-` prefix is enforced in both directions.
+       - The rows are **generated, not typed**: `Fixtures.CATALOG` in `:sky` →
+         `./gradlew :sky:exportCatalog` → `packages/schema/src/fixtures.json` →
+         `tools/catalog/build_fixtures.mjs` → `import_catalog.mjs --file
+         fixtures-import.json`. Same Kotlin the engine emits cue ids from, so a
+         slot the engine can ask for and a row that exists to be written cannot
+         drift apart.
+       - Each row carries its **writing brief** in `note` — a property of the
+         slot rather than of any phrasing, so every variant is written to the
+         same instruction and the direction lint checks against that same
+         statement.
+       - `import_catalog.mjs` grew `--file`; `--prune` now stands down for a
+         partial import, where it would have listed all 695 other objects as
+         stale and meant nothing by it.
+       - The console needed no change: its kind filter is derived from the data,
+         and Health counts the 53 as silent objects, which is exactly right —
+         they are the writing queue.
     5. **Write the fixture corpus** — ~250 clips as ordinary scripts under the
        `fx-` ids, writer-only pipeline, direction lint instead of a
        fact-checker. This is the piece that unblocks the TTS schedule, because
