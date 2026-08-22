@@ -330,18 +330,34 @@ is a second pass over every script.
   (booked 2026-08-21). Each object is narrated independently, the prompts are
   identical, and the model never hears the other outputs — so outputs
   converge ("Somewhere…" opened a noticeable share of the planet scripts).
-  - Phase 1 (prompt-side): `catalogObjects/` already carries
-    `raHours`/`decDegrees`. Build an angular-separation "nearest N" util
-    (exclude MOON and PLANET — they move; everything else is fixed on the
-    sky), fetch the nearest neighbours' published scripts in the worker, and
-    hand them to the writer as a template variable: "these are the narrations
-    for nearby objects — do not echo their openings or imagery."
-  - Phase 2 (corpus-side): once a baseline corpus exists, group
-    sky-neighbourhoods and run a differentiation pass per group — rewrite for
-    spread, facts pinned, then re-run the fact-check stage on anything it
-    touched. Sketch only; it reuses Phase 1's plumbing.
-  - The same separation util powers a "find nearby" affordance on the N7
-    object view.
+  - **"Nearby" resolves to "in the same constellation"** (Eric, 2026-08-22),
+    which retires the angular-separation util this item was built around. The
+    reason is N13: **the constellation is the narration chunk.** Objects are
+    heard three to five at a time inside one tour, so the only place a repeated
+    tone is actually audible is within that group — and two objects eight
+    degrees apart in different constellations are never heard in the same hour.
+    Angular distance was a proxy for "will these be heard together"; the tour
+    grammar answers that question exactly, so the proxy goes.
+    - It is also strictly cheaper: the grouping is already a query
+      (`SkyCatalog.membersOf`, `constellation` on every catalogue row), where
+      the nearest-N util needed a spherical-distance pass over 695 rows and a
+      decision about what radius counts as near.
+    - What survives unchanged is the *mechanism*: fetch the group's published
+      scripts in the worker and hand them to the writer as a template variable
+      — "these are the other narrations in this constellation; do not echo
+      their openings or their imagery."
+    - Two consequences worth stating. Ordering starts to matter: the first
+      member written has nothing to differentiate from, so a group is best
+      written in one pass, anchor first — which is exactly the shape the batch
+      API wants anyway (N15). And planets are excluded automatically rather
+      than by a special case: they carry no constellation because they do not
+      stay in one.
+  - Phase 2 (corpus-side): once a baseline corpus exists, run a differentiation
+    pass per constellation — rewrite for spread, facts pinned, then re-run the
+    fact-check stage on anything it touched. Sketch only; it reuses Phase 1's
+    plumbing, and the groups are the same ones the tours use.
+  - The "find nearby" affordance on the N7 object view becomes "the rest of
+    this constellation", which is a link rather than a computation.
 - ~~**N12 — On-device TTS spike**~~ — **answered 2026-08-22: not good
   enough.** Modern phones ship good local voices; zero marginal cost,
   offline, instant — which would have borne on the N4 pre-render economics

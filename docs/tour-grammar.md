@@ -253,6 +253,13 @@ that the paper could only assert:
   instead of an argument. With the 695-row import and its 90 groups it does not happen; until then,
   a tour night goes quiet in the small hours, which for a sleep app is a tolerable way to be wrong.
 
+One thing the grammar decided that was not its business to decide: **N11's "don't repeat your tone
+near another object" resolves to "within one constellation"** (Eric, 2026-08-22). The constellation
+is the narration chunk, so it is the only scope in which a repeated opening is actually audible —
+two objects eight degrees apart in different constellations are never heard in the same hour. That
+retires the angular-separation util N11 was built around and replaces it with a query that already
+exists.
+
 The engine does **not** revisit a shape to fill the rest of the night. Repeating a neighbourhood an
 hour later would be worse than silence for the one listener still awake, and the real fix is the
 catalogue, not a rule that hides the shortage.
