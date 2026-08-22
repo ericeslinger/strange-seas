@@ -15,6 +15,10 @@ private const val RECENT_HISTORY = 24
  * ```
  * ./gradlew :sky:previewNights -Plat=37.7749 -Plon=-122.4194 -Pnights=14 -Pzone=America/Los_Angeles
  * ```
+ *
+ * `-Ptours=true` plans the night as tours instead (`docs/tour-grammar.md`), with `-PperTour`,
+ * `-Pwithin` and `-Pbetween` for the grammar's knobs. That path is not enabled in the app yet, so
+ * this is the only way to look at what it produces.
  */
 fun main(args: Array<String>) {
     val opts = args.mapNotNull { arg ->
@@ -32,12 +36,19 @@ fun main(args: Array<String>) {
         ViewingMode.entries.firstOrNull { it.name.equals(token, ignoreCase = true) }
             ?: error("Unknown mode '$token'; expected sleep or stargazing")
     } ?: ViewingMode.SLEEP
+    val tours = opts["tours"]?.toBooleanStrict() ?: false
     val config = NightPlanConfig(
         mode = mode,
         minAltitudeDegrees = opts["minAlt"]?.toDouble() ?: 10.0,
         magnitudeLimit = opts["magLimit"]?.toDouble() ?: 8.5,
         maxEvents = opts["maxEvents"]?.toInt() ?: 14,
         planHorizonMillis = (opts["hours"]?.toDouble() ?: 24.0).let { (it * 3_600_000).toLong() },
+        tour = TourConfig(
+            enabled = tours,
+            objectsPerTour = opts["perTour"]?.toInt() ?: 4,
+            withinTourGapMinutes = opts["within"]?.toInt() ?: 3,
+            betweenTourGapMinutes = opts["between"]?.toInt() ?: 8,
+        ),
     )
 
     val engine = SkyEngine()
@@ -75,14 +86,23 @@ fun main(args: Array<String>) {
                     "moon ${(plan.moonIlluminatedFraction * 100).toInt()}%" +
                     (if (plan.moonAboveHorizon) " (up)" else " (down)")
             )
+            var lastTour: Int? = -1
             for (e in plan.events) {
+                // A blank line at each segment boundary, because the shape of a tour night is the
+                // thing being eyeballed and a flat list hides it.
+                if (tours && e.tourIndex != lastTour) {
+                    println()
+                    lastTour = e.tourIndex
+                }
+                val placement = e.spanPhrase ?: e.positionPhrase
                 println(
-                    "  %s  %-26s %-11s %-27s alt %4.1f°  mag %5.1f  score %.2f".format(
+                    "  %s  %-10s %-26s %-11s %-31s alt %4.1f°  mag %5.1f  score %.2f".format(
                         Locale.US,
                         clock.format(Instant.ofEpochMilli(e.timeUtcMillis)),
+                        if (tours) e.role.name.lowercase(Locale.US) else "",
                         e.displayName,
                         e.kind.name.lowercase(Locale.US),
-                        e.positionPhrase,
+                        if (e.role.isFixture && e.role != CueRole.DIRECTION) "" else placement,
                         e.altitudeDegrees,
                         e.magnitude,
                         e.score,

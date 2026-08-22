@@ -35,7 +35,12 @@ tasks.test {
 // the task failed outright rather than degrading. -P properties are configuration inputs anyway,
 // so resolving them here is both correct and enough to make the cache invalidate when they change.
 val previewArgs: List<String> =
-    listOf("lat", "lon", "nights", "zone", "hours", "minAlt", "magLimit", "maxEvents", "start", "mode")
+    listOf(
+        "lat", "lon", "nights", "zone", "hours", "minAlt", "magLimit", "maxEvents", "start", "mode",
+        // The tour grammar (docs/tour-grammar.md). Not on in the app yet, so this is the only way
+        // to look at what it plans.
+        "tours", "perTour", "within", "between",
+    )
         .mapNotNull { key -> (project.findProperty(key) as String?)?.let { "--$key=$it" } }
 
 /**
@@ -54,7 +59,7 @@ tasks.register<JavaExec>("exportCatalog") {
 
 tasks.register<JavaExec>("previewNights") {
     group = "application"
-    description = "Print the narration schedule for the next N nights (-Plat -Plon -Pnights -Pzone -Phours -Pmode)"
+    description = "Print the narration schedule for the next N nights (-Plat -Plon -Pnights -Pzone -Phours -Pmode -Ptours)"
     mainClass.set("com.pfooti.nightsky.sky.PreviewKt")
     classpath = sourceSets["main"].runtimeClasspath
     // Plain `args`, not an argumentProvider: a lambda declared here captures the build script

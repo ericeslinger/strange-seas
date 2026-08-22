@@ -2,6 +2,7 @@ package com.pfooti.nightsky.sky
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -363,8 +364,7 @@ class SkyEngineTest {
             assertTrue("${shape.id} has no members", members.isNotEmpty())
             // The anchor must never come back as one of its own members.
             assertFalse(members.any { it.id == shape.id })
-            // Step 3 turns these on; until then the plan must not contain a scriptless shape.
-            assertFalse("${shape.id} leaked into ALL", SkyCatalog.ALL.any { it.id == shape.id })
+            assertTrue("${shape.id} missing from ALL", SkyCatalog.ALL.any { it.id == shape.id })
         }
     }
 
@@ -373,6 +373,188 @@ class SkyEngineTest {
         val wanderers = SkyCatalog.ALL.filter { it.kind == ObjectKind.PLANET || it.kind == ObjectKind.MOON }
         assertEquals(7, wanderers.size)
         assertTrue(wanderers.all { it.constellation == null })
+    }
+
+    // --- the tour grammar's scheduler (PLAN N13 step 3) ----------------------------------------
+
+    private val tourConfig = NightPlanConfig(
+        tour = TourConfig(enabled = true),
+        recentlyNarratedIds = emptyList(),
+    )
+
+    private fun tourPlan(
+        site: SiteLocation = SF,
+        startUtcMillis: Long = AUG_15_2026_UTC,
+        config: NightPlanConfig = tourConfig,
+    ) = engine.planNight(site, startUtcMillis, config)
+
+    @Test
+    fun `a shape is never an ordinary candidate, so the untoured plan is unchanged by them`() {
+        val plan = engine.planNight(SF, AUG_15_2026_UTC)
+        assertTrue(plan.events.isNotEmpty())
+        assertTrue(plan.events.none { it.objectId.startsWith("con-") })
+        assertTrue(plan.events.all { it.role == CueRole.SOLO })
+        // …and the catalogue really does contain them, so this is exclusion rather than absence.
+        assertTrue(SkyCatalog.ALL.any { it.kind.isPattern })
+    }
+
+    @Test
+    fun `a tour night opens once, and every tour reads in grammatical order`() {
+        val plan = tourPlan()
+        val events = plan.events
+        assertEquals(1, events.count { it.role == CueRole.OPENING })
+        assertEquals(CueRole.OPENING, events.first().role)
+        assertEquals(Fixtures.OPENING, events.first().objectId)
+
+        val tours = events.filter { it.tourIndex != null }.groupBy { it.tourIndex!! }
+        assertTrue("no tours were planned", tours.isNotEmpty())
+        for ((index, cues) in tours) {
+            val roles = cues.sortedBy { it.timeUtcMillis }.map { it.role }
+            // Anchor tours always start direction → settle → anchor. An interlude shares the head
+            // but has no anchor, so it is identified by what it ends with.
+            assertEquals("tour $index", CueRole.DIRECTION, roles.first())
+            assertEquals("tour $index", CueRole.SETTLE, roles[1])
+            assertTrue("tour $index", roles[2] == CueRole.ANCHOR || roles[2] == CueRole.INTERLUDE)
+            if (roles[2] == CueRole.ANCHOR) {
+                assertEquals("tour $index", CueRole.RELEASE, roles.last())
+                // Every member is introduced.
+                assertEquals(
+                    "tour $index",
+                    roles.count { it == CueRole.MEMBER },
+                    roles.count { it == CueRole.TRANSITION },
+                )
+            }
+        }
+    }
+
+    @Test
+    fun `every member really is inside the shape its tour is anchored on`() {
+        val plan = tourPlan()
+        val byTour = plan.events.filter { it.tourIndex != null }.groupBy { it.tourIndex!! }
+        var checked = 0
+        for (cues in byTour.values) {
+            val anchor = cues.firstOrNull { it.role == CueRole.ANCHOR } ?: continue
+            val shape = SkyCatalog[anchor.objectId]!!
+            for (member in cues.filter { it.role == CueRole.MEMBER }) {
+                assertEquals(shape.constellation, SkyCatalog[member.objectId]!!.constellation)
+                checked++
+            }
+        }
+        assertTrue("no members to check", checked > 0)
+    }
+
+    @Test
+    fun `a member's position is the one it has when it is spoken, not when it was ranked`() {
+        // The trap the whole design turns on. Recomputing each cue independently must reproduce
+        // exactly what the plan carries — if any position had been copied forward from a peak
+        // half an hour earlier, this drifts by degrees.
+        val plan = tourPlan()
+        val narrations = plan.events.filter { !it.role.isFixture && it.role != CueRole.OPENING }
+        assertTrue(narrations.isNotEmpty())
+        for (cue in narrations) {
+            val obj = SkyCatalog[cue.objectId]!!
+            val actual = engine.positionOf(obj, SF, cue.timeUtcMillis)
+            assertEquals(cue.objectId, actual.altitudeDegrees, cue.altitudeDegrees, 1e-9)
+            assertEquals(cue.objectId, actual.azimuthDegrees, cue.azimuthDegrees, 1e-9)
+            // And it is above the floor at that moment, not merely at some point in the night.
+            assertTrue(
+                "${cue.objectId} is ${cue.altitudeDegrees}° when spoken",
+                cue.altitudeDegrees >= tourConfig.minAltitudeDegrees,
+            )
+        }
+    }
+
+    @Test
+    fun `the two silences are two numbers and the plan honours both`() {
+        val config = tourConfig.copy(
+            tour = TourConfig(enabled = true, withinTourGapMinutes = 2, betweenTourGapMinutes = 15),
+        )
+        val plan = tourPlan(config = config)
+        val tours = plan.events.filter { it.tourIndex != null }.groupBy { it.tourIndex!! }
+        assertTrue(tours.size >= 2)
+
+        // Inside a tour, consecutive narrations sit a couple of minutes apart plus the clips
+        // themselves; between the last cue of one tour and the first of the next, a quarter hour.
+        val ordered = tours.toSortedMap().values.toList()
+        for (i in 0 until ordered.size - 1) {
+            val endOfThis = ordered[i].maxOf { it.timeUtcMillis }
+            val startOfNext = ordered[i + 1].minOf { it.timeUtcMillis }
+            val gapMinutes = (startOfNext - endOfThis) / 60_000.0
+            assertTrue("gap between tours was $gapMinutes min", gapMinutes >= 15.0)
+        }
+        for (cues in ordered) {
+            val narrations = cues.filter { !it.role.isFixture }.sortedBy { it.timeUtcMillis }
+            for (i in 0 until narrations.size - 1) {
+                val gapMinutes =
+                    (narrations[i + 1].timeUtcMillis - narrations[i].timeUtcMillis) / 60_000.0
+                assertTrue("gap inside a tour was $gapMinutes min", gapMinutes < 15.0)
+            }
+        }
+    }
+
+    @Test
+    fun `the same night asked twice gives the same tours, and a different night does not`() {
+        // Seeded, not random: a plan that cannot be regenerated cannot be pre-rendered against.
+        val first = tourPlan().events.map { it.objectId }
+        val again = tourPlan().events.map { it.objectId }
+        assertEquals(first, again)
+
+        val tomorrow = tourPlan(startUtcMillis = AUG_15_2026_UTC + DAY).events.map { it.objectId }
+        assertNotEquals(first, tomorrow)
+    }
+
+    @Test
+    fun `no shape and no object is visited twice in one night`() {
+        val plan = tourPlan()
+        val narrated = plan.events.filter { !it.role.isFixture && it.role != CueRole.OPENING }
+            .map { it.objectId }
+        assertEquals(narrated.size, narrated.toSet().size)
+    }
+
+    @Test
+    fun `planets are interludes and never members of a shape`() {
+        val plan = tourPlan()
+        val wanderers = plan.events.filter {
+            SkyCatalog[it.objectId]?.kind.let { k -> k == ObjectKind.PLANET || k == ObjectKind.MOON }
+        }
+        assertTrue("no interludes were planned", wanderers.isNotEmpty())
+        assertTrue(wanderers.all { it.role == CueRole.INTERLUDE })
+    }
+
+    @Test
+    fun `every fixture the engine emits is one the corpus will contain`() {
+        val plan = tourPlan()
+        val emitted = plan.events.filter { it.role.isFixture }.map { it.objectId }.toSet()
+        assertTrue(emitted.isNotEmpty())
+        assertTrue("unknown fixtures: ${emitted - Fixtures.ALL.toSet()}", Fixtures.ALL.containsAll(emitted))
+        // 49 directions + opening, settle, release, transition.
+        assertEquals(53, Fixtures.ALL.size)
+        assertEquals(53, Fixtures.ALL.toSet().size)
+    }
+
+    @Test
+    fun `a direction cue names the slot its anchor is actually in`() {
+        val plan = tourPlan()
+        val ordered = plan.events.sortedBy { it.timeUtcMillis }
+        var checked = 0
+        for ((i, cue) in ordered.withIndex()) {
+            if (cue.role != CueRole.DIRECTION) continue
+            // The narration this cue introduces is the next non-fixture event in the same tour.
+            val target = ordered.drop(i + 1)
+                .first { !it.role.isFixture && it.tourIndex == cue.tourIndex }
+            assertEquals(Fixtures.direction(target.cueSlot), cue.objectId)
+            assertEquals(target.cueSlot, cue.cueSlot)
+            checked++
+        }
+        assertTrue(checked > 0)
+    }
+
+    @Test
+    fun `a night of tours fills the dark window rather than stopping at maxEvents`() {
+        val plan = tourPlan()
+        val narrations = plan.events.count { !it.role.isFixture }
+        assertTrue("only $narrations narrations", narrations > tourConfig.maxEvents)
+        assertTrue(plan.events.all { it.timeUtcMillis in plan.windowStartUtcMillis..plan.windowEndUtcMillis })
     }
 
     private fun sampleEvent(azimuth: Double, altitude: Double = 45.0) = SkyEvent(

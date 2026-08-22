@@ -465,7 +465,7 @@ is a second pass over every script.
     wants N14's tags — a directional cue is exactly where a pause tag earns
     its place. Neither blocks starting: N13's first half is a design and an
     engine change, and both of those land before a single script is generated.
-  - **Build order.**
+  - **Build order.** Steps 1–3 are done; step 4 is next.
     1. ~~Decide the segment grammar on paper~~ — **done 2026-08-22,
        `docs/tour-grammar.md`.** It was the cheapest thing to get wrong and the
        most expensive to discover after 250 clips are rendered, and settling it
@@ -480,11 +480,21 @@ is a second pass over every script.
        — the 49-slot slug that joins an event to its direction fixture,
        computed by the same function as `positionPhrase` so the two can never
        disagree. Pure `:sky` work, `./gradlew :sky:test`, no Android needed.
-    3. **`schedule()`'s two gaps** — the burst-and-silence rework, with
-       `previewNights` as the way to look at what it produces before any of it
-       is spoken. The trap to write a test for first: **a member's position
-       must be recomputed at the time it is actually spoken**, not carried over
-       from the peak that scored it (grammar doc §5.2).
+    3. ~~**`schedule()`'s two gaps**~~ — **done 2026-08-22.** `TourConfig`
+       (off by default), `CueRole` and `tourIndex` on `SkyEvent`, a `Fixtures`
+       manifest of the 53 stock ids, and `scheduleTours()`: a forward walk that
+       takes the best neighbourhood available *now*, repositions every member
+       at the moment it is actually spoken, and drops one that has fallen
+       through the floor by its turn. Twelve tests, `-Ptours=true` on
+       `previewNights` to look at it. Two things the build found that the
+       design had not: an interlude needs its own segment index or a
+       between-tours silence lands *inside* a tour; and `minGapMinutes` cannot
+       be "a floor both gaps respect" (its default is 12 and the within-tour
+       gap's is 3), so neither it nor `maxEvents` is consulted on this path.
+       Also: the anchors moved into `SkyCatalog.ALL`, because the exclusion
+       that matters is the engine's — a pattern anchors a tour or is not
+       planned — which leaves the untoured plan byte-identical while making the
+       catalogue honest. `catalog.json` regenerated to 83 rows, gate green.
     4. **`FIXTURE` in the catalog schema** — two edits in
        `packages/schema/src/catalog-objects.ts` (the kind, and extending the
        "coordinates absent" rule to cover it), then seed the 55 fixture rows.

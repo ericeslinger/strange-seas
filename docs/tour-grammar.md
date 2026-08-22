@@ -163,8 +163,12 @@ for; the rest are defaults that only an unusual listener will move.
 | `interludeEveryNTours` | 3 | 0–5 | how often a planet gets a solo; 0 disables |
 
 Two numbers, not one: `minGapMinutes` must **not** be overloaded to mean both. A single spacing
-number cannot express "close together, then far apart", which is the entire idea. `minGapMinutes`
-survives as a floor that both must respect.
+number cannot express "close together, then far apart", which is the entire idea. On the tour path
+`minGapMinutes` is not consulted at all — nor is `maxEvents`. Both describe an evenly-spread list,
+and this is not one; the spacing that matters is the pair above, and the count that matters is
+per-tour. (An earlier draft of this file called `minGapMinutes` a floor both must respect. It
+cannot be: its default is 12 minutes and the within-tour gap's is 3, so honouring it would collapse
+every tour back into the list it replaces.)
 
 **The settle beat is a statement, not a question** (Eric, 2026-08-22). "There." rather than
 "Ready?": a question invites an answer, and asking a half-asleep listener for one is the opposite of
@@ -215,4 +219,23 @@ settled by an argument on paper.
    mandatory rather than tidy.
 
 6. **`maxEvents = 14` stops being a session length.** A session runs until dawn or until the app is
-   stopped; the count that matters is per-tour, and the ceiling becomes a backstop.
+   stopped; the count that matters is per-tour, and `TourConfig.maxTours` is the backstop.
+
+## 6. What it actually produces
+
+`./gradlew :sky:previewNights -Ptours=true -Pnights=1` prints a real night. Two things it confirmed
+that the paper could only assert:
+
+- **The grammar reads.** An opening at 21:00, then Ursa Major with two galaxies inside it, then
+  Sagittarius with three, then Cygnus, then the Moon alone as an interlude, then Lyra with Vega
+  under it — roughly a tour every 25 minutes, each one a place rather than an item.
+- **Twenty-eight shapes are not enough, and the plan says so out loud.** The night runs out of
+  unvisited neighbourhoods at 02:57 rather than at 05:32 dawn, and the last few tours are anchored
+  on Piscis Austrinus, Triangulum and Vulpecula at scores of 0.32, 0.30 and 0.16 — the greedy walk
+  visibly scraping the bottom of a 55-object catalogue. This is §5.5 arriving as an observation
+  instead of an argument. With the 695-row import and its 90 groups it does not happen; until then,
+  a tour night goes quiet in the small hours, which for a sleep app is a tolerable way to be wrong.
+
+The engine does **not** revisit a shape to fill the rest of the night. Repeating a neighbourhood an
+hour later would be worse than silence for the one listener still awake, and the real fix is the
+catalogue, not a rule that hides the shortage.

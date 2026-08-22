@@ -15,6 +15,7 @@ import io.github.cosinekitty.astronomy.horizon
 import io.github.cosinekitty.astronomy.illumination
 import io.github.cosinekitty.astronomy.searchAltitude
 import kotlin.math.abs
+import kotlin.random.Random
 
 /** Where the listener is. Elevation barely matters for this app but the library wants it. */
 data class SiteLocation(
@@ -45,6 +46,16 @@ data class SkyPosition(
  * global star slots.
  */
 class SkyEngine(private val catalog: List<SkyObject> = SkyCatalog.ALL) {
+
+    /**
+     * Constellations and asterisms, which anchor tours and are **never ordinary candidates**. A
+     * shape is what a tour is built on, not one more thing competing for a slot in a list — so the
+     * untoured plan cannot see them at all and is unchanged by their presence in the catalogue.
+     */
+    private val patterns: List<SkyObject> = catalog.filter { it.kind.isPattern }
+
+    /** Everything that can be narrated on its own. */
+    private val singles: List<SkyObject> = catalog.filter { !it.kind.isPattern }
 
     fun planNight(
         site: SiteLocation,
@@ -111,11 +122,28 @@ class SkyEngine(private val catalog: List<SkyObject> = SkyCatalog.ALL) {
             moonAboveHorizon &&
             moonIllumination >= config.brightMoonThreshold
 
-        val candidates = catalog.mapNotNull { obj ->
-            if (enforceVisibility && obj.magnitude > config.magnitudeLimit) return@mapNotNull null
+        fun visible(obj: SkyObject): Boolean {
+            if (enforceVisibility && obj.magnitude > config.magnitudeLimit) return false
             if (moonIsBright && obj.washesOutUnderMoon && obj.magnitude > MOON_WASHOUT_MAGNITUDE) {
-                return@mapNotNull null
+                return false
             }
+            return true
+        }
+
+        if (config.tour.enabled) {
+            return emptyPlan.copy(
+                events = scheduleTours(
+                    pool = singles.filter(::visible),
+                    shapes = patterns.filter(::visible),
+                    observer = observer,
+                    windowStartMillis = windowStartMillis,
+                    windowEndMillis = windowEndMillis,
+                    config = config,
+                )
+            )
+        }
+
+        val candidates = singles.filter(::visible).mapNotNull { obj ->
             bestMoment(obj, observer, samples, config)
         }
 
@@ -282,6 +310,276 @@ class SkyEngine(private val catalog: List<SkyObject> = SkyCatalog.ALL) {
         return chosen.sortedBy { it.timeUtcMillis }
     }
 
+    /**
+     * The tour grammar (`docs/tour-grammar.md`): an opening, then neighbourhoods.
+     *
+     * This inverts what [schedule] optimises for, and the inversion is the point. [schedule] gives
+     * every object its own finest hour and spreads the result thin, which is the right answer for a
+     * plan somebody reads. A listener falls asleep inside this one — most nights nobody hears tour
+     * three — so it instead **walks the night forward** and takes the best neighbourhood available
+     * *now*, spending the early hours on the best sky there is rather than saving it for 3 a.m.
+     *
+     * Two silences, never one: [TourConfig.withinTourGapMinutes] inside a tour and
+     * [TourConfig.betweenTourGapMinutes] between them. [NightPlanConfig.minGapMinutes] and
+     * [NightPlanConfig.maxEvents] are not consulted here; they describe a list, and this is not one.
+     */
+    private fun scheduleTours(
+        pool: List<SkyObject>,
+        shapes: List<SkyObject>,
+        observer: Observer,
+        windowStartMillis: Long,
+        windowEndMillis: Long,
+        config: NightPlanConfig,
+    ): List<SkyEvent> {
+        val tour = config.tour
+        val fixture = tour.nominalFixtureSeconds * 1000L
+        val narration = tour.nominalNarrationSeconds * 1000L
+        val within = tour.withinTourGapMinutes * 60_000L
+        val between = tour.betweenTourGapMinutes * 60_000L
+        val hold = tour.holdGapSeconds * 1000L
+        val seed = tourSeed(windowStartMillis, observer)
+
+        val events = ArrayList<SkyEvent>()
+        var cursor = windowStartMillis
+
+        events += fixtureCue(Fixtures.OPENING, CueRole.OPENING, cursor, tourIndex = null)
+        cursor += fixture + tour.openingGapMinutes * 60_000L
+
+        val spentObjects = HashSet<String>()
+        val spentShapes = HashSet<String>()
+
+        // Two counters, because an interlude is a segment of the night in its own right and not
+        // the front porch of the tour after it. Grouping it with that tour would put a
+        // between-tours silence *inside* a tour, which is exactly the confusion two gaps exist to
+        // prevent.
+        var segment = 0
+        var tours = 0
+        while (tours < tour.maxTours) {
+            if (tour.interludeEveryNTours > 0 && tours > 0 && tours % tour.interludeEveryNTours == 0) {
+                val after = appendInterlude(
+                    events, pool, spentObjects, observer, cursor, windowEndMillis, config, seed, segment,
+                )
+                if (after != null) {
+                    cursor = after
+                    segment++
+                }
+            }
+
+            // The head of a tour is fixed-length — direction, music, settle — so the anchor's
+            // narration time is known before the anchor is chosen, which is what lets us choose it
+            // by where it will actually be rather than where it was at its peak.
+            val anchorTime = cursor + fixture + hold + fixture
+            if (anchorTime + narration > windowEndMillis) break
+
+            val anchor = pickAnchor(shapes, spentShapes, observer, anchorTime, config, seed) ?: break
+            spentShapes += anchor.id
+
+            val anchorCue = objectCue(anchor, observer, anchorTime, CueRole.ANCHOR, segment, config, seed)
+            // The direction fixture carries the anchor's position, so its cue slot *is* the
+            // anchor's: one lookup, no chance of the stock line disagreeing with the narration it
+            // introduces. Seventy seconds of sky rotation is 0.3 degrees against a 22.5 degree band.
+            events += fixtureCue(
+                Fixtures.direction(anchorCue.cueSlot), CueRole.DIRECTION, cursor, segment, anchorCue,
+            )
+            events += fixtureCue(Fixtures.SETTLE, CueRole.SETTLE, cursor + fixture + hold, segment, anchorCue)
+            events += anchorCue
+
+            var t = anchorTime + narration
+            var placed = 0
+            val members = pool
+                .asSequence()
+                .filter { it.constellation == anchor.constellation && it.id !in spentObjects }
+                .sortedByDescending { candidateScore(it, config, seed) }
+                .iterator()
+            while (placed < tour.objectsPerTour - 1 && members.hasNext()) {
+                val member = members.next()
+                val transitionTime = t + within
+                val memberTime = transitionTime + fixture
+                if (memberTime + narration > windowEndMillis) break
+                // THE trap in this whole design: a member is spoken up to half an hour after the
+                // moment that ranked it, by which point the sky has turned seven degrees. Its
+                // position is therefore computed at the time it is actually spoken, and it is
+                // dropped if it has fallen through the floor by its turn. Reusing the peak would
+                // produce a cue that is simply false.
+                val cue = objectCue(member, observer, memberTime, CueRole.MEMBER, segment, config, seed)
+                if (cue.altitudeDegrees < config.minAltitudeDegrees) continue
+
+                events += fixtureCue(
+                    Fixtures.TRANSITION_WITHIN, CueRole.TRANSITION, transitionTime, segment, cue,
+                )
+                events += cue
+                spentObjects += member.id
+                t = memberTime + narration
+                placed++
+            }
+
+            val releaseTime = t + within
+            if (releaseTime + fixture > windowEndMillis) break
+            events += fixtureCue(Fixtures.RELEASE, CueRole.RELEASE, releaseTime, segment, anchorCue)
+            cursor = releaseTime + fixture + between
+            segment++
+            tours++
+        }
+
+        return events.sortedBy { it.timeUtcMillis }
+    }
+
+    /** One planet, alone, between tours. Returns the new cursor, or null if nothing was placed. */
+    private fun appendInterlude(
+        events: MutableList<SkyEvent>,
+        pool: List<SkyObject>,
+        spentObjects: MutableSet<String>,
+        observer: Observer,
+        cursor: Long,
+        windowEndMillis: Long,
+        config: NightPlanConfig,
+        seed: Long,
+        index: Int,
+    ): Long? {
+        val tour = config.tour
+        val fixture = tour.nominalFixtureSeconds * 1000L
+        val narration = tour.nominalNarrationSeconds * 1000L
+        val at = cursor + fixture + tour.holdGapSeconds * 1000L + fixture
+        if (at + narration > windowEndMillis) return null
+
+        val wanderer = pool
+            .filter { it.kind == ObjectKind.PLANET || it.kind == ObjectKind.MOON }
+            .filter { it.id !in spentObjects }
+            .filter { positionOf(it, observer, Time.fromMillisecondsSince1970(at)).altitude >= config.minAltitudeDegrees }
+            .maxByOrNull { candidateScore(it, config, seed) }
+            ?: return null
+
+        val cue = objectCue(wanderer, observer, at, CueRole.INTERLUDE, index, config, seed)
+        events += fixtureCue(Fixtures.direction(cue.cueSlot), CueRole.DIRECTION, cursor, index, cue)
+        events += fixtureCue(Fixtures.SETTLE, CueRole.SETTLE, cursor + fixture + tour.holdGapSeconds * 1000L, index, cue)
+        events += cue
+        spentObjects += wanderer.id
+        return at + narration + tour.betweenTourGapMinutes * 60_000L
+    }
+
+    /**
+     * The best-placed shape that has not been visited tonight and still has something inside it.
+     *
+     * A shape with no available members is not a tour, it is one narration with a long silence
+     * after it, so it is passed over in favour of one that is.
+     */
+    private fun pickAnchor(
+        shapes: List<SkyObject>,
+        spentShapes: Set<String>,
+        observer: Observer,
+        atMillis: Long,
+        config: NightPlanConfig,
+        seed: Long,
+    ): SkyObject? {
+        val time = Time.fromMillisecondsSince1970(atMillis)
+        return shapes
+            .filter { it.id !in spentShapes }
+            .filter { positionOf(it, observer, time).altitude >= config.minAltitudeDegrees }
+            .maxByOrNull { candidateScore(it, config, seed) }
+    }
+
+    /** A cue for a real object, positioned at the moment it will actually be spoken. */
+    private fun objectCue(
+        obj: SkyObject,
+        observer: Observer,
+        atMillis: Long,
+        role: CueRole,
+        tourIndex: Int,
+        config: NightPlanConfig,
+        seed: Long,
+    ): SkyEvent {
+        val time = Time.fromMillisecondsSince1970(atMillis)
+        val hor = positionOf(obj, observer, time)
+        val magnitude = if (obj.isFixed) {
+            obj.magnitude
+        } else {
+            runCatching { illumination(obj.body!!, time).mag }.getOrDefault(obj.magnitude)
+        }
+        return SkyEvent(
+            objectId = obj.id,
+            displayName = obj.displayName,
+            kind = trendAt(obj, observer, atMillis),
+            timeUtcMillis = atMillis,
+            altitudeDegrees = hor.altitude,
+            azimuthDegrees = hor.azimuth,
+            magnitude = magnitude,
+            score = candidateScore(obj, config, seed),
+            spanDegrees = obj.spanDegrees,
+            role = role,
+            tourIndex = tourIndex,
+        )
+    }
+
+    /**
+     * A cue for stock text. [about] is the object the words describe, whose position the fixture
+     * borrows — a direction cue that did not carry the anchor's az/alt could not name its own slot.
+     *
+     * [SkyEvent.displayName] is the fixture id rather than a pretty label: what to *show* for a
+     * fixture is a decision for whatever is doing the showing, and inventing a name here would make
+     * it in the wrong module.
+     */
+    private fun fixtureCue(
+        id: String,
+        role: CueRole,
+        atMillis: Long,
+        tourIndex: Int?,
+        about: SkyEvent? = null,
+    ) = SkyEvent(
+        objectId = id,
+        displayName = id,
+        kind = about?.kind ?: EventKind.CULMINATING,
+        timeUtcMillis = atMillis,
+        altitudeDegrees = about?.altitudeDegrees ?: 0.0,
+        azimuthDegrees = about?.azimuthDegrees ?: 0.0,
+        magnitude = about?.magnitude ?: 0.0,
+        score = about?.score ?: 0.0,
+        spanDegrees = about?.spanDegrees,
+        role = role,
+        tourIndex = tourIndex,
+    )
+
+    /**
+     * Rising, culminating or descending, read off the altitude ten minutes either side of the cue.
+     * More honest than the sampled version for a tour, where the moment is chosen by the grammar
+     * rather than by the object's own peak.
+     */
+    private fun trendAt(obj: SkyObject, observer: Observer, atMillis: Long): EventKind {
+        val before = positionOf(obj, observer, Time.fromMillisecondsSince1970(atMillis - TREND_WINDOW)).altitude
+        val after = positionOf(obj, observer, Time.fromMillisecondsSince1970(atMillis + TREND_WINDOW)).altitude
+        return when {
+            after > before + TREND_EPSILON -> EventKind.RISING
+            before > after + TREND_EPSILON -> EventKind.DESCENDING
+            else -> EventKind.CULMINATING
+        }
+    }
+
+    /**
+     * How much this object wants to be next, before anything about *when* is considered.
+     *
+     * Appeal, the existing recent-nights penalty, and a date-seeded nudge. The nudge is what stops
+     * a fortnight of identical tours from an almost identical sky — and it is *seeded* rather than
+     * random because a plan that cannot be regenerated from (date, place, history) cannot be
+     * pre-rendered against and cannot be resumed. Same night asked twice, same tours.
+     */
+    private fun candidateScore(obj: SkyObject, config: NightPlanConfig, seed: Long): Double =
+        obj.appeal * repeatFactor(obj, config) * nudge(obj.id, seed, config.tour.jitter)
+
+    private fun nudge(id: String, seed: Long, amount: Double): Double {
+        if (amount == 0.0) return 1.0
+        val random = Random(seed * 31L + id.hashCode().toLong())
+        return 1.0 + amount * (random.nextDouble() * 2.0 - 1.0)
+    }
+
+    /**
+     * One number per night per place. The day index of the dark window's start, so it turns over
+     * with the night rather than with UTC midnight in the middle of one.
+     */
+    private fun tourSeed(windowStartMillis: Long, observer: Observer): Long {
+        val day = Math.floorDiv(windowStartMillis, 86_400_000L)
+        val place = (observer.latitude * 100).toLong() * 1_000L + (observer.longitude * 100).toLong()
+        return day * 1_000_003L + place
+    }
+
     private fun solarSystemHorizon(
         body: Body,
         observer: Observer,
@@ -324,6 +622,12 @@ class SkyEngine(private val catalog: List<SkyObject> = SkyCatalog.ALL) {
 
         /** Deep-sky objects fainter than this are hopeless under a bright Moon. */
         const val MOON_WASHOUT_MAGNITUDE = 6.0
+
+        /** How far either side of a tour cue to look when deciding which way it is going. */
+        const val TREND_WINDOW = 10 * 60_000L
+
+        /** Altitude change smaller than this is a culmination, not a direction. */
+        const val TREND_EPSILON = 0.05
 
         val STAR_SLOT = Body.Star1
         val STAR_SLOT_LOCK = Any()

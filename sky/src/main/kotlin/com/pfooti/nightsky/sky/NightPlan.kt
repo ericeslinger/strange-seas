@@ -16,6 +16,48 @@ enum class EventKind {
 }
 
 /**
+ * What a cue is *for* — its place in the tour grammar (`docs/tour-grammar.md` §1).
+ *
+ * Everything but [SOLO] and the narration roles names a **fixture**: stock text that is not about a
+ * sky object, whose [SkyEvent.objectId] is the fixture id the app looks its variants up by. The
+ * position on such a cue is the anchor's, because the anchor is what the words describe.
+ */
+enum class CueRole {
+    /** A single narration with nothing around it: the pre-tour plan, and still the default. */
+    SOLO,
+
+    /** `fx-open` — the session's welcome, once, before anything else. */
+    OPENING,
+
+    /** `fx-dir-<cueSlot>` — points the mind's eye at where the anchor will be. */
+    DIRECTION,
+
+    /** `fx-settle` — the beat between "go there" and "here is what it is". */
+    SETTLE,
+
+    /** The constellation itself: the shape a tour is built on. */
+    ANCHOR,
+
+    /** `fx-transition-<relation>` — "closer in, near its western shoulder…". */
+    TRANSITION,
+
+    /** Something inside the anchor's shape. */
+    MEMBER,
+
+    /** `fx-release` — ends the tour and gives the sky back. */
+    RELEASE,
+
+    /** A planet between tours. A wanderer belongs to no shape, so it gets no members. */
+    INTERLUDE,
+    ;
+
+    /** True when the text is stock rather than written about an object. */
+    val isFixture: Boolean
+        get() = this == OPENING || this == DIRECTION || this == SETTLE ||
+            this == TRANSITION || this == RELEASE
+}
+
+/**
  * A scheduled "narrate this now" moment. [timeUtcMillis] is wall-clock UTC so the scheduler can
  * hand it straight to a delay/alarm without thinking about ephemeris time.
  */
@@ -32,6 +74,13 @@ data class SkyEvent(
     val score: Double,
     /** Copied from [SkyObject.spanDegrees]: how wide the pattern is, or null for a point source. */
     val spanDegrees: Double? = null,
+    /**
+     * Its job in the night. [CueRole.SOLO] is the pre-tour plan and remains the default, so nothing
+     * that predates the tour grammar has to know about it.
+     */
+    val role: CueRole = CueRole.SOLO,
+    /** Which tour this belongs to, counting from 0. Null for [CueRole.SOLO] and the opening. */
+    val tourIndex: Int? = null,
 ) {
     /** Rough compass direction, for narration like "low in the south-east". */
     val compassPoint: String
@@ -128,6 +177,94 @@ data class SkyEvent(
     }
 }
 
+/**
+ * The fixture ids the engine emits, and therefore the manifest of the stock corpus
+ * (`docs/tour-grammar.md` §2). Fifty-five objects: forty-nine directions and six singletons.
+ *
+ * The phrasings of each live on the scripts' existing `variant` field, so choosing one is the same
+ * on-device choice the app already makes between two narrations of the same star.
+ */
+object Fixtures {
+    const val OPENING = "fx-open"
+    const val SETTLE = "fx-settle"
+    const val RELEASE = "fx-release"
+
+    /**
+     * Only one relation exists while tours are the sole structure: everything in a tour is inside
+     * the anchor's shape. `fx-transition-nearby` and `-elsewhere` arrive with N11's angular
+     * separation util, which is what can tell the difference.
+     */
+    const val TRANSITION_WITHIN = "fx-transition-within"
+
+    /** The direction cue for a cue slot: `fx-dir-high-west`. */
+    fun direction(cueSlot: String): String = "fx-dir-$cueSlot"
+
+    /** Every fixture id there will ever be, for seeding and for the pre-render's work list. */
+    val ALL: List<String> =
+        listOf(OPENING, SETTLE, RELEASE, TRANSITION_WITHIN) + SkyEvent.ALL_CUE_SLOTS.map(::direction)
+}
+
+/**
+ * How a night is assembled out of tours: an opening, then neighbourhoods of three to five things
+ * with long silences between them. See `docs/tour-grammar.md` — this is that grammar as numbers.
+ *
+ * [enabled] is false, so the engine plans exactly as it did before this existed. It flips when the
+ * fixture corpus is written and the app knows how to speak one (PLAN N13 step 7); until then the
+ * path is exercised by `:sky:test` and `:sky:previewNights -Ptours=true`.
+ */
+data class TourConfig(
+    val enabled: Boolean = false,
+    /** Anchor plus members, so 4 is the shape and three things inside it. */
+    val objectsPerTour: Int = 4,
+    /**
+     * Silence between two narrations *inside* one neighbourhood. The density control, half of it.
+     */
+    val withinTourGapMinutes: Int = 3,
+    /**
+     * Silence between one neighbourhood and the next — the other half, and deliberately a second
+     * number rather than a reuse of the first.
+     *
+     * [NightPlanConfig.minGapMinutes] must never be overloaded to mean both. One number cannot say
+     * "close together, then far apart", which is the entire idea; a single knob would collapse the
+     * grammar back into the evenly-spread list it replaced.
+     */
+    val betweenTourGapMinutes: Int = 8,
+    /** Music alone between the direction cue and the settle, while the mind's eye travels. */
+    val holdGapSeconds: Int = 60,
+    /** Music alone between the opening and the first tour. */
+    val openingGapMinutes: Int = 4,
+    /** A planet gets a solo every this many tours. 0 turns interludes off. */
+    val interludeEveryNTours: Int = 3,
+    /**
+     * Backstop on tours per night, not a session length: a night ends at dawn or when the listener
+     * stops it. [NightPlanConfig.maxEvents] is not consulted on this path — it caps a list, and this
+     * is not a list.
+     */
+    val maxTours: Int = 24,
+    /**
+     * What one narration is assumed to take, for laying the timeline out. An estimate, not a
+     * promise: the engine has no text and therefore no duration. The app waits on absolute times, so
+     * a clip that overruns just starts the next cue a little late, which the gaps absorb.
+     */
+    val nominalNarrationSeconds: Int = 100,
+    /** The same estimate for a stock clip, which is a sentence. */
+    val nominalFixtureSeconds: Int = 10,
+    /**
+     * How far a date-seeded coin-flip may move a candidate's score, as a fraction. Variety without
+     * abandoning the ranking — and *seeded*, so the same night asked twice gives the same tours.
+     * A plan that cannot be regenerated cannot be pre-rendered against.
+     */
+    val jitter: Double = 0.15,
+) {
+    init {
+        require(objectsPerTour >= 1) { "objectsPerTour must be at least 1" }
+        require(withinTourGapMinutes >= 0) { "withinTourGapMinutes must not be negative" }
+        require(betweenTourGapMinutes >= 0) { "betweenTourGapMinutes must not be negative" }
+        require(maxTours >= 0) { "maxTours must not be negative" }
+        require(jitter in 0.0..1.0) { "jitter is a 0..1 fraction" }
+    }
+}
+
 /** Tuning knobs for [SkyEngine.planNight]. Defaults aim at a suburban sky and a sleepy listener. */
 data class NightPlanConfig(
     /**
@@ -149,7 +286,10 @@ data class NightPlanConfig(
     val magnitudeLimit: Double = 8.5,
     /** Never narrate two things closer together than this. */
     val minGapMinutes: Int = 12,
-    /** Upper bound on narrations for one night, so the sky doesn't become a podcast. */
+    /**
+     * Upper bound on narrations for one night, so the sky doesn't become a podcast. Applies to the
+     * untoured plan only; a night of tours is bounded by [TourConfig.maxTours] and by dawn.
+     */
     val maxEvents: Int = 14,
     /** Sun altitude that counts as "dark enough". -12 is nautical twilight. */
     val twilightAltitudeDegrees: Double = -12.0,
@@ -178,6 +318,8 @@ data class NightPlanConfig(
     val recentlyNarratedIds: List<String> = emptyList(),
     /** How hard to demote a recently narrated object. 0 disables the variety pass entirely. */
     val repeatPenalty: Double = 0.35,
+    /** The tour grammar, off by default. See [TourConfig]. */
+    val tour: TourConfig = TourConfig(),
 ) {
     init {
         require(sampleIntervalMinutes > 0) { "sampleIntervalMinutes must be positive" }

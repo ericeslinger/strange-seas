@@ -89,10 +89,9 @@ object SkyCatalog {
      * answer. `magnitude` is the *brightest member*, which is the honest scalar for a pattern: it is
      * the star you find the shape by.
      *
-     * **Deliberately not in [ALL] yet.** Nothing narrates a constellation until `schedule()` learns
-     * about tours (PLAN N13 step 3); folding them into the general candidate pool before then would
-     * just put twenty-eight high-appeal objects with no scripts into tonight's plan. The data lands
-     * first so step 3 is wiring rather than a second import.
+     * They are in [ALL], but [SkyEngine] never treats one as an ordinary candidate: a shape anchors
+     * a tour or it is not planned at all. So an untoured plan is exactly what it was before these
+     * rows existed, and turning tours on is a config flag rather than a catalogue change.
      */
     val CONSTELLATIONS: List<SkyObject> = listOf(
         pattern("con-andromeda", "Andromeda", 0.75868, 38.10007, 2.07, 20.14, 0.7),
@@ -125,7 +124,7 @@ object SkyCatalog {
         pattern("con-vulpecula", "Vulpecula", 20.14832, 26.69543, 4.44, 9.64, 0.15),
     )
 
-    val ALL: List<SkyObject> = SOLAR_SYSTEM + STARS + DEEP_SKY
+    val ALL: List<SkyObject> = SOLAR_SYSTEM + STARS + DEEP_SKY + CONSTELLATIONS
 
     private val byId: Map<String, SkyObject> = ALL.associateBy { it.id }
 
@@ -135,12 +134,12 @@ object SkyCatalog {
      * The things inside a named shape — a tour's members, in the order the scheduler will rank.
      *
      * A query rather than an import: every row already carries its constellation, so the grouping
-     * costs nothing to keep in step. The anchor itself is never returned (it is not in [ALL]), and
-     * neither are the planets, which have no constellation because they do not stay in one — which
-     * is exactly why tours exclude them.
+     * costs nothing to keep in step. The anchor names itself as its own constellation, so it is
+     * filtered out explicitly; the planets never appear because they carry no constellation at all,
+     * which is the same fact that makes them wrong for a tour.
      */
     fun membersOf(constellation: String): List<SkyObject> =
-        ALL.filter { it.constellation == constellation }
+        ALL.filter { it.constellation == constellation && !it.kind.isPattern }
 
     private fun pattern(
         id: String,

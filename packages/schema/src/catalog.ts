@@ -7,7 +7,12 @@ import catalogJson from './catalog.json' with { type: 'json' };
 export interface CatalogObject {
   id: string;
   displayName: string;
-  kind: 'MOON' | 'PLANET' | 'STAR' | 'DEEP_SKY';
+  /**
+   * CONSTELLATION and ASTERISM arrived with the tour grammar (docs/tour-grammar.md): the
+   * engine plans a shape as the *anchor* of a tour and never as an ordinary candidate, so
+   * they appear here without changing what an untoured night contains.
+   */
+  kind: 'MOON' | 'PLANET' | 'STAR' | 'DEEP_SKY' | 'CONSTELLATION' | 'ASTERISM';
   magnitude: number;
   appeal: number;
   constellation?: string;

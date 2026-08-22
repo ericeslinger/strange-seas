@@ -480,10 +480,12 @@ scripts, addressed by `frontend/PLAN.md` N11.
 
 ### The night is a sequence, not a list
 
-**This is the work in progress** (Eric, 2026-08-22). The grammar is now settled on paper in
-**`docs/tour-grammar.md`** — read that before touching `SkyEngine.schedule()`; `frontend/PLAN.md`
-N13 carries the build order and the reasoning that got there. The engine half is the part that
-lives here, and it inverts what `SkyEngine.schedule()` optimises for today. It went to the front of the queue because the tour
+**This is the work in progress, and the engine half of it is built** (2026-08-22). The grammar is
+settled in **`docs/tour-grammar.md`** — read that before touching anything below; `frontend/PLAN.md`
+N13 carries the build order. `SkyEngine.scheduleTours()` is the tour planner and it inverts what
+`schedule()` optimises for, which was the point. It is **off by default** (`TourConfig.enabled`)
+until the fixture corpus exists and the app can speak one; `./gradlew :sky:previewNights
+-Ptours=true` is how to look at it meanwhile. It went to the front of the queue because the tour
 design decides what the corpus must contain and what gets pre-rendered, so settling it after the
 scripts are generated would mean generating the wrong ones. Steps 1–3 there are `:sky`-only and
 need no Android.
