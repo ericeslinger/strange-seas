@@ -87,6 +87,16 @@ export function clusterVoiceRequest(
 ): VoiceRequest {
   const provider = data.provider;
   const voice = data.voiceName;
+  if (provider === "vertex") {
+    // Deliberate and worth its own message. The Vertex speech path (PLAN N16) exists for the
+    // pre-render, which is a batch job that writes files; the live path here has to answer a
+    // phone in a few seconds and returns MP3, which Vertex does not. A cluster pointed at it
+    // is a console mistake, and "malformed" would send somebody looking for a typo.
+    throw new HttpsError(
+      "failed-precondition",
+      `Cluster ${clusterId} is set to the Vertex path, which is for the pre-render, not for live synthesis.`
+    );
+  }
   if ((provider !== "gemini" && provider !== "chirp") || !voice) {
     throw new HttpsError("failed-precondition", `Cluster ${clusterId} is malformed.`);
   }

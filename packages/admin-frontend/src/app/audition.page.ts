@@ -75,7 +75,8 @@ export function base64ToObjectUrl(base64: string): string {
             <label>Provider
               <select name="customProvider" [(ngModel)]="customProvider">
                 <option value="">off</option>
-                <option value="gemini">gemini</option>
+                <option value="gemini">gemini — 2.5 via Cloud TTS</option>
+                <option value="vertex">vertex — 3.1 via Vertex</option>
                 <option value="chirp">chirp</option>
               </select>
             </label>
@@ -84,9 +85,17 @@ export function base64ToObjectUrl(base64: string): string {
               <input name="customSpeed" type="number" step="0.05" min="0.25" max="2" [(ngModel)]="customSpeed" />
             </label>
           </div>
-          <label>Prompt (gemini)
+          <label>Prompt (gemini / vertex)
             <textarea name="customPrompt" rows="2" [(ngModel)]="customPrompt"></textarea>
           </label>
+          @if (customProvider() === 'vertex') {
+            <p class="quiet">
+              Same prebuilt voice names as gemini, so run the same voice both ways to hear
+              3.1 against 2.5. The prompt moves into the model's system instruction rather
+              than Cloud TTS's style field — that is a different lever, not the same one, and
+              it is the thing to listen for.
+            </p>
+          }
         </details>
       </section>
     </div>

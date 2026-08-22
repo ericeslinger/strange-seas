@@ -8,7 +8,20 @@ import { IsoTimestamp, Uid } from './common.js';
 // values, never the cluster name, so a remap invalidates caches instead of
 // serving the old voice off disk forever (PROGRESS §2).
 
-export const VoiceProvider = z.enum(['gemini', 'chirp']);
+/**
+ * Which speech path renders a cluster. These name *paths*, not models — the model id is
+ * resolved server-side, the way CLAUDE.md requires, because Google retires ids on its own
+ * schedule and a stored one turns into a 404 nobody expected.
+ *
+ * - `gemini` — Gemini-TTS through Cloud TTS. The product voice today. Takes `input.prompt`
+ *   for style and returns MP3.
+ * - `chirp`  — Chirp 3 HD through Cloud TTS. The fallback; no expressive control at all.
+ * - `vertex` — Gemini-TTS through Vertex `generateContent`. Same prebuilt voice names, so a
+ *   cluster A/Bs across the two paths unchanged, but the style direction moves into
+ *   `systemInstruction` and the reply is raw PCM. This is the path with a batch API
+ *   (PLAN N15/N16), which is the whole reason it exists.
+ */
+export const VoiceProvider = z.enum(['gemini', 'chirp', 'vertex']);
 export type VoiceProvider = z.infer<typeof VoiceProvider>;
 
 export const VoiceClusterId = z.enum(['fieldnote', 'deep-field', 'far-country', 'close']);

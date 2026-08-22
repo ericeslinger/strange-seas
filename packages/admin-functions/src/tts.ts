@@ -14,17 +14,127 @@ const CLOUD_TTS = 'https://texttospeech.googleapis.com/v1/text:synthesize';
 const SCOPE = 'https://www.googleapis.com/auth/cloud-platform';
 const DEFAULT_GEMINI_MODEL = 'gemini-2.5-flash-tts';
 
+/**
+ * The Vertex speech path (PLAN N16). Global endpoint, not a region — the same reasoning as
+ * llm.ts: regional endpoints stopped receiving new models after the 2.5 family, so a
+ * regional pin re-creates the missing-model bug every time Google ships a generation.
+ *
+ * Probed 2026-08-22 with ADC and no API key of any kind: both this and
+ * `gemini-2.5-flash-tts` answer here. `speechConfig` with a voice name is **required** —
+ * omitting it is a bare `INVALID_ARGUMENT` that says nothing about which argument.
+ */
+const VERTEX_TTS_MODEL = 'gemini-3.1-flash-tts-preview';
+const VERTEX_HOST = 'aiplatform.googleapis.com';
+const VERTEX_LOCATION = 'global';
+
 const auth = new GoogleAuth({ scopes: [SCOPE] });
 
 /** Set by the emulator itself; cannot arrive over the wire. */
 export const IS_EMULATOR = process.env.FUNCTIONS_EMULATOR === 'true';
 
 export interface ResolvedVoice {
-  provider: 'gemini' | 'chirp';
+  provider: 'gemini' | 'chirp' | 'vertex';
   voice: string;
   promptText: string | null;
   speed: number | null;
   language: string;
+}
+
+/**
+ * A 44-byte RIFF/WAVE header for signed 16-bit little-endian PCM.
+ *
+ * Vertex returns `audio/l16; rate=24000; channels=1` — raw samples with nothing in front of
+ * them. Nothing plays that: an <audio> element handed bare PCM reports a decode error, which
+ * from the outside looks exactly like the model having returned no audio. Cloud TTS hides
+ * this by encoding to MP3 for us; the path with the batch API does not.
+ *
+ * Exported for its spec, and pure: bytes in, bytes out, no clock and no network.
+ */
+export function wavHeader(pcmBytes: number, sampleRate: number, channels = 1): Buffer {
+  const bitsPerSample = 16;
+  const blockAlign = (channels * bitsPerSample) / 8;
+  const header = Buffer.alloc(44);
+  header.write('RIFF', 0);
+  header.writeUInt32LE(36 + pcmBytes, 4); // everything after this field
+  header.write('WAVE', 8);
+  header.write('fmt ', 12);
+  header.writeUInt32LE(16, 16); // PCM fmt chunk length
+  header.writeUInt16LE(1, 20); // 1 = uncompressed PCM
+  header.writeUInt16LE(channels, 22);
+  header.writeUInt32LE(sampleRate, 24);
+  header.writeUInt32LE(sampleRate * blockAlign, 28); // byte rate
+  header.writeUInt16LE(blockAlign, 32);
+  header.writeUInt16LE(bitsPerSample, 34);
+  header.write('data', 36);
+  header.writeUInt32LE(pcmBytes, 40);
+  return header;
+}
+
+/**
+ * `audio/l16; rate=24000; channels=1` → the numbers. Defaults match what the model has
+ * actually returned, but they are read rather than assumed: a sample rate off by a factor
+ * plays as a chipmunk or a ghost, and that is a confusing way to learn the format changed.
+ */
+export function parsePcmMime(mimeType: string): { sampleRate: number; channels: number } {
+  return {
+    sampleRate: Number(mimeType.match(/rate=(\d+)/)?.[1] ?? 24000),
+    channels: Number(mimeType.match(/channels=(\d+)/)?.[1] ?? 1),
+  };
+}
+
+/**
+ * Gemini-TTS through Vertex. Same prebuilt voice names as the Cloud TTS path, so one cluster
+ * auditions across both unchanged — which is the comparison N16 exists to make.
+ *
+ * The style direction moves from `input.prompt` (a Cloud TTS concept that does not exist
+ * here) into `systemInstruction`. That is not a like-for-like substitution and it is the
+ * thing to listen for: N15(2) warns that each register may need its own second rendition for
+ * this path.
+ */
+async function synthesizeVertex(text: string, voice: ResolvedVoice): Promise<string> {
+  const auth2 = new GoogleAuth({ scopes: [SCOPE] });
+  const project = await auth2.getProjectId();
+  const token = (await (await auth2.getClient()).getAccessToken()).token;
+  if (!token) throw new HttpsError('internal', 'Could not obtain a Google access token.');
+
+  const url =
+    `https://${VERTEX_HOST}/v1/projects/${project}/locations/${VERTEX_LOCATION}` +
+    `/publishers/google/models/${encodeURIComponent(VERTEX_TTS_MODEL)}:generateContent`;
+
+  const response = await fetch(url, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      contents: [{ role: 'user', parts: [{ text }] }],
+      ...(voice.promptText
+        ? { systemInstruction: { parts: [{ text: voice.promptText }] } }
+        : {}),
+      generationConfig: {
+        responseModalities: ['AUDIO'],
+        speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: voice.voice } } },
+      },
+    }),
+  });
+  const payload = (await response.json()) as Record<string, unknown>;
+  if (!response.ok) {
+    const detail = JSON.stringify((payload as { error?: unknown }).error ?? payload).slice(0, 400);
+    throw new HttpsError('internal', `Vertex TTS returned ${response.status}: ${detail}`);
+  }
+
+  const parts =
+    (payload as { candidates?: Array<{ content?: { parts?: Array<Record<string, any>> } }> })
+      .candidates?.[0]?.content?.parts ?? [];
+  const inline = parts.find((part) => part?.inlineData?.mimeType?.startsWith('audio/'))?.inlineData;
+  if (!inline?.data) {
+    // Worth its own message: a successful call that returns text instead of audio is what a
+    // missing responseModalities looks like, and "no audio" would send the reader hunting
+    // for a quota problem.
+    throw new HttpsError('internal', 'Vertex TTS answered without any audio part.');
+  }
+
+  const pcm = Buffer.from(inline.data as string, 'base64');
+  const { sampleRate, channels } = parsePcmMime(inline.mimeType as string);
+  return Buffer.concat([wavHeader(pcm.length, sampleRate, channels), pcm]).toString('base64');
 }
 
 export async function synthesizePreview(text: string, voice: ResolvedVoice): Promise<string> {
@@ -33,6 +143,8 @@ export async function synthesizePreview(text: string, voice: ResolvedVoice): Pro
     // exercises its actual path, and nothing ever reaches a paid API from a test.
     return FIXTURE_MP3_BASE64;
   }
+
+  if (voice.provider === 'vertex') return synthesizeVertex(text, voice);
 
   const body =
     voice.provider === 'gemini'

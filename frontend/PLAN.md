@@ -833,13 +833,58 @@ is a second pass over every script.
       1 and 2 first — the 1–6 spend rank exists precisely for this — plus the
       whole of N13's stock phrase corpus, which is ~250 short clips, permanent,
       and needed by every night regardless of what is up.
-- **N16 — Hear 3.1 before betting the corpus on it** (booked 2026-08-22,
-  Eric's ask). N15(2) proposes rendering the entire pre-rendered corpus through
-  `gemini-3.1-flash-tts-preview` on Vertex while Cloud TTS 2.5 keeps the
-  interactive work. Follow that and **most of what a listener ever hears is
-  3.1** — so "does 3.1 sound better than 2.5" stops being a curiosity and
-  becomes the gate on N15(2). It is an ear question and only an ear can answer
-  it. **Do this before the corpus build, not after.**
+- **N16 — Hear 3.1 before betting the corpus on it** — **built 2026-08-22, and
+  it needs no API key at all.** (Booked the same day, Eric's ask.)
+  - **The probe settled every open question in one call.** Both
+    `gemini-3.1-flash-tts-preview` and `gemini-2.5-flash-tts` answer on Vertex
+    at `locations/global` under plain ADC as `nightsky-admin@`. So decisions
+    13–15 hold unchanged and **`GEMINI_API_KEY` is not needed** — Eric can
+    delete it again, or leave it; nothing reads it.
+    - `speechConfig` with a voice name is **required**. Omitting it is a bare
+      `INVALID_ARGUMENT` naming no argument, which is a long afternoon if you
+      assume the model is missing.
+    - The reply is `audio/l16; rate=24000; channels=1` — raw PCM, as predicted.
+      `wavHeader` puts 44 bytes in front of it; without them a browser reports
+      a decode error, which looks exactly like the model returning nothing.
+    - The cluster voice names are already Gemini prebuilt names (Charon, Leda,
+      Orus, Aoede), so **the same cluster auditions across both paths
+      unchanged** — same voice, same text, back to back. That is the whole
+      comparison, and it needed no new voice mapping.
+    - **A 24-hour scar, for whoever probes the next model:** the first attempt
+      404'd on both models and looked like "3.1 is not on Vertex". It was
+      `"…models/$M:generateContent"` in zsh — `:g` is a modifier, so the URL
+      was mangled. Always `${M}:`. A bad URL cosplays as a missing API
+      resource.
+  - **The number nobody documents: 25 audio tokens per second of speech.**
+    Measured on a real 48-word opening — 478 audio tokens for 19.1 seconds.
+    That makes the whole pre-render estimate honest for the first time:
+    - the 248-clip fixture corpus is about half an hour of speech ≈ **$1**
+      standard, 50c batched;
+    - tier 1+2 at five types each is roughly thirteen hours ≈ **$25** standard,
+      $12 batched.
+    - **So the TTS half of N15(2) is not where the money is.** Batching halves
+      a number that was never large. It is still worth doing — it is the same
+      job either way — but it should not be allowed to gate the corpus build,
+      and the *scriptgen* half is the one to size properly.
+  - **Built:** `synthesizeVertex` in `packages/admin-functions/src/tts.ts`
+    behind `VoiceProvider = 'vertex'`, `wavHeader`/`parsePcmMime` pure and
+    spec'd (6 tests), and a third option on the Audition page. The style
+    direction moves from Cloud TTS's `input.prompt` into `systemInstruction`,
+    which is **a different lever rather than the same one** — that is the thing
+    to listen for, and N15(2)'s warning that each register may want its own
+    second rendition for this path is now testable by ear.
+  - `resolveCluster` in `packages/app-backend` refuses a cluster set to
+    `vertex` with a message saying why: that path is for the pre-render, which
+    writes files, not for the live one, which has to answer a phone in seconds
+    and return MP3.
+  - **Left for Eric: the listening.** Audition → Custom voice → provider
+    `vertex`, same voice name as the cluster, same text. Listen for the two
+    N14 tags (`[whisper]`, `[breathe]`), whether `systemInstruction` steers as
+    well as the style prompt does, and — the one that matters for eyes closed —
+    whether 3.1 is *less* expressive, because here that is the better model.
+  - Eric's caveat stands as the reason all of the above is written down: Google
+    has been renaming and restructuring this offering, so every line here is
+    what one real call did on 2026-08-22 and not what a doc claims.
   - **Eric has already done the GCP half** (2026-08-22): a new API key in
     `GEMINI_API_KEY`, bound to the `gemini-tts` service account, feature
     enabled in the console. His sketch:
