@@ -47,6 +47,7 @@ import {
   FIXTURE_SYSTEM,
   fixturePrompt,
   lintFixture,
+  repeatedOpeners,
   splitFixtureDraft,
 } from '@nightsky/schema';
 
@@ -148,6 +149,15 @@ async function collect(runId, write) {
     if (!findings.length) accepted.push(text);
   }
 
+  const repeated = repeatedOpeners(pieces);
+  if (repeated.length) {
+    // Not a lint failure: sameness is taste, and it is a property of the batch rather than
+    // of any one clip. But it is the exact thing that went wrong the first time, so it is
+    // worth saying out loud rather than leaving to be noticed at three in the morning.
+    console.log('\n  same opening words:');
+    for (const [opener, count] of repeated) console.log(`    ${count}× "${opener}…"`);
+  }
+
   await mkdir(OUT_DIR, { recursive: true });
   const file = join(OUT_DIR, `${fixture.id}.json`);
   await writeFile(file, `${JSON.stringify({ runId, fixture: fixture.id, model: run.model, pieces }, null, 2)}\n`);
@@ -159,10 +169,21 @@ async function collect(runId, write) {
   }
   if (!accepted.length) throw new Error('nothing passed the lint — refusing to write');
 
+  // Variants continue from whatever is already there, so a second run of the same slot
+  // adds phrasings instead of colliding with the first run's and being skipped. Re-running
+  // a prompt to see whether it writes better is the normal thing to do here; losing the
+  // output because variant 01 was taken is not a useful way to find that out.
+  const existing = await db.collection('scripts').where('objectId', '==', fixture.id).get();
+  const highest = existing.docs.reduce(
+    (max, doc) => Math.max(max, Number(doc.data().variant) || 0),
+    0,
+  );
+  if (highest) console.log(`  ${highest} already written; this batch starts at ${highest + 1}`);
+
   const now = new Date().toISOString();
   let created = 0;
   for (const [index, text] of accepted.entries()) {
-    const variant = String(index + 1).padStart(2, '0');
+    const variant = String(highest + index + 1).padStart(2, '0');
     const id = `${fixture.id}__sleep__any__${variant}`;
     const head = db.collection('scripts').doc(id);
     if ((await head.get()).exists) {

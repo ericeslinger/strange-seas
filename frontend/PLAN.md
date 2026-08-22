@@ -563,13 +563,39 @@ is a second pass over every script.
          in place, so `stages: []` dies with "Cannot set properties of
          undefined" — and the schema cannot catch it, because an empty array is
          perfectly valid, it just does not match the pipeline.
-       - **What to look at when reading them:** all fifteen share one shape —
-         close your eyes / the music takes over / the earth turns beneath you /
-         out into the dark. That is the prompt working exactly as written, and
-         it may be too well: fifteen takes on one structure is less variety
-         than fifteen openings implies. If it reads that way out loud, the fix
-         is in the prompt (ask for different *shapes*, or generate in two
-         batches from different framings), not in the clips. `fx-settle` is written **declarative** — "there.",
+       - **The first batch was fifteen takes on one arc, and the fix was to
+         stop asking** (Eric agreed 2026-08-22: "good, but a little too similar
+         to each other"). The cause was the family prompt, which described the
+         arc *in order* — close your eyes / the music takes over / the earth
+         turns / out into the dark — so every version obeyed it. Two changes:
+         the arc became a **palette** with an explicit instruction that no one
+         opening may use more than about half of it; and `OPENING_SHAPES` hands
+         each version its own place to start (with the body, at the largest
+         scale and inward, mid-motion, one held image, breathing, the sea, the
+         dark as a territory…). **The same answer the scheduler gives to the
+         same problem: construct the variety, do not request it.** Two versions
+         cannot now converge without disobeying their own instruction. Batch two
+         is genuinely fifteen different pieces; `repeatedOpeners` finds no
+         shared opening at all, against several in batch one.
+       - **What it cost, stated plainly:** the palette means most of batch two
+         never mentions the music, and several lean on a *room* — a ceiling, a
+         mattress, a blanket, in one case an attic. The music is probably fine
+         (it is playing; the words need not say so). The room is a real
+         assumption about somebody who might be on a couch or outdoors, and it
+         is a judgement rather than a rule, so it is Eric's to make when he
+         reads them rather than the lint's.
+       - **Both batches are in the corpus, disabled**, as variants 01–15 and
+         16–30 of `fx-open`. `--write` now continues from the highest variant
+         already present rather than colliding with it, because re-running a
+         prompt to see whether it writes better is the normal thing to do here
+         and losing the output to a taken variant number is not a useful way to
+         find out. Eric is also writing openings by hand; those are the same
+         shape of document and want no new machinery.
+       - `repeatedOpeners` reports batch-level sameness in `--collect`, and is
+         deliberately **not** a lint rule: sameness is taste and a property of
+         the whole batch, while the lint judges one clip against something it
+         can be objectively wrong about. A lint that failed on taste is a lint
+         somebody argues with. `fx-settle` is written **declarative** — "there.",
        not "ready?" (Eric, 2026-08-22): a question invites an answer, and asking
        a half-asleep listener for one is the opposite of the job. Whether it
        earns its place at all, and how a tour ends, are **beta questions** — Eric

@@ -56,13 +56,17 @@ export const FIXTURE_SYSTEM =
  */
 export const FAMILY_PROMPTS: Record<FixtureFamily, string> = {
   opening:
-    'Each opening is the first thing anyone hears in a session. Speak to one person, in ' +
-    'the present tense and the second person. Invite them to close their eyes and stop ' +
-    'looking. Hand them to the music first and to the sky second. Place them somewhere ' +
-    'real and moving — the planet turning, carrying them under stars they are under ' +
-    'whether or not they can see them. End outward, on distance or drift or scale, and ' +
-    'never on an instruction. Do not promise anything specific about what comes next, and ' +
-    'do not say "welcome back" or "tonight we will" or anything else that implies a lesson.',
+    'Each opening is the first thing anyone hears in a session, spoken to one person in ' +
+    'the present tense and the second person. It must land somewhere outward rather than ' +
+    'on an instruction, and it must not promise anything specific about what comes next, ' +
+    'or say "welcome back" or "tonight we will" or anything else that implies a lesson.\n' +
+    'Beyond that, these are ingredients and not an order of service. Use the ones that ' +
+    'suit the version you are writing and leave the rest out: the eyes already closed and ' +
+    'nothing left to look at; the music, already playing; the planet turning and carrying ' +
+    'the listener with it; the room falling away; light that is old and far off; the ' +
+    'listener held still while everything around them moves. **No single opening should ' +
+    'use more than about half of them.** An opening that touches every ingredient is the ' +
+    'same opening every other writer produced.',
   direction:
     'Each line turns the mind\'s eye to one region of sky and then stops. It is followed ' +
     'by music, so it needs no hand-off and no closing thought. The region is a band, not a ' +
@@ -89,6 +93,39 @@ export const FAMILY_WORD_RANGE: Record<FixtureFamily, [number, number]> = {
   release: [4, 18],
 };
 
+/**
+ * Distinct structural seeds, one handed to each version.
+ *
+ * Asking a model for variety does not produce it — the first real run of the openings came
+ * back as fifteen takes on one arc, because the family prompt described that arc in order
+ * and each version obeyed it. This is the same answer the scheduler gives to the same
+ * problem: **construct the variety rather than request it.** Each version gets a different
+ * place to start and a different thing to do, so no two can converge without disobeying.
+ *
+ * Only the openings have these. The other families are a sentence long, played once per
+ * tour, and their variants are heard days apart.
+ */
+export const OPENING_SHAPES: string[] = [
+  'Start with the body — weight, warmth, the dark behind the eyelids — and do not reach ' +
+    'the sky until the last sentence.',
+  'Start at the largest scale you can and come inward, ending on the listener themselves.',
+  'Start with the music, as something already happening that they have just noticed.',
+  'Start mid-motion: the turning is already underway and they are already on it.',
+  'Start by naming what they are about to stop doing, and let everything else follow from ' +
+    'the stopping.',
+  'Start with how long the light has been travelling, and let the room arrive late.',
+  'Start with the room, in detail, and dissolve it.',
+  'Hold one single image for the whole opening. No arc at all — one picture, turned over.',
+  'Start with the sea, and stay with water as the way of describing everything else.',
+  'Start with breathing, and let the rhythm of the sentences follow it.',
+  'Start with the fact that nothing has to be seen — that seeing was never the point here.',
+  'Start with stillness set against motion: they are not moving and everything else is.',
+  'Start flat and plain, almost like a statement of fact, and let it open only at the end.',
+  'Start with the dark itself as a place rather than an absence.',
+  'Start with distance as a number of things between them and the nearest star, without ' +
+    'counting any of them.',
+];
+
 /** The marker the model separates phrasings with. Chosen to be unsayable, so a stray one shows. */
 export const FIXTURE_SEPARATOR = '===';
 
@@ -101,6 +138,20 @@ export const FIXTURE_SEPARATOR = '===';
  */
 export function fixturePrompt(fixture: Fixture, count: number): string {
   const [min, max] = FAMILY_WORD_RANGE[fixture.family];
+  const shapes = fixture.family === 'opening' ? OPENING_SHAPES : [];
+  const assignments = shapes.length
+    ? [
+        '',
+        'EACH VERSION HAS ITS OWN SHAPE. Follow the one given; do not blend them, and do ' +
+          'not fall back into the shape of the version before it.',
+        ...Array.from({ length: count }, (_, i) => `  ${i + 1}. ${shapes[i % shapes.length]}`),
+      ]
+    : [
+        '',
+        'They will be chosen between at random on different nights, so they must differ in ' +
+          'image and in sentence shape, not merely in word order. No two may begin with the ' +
+          'same word.',
+      ];
   return [
     `Write ${count} different versions of one short piece of narration.`,
     '',
@@ -109,14 +160,31 @@ export function fixturePrompt(fixture: Fixture, count: number): string {
     `THE FAMILY IT BELONGS TO: ${FAMILY_PROMPTS[fixture.family]}`,
     '',
     `LENGTH: ${min} to ${max} words each.`,
+    ...assignments,
     '',
-    'They will be chosen between at random on different nights, so they must differ in ' +
-      'wording and in image, not merely in word order. No digits and no degree signs — ' +
-      'write any number as a word, or better, not at all.',
+    'No digits and no degree signs — write any number as a word, or better, not at all.',
     '',
-    `FORMAT: exactly ${count} versions, each on its own line, each line beginning with ` +
-      `"${FIXTURE_SEPARATOR} " and nothing else. No numbering, no commentary, no preamble.`,
+    `FORMAT: exactly ${count} versions, in the order of the shapes above, each on its own ` +
+      `line, each line beginning with "${FIXTURE_SEPARATOR} " and nothing else. No ` +
+      'numbering, no commentary, no preamble.',
   ].join('\n');
+}
+
+/**
+ * How many versions open the same way — the cheapest measure of the thing that went wrong
+ * the first time. Returns the repeated openings, commonest first.
+ *
+ * Deliberately a report and not a lint rule: sameness is a matter of taste and a whole
+ * batch's property, while the lint judges one clip against a rule it can be wrong about.
+ * A lint that failed on taste would be a lint somebody argues with.
+ */
+export function repeatedOpeners(texts: string[], words = 3): Array<[string, number]> {
+  const counts = new Map<string, number>();
+  for (const text of texts) {
+    const opener = text.toLowerCase().replace(/[^a-z\s]/g, '').trim().split(/\s+/).slice(0, words).join(' ');
+    if (opener) counts.set(opener, (counts.get(opener) ?? 0) + 1);
+  }
+  return [...counts.entries()].filter(([, n]) => n > 1).sort((a, b) => b[1] - a[1]);
 }
 
 // ---------------------------------------------------------------------------

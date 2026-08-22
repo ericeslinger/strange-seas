@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 
 import {
   FIXTURE_SEPARATOR,
+  OPENING_SHAPES,
+  repeatedOpeners,
   fixturePrompt,
   lintFixture,
   slotCompassPoint,
@@ -36,6 +38,42 @@ describe('fixturePrompt', () => {
     expect(prompt).toContain('low in the northeast');
     expect(prompt).toContain('Write 4 different versions');
     expect(prompt).toContain(FIXTURE_SEPARATOR);
+  });
+});
+
+describe('opening shapes', () => {
+  it('hands every version a different place to start', () => {
+    // The first real batch came back as fifteen takes on one arc, because the family
+    // prompt described that arc in order. Variety is constructed here rather than asked
+    // for: two versions cannot converge without disobeying their own instruction.
+    const prompt = fixturePrompt(FIXTURES_BY_ID.get('fx-open')!, 15);
+    for (const shape of OPENING_SHAPES) expect(prompt).toContain(shape);
+    expect(new Set(OPENING_SHAPES).size).toBe(OPENING_SHAPES.length);
+  });
+
+  it('cycles the shapes rather than running out', () => {
+    const prompt = fixturePrompt(FIXTURES_BY_ID.get('fx-open')!, OPENING_SHAPES.length + 2);
+    expect(prompt).toContain(`${OPENING_SHAPES.length + 2}. ${OPENING_SHAPES[1]}`);
+  });
+
+  it('gives the other families the generic variety clause instead', () => {
+    const prompt = fixturePrompt(FIXTURES_BY_ID.get('fx-release')!, 6);
+    expect(prompt).toContain('No two may begin with the same word');
+    expect(prompt).not.toContain(OPENING_SHAPES[0]);
+  });
+});
+
+describe('repeatedOpeners', () => {
+  it('names the batch-level sameness the lint deliberately does not', () => {
+    const found = repeatedOpeners(
+      ['You can close your eyes now.', 'You can stop looking now.', 'Let the dark be complete.'],
+      2,
+    );
+    expect(found).toEqual([['you can', 2]]);
+  });
+
+  it('is empty when every version starts differently', () => {
+    expect(repeatedOpeners(['Close your eyes.', 'The music is here.', 'Below you, a turning.'])).toEqual([]);
   });
 });
 
