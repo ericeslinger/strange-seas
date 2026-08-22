@@ -270,6 +270,28 @@ the big-ticket objects (core tier first; nobody intends all 688 in one pass).
 
 ### Session notes (newest first)
 
+- **2026-08-22 (later — NSSDC is a dead host; first crawl state)** — The
+  first prod crawl (tier 1+2) surfaced a poisoned source within minutes of
+  running: **nssdc.gsfc.nasa.gov now 301s every path to one generic nasa.gov
+  archive-status page**, so all seven solar-system objects got the same
+  7,306-char homepage stored as "planet facts" (Eric caught it spot-checking
+  Firestore). Cleaned up and hardened: the seven bad
+  `research/{id}/sources/nssdc` docs are **deleted from prod**, the nssdc
+  registry entry is disabled (`appliesTo: () => false`, kept for the record),
+  and `fetch_research.mjs` gained the **mentions-the-object guard** — a page
+  that never names the object by displayName/alias/designation is refused,
+  which is exactly the failure shape a length check cannot see.
+  **Crawl state**: killed partway through tier 2; tier 1 has wikipedia (+
+  seds for Messier) in prod, tier 2 is partial through roughly "alioth".
+  Resuming is one command and free for what's already fetched:
+  `node tools/research/fetch_research.mjs --tier 1,2` (wikipedia + seds only
+  now). **Open**: where NASA's planetary fact sheets live today —
+  `science.nasa.gov/jupiter/jupiter-facts/` works but the moon/mercury
+  shapes 404, so the URL scheme is not uniform; parked per Eric ("wikipedia
+  is good for now"). Also noted: a collectionGroup('sources') query needs a
+  single-field COLLECTION_GROUP index that doesn't exist — delete/audit by
+  direct path instead, or create the index if a cross-object sources view is
+  ever wanted.
 - **2026-08-22 (research pre-fetch + the planets come back + Claude-5
   thinking fix)** — Three pieces.
   (1) **Sources plumbing**: the pipeline's models have no network access —

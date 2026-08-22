@@ -137,6 +137,20 @@ async function main() {
 
     try {
       const fetched = await source.fetch(object, get);
+      // The wrong-page guard: a redirect to a homepage or an error shell
+      // passes every length check and poisons the fact-checker with
+      // confident irrelevance (the NSSDC host did exactly this — every path
+      // 301'd to the same archive-status page). A page that never mentions
+      // the object by any of its names is not about the object.
+      const names = [
+        object.displayName.replace(/^the\s+/i, ''),
+        ...(object.aliases ?? []),
+        ...Object.values(object.catalog ?? {}).filter((v) => v != null).map(String),
+      ].filter((name) => name.length >= 3);
+      const haystack = fetched.text.toLowerCase();
+      if (!names.some((name) => haystack.includes(name.toLowerCase()))) {
+        throw new Error(`page at ${fetched.url} never mentions ${object.displayName} — wrong page?`);
+      }
       const text = fetched.text.slice(0, MAX_TEXT_CHARS).trim();
       const contentHash = createHash('sha256').update(text).digest('hex').slice(0, 16);
       const doc = ResearchSourceDoc.parse({

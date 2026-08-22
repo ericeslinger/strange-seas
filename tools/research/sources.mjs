@@ -132,9 +132,17 @@ export const SOURCES = [
     fetch: fetchSeds,
   },
   {
+    // DISABLED 2026-08-22: nssdc.gsfc.nasa.gov now 301s every path to a
+    // generic nasa.gov archive-status page, so this fetched seven identical
+    // homepages as "planet facts" (caught by Eric spot-checking Firestore;
+    // the bad docs were deleted). The fact sheets need a new home —
+    // science.nasa.gov/jupiter/jupiter-facts/ exists but the moon/mercury
+    // shapes 404, so the URL scheme is not uniform — before this re-enables.
+    // The mentions-the-object guard in fetch_research.mjs now exists to
+    // catch exactly this failure mode.
     id: 'nssdc',
-    label: 'NASA NSSDC fact sheets',
-    appliesTo: (object) => object.kind === 'MOON' || object.kind === 'PLANET',
+    label: 'NASA NSSDC fact sheets (dead host — kept for the record)',
+    appliesTo: () => false,
     fetch: fetchNssdc,
   },
 ];
