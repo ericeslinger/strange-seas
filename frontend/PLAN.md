@@ -56,7 +56,8 @@ the big-ticket objects (core tier first; nobody intends all 688 in one pass).
 
 **Agreed order (Eric, 2026-08-22, and it overrides the proposal that sat here):
 N13 first**, then N11(1) → N14 → N15(1) + the tier-1/2 corpus build →
-N15(2)/N4.
+N15(2)/N4. **N16 (audition 3.1 by ear) slots in before N15(2)** — it is small,
+it is Eric's to judge, and N15(2) cannot be decided without it.
 
 The reason is better than the one it replaces. N13 was proposed last because it
 is the largest and because its stock clips get rendered by machinery N15
@@ -646,6 +647,8 @@ is a second pass over every script.
       calls. That is exactly the size where batching pays and latency does not
       matter.
   - **(2) TTS pre-render batch — this is N4, and this is where the money is.**
+    **N16 gates this**: the split below puts almost everything a listener hears
+    through 3.1, so it must be auditioned by ear first.
     - **Cloud TTS has no batch API.** Our entire speech path
       (`texttospeech.googleapis.com`, both codebases) therefore cannot reach
       the discount at all.
@@ -673,6 +676,76 @@ is a second pass over every script.
       1 and 2 first — the 1–6 spend rank exists precisely for this — plus the
       whole of N13's stock phrase corpus, which is ~250 short clips, permanent,
       and needed by every night regardless of what is up.
+- **N16 — Hear 3.1 before betting the corpus on it** (booked 2026-08-22,
+  Eric's ask). N15(2) proposes rendering the entire pre-rendered corpus through
+  `gemini-3.1-flash-tts-preview` on Vertex while Cloud TTS 2.5 keeps the
+  interactive work. Follow that and **most of what a listener ever hears is
+  3.1** — so "does 3.1 sound better than 2.5" stops being a curiosity and
+  becomes the gate on N15(2). It is an ear question and only an ear can answer
+  it. **Do this before the corpus build, not after.**
+  - **Eric has already done the GCP half** (2026-08-22): a new API key in
+    `GEMINI_API_KEY`, bound to the `gemini-tts` service account, feature
+    enabled in the console. His sketch:
+    ```ts
+    import { GoogleGenAI } from "@google/genai";
+    const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
+    const response = await ai.models.generateContent({
+      model: "gemini-3.1-flash-tts-preview",
+      contents: textToSpeak,
+      config: { systemInstruction: "You are a professional, calm narrator voice. …" },
+    });
+    const parts = response.candidates?.[0]?.content?.parts;
+    const audio = parts?.find((p) => p.inlineData?.mimeType?.startsWith("audio/"));
+    return { audioBase64: audio.inlineData.data, mimeType: audio.inlineData.mimeType };
+    ```
+  - **Where it goes: the existing audition path, not a new tool.**
+    `ResolvedVoice.provider` in `packages/admin-functions/src/tts.ts` is
+    already `'gemini' | 'chirp'`, and `synthesizePreview` already branches on
+    it. A third arm plus a third option on the Audition page is the whole
+    build, and it lands the comparison in the surface built for exactly this
+    — same text, same register, back to back, `auditionHistory/` keeping the
+    record.
+  - **Six things to know before writing it**, each of which costs an afternoon
+    if found by debugging instead:
+    1. **That sketch is not Vertex.** `new GoogleGenAI({ apiKey })` talks to
+       the *Gemini Developer API* (`generativelanguage.googleapis.com`).
+       Vertex is `new GoogleGenAI({ vertexai: true, project, location })` on
+       ADC with no key at all. Different endpoint, different auth, different
+       quota. Both are fine for an audition; only one matches "use Vertex".
+    2. **A new stored secret reverses a settled decision.** Decisions 13–15
+       moved Gemini onto Vertex + ADC *because* nothing then had to be stored,
+       and the old `GEMINI_API_KEY` was deleted on 2026-08-19 for that reason.
+       Perfectly reasonable for a spike; it should not become the production
+       path without reopening that decision on purpose.
+    3. **An API key is not held by a service account.** A Developer-API key is
+       a project-level credential; it carries no SA identity and no IAM. If the
+       intent is "this runs as `gemini-tts@`", that is the Vertex path in (1).
+    4. **The model id must not survive the spike.** CLAUDE.md: never name a
+       model in the app or in a stored setting — a role resolves to a model
+       server-side, exactly as voices do. Hard-coded in a preview branch is
+       fine; hard-coded in the pipeline is the trap the rule exists for.
+    5. **Expect raw PCM, not MP3.** `inlineData.mimeType` will likely be
+       `audio/L16;codec=pcm;rate=24000`. Browsers will not play that bare —
+       the preview must prepend a 44-byte WAV header, or it will look like the
+       model returned nothing. This is N15(2)'s "the pre-render must encode"
+       arriving early and cheaply.
+    6. **`responseModalities: ['AUDIO']` is missing from the sketch.** If the
+       call comes back with text instead of audio, that is the first thing to
+       add.
+  - **What to listen for**, so the comparison decides something: the two tags
+    from N14 (`[whisper]`, `[breathe]`) — 3.1 advertises 200+ and 2.5's
+    handling is what N14 assumes; whether `systemInstruction` steers as well as
+    Cloud TTS's `input.prompt` does, since the registers are defined in terms of
+    that prompt and **each register may need a second rendition for this path**
+    (N15(2)); and monotony, because for eyes closed a *less* expressive model is
+    the better one. Read `usageMetadata` while there — audio tokens per second
+    of speech is the number that makes any corpus estimate honest, and no doc
+    states it.
+  - Eric's own caveat, recorded because it is the reason to verify rather than
+    trust: Google has been renaming and restructuring the Gemini TTS offering,
+    and the current documentation is not reliable. Treat every claim above,
+    including these, as something the first successful call confirms or kills.
+
 - **Cleanup (Eric, whenever):** ~~delete the `GEMINI_API_KEY` secret~~ (done
   2026-08-19) — the dead `nightsky-tts@` service account remains (PROGRESS §5).
 
