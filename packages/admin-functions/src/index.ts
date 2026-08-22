@@ -30,6 +30,7 @@ export { upsertScriptType } from './script-types.js';
 export {
   createScript,
   publishScript,
+  publishScripts,
   rollbackScript,
   saveDraft,
   setScriptEnabled,

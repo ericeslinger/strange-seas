@@ -194,6 +194,30 @@ export const SaveDraftRequest = z.object({
 });
 export type SaveDraftRequest = z.infer<typeof SaveDraftRequest>;
 
+/**
+ * Publish many drafts in one press (PLAN N17).
+ *
+ * `publishScript` is the considered act on one script. This is the other real shape of the
+ * job: a corpus build produces two hundred short clips at once, they are read in one sitting,
+ * and the ones that are good are good together. Two hundred round trips to say so is not a
+ * review workflow, it is a way of not reviewing.
+ *
+ * Partial success is the contract, not a fallback: one script whose draft vanished must not
+ * cost the other hundred and ninety-nine their publish.
+ */
+export const PublishScriptsRequest = z.object({
+  ids: z.array(ScriptId).min(1).max(300),
+});
+export type PublishScriptsRequest = z.infer<typeof PublishScriptsRequest>;
+
+export const PublishScriptsResponse = z.object({
+  ok: z.literal(true),
+  published: z.array(z.string()),
+  /** Ids that could not be published, each with the reason, so the page can show it. */
+  failed: z.array(z.object({ id: z.string(), reason: z.string() })),
+});
+export type PublishScriptsResponse = z.infer<typeof PublishScriptsResponse>;
+
 export const VersionResponse = z.object({
   ok: z.literal(true),
   versionId: z.string(),

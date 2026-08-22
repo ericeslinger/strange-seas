@@ -21,6 +21,7 @@ const CALLABLES: [string, AnyCallable][] = [
   ['createScript', adminFunctions.createScript],
   ['saveDraft', adminFunctions.saveDraft],
   ['publishScript', adminFunctions.publishScript],
+  ['publishScripts', adminFunctions.publishScripts],
   ['rollbackScript', adminFunctions.rollbackScript],
   ['updateScriptMetadata', adminFunctions.updateScriptMetadata],
   ['setScriptEnabled', adminFunctions.setScriptEnabled],

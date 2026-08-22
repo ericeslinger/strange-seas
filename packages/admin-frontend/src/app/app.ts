@@ -23,6 +23,7 @@ import { SessionService } from './session.service';
           <a routerLink="/lab" routerLinkActive="active">Lab</a>
           <a routerLink="/types" routerLinkActive="active">Types</a>
           <a routerLink="/pipeline" routerLinkActive="active">Pipeline</a>
+          <a routerLink="/review" routerLinkActive="active">Review</a>
           <a routerLink="/health" routerLinkActive="active">Health</a>
         </nav>
         <span class="who quiet">

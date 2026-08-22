@@ -13,6 +13,8 @@ import {
   CreateScriptRequest,
   PublishResponse,
   PublishScriptRequest,
+  PublishScriptsRequest,
+  PublishScriptsResponse,
   RollbackScriptRequest,
   SaveDraftRequest,
   ScriptVersion,
@@ -155,6 +157,8 @@ async function publishVersion(
   scriptId: string,
   explicitVersionId: string | undefined,
   action: 'script.publish' | 'script.rollback',
+  /** A bulk publish writes one audit entry for the press instead of one per script. */
+  options: { audit?: boolean } = {},
 ): Promise<PublishResponse> {
   const now = new Date().toISOString();
   const head = scriptRef(scriptId);
@@ -193,13 +197,15 @@ async function publishVersion(
     };
   });
 
-  await writeAudit({
-    actorUid: actor,
-    action,
-    target: scriptId,
-    before,
-    after: { publishedVersionId: published, revision },
-  });
+  if (options.audit !== false) {
+    await writeAudit({
+      actorUid: actor,
+      action,
+      target: scriptId,
+      before,
+      after: { publishedVersionId: published, revision },
+    });
+  }
   return { ok: true, publishedVersionId: published, revision };
 }
 
@@ -208,6 +214,44 @@ export const publishScript = onCall(async (request) => {
   const payload = parseRequest(PublishScriptRequest, request.data);
   await requireLiveGrant(actor);
   return publishVersion(actor, payload.id, payload.versionId, 'script.publish');
+});
+
+/**
+ * Publish many drafts at once (PLAN N17). Each is the same transaction `publishScript` runs —
+ * so first publish still flips `enabled`, a deliberate disable still survives, and the
+ * revision still bumps — but a failure is reported rather than thrown.
+ *
+ * One audit entry for the press rather than one per script: the reviewable fact is "these two
+ * hundred went live together", and two hundred entries would bury it.
+ */
+export const publishScripts = onCall(async (request) => {
+  const actor = requireAdmin(request);
+  const payload = parseRequest(PublishScriptsRequest, request.data);
+  await requireLiveGrant(actor);
+
+  const published: string[] = [];
+  const failed: Array<{ id: string; reason: string }> = [];
+  for (const id of payload.ids) {
+    try {
+      await publishVersion(actor, id, undefined, 'script.publish', { audit: false });
+      published.push(id);
+    } catch (error) {
+      failed.push({
+        id,
+        reason: error instanceof HttpsError ? error.message : String(error),
+      });
+    }
+  }
+
+  await writeAudit({
+    actorUid: actor,
+    action: 'script.publishMany',
+    target: `${published.length} scripts`,
+    after: { published: published.slice(0, 50), publishedCount: published.length, failed },
+  });
+
+  const response: PublishScriptsResponse = { ok: true, published, failed };
+  return response;
 });
 
 export const rollbackScript = onCall(async (request) => {

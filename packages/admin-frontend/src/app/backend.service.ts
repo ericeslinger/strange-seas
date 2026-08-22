@@ -16,6 +16,8 @@ import {
   SaveDraftRequest,
   SetAdminGrantRequest,
   SetScriptEnabledRequest,
+  PublishScriptsRequest,
+  PublishScriptsResponse,
   StartCorpusBatchRequest,
   StartCorpusBatchResponse,
   StartScriptBatchRequest,
@@ -73,6 +75,8 @@ export class BackendService {
     this.call<UpdatePipelineRequest, UpdatePipelineResponse>('updatePipeline');
   readonly startScriptBatch =
     this.call<StartScriptBatchRequest, StartScriptBatchResponse>('startScriptBatch');
+  readonly publishScripts =
+    this.call<PublishScriptsRequest, PublishScriptsResponse>('publishScripts');
   readonly startCorpusBatch =
     this.call<StartCorpusBatchRequest, StartCorpusBatchResponse>('startCorpusBatch');
   readonly updateScriptgenDefaults =

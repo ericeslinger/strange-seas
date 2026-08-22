@@ -900,6 +900,29 @@ is a second pass over every script.
       1 and 2 first — the 1–6 spend rank exists precisely for this — plus the
       whole of N13's stock phrase corpus, which is ~250 short clips, permanent,
       and needed by every night regardless of what is up.
+- **N17 — Review: read what was written, publish what is good**
+  — **built 2026-08-22.** The task a corpus build creates, and the one the
+  console had no shape for. `write_fixtures.mjs` left 248 drafts and
+  `startCorpusBatch` will leave hundreds more; every one is inaudible until
+  somebody says otherwise, and saying so through the script editor is a page
+  load each. That is not a review workflow, it is a way of not reviewing — and
+  a person actually reading the output is the entire reason agent drafts land
+  disabled.
+  - `/review` lists every **never-published** draft with its text on the page,
+    grouped by object, a checkbox each, search over the words as well as the
+    ids, and one button. Never-published rather than not-currently-published:
+    a script that was published and then rolled back is a different situation
+    with a different verb, and it belongs to whoever rolled it back.
+  - **The only verb is publish.** The drafts are already harmless; the decision
+    being made is the one that stops them being harmless, and a page that could
+    also delete would be a page where a mis-click costs something.
+  - `publishScripts` runs the same transaction `publishScript` does — first
+    publish still flips `enabled`, a deliberate disable still survives, the
+    revision still bumps — but reports failures instead of throwing. **Partial
+    success is the contract**: one script whose draft vanished must not cost the
+    other 199 their publish, and what failed stays ticked because it is what the
+    next press is for. One audit entry per press, not per script: the reviewable
+    fact is "these two hundred went live together".
 - **N16 — Hear 3.1 before betting the corpus on it** — **built 2026-08-22, and
   it needs no API key at all.** (Booked the same day, Eric's ask.)
   - **The probe settled every open question in one call.** Both

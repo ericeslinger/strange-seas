@@ -4,6 +4,7 @@ import { adminGuard } from './admin.guard';
 import { AuditionPage } from './audition.page';
 import { ClustersPage } from './clusters.page';
 import { HealthPage } from './health.page';
+import { ReviewPage } from './review.page';
 import { LabPage } from './lab.page';
 import { LockedPage } from './locked.page';
 import { NewScriptPage } from './new-script.page';
@@ -25,6 +26,7 @@ export const routes: Routes = [
   { path: 'objects', component: ObjectsPage, canActivate: [adminGuard] },
   { path: 'objects/:id', component: ObjectDetailPage, canActivate: [adminGuard] },
   { path: 'health', component: HealthPage, canActivate: [adminGuard] },
+  { path: 'review', component: ReviewPage, canActivate: [adminGuard] },
   { path: 'voices', component: ClustersPage, canActivate: [adminGuard] },
   { path: 'audition', component: AuditionPage, canActivate: [adminGuard] },
   { path: 'spend', component: SpendPage, canActivate: [adminGuard] },

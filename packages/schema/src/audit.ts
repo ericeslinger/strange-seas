@@ -11,6 +11,7 @@ export const AuditAction = z.enum([
   'script.create',
   'script.saveDraft',
   'script.publish',
+  'script.publishMany',
   'script.rollback',
   'script.updateMetadata',
   'script.setEnabled',
