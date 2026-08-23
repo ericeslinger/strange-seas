@@ -67,6 +67,15 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // Refused renders (PLAN §3.21): written by synthesize when 3.1 declines a
+    // wording and 2.5 speaks it instead. Readable by admins because the whole
+    // point is that Health shows Eric which scripts to reword — the listener
+    // heard a cue, so nothing else would ever surface it.
+    match /ttsFallbacks/{entryId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+
     // The script-type registry (M15) — the open set behind the tag slugs.
     match /scriptTypes/{typeId} {
       allow read: if isAdmin();

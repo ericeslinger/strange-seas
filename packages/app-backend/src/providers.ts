@@ -42,6 +42,12 @@ export interface Rendered {
   audioBase64: string;
   /** Exactly what was rendered, so the app can key its cache off reality rather than intent. */
   signature: Record<string, string | number>;
+  /**
+   * Set only when the asked-for model refused and an older one spoke instead. The caller logs
+   * it (`ttsFallbacks`): the listener hears a cue either way, so this is the only thing that
+   * tells anyone the wording was declined.
+   */
+  refusedModel?: string;
 }
 
 const CLOUD_TTS = "https://texttospeech.googleapis.com/v1/text:synthesize";
@@ -205,9 +211,11 @@ async function gemini(text: string, req: VoiceRequest): Promise<Rendered> {
   };
 
   let model = requested;
+  let refusedModel: string | undefined;
   let result = await render(model);
   if (!result.ok && isContentRefusal(result.status, result.raw) && model !== FALLBACK_GEMINI_MODEL) {
     // Declined by the classifier, not broken. Speak it in the older voice rather than not at all.
+    refusedModel = model;
     model = FALLBACK_GEMINI_MODEL;
     result = await render(model);
   }
@@ -216,6 +224,7 @@ async function gemini(text: string, req: VoiceRequest): Promise<Rendered> {
   if (!audioContent) throw new HttpsError("internal", "Gemini-TTS returned no audio.");
   return {
     audioBase64: audioContent,
+    ...(refusedModel ? { refusedModel } : {}),
     signature: {
       provider: "gemini",
       voice: req.voice,

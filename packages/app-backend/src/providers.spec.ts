@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { fallbackDocId } from "./fallbacks.js";
 import {
   DEFAULT_GEMINI_MODEL,
   FALLBACK_GEMINI_MODEL,
@@ -44,5 +45,32 @@ describe("the Gemini models", () => {
 
   it("keeps them distinct, or the fallback is a loop", () => {
     expect(DEFAULT_GEMINI_MODEL).not.toBe(FALLBACK_GEMINI_MODEL);
+  });
+});
+
+/**
+ * The bucket key for a refused render. It is an id, not a record — the fields are stored on the
+ * doc — so the only things that matter are that it is legal and that it groups.
+ */
+describe("fallbackDocId", () => {
+  it("groups repeats of the same script, voice and style", () => {
+    expect(fallbackDocId("albireo__sleep__any__01", "Aoede", "sleep")).toBe(
+      "albireo__sleep__any__01__Aoede__sleep",
+    );
+  });
+
+  it("separates the same script in a different voice", () => {
+    expect(fallbackDocId("s1", "Aoede", "sleep")).not.toBe(fallbackDocId("s1", "Achernar", "sleep"));
+  });
+
+  it("never produces a slash, which Firestore rejects in a document id", () => {
+    // The cluster path puts a prompt hash here, and a style is free text on the way in.
+    expect(fallbackDocId("a/b", "V", "x/y z")).not.toContain("/");
+    expect(fallbackDocId("a/b", "V", "x/y z")).toBe("a-b__V__x-y-z");
+  });
+
+  it("bounds each part, so a long id cannot overflow the 1500-byte key", () => {
+    expect(fallbackDocId("s".repeat(400), "v".repeat(400), "p".repeat(400)).length)
+      .toBeLessThanOrEqual(364);
   });
 });

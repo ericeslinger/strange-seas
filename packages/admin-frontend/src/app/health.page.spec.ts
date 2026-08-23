@@ -6,6 +6,7 @@ import { vi } from 'vitest';
 import { CatalogObjectRow, CatalogObjectsService } from './catalog-objects.service';
 import { CorpusService, ScriptRow } from './corpus.service';
 import { HealthPage, computeHealth, sleepAudibleObjectIds } from './health.page';
+import { TtsFallbackRow, TtsFallbacksService } from './tts-fallbacks.service';
 
 const NOW = new Date('2026-08-17T12:00:00.000Z');
 
@@ -91,6 +92,13 @@ describe('computeHealth', () => {
   });
 });
 
+/** No refusals by default; the populated case gets its own suite below. */
+class FallbacksStub {
+  rows = signal<TtsFallbackRow[]>([]);
+  error = signal<string | null>(null);
+  subscribe = vi.fn();
+}
+
 describe('HealthPage', () => {
   class CorpusStub {
     scripts = signal<ScriptRow[]>([script({})]);
@@ -114,6 +122,7 @@ describe('HealthPage', () => {
         provideRouter([]),
         { provide: CorpusService, useClass: CorpusStub },
         { provide: CatalogObjectsService, useClass: CatalogStub },
+        { provide: TtsFallbacksService, useClass: FallbacksStub },
       ],
     });
   });
@@ -148,5 +157,58 @@ describe('HealthPage', () => {
     const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
     expect(text).toContain('Loading the corpus…');
     expect(text).not.toContain('Orphaned scripts');
+  });
+});
+
+describe('HealthPage — refused renders', () => {
+  const row: TtsFallbackRow = {
+    id: 'albireo__sleep__any__01__Aoede__sleep',
+    scriptId: 'albireo__sleep__any__01',
+    objectId: 'albireo',
+    voice: 'Aoede',
+    style: 'sleep',
+    refusedModel: 'gemini-3.1-flash-tts-preview',
+    renderedModel: 'gemini-2.5-flash-tts',
+    count: 3,
+    lastAt: '2026-08-22T21:14:00.000Z',
+  };
+
+  function render(rows: TtsFallbackRow[]) {
+    TestBed.configureTestingModule({
+      imports: [HealthPage],
+      providers: [
+        provideRouter([]),
+        {
+          provide: CorpusService,
+          useValue: { scripts: signal([]), loading: signal(false), error: signal(null), subscribe: () => {} },
+        },
+        {
+          provide: CatalogObjectsService,
+          useValue: {
+            objects: signal([]), loading: signal(false), error: signal(null),
+            byId: signal(new Map()), subscribe: () => {},
+          },
+        },
+        {
+          provide: TtsFallbacksService,
+          useValue: { rows: signal(rows), error: signal(null), subscribe: () => {} },
+        },
+      ],
+    });
+    const fixture = TestBed.createComponent(HealthPage);
+    fixture.detectChanges();
+    return fixture.nativeElement as HTMLElement;
+  }
+
+  it('says so plainly when nothing has been refused', () => {
+    expect(render([]).textContent).toContain('Nothing has been refused');
+  });
+
+  it('lists the script, the voice and how often — what a reword needs', () => {
+    const text = render([row]).textContent ?? '';
+    expect(text).toContain('albireo__sleep__any__01');
+    expect(text).toContain('Aoede');
+    expect(text).toContain('3');
+    expect(text).not.toContain('Nothing has been refused');
   });
 });

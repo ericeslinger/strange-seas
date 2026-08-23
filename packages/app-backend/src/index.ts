@@ -22,6 +22,7 @@ import {
   requestedCluster,
   resolveCluster,
 } from "./clusters";
+import { recordFallbackSafely } from "./fallbacks";
 import { meterSafely } from "./metering";
 import { GEMINI_STYLES, ProviderId, synthesizeWith, voicesFor } from "./providers";
 import { PROVIDERS, requireItem, requireLanguage, resolveVoice } from "./validate";
@@ -105,6 +106,22 @@ export const synthesize = onCall(
     // After the synthesis, so a failed request is never billed to the user; the
     // admin console's Spend panel reads what this writes (frontend/PLAN.md §8/M10).
     await meterSafely(db, uid, voice.provider, item, text.length);
+
+    if (rendered.refusedModel) {
+      // 3.1 declined this wording and 2.5 spoke it instead (PLAN §3.21). The listener heard a
+      // cue, so nothing else would ever surface this — Health's panel reads what this writes.
+      await recordFallbackSafely(db, {
+        scriptId: item,
+        objectId: (snapshot.data()?.["objectId"] as string | undefined) ?? null,
+        voice: voice.voice,
+        language,
+        // Whichever of the two named the wording: a style preset, or the hash of the cluster's
+        // prompt text. The signature already worked this out; reuse it rather than re-deriving.
+        style: String(rendered.signature["style"] ?? rendered.signature["promptHash"] ?? "unknown"),
+        refusedModel: rendered.refusedModel,
+        renderedModel: String(rendered.signature["model"] ?? ""),
+      });
+    }
 
     return {
       audioContent: rendered.audioBase64,

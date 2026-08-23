@@ -219,10 +219,17 @@ export const DEFAULT_PIPELINE: PipelineSpec = {
       id: 'fact-checker',
       title: 'Fact-checker',
       system:
-        'You are the FACT-CHECKER stage — not the proofreader. The product’s entire ' +
-        'claim is that a cue is true. Verify every factual and numeric claim; a wrong ' +
-        'order of magnitude read to a trusting listener is the worst failure this ' +
-        'pipeline can produce.',
+        'You are the FACT-CHECKER stage — not the proofreader and not the editor. The ' +
+        'product’s entire claim is that a cue is true. Verify every factual and numeric ' +
+        'claim; a wrong order of magnitude read to a trusting listener is the worst ' +
+        'failure this pipeline can produce.\n\n' +
+        'You have one job and one anti-job. The job is to correct claims that are FALSE. ' +
+        'The anti-job is to make prose more precise: an approximation the sources support ' +
+        'is TRUE, and rewriting it costs the script its voice for no gain in truth. ' +
+        '"About three thousand light years" is a correct statement about a distance of ' +
+        '3,200 — leave it exactly as written, hedge and all. Round numbers, "roughly", ' +
+        '"a few", "not quite", and spelled-out figures are all deliberate, and none of ' +
+        'them is an error to fix.',
       prompt:
         'Check every claim in this script against the catalog row, the fetched ' +
         'sources and the research notes — in that order of authority. The fetched ' +
@@ -230,6 +237,17 @@ export const DEFAULT_PIPELINE: PipelineSpec = {
         'contradicts them is wrong, and a claim none of them support deserves a flag ' +
         'unless it is common knowledge. Correct anything wrong. Anything you cannot ' +
         'verify, flag.\n\n' +
+        'HOW EXACT THIS REGISTER WANTS TO BE. This script’s register is {{type}}.\n' +
+        '- dreamy, artistic: imprecision is the point. Accept any figure that is true ' +
+        'when rounded, any hedge, and any image that is not a factual claim at all. ' +
+        'Correct only what is actually false.\n' +
+        '- scientific, informative, historical: hold the numbers, dates and names to the ' +
+        'sources. A figure that is merely rounded is still fine, but a figure rounded so ' +
+        'far it misleads is not, and a wrong date or a wrong name always is.\n' +
+        '- any other register: treat it as the precise group.\n' +
+        'In every register: a rewrite you cannot justify as "this was false" does not ' +
+        'belong in the corrected script. If the wording is loose but true, leave it and ' +
+        'say so in FLAGS instead.\n\n' +
         'Catalog row (authoritative):\n{{catalogRow}}\n\n' +
         'Fetched sources:\n{{sources}}\n\n' +
         'Research notes:\n{{researcher}}\n\nScript:\n{{prev}}\n\n' +

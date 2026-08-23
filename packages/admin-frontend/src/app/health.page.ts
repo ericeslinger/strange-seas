@@ -2,6 +2,7 @@ import { Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 import { CatalogObjectRow, CatalogObjectsService } from './catalog-objects.service';
+import { TtsFallbacksService } from './tts-fallbacks.service';
 import { CorpusService, ScriptRow } from './corpus.service';
 
 /** Older than this, a draft is probably forgotten rather than in progress. */
@@ -123,6 +124,42 @@ export function computeHealth(
       </section>
 
       <section class="card">
+        <h3>
+          Refused renders
+          <span [class]="fallbacks.rows().length ? 'error' : 'ok'">
+            {{ fallbacks.rows().length }}
+          </span>
+        </h3>
+        <p class="quiet">
+          Clips 3.1 declined and 2.5 spoke instead (PLAN §3.21). The listener heard a cue either
+          way, so this list is the only sign: the wording, the voice, or both are what the
+          classifier refused. Reword the script or retune the cluster prompt, and the row stops
+          coming back.
+        </p>
+        @if (fallbacks.error(); as err) { <p class="error">{{ err }}</p> }
+        @if (fallbacks.rows().length) {
+          <table>
+            <thead>
+              <tr><th>script</th><th>voice</th><th>style</th><th>times</th><th>last</th></tr>
+            </thead>
+            <tbody>
+              @for (row of fallbacks.rows(); track row.id) {
+                <tr>
+                  <td><a class="mono" [routerLink]="['/scripts', row.scriptId]">{{ row.scriptId }}</a></td>
+                  <td class="mono">{{ row.voice }}</td>
+                  <td class="quiet mono">{{ row.style }}</td>
+                  <td>{{ row.count }}</td>
+                  <td class="quiet">{{ row.lastAt.slice(0, 16).replace('T', ' ') }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        } @else {
+          <p><span class="ok">Nothing has been refused.</span></p>
+        }
+      </section>
+
+      <section class="card">
         <h3>Unpublished work</h3>
         <p class="quiet">
           Drafts ahead of published for over {{ staleDays }} days, and scripts
@@ -177,6 +214,7 @@ export function computeHealth(
 export class HealthPage {
   protected readonly corpus = inject(CorpusService);
   protected readonly catalog = inject(CatalogObjectsService);
+  protected readonly fallbacks = inject(TtsFallbacksService);
   protected readonly staleDays = STALE_DRAFT_DAYS;
   protected readonly catalogSize = computed(() => this.catalog.objects().length);
 
@@ -209,5 +247,6 @@ export class HealthPage {
   constructor() {
     this.corpus.subscribe();
     this.catalog.subscribe();
+    this.fallbacks.subscribe();
   }
 }

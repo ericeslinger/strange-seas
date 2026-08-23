@@ -1699,6 +1699,15 @@ All previously-open questions have been answered by Eric (2026-08-17):
    becomes import-only (run once as migration). A new export tool writes
    published versions back to `content/scripts/` so git holds a readable mirror
    (M7).
+   *Extended 2026-08-22 to the voice clusters.* `tools/export_clusters.mjs`
+   mirrors `voiceClusters/` into `content/voice-clusters.json` for the same
+   reason and with the same direction of travel: Firestore stays authoritative,
+   git holds the history. The clusters earn it — four documents, tuned by ear
+   over whole evenings, recorded nowhere else, and not re-derivable, since the
+   point of a register is that it *sounded* right. Deliberately **not** a
+   restore tool: writing them back is `upsertVoiceCluster`'s job, which
+   validates and audit-logs, and a script that bypassed both would be the
+   quickest way to put a malformed cluster into prod.
 2. **Keep `nextVersionId`.** Both pointers on version docs. The forward pointer
    is written exactly once — by the callable that creates version N+1 — onto
    version N. That is the single sanctioned exception to version-doc
@@ -1829,6 +1838,21 @@ Settled 2026-08-18 (Eric's scriptgen design pass):
     keeping one model across research and writing keeps the notes and the prose
     consistent with each other. Open and Eric's to run: default versus high
     thinking on the writer stage.
+    - **The fact-checker's precision is register-aware now (2026-08-22).** Eric's
+      report from the first real runs: it kept "correcting" *"about three
+      thousand light years"* to 3,200 — true statements rewritten for
+      precision, which costs the script its voice and buys no truth. The stage
+      was not misfiring; its prompt drew no line between *false* and
+      *imprecise*. It now says so explicitly, and splits by `{{type}}`: dreamy
+      and artistic take any figure that is true when rounded, while scientific,
+      informative and historical hold numbers, dates and names to the sources
+      (an unknown register defaults to the precise group). The invariant it
+      keeps is the one worth keeping — a wrong order of magnitude read to a
+      trusting listener is still the worst failure this pipeline can produce.
+      **Not** solved by deleting the stage: that would mean saving a
+      `config/scriptPipeline` doc, which is exactly the trap decision 18 warns
+      about, and it would drop the only guard on the product's core claim to
+      save a few tokens.
     - N9(a), the Anthropic-checks-Gemini cross-check, is **dropped**. It was
       booked to disentangle a confound — that a run's one model checked its own
       writing — and N9b dissolved the confound instead: the checker
@@ -1899,6 +1923,17 @@ Settled 2026-08-18 (Eric's scriptgen design pass):
       the way voices already do. `-preview` in this id is exactly the hazard
       the rule exists for. The id lives in `app-backend/src/providers.ts` and
       its hand-kept twin in `admin-functions/src/tts.ts`, and nowhere else.
+    - **Refusals are logged where they can be acted on** (`ttsFallbacks/`,
+      2026-08-22). The fallback is invisible by design — the listener hears a
+      cue — so without a record nothing would ever tell Eric which wording the
+      classifier declined. `synthesize` writes one doc per (script, voice,
+      style) with a count and a timestamp, and Health lists them under
+      **Refused renders**, linked to the script. No script text in the log:
+      `listScripts`'s no-text rule is absolute and a log is not the place to
+      reopen it — the id is enough to find the words. The write goes through
+      `recordFallbackSafely`, which never throws, for the same reason
+      `meterSafely` doesn't: a logging hiccup must not cost someone their
+      narration at 2am.
     - Switching the default invalidates every cached clip, since `model` is
       part of the render signature. That is correct and was already designed
       for; it just means the first night after deploy re-renders.
