@@ -12,7 +12,16 @@ import { FIXTURE_MP3_BASE64 } from './fixture-audio.js';
 
 const CLOUD_TTS = 'https://texttospeech.googleapis.com/v1/text:synthesize';
 const SCOPE = 'https://www.googleapis.com/auth/cloud-platform';
-const DEFAULT_GEMINI_MODEL = 'gemini-2.5-flash-tts';
+/**
+ * The audition path's copy of the live default (`app-backend/src/providers.ts`), kept in step by
+ * hand for the reason at the top of this file.
+ *
+ * No fallback here, deliberately: the live path silently drops to 2.5 rather than leave someone
+ * in the dark without a cue, but an audition exists to tell Eric what a voice and a prompt
+ * actually do. A refusal quietly answered in a different model would hide exactly the finding he
+ * is auditioning for.
+ */
+const DEFAULT_GEMINI_MODEL = 'gemini-3.1-flash-tts-preview';
 
 /**
  * The Vertex speech path (PLAN N16). Global endpoint, not a region — the same reasoning as

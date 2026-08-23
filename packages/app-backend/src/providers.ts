@@ -80,7 +80,42 @@ export const GEMINI_STYLES: Record<string, string> = {
     "anyone else in the room. Keep it slow and breathy throughout.",
 };
 
-export const DEFAULT_GEMINI_MODEL = "gemini-2.5-flash-tts";
+/**
+ * Gemini-TTS 3.1. Eric's verdict from the N16 audition: when it works it is clearly better than
+ * 2.5, and Cloud TTS serves it directly — same `input.prompt`, same MP3 out, same prebuilt voice
+ * names — so the switch costs nothing structural (probed 2026-08-22; the Vertex `generateContent`
+ * path is for the pre-render's batch tier, not for this one).
+ *
+ * What it does cost is refusals. 3.1 declines soft direction on some voices under Vertex's usage
+ * policy — 17 of 24 renders of a real 991-char script against 24 of 24 on 2.5 — so
+ * `FALLBACK_GEMINI_MODEL` exists and `gemini()` uses it. See the comment there.
+ *
+ * The id is named here, in a function, and nowhere else: not in the app, not in a Firestore
+ * setting, and deliberately not on the Voices page. CLAUDE.md's rule is that a role resolves to a
+ * model server-side the way voices do, and `-preview` in this id is the reason the rule exists.
+ */
+export const DEFAULT_GEMINI_MODEL = "gemini-3.1-flash-tts-preview";
+
+/**
+ * Where a refused render goes. 2.5 has never refused anything in testing (24/24 on the same real
+ * script, including the whisper register that 3.1 declines outright on Aoede), so it is the floor
+ * rather than a second guess.
+ *
+ * A refusal on this path is not a retryable blip: it is deterministic for a given voice, prompt
+ * and text, and the person it fails is lying in the dark waiting for a cue that never comes. A
+ * silent cue is a worse outcome than a slightly worse voice, so the fallback is automatic and the
+ * signature records which model actually spoke.
+ */
+export const FALLBACK_GEMINI_MODEL = "gemini-2.5-flash-tts";
+
+/**
+ * Cloud TTS's wording when the safety classifier declines a render. Matched on the stable half of
+ * the sentence, not the support code, which varies. Worth matching at all because the status is a
+ * bare 400 shared with genuinely malformed requests, and those must keep failing loudly.
+ */
+export function isContentRefusal(status: number, detail: string): boolean {
+  return status === 400 && /violates Vertex AI's usage guidelines/i.test(detail);
+}
 export const DEFAULT_GEMINI_STYLE = "sleep";
 
 async function googleToken(): Promise<string> {
@@ -153,21 +188,31 @@ async function gemini(text: string, req: VoiceRequest): Promise<Rendered> {
       `Unknown style '${styleKey}'. Known: ${Object.keys(GEMINI_STYLES).join(", ")}.`
     );
   }
-  const model = req.model ?? DEFAULT_GEMINI_MODEL;
+  const requested = req.model ?? DEFAULT_GEMINI_MODEL;
 
-  const body = {
-    input: { text, prompt },
-    voice: { languageCode: req.language, name: req.voice, model_name: model },
-    // Gemini-TTS defaults to LINEAR16; asking for MP3 keeps one decoding path in the app.
-    // It does not accept speakingRate — pace is something you ask the prompt for instead.
-    audioConfig: { audioEncoding: "MP3" },
+  const render = async (model: string) => {
+    const body = {
+      input: { text, prompt },
+      voice: { languageCode: req.language, name: req.voice, model_name: model },
+      // Gemini-TTS defaults to LINEAR16; asking for MP3 keeps one decoding path in the app.
+      // It does not accept speakingRate — pace is something you ask the prompt for instead.
+      audioConfig: { audioEncoding: "MP3" },
+    };
+    const response = await postJson(CLOUD_TTS, body, {
+      Authorization: `Bearer ${await googleToken()}`,
+    });
+    return { ok: response.ok, status: response.status, raw: await response.text() };
   };
-  const response = await postJson(CLOUD_TTS, body, {
-    Authorization: `Bearer ${await googleToken()}`,
-  });
-  const raw = await response.text();
-  if (!response.ok) fail("Gemini-TTS", response.status, raw);
-  const audioContent = (JSON.parse(raw) as { audioContent?: string }).audioContent;
+
+  let model = requested;
+  let result = await render(model);
+  if (!result.ok && isContentRefusal(result.status, result.raw) && model !== FALLBACK_GEMINI_MODEL) {
+    // Declined by the classifier, not broken. Speak it in the older voice rather than not at all.
+    model = FALLBACK_GEMINI_MODEL;
+    result = await render(model);
+  }
+  if (!result.ok) fail("Gemini-TTS", result.status, result.raw);
+  const audioContent = (JSON.parse(result.raw) as { audioContent?: string }).audioContent;
   if (!audioContent) throw new HttpsError("internal", "Gemini-TTS returned no audio.");
   return {
     audioBase64: audioContent,
@@ -175,6 +220,8 @@ async function gemini(text: string, req: VoiceRequest): Promise<Rendered> {
       provider: "gemini",
       voice: req.voice,
       language: req.language,
+      // The model that actually spoke, not the one asked for: a fallback render must not be
+      // cached under the 3.1 key, or the phone keeps the 2.5 clip after the refusal goes away.
       model,
       // The cluster path carries free prompt text, so the signature carries its
       // hash: different wording must be a different cache entry, and the words

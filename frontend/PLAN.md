@@ -1019,6 +1019,50 @@ is a second pass over every script.
     "which model" any more — it is finding voice-and-direction pairs that are
     interesting, distinct and *reliable* for `close`, `deep-field` and
     `far-country`. That work is his, in the Audition UI.
+  - **What the refusal is, settled: Cloud TTS says it out loud.** The same
+    call that returns a silent `finishReason: OTHER` on Vertex returns a 400 on
+    Cloud TTS reading *"could not generate audio because the input text or
+    prompt violates Vertex AI's usage guidelines. Support codes: 54702341"*.
+    So it is a content-policy refusal, confirmed rather than inferred, and
+    **2.5 never refuses** — same voice, same prompt, same text, it renders
+    every time. **Length matters as much as wording**: Aoede + whisper passes
+    on a short line and refuses on a 20-word one, and on a real 991-char
+    script the rate worsens for every voice, Charon included (9/9 short,
+    3/6 real). Any refusal rate measured on a test line is therefore optimistic
+    about production text.
+  - **The full voice sweep** (2026-08-22, n=180: all 14 voices the API reports
+    as FEMALE, three soft directions × 3, plus one undirected control each,
+    over one fixed 20-word text; four male voices as controls). The API is the
+    source — `voices.list` returns all 30 Gemini prebuilt names with
+    `ssmlGender`, so this never needs the docs page.
+
+    | voice | whisper | quiet | close | none |
+    | --- | --- | --- | --- | --- |
+    | **Achernar** | 3/3 | 3/3 | 2/3 | 1/1 |
+    | **Autonoe** | 3/3 | 3/3 | 2/3 | 1/1 |
+    | Leda | 3/3 | 2/3 | 1/3 | 1/1 |
+    | Vindemiatrix | 1/3 | 3/3 | 1/3 | 1/1 |
+    | Pulcherrima | 2/3 | 3/3 | 0/3 | 1/1 |
+    | Callirrhoe | 0/3 | 2/3 | 2/3 | 1/1 |
+    | Sulafat | 1/3 | 2/3 | 1/3 | 1/1 |
+    | Erinome | 0/3 | 2/3 | 0/3 | 1/1 |
+    | Kore | 0/3 | 2/3 | 0/3 | 1/1 |
+    | Zephyr | 0/3 | 2/3 | 0/3 | 1/1 |
+    | Laomedeia | 0/3 | 1/3 | 0/3 | 1/1 |
+    | **Aoede** | 0/3 | 0/3 | 0/3 | 1/1 |
+    | **Despina** | 0/3 | 0/3 | 0/3 | 1/1 |
+    | **Gacrux** | 0/3 | 0/3 | 0/3 | 1/1 |
+
+    Deeper run at 8 reps per direction: **Achernar 23/24, Autonoe 21/24,
+    Leda 15/24**. Every voice renders 1/1 undirected, so none of these is a
+    broken voice — it is the pairing that is refused.
+
+    **It is not gender, and the earlier femme-coded framing was too strong.**
+    Male controls: Charon 9/9, Orus 9/9, Puck 8/9 — and **Fenrir 2/9**, as bad
+    as the worst female voices, while Achernar and Autonoe are as clean as
+    Charon. Sex correlates (the female median is far worse) but does not
+    decide. **Achernar is the voice to build `close` on**: best female voice
+    at every direction, and 6/6 on the real script.
   - `resolveCluster` in `packages/app-backend` refuses a cluster set to
     `vertex` with a message saying why: that path is for the pre-render, which
     writes files, not for the live one, which has to answer a phone in seconds
@@ -1815,6 +1859,38 @@ Settled 2026-08-18 (Eric's scriptgen design pass):
     - Either way the swap stays cheap, and that is the thing to preserve:
       `geminiRequestBody` and `vertexTtsBody` are pure, exported and spec'd, so
       whatever builds the request, the shape stays pinned.
+
+21. **`gemini-3.1-flash-tts-preview` is the product TTS model, with an
+    automatic fall back to 2.5 on a refusal** (Eric, 2026-08-22, after
+    listening to the N16 comparison: *when it works, 3.1 is clearly better*).
+    - **Cloud TTS serves 3.1 directly** — probed the same day: same
+      `input.prompt`, same MP3 out, same prebuilt voice names. So this is a
+      one-constant switch on the existing live path, **not** a migration to the
+      Vertex `generateContent` path, which stays what it is: the pre-render's
+      batch tier (N15/N16). `gemini-3.1-flash-tts` and `gemini-3-flash-tts`
+      are both "not supported" — the `-preview` id is the only one that
+      answers.
+    - **The fallback is not optional, because 3.1 refuses.** 17 of 24 renders
+      of a real 991-char script against 24 of 24 on 2.5. On this path a refused
+      cue is someone lying in the dark waiting for narration that never
+      arrives, so `gemini()` detects *that* refusal specifically — via
+      `isContentRefusal`, matched on the classifier's wording, never on a bare
+      400, so a malformed request still fails loudly — and re-renders in 2.5.
+      The signature records **the model that actually spoke**, or a fallback
+      render caches under the 3.1 key and the phone keeps serving the 2.5 clip
+      after the refusal stops happening.
+    - **The audition path deliberately has no fallback.** It exists to tell
+      Eric what a voice and a prompt really do; a refusal quietly answered in
+      another model hides the finding he is auditioning for.
+    - **No model picker on the Voices page**, and this is the reason to keep
+      saying no to one: CLAUDE.md's rule is that a model id is never named in
+      the app or in a stored setting — a role resolves to a model server-side,
+      the way voices already do. `-preview` in this id is exactly the hazard
+      the rule exists for. The id lives in `app-backend/src/providers.ts` and
+      its hand-kept twin in `admin-functions/src/tts.ts`, and nowhere else.
+    - Switching the default invalidates every cached clip, since `model` is
+      part of the render signature. That is correct and was already designed
+      for; it just means the first night after deploy re-renders.
 
 Plus the load-bearing decisions carried from the draft:
 
