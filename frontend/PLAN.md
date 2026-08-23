@@ -147,6 +147,47 @@ is a second pass over every script.
   `synthesize` serving from storage before falling back to a live render.
   Design question to settle first: which narrations to preload — per-user
   plan-driven? global top-N objects × cluster? — so cost doesn't run away.
+
+  **Extended 2026-08-22 by Eric — the durable render store.** The item above
+  is framed as *pre*-render, ahead of time. He wants the other half too: every
+  render the product ever does, including a live one, kept in a bucket. Three
+  reasons, and the third is new information:
+  - **Storage is cheaper than TTS.** Re-rendering a clip costs the model call
+    every time; keeping the mp3 costs fractions of a cent a year.
+  - **The app's cache is not a cache we own.** The phone downloads and keeps
+    clips, but that copy dies with an uninstall, a new device, or a cleared
+    cache, and it is invisible to us.
+  - **Some renders are lucky.** N16 established that 3.1 refuses
+    nondeterministically. A stored good render means a wording that *usually*
+    refuses still plays: the successful attempt is banked instead of re-rolled
+    at cue time. That turns `ttsFallbacks` from a reason to reword into a
+    reason to keep what worked, and it is the strongest argument of the three.
+
+  **Storage today is `previews/` only, and it is the wrong shape for this** —
+  it carries a 30-day lifecycle rule matched to the Audition page's window.
+  Real renders want a separate prefix with no expiry, or with one keyed to
+  staleness rather than age.
+
+  **The versioning is mostly already built, which is the good news.**
+  `clusterRenderKey` (`app-backend/src/clusters.ts`) already folds voice,
+  language, model and a **hash of the cluster's prompt text** into one key,
+  and `synthesize` echoes the same signature back as the app's cache identity.
+  So a cluster retune *already* produces a different key — Eric's "voice
+  cluster settings version" exists in all but name. What is missing is the
+  sweep: nothing enumerates stored objects whose key matches no live cluster,
+  so nothing can collect them. Note `promptHash` is 16 hex chars of SHA-256,
+  chosen when a collision meant one wrong-styled cached clip; as a *deletion*
+  key that bar is higher, and it is worth re-reading that comment before
+  building a collector on top of it.
+
+  **Open questions for the build:** whether the store is keyed by
+  `${scriptId}/${renderKey}.mp3` or by content hash; whether cleanup is
+  eager (a cluster write sweeps its old prefix) or a scheduled reaper (safer —
+  an eager sweep on a mis-save deletes the corpus's audio); and whether
+  `synthesize` writes the file on the request path or hands it to a queue,
+  since the listener should not wait on a bucket write. **Sequence with
+  N15(2)**, which is the batch-render half — same bucket, same key, so
+  settling this first is probably the cheaper order.
 - ~~**N5 — Pipeline slimming: sleep-only, three stages, no variant knob**~~ —
   **done 2026-08-21**, all four sub-items as booked:
   1. Proofreader dropped from `DEFAULT_PIPELINE` (it changed nothing and ran
