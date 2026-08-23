@@ -209,6 +209,17 @@ is a second pass over every script.
     sleep-audible predicate (`sleepAudibleObjectIds`, now exported), so
     Health's silent count is a link to `/objects?filter=silent` instead of a
     688-chip wall — the queue view N3(b) asked for.
+    - **2026-08-22: a constellation filter and click-sortable headers.** Every
+      column sorts (`sortObjects`, pure and spec'd; nulls sink in both
+      directions so the seven objects with no constellation — Moon and the
+      planets — stay findable rather than buried by a descending sort). The
+      filter is the load-bearing half: **select-all acts on the filtered set,
+      so sorting alone cannot scope a corpus build** — filter to a
+      constellation and a tier, select all, tick the types, press. That is the
+      "write one constellation" flow N13 assumes, and it needed no backend
+      change: `startCorpusBatch` already takes an arbitrary `objectIds` list.
+      Sorting happens *inside* `filtered()` for the same reason — if it were a
+      separate view, the rows shown and the rows built would be two lists.
   - Object detail at `/objects/:id`: facts card, the object's scripts with
     `stateOf` badges → the existing editor, plus "Generate all types"
     (`startScriptBatch`) and "New script by hand" (`/scripts/new` learned an

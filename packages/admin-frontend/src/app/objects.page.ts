@@ -31,7 +31,40 @@ export interface ObjectFilters {
   kind: string;
   /** '' or '1'..'6' — the select's string value for the numeric tier. */
   tier: string;
+  /** '' or a constellation name. The scope the writer pipeline is driven by (N13). */
+  constellation: string;
   scripted: '' | 'has-scripts' | 'silent';
+}
+
+/** The sortable columns. `scripts` sorts on the count, which is not a field on the row. */
+export type SortKey = 'id' | 'displayName' | 'kind' | 'tier' | 'magnitude' | 'constellation' | 'scripts';
+
+/**
+ * Sort the rows for display. Nulls always sink, in both directions: an object with no
+ * constellation is not "before Andromeda", it is missing, and burying it under a descending sort
+ * would hide the seven that have none (Moon and the planets) exactly when you are looking for
+ * gaps. Numbers compare as numbers; everything else compares as a locale string, so `m10` does
+ * not land between `m1` and `m2`.
+ */
+export function sortObjects(
+  rows: CatalogObjectRow[],
+  key: SortKey | '',
+  dir: 'asc' | 'desc',
+  scriptCounts: Map<string, number>,
+): CatalogObjectRow[] {
+  if (!key) return rows;
+  const value = (o: CatalogObjectRow): string | number | null | undefined =>
+    key === 'scripts' ? scriptCounts.get(o.id) ?? 0 : (o[key] as string | number | null | undefined);
+  const sign = dir === 'asc' ? 1 : -1;
+  return [...rows].sort((a, b) => {
+    const x = value(a);
+    const y = value(b);
+    if (x == null && y == null) return 0;
+    if (x == null) return 1;
+    if (y == null) return -1;
+    if (typeof x === 'number' && typeof y === 'number') return (x - y) * sign;
+    return String(x).localeCompare(String(y), undefined, { numeric: true }) * sign;
+  });
 }
 
 /** The 1..6 spend ranks, labelled for the filter dropdown. */
@@ -53,6 +86,7 @@ export function filterObjects(
   return objects.filter((o) => {
     if (filters.kind && o.kind !== filters.kind) return false;
     if (filters.tier && String(o.tier) !== filters.tier) return false;
+    if (filters.constellation && o.constellation !== filters.constellation) return false;
     if (filters.scripted === 'has-scripts' && !scriptCounts.has(o.id)) return false;
     if (filters.scripted === 'silent' && sleepAudible.has(o.id)) return false;
     return matchesObject(o, filters.needle);
@@ -93,6 +127,16 @@ export function filterObjects(
           <option value="">any tier</option>
           @for (tier of allTiers(); track tier) {
             <option [value]="String(tier)">{{ tierLabel(tier) }}</option>
+          }
+        </select>
+        <select
+          [(ngModel)]="constellationFilter"
+          name="constellationFilter"
+          aria-label="Filter by constellation"
+        >
+          <option value="">any constellation</option>
+          @for (c of allConstellations(); track c) {
+            <option [value]="c">{{ c }}</option>
           }
         </select>
         <select [(ngModel)]="scriptedFilter" name="scriptedFilter" aria-label="Filter by script state">
@@ -150,13 +194,13 @@ export function filterObjects(
         <thead>
           <tr>
             <th></th>
-            <th>id</th>
-            <th>name</th>
-            <th>kind</th>
-            <th>tier</th>
-            <th>mag</th>
-            <th>constellation</th>
-            <th>scripts</th>
+            @for (col of COLUMNS; track col.key) {
+              <th>
+                <button class="sort" (click)="sortBy(col.key)" [attr.aria-label]="'Sort by ' + col.label">
+                  {{ col.label }}<span class="arrow">{{ sortArrow(col.key) }}</span>
+                </button>
+              </th>
+            }
           </tr>
         </thead>
         <tbody>
@@ -199,6 +243,13 @@ export function filterObjects(
     .build { display: flex; gap: 0.75rem; align-items: baseline; margin: 0 0 1rem; flex-wrap: wrap; }
     .build .types { display: flex; gap: 0.75rem; flex-wrap: wrap; }
     .pick { display: inline-flex; gap: 0.3rem; align-items: baseline; white-space: nowrap; }
+    th .sort {
+      background: none; border: 0; padding: 0; font: inherit; color: inherit;
+      cursor: pointer; display: inline-flex; gap: 0.2rem; align-items: baseline;
+    }
+    th .sort:hover { text-decoration: underline; }
+    /* Fixed-width so the header does not jump as the arrow appears and disappears. */
+    th .arrow { display: inline-block; width: 0.8em; color: var(--accent); }
   `,
 })
 export class ObjectsPage {
@@ -211,7 +262,42 @@ export class ObjectsPage {
   protected readonly search = signal('');
   protected readonly kindFilter = signal('');
   protected readonly tierFilter = signal('');
+  protected readonly constellationFilter = signal('');
   protected readonly scriptedFilter = signal<ObjectFilters['scripted']>('');
+
+  protected readonly sortKey = signal<SortKey | ''>('');
+  protected readonly sortDir = signal<'asc' | 'desc'>('asc');
+
+  protected readonly COLUMNS: { key: SortKey; label: string }[] = [
+    { key: 'id', label: 'id' },
+    { key: 'displayName', label: 'name' },
+    { key: 'kind', label: 'kind' },
+    { key: 'tier', label: 'tier' },
+    { key: 'magnitude', label: 'mag' },
+    { key: 'constellation', label: 'constellation' },
+    { key: 'scripts', label: 'scripts' },
+  ];
+
+  /** Click a new column to sort by it ascending; click the sorted one to reverse it. */
+  protected sortBy(key: SortKey): void {
+    if (this.sortKey() === key) {
+      this.sortDir.set(this.sortDir() === 'asc' ? 'desc' : 'asc');
+    } else {
+      this.sortKey.set(key);
+      this.sortDir.set('asc');
+    }
+  }
+
+  protected sortArrow(key: SortKey): string {
+    if (this.sortKey() !== key) return '';
+    return this.sortDir() === 'asc' ? '\u2191' : '\u2193';
+  }
+
+  protected readonly allConstellations = computed(() =>
+    [...new Set(
+      this.catalog.objects().map((o) => o.constellation).filter((c): c is string => !!c),
+    )].sort(),
+  );
 
   protected readonly allKinds = computed(() =>
     [...new Set(this.catalog.objects().map((o) => o.kind).filter((k): k is string => !!k))].sort(),
@@ -241,17 +327,29 @@ export class ObjectsPage {
     sleepAudibleObjectIds(this.corpus.scripts()),
   );
 
+  /**
+   * Filtered *and* sorted, in one signal on purpose. Select-all and the "N of M" count both read
+   * this, and the corpus build acts on the selection — so if sorting were a separate view over a
+   * differently-ordered `filtered()`, the rows you see and the rows you build would be two
+   * different lists. Sorting only reorders, so they stay the same set.
+   */
   protected readonly filtered = computed(() =>
-    filterObjects(
-      this.catalog.objects(),
-      {
-        needle: this.search().trim().toLowerCase(),
-        kind: this.kindFilter(),
-        tier: this.tierFilter(),
-        scripted: this.scriptedFilter(),
-      },
+    sortObjects(
+      filterObjects(
+        this.catalog.objects(),
+        {
+          needle: this.search().trim().toLowerCase(),
+          kind: this.kindFilter(),
+          tier: this.tierFilter(),
+          constellation: this.constellationFilter(),
+          scripted: this.scriptedFilter(),
+        },
+        this.scriptCounts(),
+        this.sleepAudible(),
+      ),
+      this.sortKey(),
+      this.sortDir(),
       this.scriptCounts(),
-      this.sleepAudible(),
     ),
   );
 

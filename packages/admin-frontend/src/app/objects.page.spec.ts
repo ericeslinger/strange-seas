@@ -6,15 +6,17 @@ import { vi } from 'vitest';
 import { BackendService } from './backend.service';
 import { CatalogObjectRow, CatalogObjectsService } from './catalog-objects.service';
 import { CorpusService, ScriptRow } from './corpus.service';
-import { ObjectsPage, filterObjects, matchesObject } from './objects.page';
+import { ObjectsPage, filterObjects, matchesObject, sortObjects } from './objects.page';
 import { ScriptTypesService } from './script-types.service';
 
 const M11: CatalogObjectRow = {
   id: 'm11', displayName: 'Wild Duck Cluster', kind: 'DEEP_SKY', tier: 1,
+  constellation: 'Scutum', magnitude: 5.8,
   aliases: ['the Wild Duck Cluster'], catalog: { messier: 'M11', openngc: 'NGC6705' },
 };
 const VEGA: CatalogObjectRow = {
   id: 'vega', displayName: 'Vega', kind: 'STAR', tier: 1,
+  constellation: 'Lyra', magnitude: 0.03,
   aliases: ['Alpha Lyrae'], catalog: { hip: 91262 },
 };
 const HYDRA: CatalogObjectRow = {
@@ -48,7 +50,7 @@ describe('filterObjects', () => {
   const counts = new Map([['vega', 2], ['m11', 1]]);
   const audible = new Set(['vega']);
   const filters = (over: object) => ({
-    needle: '', kind: '', tier: '', scripted: '' as const, ...over,
+    needle: '', kind: '', tier: '', constellation: '', scripted: '' as const, ...over,
   });
 
   it('kind and tier are exact filters', () => {
@@ -219,5 +221,69 @@ describe('ObjectsPage', () => {
       // mean starting the whole pick again.
       expect(page['selected']().size).toBe(3);
     });
+  });
+});
+
+describe('the constellation filter', () => {
+  const all = [M11, VEGA, HYDRA];
+  const counts = new Map<string, number>();
+  const audible = new Set<string>();
+  const filters = (over: object) => ({
+    needle: '', kind: '', tier: '', constellation: '', scripted: '' as const, ...over,
+  });
+
+  it('narrows to one constellation — the scope the writer runs by', () => {
+    expect(filterObjects(all, filters({ constellation: 'Lyra' }), counts, audible)).toEqual([VEGA]);
+  });
+
+  it('combines with tier, which is the tier-1-of-one-constellation build', () => {
+    expect(filterObjects(all, filters({ constellation: 'Lyra', tier: '1' }), counts, audible))
+      .toEqual([VEGA]);
+    expect(filterObjects(all, filters({ constellation: 'Lyra', tier: '3' }), counts, audible))
+      .toEqual([]);
+  });
+
+  it('leaves objects with no constellation out rather than treating null as a match', () => {
+    // Moon and the six planets carry no constellation; they must not fall into every filter.
+    expect(filterObjects(all, filters({ constellation: 'Scutum' }), counts, audible)).toEqual([M11]);
+  });
+});
+
+describe('sortObjects', () => {
+  const all = [M11, VEGA, HYDRA];
+  const counts = new Map([['vega', 2], ['m11', 1]]);
+
+  it('leaves the order alone until a column is chosen', () => {
+    expect(sortObjects(all, '', 'asc', counts)).toBe(all);
+  });
+
+  it('sorts strings, and reverses', () => {
+    expect(sortObjects(all, 'displayName', 'asc', counts).map((o) => o.id))
+      .toEqual(['hydra', 'vega', 'm11']);
+    expect(sortObjects(all, 'displayName', 'desc', counts).map((o) => o.id))
+      .toEqual(['m11', 'vega', 'hydra']);
+  });
+
+  it('sorts numbers as numbers', () => {
+    expect(sortObjects(all, 'magnitude', 'asc', counts).map((o) => o.id))
+      .toEqual(['vega', 'm11', 'hydra']); // hydra has none, so it sinks
+  });
+
+  it('sorts on the script count, which is not a field on the row', () => {
+    expect(sortObjects(all, 'scripts', 'desc', counts).map((o) => o.id))
+      .toEqual(['vega', 'm11', 'hydra']);
+  });
+
+  it('sinks missing values in both directions', () => {
+    const asc = sortObjects(all, 'constellation', 'asc', counts);
+    const desc = sortObjects(all, 'constellation', 'desc', counts);
+    expect(asc[asc.length - 1].id).toBe('hydra');
+    expect(desc[desc.length - 1].id).toBe('hydra');
+  });
+
+  it('does not mutate the array it was given', () => {
+    const before = [...all];
+    sortObjects(all, 'id', 'desc', counts);
+    expect(all).toEqual(before);
   });
 });
