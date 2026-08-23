@@ -978,20 +978,47 @@ is a second pass over every script.
     body shape is now pinned by `vertexTtsBody` and its spec, because every
     wrong shape returns the same bare `INVALID_ARGUMENT` that names no
     argument.
-  - **And one the listening test was going to find anyway: 3.1 drops whispered
-    renders.** Same probe, same day. A whisper direction sometimes returns
-    HTTP 200 with `finishReason: OTHER`, ~270 audio tokens billed, and *no
-    parts at all* — audio generated and discarded. Not deterministic, and
-    strongly voice-dependent: **Aoede 7 failures in 8**, Leda 1 in 4, Charon
-    0 in 4, Orus 0 in 3. Wording barely matters — the same prompt that worked
-    once failed the next three times. Which makes the **`close` cluster
-    (Aoede, "soft whisper, close and intimate") effectively unusable on this
-    path today**, while the other three clusters render fine (fieldnote 12.6s,
-    deep-field 11.2s, far-country 16.8s, against 8.9s with no direction at all
-    — the lever is working). Retry is the only lever available; whether to
-    spend it is N15(2)'s question, since the pre-render is where this path is
-    going. The error message now names `finishReason` so this stops looking
-    like a quota problem.
+  - **And one the listening test was going to find anyway: 3.1 drops soft
+    renders, and it is the *voice* that decides, not the wording.** Same
+    probe, same day, n=52 over one fixed text. A soft direction sometimes
+    returns HTTP 200 with `finishReason: OTHER`, ~270 audio tokens billed
+    (so a retry is cheap, not free), and *no parts at all* — audio generated
+    and discarded. Non-deterministic, and sorted almost entirely by voice:
+
+    | voice | renders, with any soft direction | with no direction |
+    | --- | --- | --- |
+    | **Aoede** | **6 / 29 (~20%)** | 4 / 4 |
+    | Leda | 10 / 12 | — |
+    | Charon | 9 / 9 | — |
+    | Orus | 7 / 7 | — |
+
+    **Wording is not the lever it looks like.** The first read of this was
+    "whisper trips it"; that is wrong. `"Read this quietly and calmly, close
+    and unhurried."` — the safest phrasing anyone would reach for — failed
+    3 of 3 on Aoede, while explicit whisper direction succeeded 13 of 13
+    across Charon and Orus. *quiet*, *hushed*, *breathy*, *under your breath*
+    and *whisper* all fail on Aoede at roughly the same rate, and she renders
+    4 of 4 when sent no direction at all. So there is no safe vocabulary to
+    find — the classifier is scoring the voice-and-direction pair.
+    Eric's ASMR instinct looks right one level down: the two failing voices
+    are the two femme-coded ones, in that order. `finishReason: OTHER` as a
+    safety drop is inference — Google does not say.
+
+    Consequences. The **`close` cluster (Aoede, "soft whisper, close and
+    intimate") is not reliable on this path at any wording**; it needs either
+    a retry or a different voice, and Charon/Orus take whisper direction
+    without complaint, so a close register built on one of them is the cheap
+    path (Aoede stays available undirected if her timbre is the point). The
+    other three clusters render fine — fieldnote 12.6s, deep-field 11.2s,
+    far-country 16.8s, against 8.9s with no direction at all, so the lever
+    itself is working. Whether to spend the retry is N15(2)'s question, since
+    the pre-render is where this path is going. The error message now names
+    `finishReason` so this stops looking like a quota problem.
+  - **Eric's verdict on the comparison (2026-08-22), which is what N16 was
+    for: when 3.1 works it is better than 2.5.** So the open item is not
+    "which model" any more — it is finding voice-and-direction pairs that are
+    interesting, distinct and *reliable* for `close`, `deep-field` and
+    `far-country`. That work is his, in the Audition UI.
   - `resolveCluster` in `packages/app-backend` refuses a cluster set to
     `vertex` with a message saying why: that path is for the pre-render, which
     writes files, not for the live one, which has to answer a phone in seconds

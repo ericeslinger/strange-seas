@@ -156,16 +156,19 @@ async function synthesizeVertex(text: string, voice: ResolvedVoice): Promise<str
     // Worth its own message, and worth naming the likely cause. Two different things land
     // here. A candidate carrying *text* is a missing `responseModalities`. A candidate with
     // no parts at all and `finishReason: OTHER` — audio tokens billed, nothing returned — is
-    // the model dropping the render, which on 2026-08-22 it did to whispered direction:
-    // Aoede seven times in eight, Leda once in four, Charon and Orus not at all. It is not
-    // deterministic and it is not a quota problem, which is where "no audio" alone sends the
-    // reader. Retrying is the only lever; the `close` cluster is the one it bites.
+    // the model dropping the render, which on 2026-08-22 it did to *soft* direction of any
+    // wording, sorted by voice rather than by words: Aoede rendered 6 of 29, Leda 10 of 12,
+    // Charon 9 of 9, Orus 7 of 7 (n=52, PLAN N16). There is no safe vocabulary to reach for —
+    // "quietly and calmly" failed 3 of 3 on Aoede while explicit whisper direction passed
+    // 13 of 13 on Charon and Orus. Not deterministic, and not a quota problem, which is where
+    // "no audio" alone sends the reader. Retry or change voice; `close` is the one it bites.
     const reason = (payload as { candidates?: Array<{ finishReason?: string }> })
       .candidates?.[0]?.finishReason;
     throw new HttpsError(
       'internal',
       `Vertex TTS answered without any audio part (finishReason: ${reason ?? 'none'}). ` +
-        'With OTHER and a whispered style prompt this is the model dropping the render — retry.',
+        'With OTHER and a soft style prompt this is the model dropping the render — retry, ' +
+        'or use a voice that tolerates it (Charon and Orus do; Aoede mostly does not).',
     );
   }
 
