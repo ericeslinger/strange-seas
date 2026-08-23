@@ -959,18 +959,48 @@ is a second pass over every script.
   - **Built:** `synthesizeVertex` in `packages/admin-functions/src/tts.ts`
     behind `VoiceProvider = 'vertex'`, `wavHeader`/`parsePcmMime` pure and
     spec'd (6 tests), and a third option on the Audition page. The style
-    direction moves from Cloud TTS's `input.prompt` into `systemInstruction`,
-    which is **a different lever rather than the same one** — that is the thing
-    to listen for, and N15(2)'s warning that each register may want its own
-    second rendition for this path is now testable by ear.
+    direction moves from Cloud TTS's `input.prompt` into a leading part of the
+    prompt, which is **a different lever rather than the same one** — that is
+    the thing to listen for, and N15(2)'s warning that each register may want
+    its own second rendition for this path is now testable by ear.
+  - **Correction (2026-08-22, second probe).** N16 first shipped that direction
+    in `systemInstruction`, and every audition with a style prompt 400'd:
+    **the TTS models reject `systemInstruction` outright**, with or without a
+    `role`, on a request otherwise byte-identical to a working one. (`llm.ts` is
+    unaffected — the *text* models take it.) The lever that works is a second
+    text part in the user turn, ahead of the script:
+    `parts: [{ text: direction }, { text: script }]`. It steers hard — "speak
+    extremely slowly" took a 2.4s line to 8.4s, "quickly" to 1.3s — and is not
+    read aloud (2.5s against a 2.4s baseline). Two further notes from the probe:
+    concatenating the direction onto the front of the text *in the same part*
+    also steers, but the sleep register's own wording tripped
+    `PROHIBITED_CONTENT` twice that way where the split form passed; and the
+    body shape is now pinned by `vertexTtsBody` and its spec, because every
+    wrong shape returns the same bare `INVALID_ARGUMENT` that names no
+    argument.
+  - **And one the listening test was going to find anyway: 3.1 drops whispered
+    renders.** Same probe, same day. A whisper direction sometimes returns
+    HTTP 200 with `finishReason: OTHER`, ~270 audio tokens billed, and *no
+    parts at all* — audio generated and discarded. Not deterministic, and
+    strongly voice-dependent: **Aoede 7 failures in 8**, Leda 1 in 4, Charon
+    0 in 4, Orus 0 in 3. Wording barely matters — the same prompt that worked
+    once failed the next three times. Which makes the **`close` cluster
+    (Aoede, "soft whisper, close and intimate") effectively unusable on this
+    path today**, while the other three clusters render fine (fieldnote 12.6s,
+    deep-field 11.2s, far-country 16.8s, against 8.9s with no direction at all
+    — the lever is working). Retry is the only lever available; whether to
+    spend it is N15(2)'s question, since the pre-render is where this path is
+    going. The error message now names `finishReason` so this stops looking
+    like a quota problem.
   - `resolveCluster` in `packages/app-backend` refuses a cluster set to
     `vertex` with a message saying why: that path is for the pre-render, which
     writes files, not for the live one, which has to answer a phone in seconds
     and return MP3.
   - **Left for Eric: the listening.** Audition → Custom voice → provider
     `vertex`, same voice name as the cluster, same text. Listen for the two
-    N14 tags (`[whisper]`, `[breathe]`), whether `systemInstruction` steers as
-    well as the style prompt does, and — the one that matters for eyes closed —
+    N14 tags (`[whisper]`, `[breathe]`), whether direction-as-a-prompt-part
+    steers as well as the style prompt does, and — the one that matters for
+    eyes closed —
     whether 3.1 is *less* expressive, because here that is the better model.
   - Eric's caveat stands as the reason all of the above is written down: Google
     has been renaming and restructuring this offering, so every line here is
@@ -1026,7 +1056,7 @@ is a second pass over every script.
        add.
   - **What to listen for**, so the comparison decides something: the two tags
     from N14 (`[whisper]`, `[breathe]`) — 3.1 advertises 200+ and 2.5's
-    handling is what N14 assumes; whether `systemInstruction` steers as well as
+    handling is what N14 assumes; whether the direction part steers as well as
     Cloud TTS's `input.prompt` does, since the registers are defined in terms of
     that prompt and **each register may need a second rendition for this path**
     (N15(2)); and monotony, because for eyes closed a *less* expressive model is
@@ -1725,6 +1755,40 @@ Settled 2026-08-18 (Eric's scriptgen design pass):
       are in front of it. The per-stage override it produced stays; it is how
       the Lab works.
 
+20. **Google's APIs are called over REST, not through `@google/genai`** — for
+    the synchronous paths (Eric raised it 2026-08-22; until then it was
+    inertia from `llm.ts`, never an argued choice). **Revisit at N15**, which
+    is the one place the balance plausibly tips.
+    - The case for the SDK is that a client absorbs API drift. The drift this
+      project actually suffers is not that kind. `gemini-flash-latest` was an
+      AI-Studio-only alias Vertex never served (fixed by enumeration);
+      regional endpoints stopped receiving models after 2.5 (fixed by pinning
+      `locations/global`); Claude 5 changed the thinking-parameter shape;
+      Gemini 3 swapped `thinkingBudget` for `thinkingLevel`. Model ids,
+      endpoints and per-family parameter shapes churn constantly — the
+      `generateContent` wire format itself has been stable. A version bump
+      tracks the second; **enumeration and never storing a model id** are what
+      handle the first, and they are already in place.
+    - The N16 bug is the evidence, not a counterexample. `systemInstruction`
+      is a valid field that these TTS models reject server-side; a client
+      library has no per-model validation table and would have sent it and
+      taken the same 400. Eric's own SDK sketch (N16, above) sets exactly that
+      field — following it more closely would have reached the same failure
+      sooner. Of the five things that went wrong on that path, the SDK would
+      have prevented one (`role: 'user'`, via the `contents: "text"`
+      shorthand), and that one was in a throwaway probe rather than in code.
+    - Two small real costs: `@google/genai@2.18.0` wants
+      `google-auth-library@^10` where the functions are on `^9`, and it pulls
+      `protobufjs` and `ws` into a bundle that externalises four packages and
+      cold-starts on every audition.
+    - **Why N15 is the revisit.** Batch is not one REST call — it is a
+      `BatchPredictionJob` with JSONL staged in GCS and a poller, which is
+      exactly the choreography worth not hand-rolling. Its Vertex batch surface
+      is unverified; check before committing to it.
+    - Either way the swap stays cheap, and that is the thing to preserve:
+      `geminiRequestBody` and `vertexTtsBody` are pure, exported and spec'd, so
+      whatever builds the request, the shape stays pinned.
+
 Plus the load-bearing decisions carried from the draft:
 
 - **A second functions codebase** (`packages/admin-functions`, codebase `admin`
@@ -2095,16 +2159,21 @@ against prod at deploy time.
 Nothing below blocks local development (everything runs against emulators).
 Eric's checklist for going live, in order:
 
-**Pending deploys as of 2026-08-22** — two changes are in the repo and not yet
-in prod, and neither is urgent:
+**Pending deploys as of 2026-08-22 — none.**
+`firebase deploy --only functions:admin` ran on 2026-08-22 (20 functions,
+clean), carrying the researcher stage's précis instruction and the N16
+`systemInstruction` fix. `getScriptText` turned out to be gone from prod
+already, so nothing prompted for deletion. The default codebase has no
+outstanding change and nothing hosting-side changed.
 
-- `firebase deploy --only functions` (both codebases). This carries the
-  researcher stage's new précis instruction — `DEFAULT_PIPELINE` lives in the
-  schema package, so the *admin* codebase is what ships a prompt change — and
-  it will offer to **delete `getScriptText`**, which N12's cleanup removed from
-  source. Say yes: nothing calls it any more, the app no longer knows the name,
-  and leaving it deployed keeps a text-reading endpoint alive for no reason.
-- Nothing hosting-side changed.
+Checked after, because a redeploy is when the empty-IAM scar bites:
+`previewsynthesis` still carries `allUsers → roles/run.invoker` and
+`agentrunworker` still carries `nightsky-admin@` only. **The trap when
+checking that:** `gcloud run services get-iam-policy previewSynthesis` — the
+camelCase *function* name — returns `{"etag": "ACAB"}`, no bindings and no
+error, which reads exactly like the scar. The Cloud Run service is lowercase
+(`previewsynthesis`). Same family as the `${M}:` 404: a bad name cosplaying as
+a missing thing.
 
 1. **Run the bootstrap grant** once:
    `node tools/bootstrap_admin.mjs <uid-or-email>` with ADC against prod. (Your

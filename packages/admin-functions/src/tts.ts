@@ -83,13 +83,49 @@ export function parsePcmMime(mimeType: string): { sampleRate: number; channels: 
 }
 
 /**
+ * The request body for the Vertex speech path. Pure and exported for its spec, because the
+ * shape is the whole difficulty here: every wrong shape comes back as the same bare
+ * `INVALID_ARGUMENT` that names no argument.
+ *
+ * Two things it must not do, both probed on 2026-08-22 against
+ * `gemini-3.1-flash-tts-preview`:
+ *
+ * - **No `systemInstruction`.** The TTS models reject it outright — 400, with or without a
+ *   `role`, on a request that is otherwise byte-identical to a working one. N16 shipped the
+ *   style direction there; it never worked. (`llm.ts` does use `systemInstruction`, and is
+ *   right to: the text models accept it. It is these models that do not.)
+ * - **The direction goes in its own part, not glued onto the front of the text.** Both forms
+ *   steer (a "speak extremely slowly" direction takes 2.4s of speech to 8.4s, "quickly" to
+ *   1.3s) and neither is read aloud, but concatenating the sleep register's own wording onto
+ *   the script tripped `PROHIBITED_CONTENT` twice, where the same words as a separate part
+ *   passed. Why the classifier scores the two differently is not known; the split form is
+ *   the one that survives it.
+ *
+ * `role: 'user'` is also required — omitting it is a 400 that, unusually, says so.
+ */
+export function vertexTtsBody(text: string, voice: ResolvedVoice): Record<string, unknown> {
+  return {
+    contents: [
+      {
+        role: 'user',
+        parts: [...(voice.promptText ? [{ text: voice.promptText }] : []), { text }],
+      },
+    ],
+    generationConfig: {
+      responseModalities: ['AUDIO'],
+      speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: voice.voice } } },
+    },
+  };
+}
+
+/**
  * Gemini-TTS through Vertex. Same prebuilt voice names as the Cloud TTS path, so one cluster
  * auditions across both unchanged — which is the comparison N16 exists to make.
  *
  * The style direction moves from `input.prompt` (a Cloud TTS concept that does not exist
- * here) into `systemInstruction`. That is not a like-for-like substitution and it is the
- * thing to listen for: N15(2) warns that each register may need its own second rendition for
- * this path.
+ * here) into a leading part of the user turn — see `vertexTtsBody`. That is not a
+ * like-for-like substitution and it is the thing to listen for: N15(2) warns that each
+ * register may need its own second rendition for this path.
  */
 async function synthesizeVertex(text: string, voice: ResolvedVoice): Promise<string> {
   const auth2 = new GoogleAuth({ scopes: [SCOPE] });
@@ -104,16 +140,7 @@ async function synthesizeVertex(text: string, voice: ResolvedVoice): Promise<str
   const response = await fetch(url, {
     method: 'POST',
     headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      contents: [{ role: 'user', parts: [{ text }] }],
-      ...(voice.promptText
-        ? { systemInstruction: { parts: [{ text: voice.promptText }] } }
-        : {}),
-      generationConfig: {
-        responseModalities: ['AUDIO'],
-        speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: voice.voice } } },
-      },
-    }),
+    body: JSON.stringify(vertexTtsBody(text, voice)),
   });
   const payload = (await response.json()) as Record<string, unknown>;
   if (!response.ok) {
@@ -126,10 +153,20 @@ async function synthesizeVertex(text: string, voice: ResolvedVoice): Promise<str
       .candidates?.[0]?.content?.parts ?? [];
   const inline = parts.find((part) => part?.inlineData?.mimeType?.startsWith('audio/'))?.inlineData;
   if (!inline?.data) {
-    // Worth its own message: a successful call that returns text instead of audio is what a
-    // missing responseModalities looks like, and "no audio" would send the reader hunting
-    // for a quota problem.
-    throw new HttpsError('internal', 'Vertex TTS answered without any audio part.');
+    // Worth its own message, and worth naming the likely cause. Two different things land
+    // here. A candidate carrying *text* is a missing `responseModalities`. A candidate with
+    // no parts at all and `finishReason: OTHER` — audio tokens billed, nothing returned — is
+    // the model dropping the render, which on 2026-08-22 it did to whispered direction:
+    // Aoede seven times in eight, Leda once in four, Charon and Orus not at all. It is not
+    // deterministic and it is not a quota problem, which is where "no audio" alone sends the
+    // reader. Retrying is the only lever; the `close` cluster is the one it bites.
+    const reason = (payload as { candidates?: Array<{ finishReason?: string }> })
+      .candidates?.[0]?.finishReason;
+    throw new HttpsError(
+      'internal',
+      `Vertex TTS answered without any audio part (finishReason: ${reason ?? 'none'}). ` +
+        'With OTHER and a whispered style prompt this is the model dropping the render — retry.',
+    );
   }
 
   const pcm = Buffer.from(inline.data as string, 'base64');

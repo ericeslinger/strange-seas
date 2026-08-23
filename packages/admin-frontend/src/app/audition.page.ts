@@ -91,9 +91,9 @@ export function base64ToObjectUrl(base64: string): string {
           @if (customProvider() === 'vertex') {
             <p class="quiet">
               Same prebuilt voice names as gemini, so run the same voice both ways to hear
-              3.1 against 2.5. The prompt moves into the model's system instruction rather
-              than Cloud TTS's style field — that is a different lever, not the same one, and
-              it is the thing to listen for.
+              3.1 against 2.5. The prompt is spoken to the model as direction ahead of the
+              text rather than set in Cloud TTS's style field — that is a different lever, not
+              the same one, and it is the thing to listen for.
             </p>
           }
         </details>

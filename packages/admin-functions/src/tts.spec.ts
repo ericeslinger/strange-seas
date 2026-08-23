@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { parsePcmMime, wavHeader } from './tts.js';
+import type { ResolvedVoice } from './tts.js';
+import { parsePcmMime, vertexTtsBody, wavHeader } from './tts.js';
 
 /**
  * The Vertex speech path returns raw PCM, so the only thing between a correct render and a
@@ -54,5 +55,54 @@ describe('parsePcmMime', () => {
     // the header stops saying. A rate that is wrong by a factor plays as a chipmunk, which at
     // least announces itself.
     expect(parsePcmMime('audio/l16')).toEqual({ sampleRate: 24_000, channels: 1 });
+  });
+});
+
+/**
+ * The body shape is the whole difficulty on this path: every wrong shape returns the same
+ * bare `INVALID_ARGUMENT` that names no argument, so the shape is pinned here rather than
+ * rediscovered by probing. N16 shipped the style direction in `systemInstruction`, which
+ * these models reject outright; that regression is what these tests exist to catch.
+ */
+describe('vertexTtsBody', () => {
+  const voice: ResolvedVoice = {
+    provider: 'vertex',
+    voice: 'Charon',
+    promptText: null,
+    speed: null,
+    language: 'en-US',
+  };
+
+  it('asks for audio in the named voice, from a user turn', () => {
+    const body = vertexTtsBody('The night is clear.', voice) as any;
+    expect(body.contents[0].role).toBe('user'); // omitting it is a 400
+    expect(body.contents[0].parts).toEqual([{ text: 'The night is clear.' }]);
+    expect(body.generationConfig.responseModalities).toEqual(['AUDIO']);
+    expect(body.generationConfig.speechConfig.voiceConfig.prebuiltVoiceConfig.voiceName).toBe(
+      'Charon',
+    );
+  });
+
+  it('never sends systemInstruction, which these models reject', () => {
+    const body = vertexTtsBody('x', { ...voice, promptText: 'Read it slowly.' });
+    expect(body).not.toHaveProperty('systemInstruction');
+  });
+
+  it('puts the direction in its own part ahead of the text', () => {
+    // Not concatenated: glueing the sleep register onto the script tripped the safety
+    // classifier where the same words split across two parts did not.
+    const body = vertexTtsBody('The night is clear.', {
+      ...voice,
+      promptText: 'Read it slowly.',
+    }) as any;
+    expect(body.contents[0].parts).toEqual([
+      { text: 'Read it slowly.' },
+      { text: 'The night is clear.' },
+    ]);
+  });
+
+  it('sends the text alone when there is no direction', () => {
+    const body = vertexTtsBody('Just this.', voice) as any;
+    expect(body.contents[0].parts).toHaveLength(1);
   });
 });

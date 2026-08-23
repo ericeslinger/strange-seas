@@ -17,9 +17,9 @@ import { IsoTimestamp, Uid } from './common.js';
  *   for style and returns MP3.
  * - `chirp`  — Chirp 3 HD through Cloud TTS. The fallback; no expressive control at all.
  * - `vertex` — Gemini-TTS through Vertex `generateContent`. Same prebuilt voice names, so a
- *   cluster A/Bs across the two paths unchanged, but the style direction moves into
- *   `systemInstruction` and the reply is raw PCM. This is the path with a batch API
- *   (PLAN N15/N16), which is the whole reason it exists.
+ *   cluster A/Bs across the two paths unchanged, but the style direction becomes a leading
+ *   part of the prompt (these models reject `systemInstruction`) and the reply is raw PCM.
+ *   This is the path with a batch API (PLAN N15/N16), which is the whole reason it exists.
  */
 export const VoiceProvider = z.enum(['gemini', 'chirp', 'vertex']);
 export type VoiceProvider = z.infer<typeof VoiceProvider>;
