@@ -1,7 +1,15 @@
 # Progress and plan
 
-A handoff document. `CLAUDE.md` says how to work in this repo; this says **where the work is, what
-has been decided, and why**. Written so a session with no prior context can pick up.
+A handoff document. `CLAUDE.md` says how to work in this repo; this says **what has been decided,
+and why**. Written so a session with no prior context can pick up.
+
+> **Migrated to GitHub issues, 2026-08-29.** Every open item in this file now lives as an issue in
+> [the tracker][issues], and **the issue is the source of truth for its state** — what is next,
+> what is blocked, what is done. This file keeps the *reasoning*: the decisions in §2, the record
+> of what was built, and the arguments behind each item, which an issue is the wrong shape to
+> hold. Each migrated item below carries its issue number.
+>
+> **New work is an issue, not a bullet here.** Read `CLAUDE.md` → "Where the work is tracked" first.
 
 Last updated: 2026-08-20 (**the app UI pass is code-complete**: the app now wears the settled
 design — postures as "Eyes closed / Eyes open", the four named registers with the server's
@@ -327,6 +335,11 @@ is finer than anyone can hear and makes the reachable request space finite.
 
 Everything above the launch line blocks shipping.
 
+> **This section is migrated.** Its open items are issues now — `launch-blocker` for what is above
+> the launch line, `post-launch` for everything below it. What survives here is why each one is
+> wanted, which is the half an issue title cannot carry. Check the issue for state, this section for
+> the argument.
+
 ### Phone walkthrough (2026-08-20): what the real device showed
 
 First run of the new UI on actual hardware (Pixel 9 Pro, not the AVD). Install and launch were
@@ -364,14 +377,13 @@ Five items came out of it, in the order they matter:
    mis-tap. The calls *do* reach the backend — `listScripts` and `listClusters` both show up in the
    Cloud Run logs.
 
-2. **Tonight should list the upcoming 24 hours, and name the silences.** *Half done — the
-   silences are named; the "list everything" half is reopened, see the update above.*
-   Decided during the
-   walkthrough: show **every known object that has a backend entry**, and annotate the ones that
-   cannot be spoken rather than dropping them — *"no script for posture / cluster"*, or *"no
-   narration"*. Silently rendering nothing is indistinguishable from being broken, which is exactly
-   how the session above went. `ScriptCatalog.narratedObjectIds(mode)` already exists "so the UI can
-   mark the silent cues", so the data side of this is largely there.
+2. **Tonight should list the upcoming 24 hours, and name the silences.** → [#19][19] *Half done —
+   the silences are named; the "list everything" half is reopened, see the update above.* Decided
+   during the walkthrough: show **every known object that has a backend entry**, and annotate the
+   ones that cannot be spoken rather than dropping them — *"no script for posture / cluster"*, or
+   *"no narration"*. Silently rendering nothing is indistinguishable from being broken, which is
+   exactly how the session above went. `ScriptCatalog.narratedObjectIds(mode)` already exists "so
+   the UI can mark the silent cues", so the data side of this is largely there.
 
    Built: a cue with no script now says *which* silence it is — `no script for eyes
    closed` when the object has been written about but not for this posture, `no
@@ -421,36 +433,43 @@ exists. Verified on the Pixel: `Catalogue refreshed for en-US: 29 scripts, 15 ob
 
 ### Launch blockers
 
-1. **Chirp/Gemini markup.** *Answered 2026-08-22; the build is booked as `frontend/PLAN.md` N14.*
-   **Gemini-TTS honours bracketed markup inside `input.text`** — `[sigh]`, `[whispering]`,
-   `[extremely fast]`, pause tags — *alongside* `input.prompt`, so tags compose with the style
-   presets rather than replacing them. Chirp honours nothing and still reads brackets aloud, so
-   the tagged text has to be a **second field** (`ttsText`) beside the plain prose, never one
-   field stripped on the way out. Tagging is a fourth pipeline stage after the fact-check, and
-   the thing that makes a post-fact-check stage safe — after N5 deleted the proofreader for
-   exactly that hazard — is that it is insert-only: strip the tags from its output and the input
-   must come back byte for byte.
-2. **Cozy/humanising audio** — breath, fingernail tapping, a whispered register. Likely an
-   "add ASMR triggers" toggle. Nothing adult or risqué. Probably mixed locally in ExoPlayer rather
-   than baked into synthesis, so toggling does not re-bill every clip.
+1. **Chirp/Gemini markup.** → [#6][6] *Answered 2026-08-22; the build is booked as
+   `frontend/PLAN.md` N14.* **Gemini-TTS honours bracketed markup inside `input.text`** — `[sigh]`,
+   `[whispering]`, `[extremely fast]`, pause tags — *alongside* `input.prompt`, so tags compose with
+   the style presets rather than replacing them. Chirp honours nothing and still reads brackets
+   aloud, so the tagged text has to be a **second field** (`ttsText`) beside the plain prose, never
+   one field stripped on the way out. Tagging is a fourth pipeline stage after the fact-check, and
+   the thing that makes a post-fact-check stage safe — after N5 deleted the proofreader for exactly
+   that hazard — is that it is insert-only: strip the tags from its output and the input must come
+   back byte for byte.
+2. **Cozy/humanising audio** → [#10][10] — breath, fingernail tapping, a whispered register. Likely
+   an "add ASMR triggers" toggle. Nothing adult or risqué. Probably mixed locally in ExoPlayer
+   rather than baked into synthesis, so toggling does not re-bill every clip.
 3. ~~**Scripts in Firestore**~~ — done. The app holds metadata only and fetches it on launch;
    `content/scripts/` is still where they are authored, and `tools/seed_scripts.py` publishes them.
 4. ~~**Ship no extractable credential**~~ — done. See §5.
-5. **Paid-user gating**: Firebase Auth + per-user monthly spend ceiling, set so subscription revenue
-   covers hosting, fees and tax with margin. *Half done:* `synthesize` now records per-user spend
-   (`usage/{uid}/months` + `/days`, `packages/app-backend/src/metering.ts`) and the admin console displays it
-   with warning thresholds; the enforcement ceiling still needs building and will read those docs.
-6. **Cache synthesis** by script fingerprint + render signature into a storage bucket. Deferred
-   until the Chirp bill justifies it; preliminary maths says it is affordable even for an 8-hour
-   all-night listener.
-7. **Hard cap on TTS spend.** See §6 — GCP has no true billing cap and this needs care.
-8. **Tests, front end and back.** Nothing is tested above the unit level today. See §7.
+5. **Paid-user gating** → [#8][8]: Firebase Auth + per-user monthly spend ceiling, set so
+   subscription revenue covers hosting, fees and tax with margin. *Half done:* `synthesize` now
+   records per-user spend (`usage/{uid}/months` + `/days`, `packages/app-backend/src/metering.ts`)
+   and the admin console displays it with warning thresholds; the enforcement ceiling still needs
+   building and will read those docs.
+6. **Cache synthesis** → [#7][7] by script fingerprint + render signature into a storage bucket.
+   Deferred until the Chirp bill justifies it; preliminary maths says it is affordable even for an
+   8-hour all-night listener.
+7. **Hard cap on TTS spend.** → [#9][9] See §6 — GCP has no true billing cap and this needs care.
+8. **Tests, front end and back.** → [#12][12] (and [#11][11] — the 2026-08-20 app changes were never
+   compile-checked). *The sentence that follows is stale and the issue says so: the journey suites
+   and `npm run e2e` landed after it was written.* Nothing is tested above the unit level today.
+   See §7.
 
 ### Script variety and how scripts get written
 
 Backlog, but the direction to build toward. Listening to a night made the gap obvious: there is one
 register, and the same objects are up night after night, so a regular listener hears the same
 things said the same way.
+
+The remaining work here is the corpus itself — [#14][14] to write it and [#15][15] for the
+differentiation pass over it.
 
 **Multiple script *types* per object**, not just multiple variants:
 
@@ -479,6 +498,9 @@ posture note in §2), and the observed failure mode is *sameness* across indepen
 scripts, addressed by `frontend/PLAN.md` N11.
 
 ### The night is a sequence, not a list
+
+**Done, apart from publishing the fixture corpus — [#13][13], which is also the switch that turns
+tours on.** What follows is the design reasoning, kept.
 
 **This is the work in progress, and the engine half of it is built** (2026-08-22). The grammar is
 settled in **`docs/tour-grammar.md`** — read that before touching anything below; `frontend/PLAN.md`
@@ -530,24 +552,27 @@ order they bite:
 
 ### After launch
 
-- **Offline.** Narration is fetched and cached per cue; a cold cache with no connectivity means
-  silence, which is acceptable for now. The real fix is downloading a night's audio ahead of time —
-  and it is only half a fix without the listener's Spotify playlist being available offline too.
-- **Media card / control surface.** The system card is Spotify's, so earbud play/pause reaches
-  Spotify rather than the narration. Worst case is two apps to control; the worst *moment* is
-  restarting narration at 3am. At minimum the app and notification should carry play/pause state.
-- **Play Store subscription**, $3–5/month with an annual discount.
-- **Whatever Spotify's side requires** for a non-development-mode app.
-- **soma.fm / brain.fm partnership** — revenue share for streaming their ambient content in-app,
-  while still letting users pick another provider.
-- **Other music sources**: YouTube Music and brain.fm first, then Apple Music/Tidal. `MusicController`
-  already models the right shape, so this is a new implementation plus a selector, not a refactor.
-- **Daylight objects toggle** — narrate things that are up but invisible because the Sun is out.
-  *"Just because the sun is up doesn't mean Orion isn't there."* This is a change to the planning
-  **window**, not a new filter, so it will not fall out of `NightPlanConfig` the way the visibility
-  filters did. Keep the altitude floor.
-- **Spotify share-sheet target** — share a playlist straight into the app. `SpotifyLinks.parse`
-  already handles both link forms, so this is an `ACTION_SEND` intent-filter plus reuse.
+- **Offline.** → [#21][21] Narration is fetched and cached per cue; a cold cache with no
+  connectivity means silence, which is acceptable for now. The real fix is downloading a night's
+  audio ahead of time — and it is only half a fix without the listener's Spotify playlist being
+  available offline too.
+- **Media card / control surface.** → [#20][20] The system card is Spotify's, so earbud play/pause
+  reaches Spotify rather than the narration. Worst case is two apps to control; the worst *moment*
+  is restarting narration at 3am. At minimum the app and notification should carry play/pause state.
+- **Play Store subscription** → [#25][25], $3–5/month with an annual discount.
+- **Whatever Spotify's side requires** → [#26][26] for a non-development-mode app.
+- **soma.fm / brain.fm partnership** → [#28][28] — revenue share for streaming their ambient content
+  in-app, while still letting users pick another provider.
+- **Other music sources** → [#27][27]: YouTube Music and brain.fm first, then Apple Music/Tidal.
+  `MusicController` already models the right shape, so this is a new implementation plus a selector,
+  not a refactor.
+- **Daylight objects toggle** → [#22][22] — narrate things that are up but invisible because the Sun
+  is out. *"Just because the sun is up doesn't mean Orion isn't there."* This is a change to the
+  planning **window**, not a new filter, so it will not fall out of `NightPlanConfig` the way the
+  visibility filters did. Keep the altitude floor.
+- **Spotify share-sheet target** → [#29][29] — share a playlist straight into the app.
+  `SpotifyLinks.parse` already handles both link forms, so this is an `ACTION_SEND` intent-filter
+  plus reuse.
 
 ---
 
@@ -666,7 +691,7 @@ no `ServiceAccountAuth` in the dex.
 
 It was never committed — the path was never tracked and no blob for it exists in any commit tree —
 so nothing needs purging from history. **Key `5aabc5f498d109f70057220552c4ca94ea339ab6` should now
-be deleted**, since nothing uses it:
+be deleted** ([#30][30]), since nothing uses it:
 
 ```sh
 gcloud iam service-accounts keys delete 5aabc5f498d109f70057220552c4ca94ea339ab6 \
@@ -680,16 +705,19 @@ gcloud iam service-accounts keys delete 5aabc5f498d109f70057220552c4ca94ea339ab6
 
 ## 6. Open questions
 
-**How to cap TTS spend.** GCP has **no hard billing cap**. Budgets are alerts. The only mechanism
-that truly stops spend is Budget → Pub/Sub → a function that detaches the billing account, which is
-blunt (it kills everything) and lags by hours. The real per-API ceiling is **quotas**, which can be
-*reduced* in Quotas & System Limits — that gives a hard per-minute cap but not a per-month one. So
-the monthly ceiling has to live in the proxy's own metering, with the GCP quota as a backstop
-against a runaway bug rather than the primary control.
+*Open questions are issues too, labelled `question`. This section keeps the ones whose reasoning is
+worth reading in place.*
 
-**How fine-grained should user-facing TTS controls be?** The three providers expose very different
-parameters (Gemini has no speed; ElevenLabs has stability/similarity/style). Real users probably
-want a subset. Undecided until the listening tests are done.
+**How to cap TTS spend.** → [#9][9] GCP has **no hard billing cap**. Budgets are alerts. The only
+mechanism that truly stops spend is Budget → Pub/Sub → a function that detaches the billing account,
+which is blunt (it kills everything) and lags by hours. The real per-API ceiling is **quotas**,
+which can be *reduced* in Quotas & System Limits — that gives a hard per-minute cap but not a
+per-month one. So the monthly ceiling has to live in the proxy's own metering, with the GCP quota as
+a backstop against a runaway bug rather than the primary control.
+
+**How fine-grained should user-facing TTS controls be?** → [#31][31] The three providers expose very
+different parameters (Gemini has no speed; ElevenLabs has stability/similarity/style). Real users
+probably want a subset. Undecided until the listening tests are done.
 
 ~~**Which audio tags belong in a sleep narration?**~~ **Answered 2026-08-22 (Eric, from his own
 experimenting): two.** `[whisper]` before most sentences, `[breathe]` sprinkled between them, and
@@ -839,3 +867,27 @@ Register **both** package names in the Spotify dashboard (`com.pfooti.nightsky` 
 keytool -list -v -keystore ~/.android/debug.keystore \
     -alias androiddebugkey -storepass android -keypass android | grep SHA1
 ```
+
+<!-- Issue links. The tracker is the source of truth; see CLAUDE.md. -->
+[issues]: https://github.com/ericeslinger/narrated_night_sky/issues
+[6]: https://github.com/ericeslinger/narrated_night_sky/issues/6
+[7]: https://github.com/ericeslinger/narrated_night_sky/issues/7
+[8]: https://github.com/ericeslinger/narrated_night_sky/issues/8
+[9]: https://github.com/ericeslinger/narrated_night_sky/issues/9
+[10]: https://github.com/ericeslinger/narrated_night_sky/issues/10
+[11]: https://github.com/ericeslinger/narrated_night_sky/issues/11
+[12]: https://github.com/ericeslinger/narrated_night_sky/issues/12
+[13]: https://github.com/ericeslinger/narrated_night_sky/issues/13
+[14]: https://github.com/ericeslinger/narrated_night_sky/issues/14
+[15]: https://github.com/ericeslinger/narrated_night_sky/issues/15
+[19]: https://github.com/ericeslinger/narrated_night_sky/issues/19
+[20]: https://github.com/ericeslinger/narrated_night_sky/issues/20
+[21]: https://github.com/ericeslinger/narrated_night_sky/issues/21
+[22]: https://github.com/ericeslinger/narrated_night_sky/issues/22
+[25]: https://github.com/ericeslinger/narrated_night_sky/issues/25
+[26]: https://github.com/ericeslinger/narrated_night_sky/issues/26
+[27]: https://github.com/ericeslinger/narrated_night_sky/issues/27
+[28]: https://github.com/ericeslinger/narrated_night_sky/issues/28
+[29]: https://github.com/ericeslinger/narrated_night_sky/issues/29
+[30]: https://github.com/ericeslinger/narrated_night_sky/issues/30
+[31]: https://github.com/ericeslinger/narrated_night_sky/issues/31

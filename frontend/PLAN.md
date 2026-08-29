@@ -47,7 +47,27 @@ Phase mapping (from the original plan): phase 1 = M1–M4, phase 2 = M5–M7, ph
 3 = M8–M9, phase 4 = M10, phase 5 = M11. Each phase boundary is a natural
 stopping point.
 
-### Next up (the handoff todo — booked 2026-08-18, Eric offline; work from here)
+### Next up — **migrated to GitHub issues, 2026-08-29**
+
+> **The issues are the todo now**; this section is the archive of how each item was reasoned out.
+> Do not add a new N-number — open an issue. What is still open, and where it went:
+>
+> | was | now | notes |
+> | --- | --- | --- |
+> | N4 — pre-render pipeline + durable render store | [#7][7] | plus [#18][18] for the reaper |
+> | N10 — model settings, using the Lab | [#17][17] | |
+> | N11 phase 2 — differentiation pass | [#15][15] | phase 1 is built |
+> | N13 — publish the fixtures, turn tours on | [#13][13] | the engine and app halves are done |
+> | N14 — audio tags | [#6][6] | |
+> | N15 — the corpus build | [#14][14] | the batch-tier writeup is [#33][33] |
+> | N16 — the listening: voice-and-direction pairs | [#16][16] | the build is done |
+> | N3 leftover 3 — Caldwell | [#32][32] | |
+> | Cleanup — dead credentials | [#30][30] | |
+>
+> Everything else in this section is closed. The agreed order below is history; `next`-labelled
+> issues carry the live one.
+
+(The original heading: the handoff todo — booked 2026-08-18, Eric offline; work from here.)
 
 **Agreed order (Eric, 2026-08-21): N6 → N12 → N9 + N10 + N11, then N4.** The
 goal of the N9/N10/N11 block is settling the *shape* of the script workflow —
@@ -135,10 +155,11 @@ is a second pass over every script.
      `ObjectKind`, and what "clears the altitude floor" means for a shape
      that is half risen is an engine decision — `spanDegrees` exists to
      answer it, and nothing reads it. The which-mode question applies.
-  3. **Caldwell was dropped from scope.** The ask was Messier, constellations,
+  3. **Caldwell was dropped from scope.** → [#32][32] The ask was Messier, constellations,
      named stars and asterisms; OpenNGC's addendum carries the Caldwell
      designations, so adding them is a filter, not a new pipeline.
-- **N4 — Narration pre-render pipeline** (booked 2026-08-19). Observed in
+- **N4 — Narration pre-render pipeline** → [#7][7], and [#18][18] for the collector
+  (booked 2026-08-19). Observed in
   prod: previewSynthesis via Chirp returns immediately, but **Gemini-TTS took
   ~120s for a ~1k-character narration** — live synthesis at cue time is not
   viable for the product voice. Needs a server-side pre-render pipeline akin
@@ -361,7 +382,7 @@ is a second pass over every script.
   - **Standing use:** re-run it when either model id changes, when the
     fact-check prompt is edited, and before any corpus build. `--dry-run`
     prints the prompts and spends nothing.
-- **N10 — Model-settings research** (booked 2026-08-21; *shape settled
+- **N10 — Model-settings research** → [#17][17] (booked 2026-08-21; *shape settled
   2026-08-21, Eric; **the Lab is built 2026-08-21** — see the session note:
   `/lab` runs N parallel experiment runs with per-stage provider/model/
   temperature/reasoning, results stay on the run docs until adopted; what
@@ -378,7 +399,8 @@ is a second pass over every script.
   for the winning values: optional per-stage generation settings on
   `PipelineStageSpec`, same shape as the N9(a) provider override — build the
   two together.
-- **N11 — Differentiation: nearby-object context, then a meta-pass**
+- **N11 — Differentiation: nearby-object context, then a meta-pass** — phase 1 built;
+  phase 2 is [#15][15]
   (booked 2026-08-21). Each object is narrated independently, the prompts are
   identical, and the model never hears the other outputs — so outputs
   converge ("Somewhere…" opened a noticeable share of the planet scripts).
@@ -464,7 +486,8 @@ is a second pass over every script.
       deployed in prod** until the next `--only functions` deploy offers to
       delete it. Nothing calls it: the app no longer knows the name.
 - **N13 — The neighbourhood tour: stock cues, and a plan that stays put**
-  — **IN PROGRESS. Step 1 is done: the grammar is settled and written down in
+  — **all seven steps built; what is left is publishing the corpus, [#13][13].**
+  — **Step 1 is done: the grammar is settled and written down in
   `docs/tour-grammar.md`** (2026-08-22), which supersedes the sketch below
   wherever the two differ. Read that first; what follows is the reasoning that
   got there. (Booked 2026-08-22, Eric's design; promoted to the front of the
@@ -741,7 +764,7 @@ is a second pass over every script.
        Choosing a fixture's wording needed no code at all: `ScriptCatalog
        .scriptFor` already picks a random variant for an object id, and that is
        exactly what a fixture is.
-- **N14 — Audio tags in the narration** (booked 2026-08-22). Verified
+- **N14 — Audio tags in the narration** → [#6][6] (booked 2026-08-22). Verified
   2026-08-22 against both doc sets: **Gemini-TTS through Cloud TTS honours
   bracketed markup inside `input.text`** — `[sigh]`, `[laughing]`,
   `[whispering]`, `[extremely fast]`, pause tags — *alongside* `input.prompt`,
@@ -828,7 +851,8 @@ is a second pass over every script.
     by ear, which is the only way these questions have ever been settled here.
   - This closes PROGRESS §3 launch blocker 1 ("work out what the models
     actually honour, then write script generation as a prompt aimed at it").
-- **N15 — The corpus build, and why it is not a batch API**
+- **N15 — The corpus build, and why it is not a batch API** → [#14][14] to press it;
+  the batch-tier reasoning is [#33][33]; the TTS half is [#7][7]
   — **built 2026-08-22, and the premise did not survive being measured.**
   - **The finding first, because it changes the item.** A scriptgen run costs
     about **half a cent** — measured, not estimated, from the 22 real finished
@@ -975,7 +999,8 @@ is a second pass over every script.
     other 199 their publish, and what failed stays ticked because it is what the
     next press is for. One audit entry per press, not per script: the reviewable
     fact is "these two hundred went live together".
-- **N16 — Hear 3.1 before betting the corpus on it** — **built 2026-08-22, and
+- **N16 — Hear 3.1 before betting the corpus on it** → the listening is [#16][16]
+  — **built 2026-08-22, and
   it needs no API key at all.** (Booked the same day, Eric's ask.)
   - **The probe settled every open question in one call.** Both
     `gemini-3.1-flash-tts-preview` and `gemini-2.5-flash-tts` answer on Vertex
@@ -1191,7 +1216,7 @@ is a second pass over every script.
     and the current documentation is not reliable. Treat every claim above,
     including these, as something the first successful call confirms or kills.
 
-- **Cleanup (Eric, whenever):** ~~delete the `GEMINI_API_KEY` secret~~ (done
+- **Cleanup (Eric, whenever):** → [#30][30] ~~delete the `GEMINI_API_KEY` secret~~ (done
   2026-08-19) — the dead `nightsky-tts@` service account remains (PROGRESS §5).
 
 ### Session notes (newest first)
@@ -2365,6 +2390,9 @@ error, which reads exactly like the scar. The Cloud Run service is lowercase
 (`previewsynthesis`). Same family as the `${M}:` 404: a bad name cosplaying as
 a missing thing.
 
+*Migrated 2026-08-29: what is left of this list is [#30][30]. The rest is done, and kept as a
+record.*
+
 1. **Run the bootstrap grant** once:
    `node tools/bootstrap_admin.mjs <uid-or-email>` with ADC against prod. (Your
    Google account must already exist — sign-ups are disabled, accounts are
@@ -2411,7 +2439,24 @@ lock is server-side only.
 
 ## 11. Open questions for Eric
 
+**Migrated 2026-08-29:** open questions are now issues labelled `question` ([#31][31] is the one
+that was live here). Answered ones still move to §3, because that is where the reasoning belongs.
+
 Live list — answered items move to §3.
 
 Nothing open right now — everything raised so far is answered and folded into
 §3 (items 9-12 are the 2026-08-17 review batch).
+
+<!-- Issue links. The tracker is the source of truth; see CLAUDE.md. -->
+[6]: https://github.com/ericeslinger/narrated_night_sky/issues/6
+[7]: https://github.com/ericeslinger/narrated_night_sky/issues/7
+[13]: https://github.com/ericeslinger/narrated_night_sky/issues/13
+[14]: https://github.com/ericeslinger/narrated_night_sky/issues/14
+[15]: https://github.com/ericeslinger/narrated_night_sky/issues/15
+[16]: https://github.com/ericeslinger/narrated_night_sky/issues/16
+[17]: https://github.com/ericeslinger/narrated_night_sky/issues/17
+[18]: https://github.com/ericeslinger/narrated_night_sky/issues/18
+[30]: https://github.com/ericeslinger/narrated_night_sky/issues/30
+[31]: https://github.com/ericeslinger/narrated_night_sky/issues/31
+[32]: https://github.com/ericeslinger/narrated_night_sky/issues/32
+[33]: https://github.com/ericeslinger/narrated_night_sky/issues/33

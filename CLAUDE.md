@@ -1,10 +1,69 @@
 # Working in this repo
 
-**Read `PROGRESS.md` first.** This file is conventions and traps; that one is where the work
-actually is — current state, the decisions behind it, and what is next.
+**Read the open GitHub issues first** — they are the plan (see below). Then `PROGRESS.md` for why
+the work is wanted and what has already been decided; this file is conventions and traps.
 
 Read `docs/architecture.md` before changing anything in `:sky` — the planner samples rather than
 searches, and that choice is load-bearing.
+
+## Where the work is tracked
+
+**GitHub issues are the source of truth for what to do** (`ericeslinger/narrated_night_sky`,
+migrated 2026-08-29). `PROGRESS.md` and `frontend/PLAN.md` keep the *reasoning* — the decisions, the
+arguments, the record of what was built and what it cost. Read an issue to know the task; read the
+docs it points at to know why it is shaped that way.
+
+Start a session by reading the tracker, not a todo list in a document:
+
+```sh
+gh issue list --label next             # what is actually next, a handful
+gh issue list --label launch-blocker   # everything above the launch line
+gh issue list --label chunk:corpus     # one chunk of work, start to finish
+gh issue view 14
+```
+
+In a cloud session there is no `gh` — the GitHub MCP tools (`list_issues`, `issue_read`,
+`issue_write`) do the same thing and need no login.
+
+### The labels, and what each axis is for
+
+| axis | labels | how to read it |
+| --- | --- | --- |
+| **now** | `next` | the handful being worked *now*, in agreed order. Keep it under ~5 — a `next` list of twenty is a backlog with a different name. |
+| **when** | `launch-blocker`, `post-launch` | above or below the launch line. Unlabelled means "wanted, not blocking". |
+| **chunk** | `chunk:voice`, `chunk:corpus`, `chunk:render`, `chunk:money`, `chunk:ship` | a sitting's worth of related work — see below. |
+| **area** | `engine`, `app`, `backend`, `console`, `content`, `testing`, `ops`, `research`, `design`, `business`, `question` | where the change lands, and therefore which gate has to pass. |
+
+The chunks, and why they are cut this way:
+
+- **`chunk:voice`** — audio tags, the voice/direction pairs, generation settings. Everything that
+  decides *how a script is written and said*. It comes first because retrofitting any of it onto a
+  finished corpus is a second pass over every script.
+- **`chunk:corpus`** — publish the fixtures, write tier 1+2, then differentiate. The content itself.
+- **`chunk:render`** — pre-render, the durable store, the reaper. Turning text into audio that
+  already exists when a sleeper asks for it.
+- **`chunk:money`** — metering ceilings, the spend cap, the subscription. One argument, three
+  issues.
+- **`chunk:ship`** — the rest of the launch line: cozy audio, the test re-audit, the Tonight
+  decision, Spotify's approval, credential cleanup.
+
+Post-launch issues carry no chunk; `post-launch` is their chunk.
+
+### Rules
+
+- **New work is an issue, not a bullet in a doc.** If it needs a paragraph of reasoning, the
+  paragraph goes in `PROGRESS.md` (§2 for a decision, §3 for a roadmap argument) and the issue links
+  to it. An issue body is the task; the doc is the argument.
+- **Close the issue in the commit that finishes it** — `Closes #14` in the message — and if the work
+  changed a decision, write the decision into `PROGRESS.md` §2 or `frontend/PLAN.md` §3 in the same
+  commit. A closed issue with no surviving reasoning is how this project would forget why something
+  is the way it is.
+- **Findings go on the issue, not in a session note.** The N9 poison run and the N16 voice sweep are
+  the shape to copy: the numbers, the arm that surprised you, and what it disqualified.
+- **Do not re-open a doc's N-numbering.** N1–N17 are history; the tracker numbers things now.
+- **Milestones are unused** — chunks are labels because a cloud session can create a label and
+  cannot create a milestone. If you want the progress bars, make the milestones by hand once and
+  they can be assigned from here afterwards.
 
 ## Build and test
 
