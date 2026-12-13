@@ -869,25 +869,25 @@ keytool -list -v -keystore ~/.android/debug.keystore \
 ```
 
 <!-- Issue links. The tracker is the source of truth; see CLAUDE.md. -->
-[issues]: https://github.com/ericeslinger/narrated_night_sky/issues
-[6]: https://github.com/ericeslinger/narrated_night_sky/issues/6
-[7]: https://github.com/ericeslinger/narrated_night_sky/issues/7
-[8]: https://github.com/ericeslinger/narrated_night_sky/issues/8
-[9]: https://github.com/ericeslinger/narrated_night_sky/issues/9
-[10]: https://github.com/ericeslinger/narrated_night_sky/issues/10
-[11]: https://github.com/ericeslinger/narrated_night_sky/issues/11
-[12]: https://github.com/ericeslinger/narrated_night_sky/issues/12
-[13]: https://github.com/ericeslinger/narrated_night_sky/issues/13
-[14]: https://github.com/ericeslinger/narrated_night_sky/issues/14
-[15]: https://github.com/ericeslinger/narrated_night_sky/issues/15
-[19]: https://github.com/ericeslinger/narrated_night_sky/issues/19
-[20]: https://github.com/ericeslinger/narrated_night_sky/issues/20
-[21]: https://github.com/ericeslinger/narrated_night_sky/issues/21
-[22]: https://github.com/ericeslinger/narrated_night_sky/issues/22
-[25]: https://github.com/ericeslinger/narrated_night_sky/issues/25
-[26]: https://github.com/ericeslinger/narrated_night_sky/issues/26
-[27]: https://github.com/ericeslinger/narrated_night_sky/issues/27
-[28]: https://github.com/ericeslinger/narrated_night_sky/issues/28
-[29]: https://github.com/ericeslinger/narrated_night_sky/issues/29
-[30]: https://github.com/ericeslinger/narrated_night_sky/issues/30
-[31]: https://github.com/ericeslinger/narrated_night_sky/issues/31
+[issues]: https://github.com/ericeslinger/strange-seas/issues
+[6]: https://github.com/ericeslinger/strange-seas/issues/6
+[7]: https://github.com/ericeslinger/strange-seas/issues/7
+[8]: https://github.com/ericeslinger/strange-seas/issues/8
+[9]: https://github.com/ericeslinger/strange-seas/issues/9
+[10]: https://github.com/ericeslinger/strange-seas/issues/10
+[11]: https://github.com/ericeslinger/strange-seas/issues/11
+[12]: https://github.com/ericeslinger/strange-seas/issues/12
+[13]: https://github.com/ericeslinger/strange-seas/issues/13
+[14]: https://github.com/ericeslinger/strange-seas/issues/14
+[15]: https://github.com/ericeslinger/strange-seas/issues/15
+[19]: https://github.com/ericeslinger/strange-seas/issues/19
+[20]: https://github.com/ericeslinger/strange-seas/issues/20
+[21]: https://github.com/ericeslinger/strange-seas/issues/21
+[22]: https://github.com/ericeslinger/strange-seas/issues/22
+[25]: https://github.com/ericeslinger/strange-seas/issues/25
+[26]: https://github.com/ericeslinger/strange-seas/issues/26
+[27]: https://github.com/ericeslinger/strange-seas/issues/27
+[28]: https://github.com/ericeslinger/strange-seas/issues/28
+[29]: https://github.com/ericeslinger/strange-seas/issues/29
+[30]: https://github.com/ericeslinger/strange-seas/issues/30
+[31]: https://github.com/ericeslinger/strange-seas/issues/31

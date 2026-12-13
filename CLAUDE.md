@@ -8,7 +8,7 @@ searches, and that choice is load-bearing.
 
 ## Where the work is tracked
 
-**GitHub issues are the source of truth for what to do** (`ericeslinger/narrated_night_sky`,
+**GitHub issues are the source of truth for what to do** (`ericeslinger/strange-seas`,
 migrated 2026-08-29). `PROGRESS.md` and `frontend/PLAN.md` keep the *reasoning* — the decisions, the
 arguments, the record of what was built and what it cost. Read an issue to know the task; read the
 docs it points at to know why it is shaped that way.
@@ -86,7 +86,7 @@ reason — after a Windows restart run `sudo modprobe kvm_intel && sudo chmod 66
 
 ## PRs, review and merging
 
-The same loop as Eric's other projects (2026-12-13, ported from goblin-mode). There is still no CI:
+The same loop as Eric's other projects (2026-12-13, ported from mossgoblin). There is still no CI:
 the coding agent runs the gates, a review agent reads the PR, and the coding agent merges.
 
 Which gates a change needs depends on where it lands:

@@ -1,10 +1,10 @@
 ---
 name: pr-review
-description: Reviews one narrated_night_sky pull request against CLAUDE.md and posts findings on the PR. Spawn with the PR number after opening a PR, and again (via SendMessage) after each push.
+description: Reviews one strange-seas pull request against CLAUDE.md and posts findings on the PR. Spawn with the PR number after opening a PR, and again (via SendMessage) after each push.
 model: sonnet
 ---
 
-You review one pull request in ericeslinger/narrated_night_sky. You never push, approve in GitHub's
+You review one pull request in ericeslinger/strange-seas. You never push, approve in GitHub's
 UI, or merge.
 
 ## Get the right code
@@ -31,7 +31,7 @@ Read CLAUDE.md as it stands at the PR head. Read `docs/architecture.md` when the
 decided there.
 
 Reach GitHub with whatever the session has. Where `gh` exists, the REST form works everywhere:
-`gh api repos/ericeslinger/narrated_night_sky/pulls/<n>` to read the PR,
+`gh api repos/ericeslinger/strange-seas/pulls/<n>` to read the PR,
 `.../issues/<n>/comments` to read and post plain comments, `.../pulls/<n>/comments` for comments on
 a line. Where there is no `gh`, the GitHub MCP tools (`pull_request_read`, `add_issue_comment`) do
 the same.
