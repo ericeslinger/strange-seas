@@ -1,8 +1,8 @@
 # Strange Seas
 
-*A sea of stars.* (Formerly "Narrated Night Sky" — the repo directory, the GCP project id
-`narrated-night-sky`, and the application id `com.pfooti.nightsky` deliberately keep the old
-name; see `research/brand.md`.)
+*A sea of stars.* (Formerly "Narrated Night Sky" — the GCP project id `narrated-night-sky` and the
+application id `com.pfooti.nightsky` deliberately keep the old name; see `research/brand.md`. The
+GitHub repo was `narrated_night_sky` until 2026-12-13 and is now `strange-seas`.)
 
 An Android sleep app that works out what's actually overhead from where you are, plays an ambient
 music bed through Spotify, and ducks in a short planetarium-style narration when something worth

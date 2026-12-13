@@ -2448,15 +2448,15 @@ Nothing open right now — everything raised so far is answered and folded into
 §3 (items 9-12 are the 2026-08-17 review batch).
 
 <!-- Issue links. The tracker is the source of truth; see CLAUDE.md. -->
-[6]: https://github.com/ericeslinger/narrated_night_sky/issues/6
-[7]: https://github.com/ericeslinger/narrated_night_sky/issues/7
-[13]: https://github.com/ericeslinger/narrated_night_sky/issues/13
-[14]: https://github.com/ericeslinger/narrated_night_sky/issues/14
-[15]: https://github.com/ericeslinger/narrated_night_sky/issues/15
-[16]: https://github.com/ericeslinger/narrated_night_sky/issues/16
-[17]: https://github.com/ericeslinger/narrated_night_sky/issues/17
-[18]: https://github.com/ericeslinger/narrated_night_sky/issues/18
-[30]: https://github.com/ericeslinger/narrated_night_sky/issues/30
-[31]: https://github.com/ericeslinger/narrated_night_sky/issues/31
-[32]: https://github.com/ericeslinger/narrated_night_sky/issues/32
-[33]: https://github.com/ericeslinger/narrated_night_sky/issues/33
+[6]: https://github.com/ericeslinger/strange-seas/issues/6
+[7]: https://github.com/ericeslinger/strange-seas/issues/7
+[13]: https://github.com/ericeslinger/strange-seas/issues/13
+[14]: https://github.com/ericeslinger/strange-seas/issues/14
+[15]: https://github.com/ericeslinger/strange-seas/issues/15
+[16]: https://github.com/ericeslinger/strange-seas/issues/16
+[17]: https://github.com/ericeslinger/strange-seas/issues/17
+[18]: https://github.com/ericeslinger/strange-seas/issues/18
+[30]: https://github.com/ericeslinger/strange-seas/issues/30
+[31]: https://github.com/ericeslinger/strange-seas/issues/31
+[32]: https://github.com/ericeslinger/strange-seas/issues/32
+[33]: https://github.com/ericeslinger/strange-seas/issues/33

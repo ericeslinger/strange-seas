@@ -44,7 +44,7 @@ const PROJECT = 'narrated-night-sky';
 const MAX_TEXT_CHARS = 60_000;
 /** Wikimedia policy asks for an identifying UA; the repo is the contact. */
 const USER_AGENT =
-  'StrangeSeas-research-fetch/1.0 (+https://github.com/ericeslinger/narrated_night_sky)';
+  'StrangeSeas-research-fetch/1.0 (+https://github.com/ericeslinger/strange-seas)';
 
 const argv = process.argv.slice(2);
 const has = (flag) => argv.includes(flag);
