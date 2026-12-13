@@ -84,6 +84,56 @@ npm run e2e                  # Playwright journeys; owns its own emulators on se
 again (`APP_PARKED=0` in `hooks/pre-push`). If the AVD won't boot, `/dev/kvm` is usually the
 reason — after a Windows restart run `sudo modprobe kvm_intel && sudo chmod 666 /dev/kvm`.
 
+## PRs, review and merging
+
+The same loop as Eric's other projects (2026-12-13, ported from goblin-mode). There is still no CI:
+the coding agent runs the gates, a review agent reads the PR, and the coding agent merges.
+
+Which gates a change needs depends on where it lands:
+
+| the diff touches | must be green on the PR's head |
+| --- | --- |
+| `packages/`, `firestore.rules`, `storage.rules`, `firebase*.json` | `npm run gate`, `npm run test:emulator` and `npm run e2e` |
+| `sky/`, `astronomy/`, the root Gradle files, `gradle/`, `buildSrc/` | `./gradlew :sky:test` |
+| `app/` | `./gradlew :app:assembleDebug` and the Android journeys (`hooks/pre-push`, needs the `nightsky` AVD) |
+| `content/` scripts | `python tools/render_tts.py --dry-run` |
+| prose only (`*.md` outside `content/`, comments) | nothing |
+| anything else (`tools/`, `scripts/`, `hooks/`, `.claude/`) | no fixed gate: run the thing you changed and say in the PR body what you ran |
+
+Rows add up: a diff that touches two of them needs both sets. A catalog change in `sky/` also
+regenerates `packages/schema/src/catalog.json`, which is a `packages/` change and brings that row
+with it. A build-script change that reaches `:app` brings the `app/` row.
+
+1. **Branch and gate.** Work on a branch; the gates for what you touched are green before each
+   commit.
+2. **Open the PR** once they are all green, `npm run e2e` included. The body states which gates
+   ran, their results, and the head sha they ran on.
+3. **Spawn the review agent** (`.claude/agents/pr-review.md`) with the PR number and wait for its
+   summary comment.
+4. **Answer every comment.** Fix and push, or reply why not. Re-run the gates after any push, then
+   ask the same agent to re-review.
+5. **Merge** with a merge commit only when all hold: the latest summary says approved; every
+   comment is answered; the gates are green on the exact head after the last push; and main has not
+   moved since. If main moved, merge it in and go back to 4.
+6. **Delete the merged branch** on origin and locally, then **start fresh from main** for the next
+   change. Never stack new work on a merged branch, and never delete a branch with unmerged
+   commits.
+
+**The coding agent merges; nothing waits for Eric's approval ahead of time (Eric, 2026-12-13).**
+Every PR that meets step 5 is merged by the agent that wrote it. What his reading it first would
+have protected is kept another way: at the merge, the agent leaves a comment on the PR saying in
+plain words what changed and what is worth reading afterwards — always when the reviewer's summary
+has a `For Eric to read:` line.
+
+Two things still stop and ask, with the reason:
+
+- **A gate that cannot run where the session is.** A cloud session has no Android emulator, so a PR
+  touching `app/` cannot meet step 5 from there. Leave it open, say so, and let a machine with the
+  AVD finish it. Do not merge on "the journeys would probably pass", and do not narrow the diff's
+  description to dodge the row in the table.
+- **A decision that is his** — a product choice, a setup step only he can do, a change judged too
+  risky to ship unseen.
+
 ## Things that will bite
 
 - **Do not apply `org.jetbrains.kotlin.android`.** AGP 9 has built-in Kotlin support for Android
