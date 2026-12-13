@@ -93,11 +93,16 @@ Which gates a change needs depends on where it lands:
 
 | the diff touches | must be green on the PR's head |
 | --- | --- |
-| `packages/`, `firestore.rules`, `storage.rules`, `firebase*.json` | `npm run gate` and `npm run e2e` |
-| `sky/`, `astronomy/` | `./gradlew :sky:test` |
+| `packages/`, `firestore.rules`, `storage.rules`, `firebase*.json` | `npm run gate`, `npm run test:emulator` and `npm run e2e` |
+| `sky/`, `astronomy/`, the root Gradle files, `gradle/`, `buildSrc/` | `./gradlew :sky:test` |
 | `app/` | `./gradlew :app:assembleDebug` and the Android journeys (`hooks/pre-push`, needs the `nightsky` AVD) |
 | `content/` scripts | `python tools/render_tts.py --dry-run` |
 | prose only (`*.md` outside `content/`, comments) | nothing |
+| anything else (`tools/`, `scripts/`, `hooks/`, `.claude/`) | no fixed gate: run the thing you changed and say in the PR body what you ran |
+
+Rows add up: a diff that touches two of them needs both sets. A catalog change in `sky/` also
+regenerates `packages/schema/src/catalog.json`, which is a `packages/` change and brings that row
+with it. A build-script change that reaches `:app` brings the `app/` row.
 
 1. **Branch and gate.** Work on a branch; the gates for what you touched are green before each
    commit.

@@ -12,13 +12,18 @@ UI, or merge.
 Review the PR head, not the working tree:
 
 ```
+git fetch origin main
 git fetch origin refs/pull/<n>/head
-git diff origin/main...FETCH_HEAD
+HEAD_SHA=$(git rev-parse FETCH_HEAD)
+git diff origin/main...$HEAD_SHA
 ```
+
+Pin the sha as above and use it from then on: every later fetch overwrites `FETCH_HEAD`, and a stale
+`origin/main` makes the diff show main's own commits as the PR's.
 
 Never `git checkout`, `switch`, `reset` or `stash` in the repository: it is the coding agent's
 working copy, and moving its HEAD makes its next commit land off the branch. Read files at the PR
-head with `git show FETCH_HEAD:<path>`, or use a separate `git worktree add <tmp> FETCH_HEAD` and
+head with `git show $HEAD_SHA:<path>`, or use a separate `git worktree add <tmp> $HEAD_SHA` and
 remove it when done.
 
 Read CLAUDE.md as it stands at the PR head. Read `docs/architecture.md` when the diff touches
@@ -53,8 +58,7 @@ the same.
   changed a decision the reasoning is in `PROGRESS.md` §2 or `frontend/PLAN.md` §3 in the same PR.
   No new work lives as a bullet in a doc, and N1–N17 are not renumbered or extended.
 - **Conventions.** Versions in `gradle/libs.versions.toml`; Kotlin under `src/main/kotlin`; comments
-  say why where a simpler-looking approach was rejected. No model identifiers in commits, the PR
-  body or code comments.
+  say why where a simpler-looking approach was rejected.
 - **For Eric to read.** Flag in the summary any change to `firestore.rules`, `storage.rules`,
   stored-document shapes in `packages/schema`, auth, service accounts or IAM, anything that spends
   money (metering, the spend cap, TTS or Gemini call volume), or the merge policy itself.
