@@ -6,16 +6,22 @@
     "packages/*"
   ],
   "scripts": {
-    "build": "npm run build -w @nightsky/schema && npm run build -w @nightsky/admin-functions && npm run build -w @nightsky/console",
+    "build": "npm run build -w @nightsky/schema && npm run build -w @nightsky/admin-functions && npm run build -w @nightsky/app-backend && npm run build -w @nightsky/console",
     "build:schema": "npm run build -w @nightsky/schema",
     "start": "npm run start -w @nightsky/console",
-    "gate": "npm run build && npm run test -w @nightsky/schema && npm run typecheck:spec -w @nightsky/schema && npm run test -w @nightsky/admin-functions && npm run typecheck:spec -w @nightsky/admin-functions && npm run test -w @nightsky/console && npm run typecheck:spec -w @nightsky/console && npm run test:unit -w @nightsky/app-backend",
+    "gate": "npm run build && npm run test -w @nightsky/schema && npm run typecheck:spec -w @nightsky/schema && npm run test -w @nightsky/admin-functions && npm run typecheck:spec -w @nightsky/admin-functions && npm run test -w @nightsky/console && npm run typecheck:spec -w @nightsky/console && npm run test:unit -w @nightsky/app-backend && bash scripts/deploy-functions.sh --dry-run",
     "test:emulator": "npm run test:emulator -w @nightsky/admin-functions && npm run test:emulator -w @nightsky/app-backend",
     "e2e": "bash scripts/e2e.sh"
   },
   "devDependencies": {
+    "@firebase/rules-unit-testing": "^5.0.1",
+    "esbuild": "^0.28.2",
+    "firebase": "^12.17.1",
     "firebase-tools": "^15.27.0",
-    "prettier": "^3.8.1"
+    "prettier": "^3.8.1",
+    "typescript": "^5.9.2",
+    "vitest": "^4.1.10",
+    "zod": "^4.4.2"
   },
   "allowScripts": {
     "@firebase/util@1.15.2": true,

@@ -2032,6 +2032,29 @@ Settled 2026-08-18 (Eric's scriptgen design pass):
       errors (never caching a 2.5 fallback under a 3.1 key); `admin-functions`
       indexes renders in `ttsRenders/` and drives batch jobs via `renderJobs/`
       behind `config/limits.renderDailyChars`.
+23. **Deploy-only GitHub Actions workflow on `main` deploying all Firebase
+    targets, plus an isolated functions packaging dry-run in `npm run gate`**
+    (Eric, 2026-12-22, #39, ported from `mossgoblin` / `claude-skills`).
+    - Every merge to `main` (and `workflow_dispatch`) runs
+      `.github/workflows/deploy.yml` → `scripts/deploy.sh`, deploying
+      `firestore:rules,storage`, both Functions codebases (`default` and
+      `admin`), and `hosting` in order via a `FIREBASE_SERVICE_ACCOUNT` JSON
+      secret (skipping cleanly until configured).
+    - Both `packages/admin-functions/package.json` and
+      `packages/app-backend/package.json` declare **no `devDependencies`**
+      (build/test tools live in the root `package.json`), and
+      `scripts/build-admin-functions.mjs` is the single esbuild source of truth
+      shared by local builds and `firebase.json` `predeploy`.
+    - `scripts/deploy-functions.sh --dry-run` runs inside `npm run gate` to
+      stage both functions codebases outside the workspace, run
+      `npm install --omit=dev`, import their built entry points, and verify
+      exports before committing.
+    - Before deploying functions, `scripts/deploy.sh` checks `ANTHROPIC_API_KEY`
+      via metadata-only `firebase functions:secrets:get` (never accessing
+      plaintext). If no `ENABLED` version exists, it emits a non-fatal warning,
+      skips `functions:admin` (which binds `defineSecret('ANTHROPIC_API_KEY')`),
+      and still deploys `firestore:rules`, `storage`, `functions:default`, and
+      `hosting`.
 
 Plus the load-bearing decisions carried from the draft:
 

@@ -26,7 +26,7 @@
       ],
       "predeploy": [
         "\"./node_modules/.bin/tsc\" --noEmit -p \"$RESOURCE_DIR\"",
-        "\"./node_modules/.bin/esbuild\" \"$RESOURCE_DIR/src/index.ts\" --bundle --platform=node --format=esm --target=node22 \"--outfile=$RESOURCE_DIR/lib/index.js\" \"--external:firebase-admin\" \"--external:firebase-admin/*\" \"--external:firebase-functions\" \"--external:firebase-functions/*\""
+        "node scripts/build-admin-functions.mjs"
       ]
     }
   ],
