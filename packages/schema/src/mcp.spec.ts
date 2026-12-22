@@ -59,4 +59,27 @@ describe('mcp OAuth schema', () => {
     expect(grant.scopes).toEqual(['scripts:read', 'tts:cache']);
     expect(RevokeOAuthGrantRequest.parse({ grantId: 'grant-1' }).grantId).toBe('grant-1');
   });
+
+  it('accepts long opaque OAuth state tokens (>500 chars) on authorize requests', () => {
+    const longState = 'a'.repeat(1200);
+    const info = GetOAuthAuthorizeInfoRequest.parse({
+      clientId: 'mcp_1234',
+      redirectUri: 'https://oauth-redirect.googleusercontent.com/r/user_bound_custom-mcp-1',
+      responseType: 'code',
+      codeChallenge: VALID_CHALLENGE,
+      codeChallengeMethod: 'S256',
+      state: longState,
+    });
+    expect(info.state).toBe(longState);
+
+    const approve = ApproveOAuthAuthorizationRequest.parse({
+      clientId: 'mcp_1234',
+      redirectUri: 'https://oauth-redirect.googleusercontent.com/r/user_bound_custom-mcp-1',
+      codeChallenge: VALID_CHALLENGE,
+      codeChallengeMethod: 'S256',
+      scopes: [...ALL_MCP_SCOPES],
+      state: longState,
+    });
+    expect(approve.state).toBe(longState);
+  });
 });
