@@ -16,10 +16,12 @@ cd "$(dirname "$0")/.."
 
 dry_run=false
 project=""
+only_target="functions"
 while [ $# -gt 0 ]; do
   case "$1" in
     --dry-run) dry_run=true ;;
     --project) project="${2:?--project needs a value}"; shift ;;
+    --only) only_target="${2:?--only needs a value}"; shift ;;
     *) echo "error: unknown argument: $1" >&2; exit 2 ;;
   esac
   shift
@@ -106,7 +108,7 @@ setpolicy() {
 setpolicy || echo "note: Artifact Registry cleanup policy could not be set yet; will retry if needed"
 
 log="$(mktemp)"
-if ! npx firebase deploy --only functions --non-interactive --project "$project" 2>&1 | tee "$log"; then
+if ! npx firebase deploy --only "$only_target" --non-interactive --project "$project" 2>&1 | tee "$log"; then
   if grep -q "Functions successfully deployed but could not set up cleanup policy" "$log"; then
     setpolicy
   else

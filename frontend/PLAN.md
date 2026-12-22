@@ -2049,8 +2049,12 @@ Settled 2026-08-18 (Eric's scriptgen design pass):
       stage both functions codebases outside the workspace, run
       `npm install --omit=dev`, import their built entry points, and verify
       exports before committing.
-    - Missing `ANTHROPIC_API_KEY` in Secret Manager emits a non-fatal deploy
-      warning rather than blocking rules/hosting/TTS deploys.
+    - Before deploying functions, `scripts/deploy.sh` checks `ANTHROPIC_API_KEY`
+      via metadata-only `firebase functions:secrets:get` (never accessing
+      plaintext). If no `ENABLED` version exists, it emits a non-fatal warning,
+      skips `functions:admin` (which binds `defineSecret('ANTHROPIC_API_KEY')`),
+      and still deploys `firestore:rules`, `storage`, `functions:default`, and
+      `hosting`.
 
 Plus the load-bearing decisions carried from the draft:
 
