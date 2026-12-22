@@ -7,7 +7,9 @@ import { HealthPage } from './health.page';
 import { ReviewPage } from './review.page';
 import { LabPage } from './lab.page';
 import { LockedPage } from './locked.page';
+import { McpPage } from './mcp.page';
 import { NewScriptPage } from './new-script.page';
+import { OAuthAuthorizePage } from './oauth-authorize.page';
 import { ObjectDetailPage } from './object-detail.page';
 import { ObjectsPage } from './objects.page';
 import { PipelinePage } from './pipeline.page';
@@ -22,6 +24,7 @@ export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'scripts' },
   { path: 'sign-in', component: SignInPage },
   { path: 'locked', component: LockedPage },
+  { path: 'oauth/authorize', component: OAuthAuthorizePage },
   { path: 'scripts', component: ScriptsPage, canActivate: [adminGuard] },
   { path: 'objects', component: ObjectsPage, canActivate: [adminGuard] },
   { path: 'objects/:id', component: ObjectDetailPage, canActivate: [adminGuard] },
@@ -34,6 +37,7 @@ export const routes: Routes = [
   { path: 'lab', component: LabPage, canActivate: [adminGuard] },
   { path: 'types', component: TypesPage, canActivate: [adminGuard] },
   { path: 'pipeline', component: PipelinePage, canActivate: [adminGuard] },
+  { path: 'mcp-console', component: McpPage, canActivate: [adminGuard] },
   { path: 'scripts/new', component: NewScriptPage, canActivate: [adminGuard] },
   { path: 'scripts/:id', component: ScriptEditorPage, canActivate: [adminGuard] },
   { path: '**', redirectTo: 'scripts' },

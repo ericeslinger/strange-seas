@@ -43,6 +43,8 @@ export type UsageDay = z.infer<typeof UsageDay>;
 export const ConfigLimits = z.object({
   /** Enforced server-side per admin per day (previewSynthesis). */
   auditionDailyChars: z.number().int().min(0).optional(),
+  /** Enforced server-side per admin per day (cacheScriptAudio / renderJobWorker). */
+  renderDailyChars: z.number().int().min(0).optional(),
   /** Console warning threshold: total estimated cost this month, all users. */
   monthlyBudgetWarnUsd: z.number().min(0).optional(),
   /** Console warning threshold: any single user's estimated cost this month. */

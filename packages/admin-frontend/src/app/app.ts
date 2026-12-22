@@ -25,6 +25,7 @@ import { SessionService } from './session.service';
           <a routerLink="/pipeline" routerLinkActive="active">Pipeline</a>
           <a routerLink="/review" routerLinkActive="active">Review</a>
           <a routerLink="/health" routerLinkActive="active">Health</a>
+          <a routerLink="/mcp-console" routerLinkActive="active">MCP</a>
         </nav>
         <span class="who quiet">
           {{ session.user()?.email }}

@@ -4,7 +4,13 @@ import { httpsCallable } from 'firebase/functions';
 import {
   AdoptExperimentScriptRequest,
   AdoptExperimentScriptResponse,
+  ApproveOAuthAuthorizationRequest,
+  ApproveOAuthAuthorizationResponse,
+  CacheScriptAudioRequest,
+  CacheScriptAudioResponse,
   CreateScriptRequest,
+  GetOAuthAuthorizeInfoRequest,
+  GetOAuthAuthorizeInfoResponse,
   ListLlmModelsRequest,
   ListLlmModelsResponse,
   OkResponse,
@@ -12,14 +18,17 @@ import {
   PreviewSynthesisResponse,
   PublishResponse,
   PublishScriptRequest,
+  PublishScriptsRequest,
+  PublishScriptsResponse,
+  RevokeOAuthGrantRequest,
   RollbackScriptRequest,
   SaveDraftRequest,
   SetAdminGrantRequest,
   SetScriptEnabledRequest,
-  PublishScriptsRequest,
-  PublishScriptsResponse,
   StartCorpusBatchRequest,
   StartCorpusBatchResponse,
+  StartRenderJobRequest,
+  StartRenderJobResponse,
   StartScriptBatchRequest,
   StartScriptBatchResponse,
   StartScriptRunRequest,
@@ -81,4 +90,15 @@ export class BackendService {
     this.call<StartCorpusBatchRequest, StartCorpusBatchResponse>('startCorpusBatch');
   readonly updateScriptgenDefaults =
     this.call<UpdateScriptgenDefaultsRequest, OkResponse>('updateScriptgenDefaults');
+  readonly cacheScriptAudio =
+    this.call<CacheScriptAudioRequest, CacheScriptAudioResponse>('cacheScriptAudio');
+  readonly startRenderJob =
+    this.call<StartRenderJobRequest, StartRenderJobResponse>('startRenderJob');
+  readonly getOAuthAuthorizeInfo =
+    this.call<GetOAuthAuthorizeInfoRequest, GetOAuthAuthorizeInfoResponse>('getOAuthAuthorizeInfo');
+  readonly approveOAuthAuthorization =
+    this.call<ApproveOAuthAuthorizationRequest, ApproveOAuthAuthorizationResponse>(
+      'approveOAuthAuthorization',
+    );
+  readonly revokeOAuthGrant = this.call<RevokeOAuthGrantRequest, OkResponse>('revokeOAuthGrant');
 }

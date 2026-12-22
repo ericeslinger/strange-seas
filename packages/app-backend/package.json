@@ -10,7 +10,7 @@
     "build": "tsc",
     "test": "npm run test:unit && npm run test:emulator",
     "test:unit": "vitest run",
-    "test:emulator": "npm run build && npm --prefix ../admin-functions run build && firebase emulators:exec --only auth,functions,firestore --project narrated-night-sky --config ../../firebase.json \"vitest run -c vitest.emulator.config.ts\"",
+    "test:emulator": "npm run build && npm --prefix ../admin-functions run build && firebase emulators:exec --only auth,functions,firestore,storage --project narrated-night-sky --config ../../firebase.json \"vitest run -c vitest.emulator.config.ts\"",
     "serve": "tsc && firebase emulators:start --only auth,functions,firestore --config ../../firebase.json",
     "deploy": "firebase deploy --only functions --config ../../firebase.json",
     "typecheck": "tsc --noEmit && tsc -p tsconfig.spec.json"
