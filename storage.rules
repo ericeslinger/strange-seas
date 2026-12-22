@@ -11,6 +11,12 @@ service firebase.storage {
       allow read: if request.auth != null && request.auth.token.admin == true;
       allow write: if false;
     }
+    // Durable TTS render cache (Issue #7 / N4). Written only by the Admin SDK;
+    // admins may read from the console to inspect or audition cached clips.
+    match /renders/{allPaths=**} {
+      allow read: if request.auth != null && request.auth.token.admin == true;
+      allow write: if false;
+    }
     match /{allPaths=**} {
       allow read, write: if false;
     }

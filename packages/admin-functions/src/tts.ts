@@ -21,7 +21,7 @@ const SCOPE = 'https://www.googleapis.com/auth/cloud-platform';
  * actually do. A refusal quietly answered in a different model would hide exactly the finding he
  * is auditioning for.
  */
-const DEFAULT_GEMINI_MODEL = 'gemini-3.1-flash-tts-preview';
+export const DEFAULT_GEMINI_MODEL = 'gemini-3.1-flash-tts-preview';
 
 /**
  * The Vertex speech path (PLAN N16). Global endpoint, not a region — the same reasoning as
@@ -32,7 +32,7 @@ const DEFAULT_GEMINI_MODEL = 'gemini-3.1-flash-tts-preview';
  * `gemini-2.5-flash-tts` answer here. `speechConfig` with a voice name is **required** —
  * omitting it is a bare `INVALID_ARGUMENT` that says nothing about which argument.
  */
-const VERTEX_TTS_MODEL = 'gemini-3.1-flash-tts-preview';
+export const VERTEX_TTS_MODEL = 'gemini-3.1-flash-tts-preview';
 const VERTEX_HOST = 'aiplatform.googleapis.com';
 const VERTEX_LOCATION = 'global';
 

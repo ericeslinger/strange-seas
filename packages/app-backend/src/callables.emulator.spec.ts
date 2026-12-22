@@ -251,10 +251,26 @@ describe("synthesize through a cluster", () => {
     expect(JSON.stringify(r.result.rendered)).not.toContain("deep-field");
   });
 
-  it("a remapped cluster changes the signature — the cache invalidation story", async () => {
-    const before = await call("synthesize", {
+  it("serves from the durable Storage cache on repeat calls and invalidates on remap", async () => {
+    await seedCluster("deep-field", {
+      label: "Deep field",
+      description: "sleep register",
+      provider: "gemini",
+      voiceName: "Leda",
+      promptText: "Cache isolation initial wording.",
+    });
+    const miss = await call("synthesize", {
       item: SCRIPT_ID, language: "en-US", voiceParams: { cluster: "deep-field" },
     });
+    expect(miss.result?.cached).toBe(false);
+    expect(miss.result?.audioContent).toBeTruthy();
+
+    const hit = await call("synthesize", {
+      item: SCRIPT_ID, language: "en-US", voiceParams: { cluster: "deep-field" },
+    });
+    expect(hit.result?.cached).toBe(true);
+    expect(hit.result?.audioContent).toBe(miss.result.audioContent);
+
     await seedCluster("deep-field", {
       label: "Deep field",
       description: "sleep register",
@@ -266,7 +282,14 @@ describe("synthesize through a cluster", () => {
       item: SCRIPT_ID, language: "en-US", voiceParams: { cluster: "deep-field" },
     });
     expect(after.result.rendered.voice).toBe("Charon");
-    expect(after.result.rendered.promptHash).not.toBe(before.result.rendered.promptHash);
+    expect(after.result.rendered.promptHash).not.toBe(miss.result.rendered.promptHash);
+    expect(after.result.cached).toBe(false);
+
+    const afterRepeat = await call("synthesize", {
+      item: SCRIPT_ID, language: "en-US", voiceParams: { cluster: "deep-field" },
+    });
+    expect(afterRepeat.result.cached).toBe(true);
+    expect(afterRepeat.result.audioContent).toBe(after.result.audioContent);
   });
 
   it("a chirp cluster carries its quantised rate", async () => {

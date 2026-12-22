@@ -17,3 +17,5 @@ export * from './scripts.js';
 export * from './usage.js';
 export * from './pipeline.js';
 export * from './research.js';
+export * from './renders.js';
+export * from './mcp.js';

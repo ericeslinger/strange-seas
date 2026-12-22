@@ -36,3 +36,10 @@ export {
   setScriptEnabled,
   updateScriptMetadata,
 } from './scripts.js';
+export { cacheScriptAudio, renderJobWorker, startRenderJob } from './renders.js';
+export {
+  approveOAuthAuthorization,
+  getOAuthAuthorizeInfo,
+  revokeOAuthGrant,
+} from './oauth.js';
+export { mcpServer } from './mcp.js';

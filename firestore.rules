@@ -109,6 +109,43 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // Durable TTS render cache index (Issue #7 / N4). Written only by the Admin SDK;
+    // readable by admins so the console can inspect cache coverage without listing GCS.
+    match /ttsRenders/{renderId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+
+    // Async TTS pre-render batch jobs, driven by a Firestore trigger on Admin SDK writes.
+    // Readable by admins in the console to track progress; client writes stay denied so
+    // only admin callables and authorized MCP tools can enqueue jobs.
+    match /renderJobs/{jobId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+
+    // Safe display metadata for OAuth-authorized MCP agents (client name, scopes, admin
+    // uid, lastUsedAt, revoked). Written only by the Admin SDK; readable by admins so
+    // the console can list and revoke active agents. Never holds token hashes, codes,
+    // or client secrets.
+    match /oauthGrants/{grantId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+
+    // Sensitive OAuth material (client secrets, authorization code hashes, access and
+    // refresh token hashes). Accessed strictly by the Admin SDK on the server and
+    // explicitly denied to all clients, including admins.
+    match /oauthClients/{clientId} {
+      allow read, write: if false;
+    }
+    match /oauthCodes/{codeHash} {
+      allow read, write: if false;
+    }
+    match /oauthTokens/{tokenHash} {
+      allow read, write: if false;
+    }
+
     // Collection-group reads for the Spend panel: a collectionGroup('months'/
     // 'days') query authorizes against a group pattern, not the parent paths
     // above. Only usage/ and adminUsage/ use these names.

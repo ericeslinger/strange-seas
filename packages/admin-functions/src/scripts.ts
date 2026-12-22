@@ -4,7 +4,7 @@
  * the ONLY thing that copies words into the app-facing head and bumps
  * `revision`. Getting that last part wrong either re-bills the whole corpus for
  * a metadata edit or serves stale audio forever, so it lives in exactly one
- * function here.
+ * place here and is shared by both the console callables and the MCP tools.
  */
 import { getFirestore } from 'firebase-admin/firestore';
 import { HttpsError, onCall } from 'firebase-functions/v2/https';
@@ -26,19 +26,34 @@ import {
 import { writeAudit } from './audit.js';
 import { parseRequest, requireAdmin, requireLiveGrant } from './guards.js';
 
+export interface ScriptMutationContext {
+  authorKind?: 'human' | 'agent';
+  via?: 'mcp';
+  oauthClientId?: string;
+}
+
 const versionId = (n: number) => `v${n}`;
 
 function scriptRef(id: string) {
   return getFirestore().collection('scripts').doc(id);
 }
 
-export const createScript = onCall(async (request) => {
-  const actor = requireAdmin(request);
-  const payload = parseRequest(CreateScriptRequest, request.data);
-  await requireLiveGrant(actor);
+function auditMeta(ctx?: ScriptMutationContext): Record<string, unknown> {
+  if (!ctx?.via) return {};
+  return {
+    via: ctx.via,
+    ...(ctx.oauthClientId ? { oauthClientId: ctx.oauthClientId } : {}),
+  };
+}
 
+export async function createScriptOp(
+  actor: string,
+  payload: CreateScriptRequest,
+  ctx?: ScriptMutationContext,
+): Promise<VersionResponse> {
   const now = new Date().toISOString();
   const head = scriptRef(payload.id);
+  const authorKind = ctx?.authorKind ?? 'human';
 
   await getFirestore().runTransaction(async (tx) => {
     if ((await tx.get(head)).exists) {
@@ -49,7 +64,7 @@ export const createScript = onCall(async (request) => {
       version: 1,
       prevVersionId: null,
       nextVersionId: null,
-      authorKind: 'human',
+      authorKind,
       createdAt: now,
       createdBy: actor,
       ...(payload.notes ? { notes: payload.notes } : {}),
@@ -83,19 +98,24 @@ export const createScript = onCall(async (request) => {
     actorUid: actor,
     action: 'script.create',
     target: payload.id,
-    after: { title: payload.title, mode: payload.mode, objectId: payload.objectId },
+    after: {
+      title: payload.title,
+      mode: payload.mode,
+      objectId: payload.objectId,
+      ...auditMeta(ctx),
+    },
   });
-  const response: VersionResponse = { ok: true, versionId: versionId(1), version: 1 };
-  return response;
-});
+  return { ok: true, versionId: versionId(1), version: 1 };
+}
 
-export const saveDraft = onCall(async (request) => {
-  const actor = requireAdmin(request);
-  const payload = parseRequest(SaveDraftRequest, request.data);
-  await requireLiveGrant(actor);
-
+export async function saveDraftOp(
+  actor: string,
+  payload: SaveDraftRequest,
+  ctx?: ScriptMutationContext,
+): Promise<VersionResponse> {
   const now = new Date().toISOString();
   const head = scriptRef(payload.id);
+  const authorKind = ctx?.authorKind ?? 'human';
 
   const version = await getFirestore().runTransaction(async (tx) => {
     const snapshot = await tx.get(head);
@@ -115,7 +135,7 @@ export const saveDraft = onCall(async (request) => {
       version: n,
       prevVersionId: latest > 0 ? versionId(latest) : null,
       nextVersionId: null,
-      authorKind: 'human',
+      authorKind,
       createdAt: now,
       createdBy: actor,
       ...(payload.notes ? { notes: payload.notes } : {}),
@@ -141,11 +161,10 @@ export const saveDraft = onCall(async (request) => {
     actorUid: actor,
     action: 'script.saveDraft',
     target: payload.id,
-    after: { versionId: versionId(version) },
+    after: { versionId: versionId(version), ...auditMeta(ctx) },
   });
-  const response: VersionResponse = { ok: true, versionId: versionId(version), version };
-  return response;
-});
+  return { ok: true, versionId: versionId(version), version };
+}
 
 /**
  * Publish and rollback share their mechanics deliberately: rollback IS a
@@ -158,7 +177,7 @@ async function publishVersion(
   explicitVersionId: string | undefined,
   action: 'script.publish' | 'script.rollback',
   /** A bulk publish writes one audit entry for the press instead of one per script. */
-  options: { audit?: boolean } = {},
+  options: { audit?: boolean; ctx?: ScriptMutationContext } = {},
 ): Promise<PublishResponse> {
   const now = new Date().toISOString();
   const head = scriptRef(scriptId);
@@ -203,37 +222,30 @@ async function publishVersion(
       action,
       target: scriptId,
       before,
-      after: { publishedVersionId: published, revision },
+      after: { publishedVersionId: published, revision, ...auditMeta(options.ctx) },
     });
   }
   return { ok: true, publishedVersionId: published, revision };
 }
 
-export const publishScript = onCall(async (request) => {
-  const actor = requireAdmin(request);
-  const payload = parseRequest(PublishScriptRequest, request.data);
-  await requireLiveGrant(actor);
-  return publishVersion(actor, payload.id, payload.versionId, 'script.publish');
-});
+export async function publishScriptOp(
+  actor: string,
+  payload: PublishScriptRequest,
+  ctx?: ScriptMutationContext,
+): Promise<PublishResponse> {
+  return publishVersion(actor, payload.id, payload.versionId, 'script.publish', { ctx });
+}
 
-/**
- * Publish many drafts at once (PLAN N17). Each is the same transaction `publishScript` runs —
- * so first publish still flips `enabled`, a deliberate disable still survives, and the
- * revision still bumps — but a failure is reported rather than thrown.
- *
- * One audit entry for the press rather than one per script: the reviewable fact is "these two
- * hundred went live together", and two hundred entries would bury it.
- */
-export const publishScripts = onCall(async (request) => {
-  const actor = requireAdmin(request);
-  const payload = parseRequest(PublishScriptsRequest, request.data);
-  await requireLiveGrant(actor);
-
+export async function publishScriptsOp(
+  actor: string,
+  payload: PublishScriptsRequest,
+  ctx?: ScriptMutationContext,
+): Promise<PublishScriptsResponse> {
   const published: string[] = [];
   const failed: Array<{ id: string; reason: string }> = [];
   for (const id of payload.ids) {
     try {
-      await publishVersion(actor, id, undefined, 'script.publish', { audit: false });
+      await publishVersion(actor, id, undefined, 'script.publish', { audit: false, ctx });
       published.push(id);
     } catch (error) {
       failed.push({
@@ -247,25 +259,30 @@ export const publishScripts = onCall(async (request) => {
     actorUid: actor,
     action: 'script.publishMany',
     target: `${published.length} scripts`,
-    after: { published: published.slice(0, 50), publishedCount: published.length, failed },
+    after: {
+      published: published.slice(0, 50),
+      publishedCount: published.length,
+      failed,
+      ...auditMeta(ctx),
+    },
   });
 
-  const response: PublishScriptsResponse = { ok: true, published, failed };
-  return response;
-});
+  return { ok: true, published, failed };
+}
 
-export const rollbackScript = onCall(async (request) => {
-  const actor = requireAdmin(request);
-  const payload = parseRequest(RollbackScriptRequest, request.data);
-  await requireLiveGrant(actor);
-  return publishVersion(actor, payload.id, payload.versionId, 'script.rollback');
-});
+export async function rollbackScriptOp(
+  actor: string,
+  payload: RollbackScriptRequest,
+  ctx?: ScriptMutationContext,
+): Promise<PublishResponse> {
+  return publishVersion(actor, payload.id, payload.versionId, 'script.rollback', { ctx });
+}
 
-export const updateScriptMetadata = onCall(async (request) => {
-  const actor = requireAdmin(request);
-  const payload = parseRequest(UpdateScriptMetadataRequest, request.data);
-  await requireLiveGrant(actor);
-
+export async function updateScriptMetadataOp(
+  actor: string,
+  payload: UpdateScriptMetadataRequest,
+  ctx?: ScriptMutationContext,
+): Promise<{ ok: true }> {
   const { id, ...fields } = payload;
   const changed = Object.fromEntries(
     Object.entries(fields).filter(([, value]) => value !== undefined),
@@ -296,16 +313,16 @@ export const updateScriptMetadata = onCall(async (request) => {
     action: 'script.updateMetadata',
     target: id,
     before,
-    after: changed,
+    after: { ...changed, ...auditMeta(ctx) },
   });
   return { ok: true as const };
-});
+}
 
-export const setScriptEnabled = onCall(async (request) => {
-  const actor = requireAdmin(request);
-  const payload = parseRequest(SetScriptEnabledRequest, request.data);
-  await requireLiveGrant(actor);
-
+export async function setScriptEnabledOp(
+  actor: string,
+  payload: SetScriptEnabledRequest,
+  ctx?: ScriptMutationContext,
+): Promise<{ ok: true }> {
   const head = scriptRef(payload.id);
   const snapshot = await head.get();
   if (!snapshot.exists) {
@@ -322,7 +339,64 @@ export const setScriptEnabled = onCall(async (request) => {
     action: 'script.setEnabled',
     target: payload.id,
     before: { enabled: snapshot.data()?.['enabled'] ?? null },
-    after: { enabled: payload.enabled },
+    after: { enabled: payload.enabled, ...auditMeta(ctx) },
   });
   return { ok: true as const };
+}
+
+export const createScript = onCall(async (request) => {
+  const actor = requireAdmin(request);
+  const payload = parseRequest(CreateScriptRequest, request.data);
+  await requireLiveGrant(actor);
+  return createScriptOp(actor, payload);
+});
+
+export const saveDraft = onCall(async (request) => {
+  const actor = requireAdmin(request);
+  const payload = parseRequest(SaveDraftRequest, request.data);
+  await requireLiveGrant(actor);
+  return saveDraftOp(actor, payload);
+});
+
+export const publishScript = onCall(async (request) => {
+  const actor = requireAdmin(request);
+  const payload = parseRequest(PublishScriptRequest, request.data);
+  await requireLiveGrant(actor);
+  return publishScriptOp(actor, payload);
+});
+
+/**
+ * Publish many drafts at once (PLAN N17). Each is the same transaction `publishScript` runs —
+ * so first publish still flips `enabled`, a deliberate disable still survives, and the
+ * revision still bumps — but a failure is reported rather than thrown.
+ *
+ * One audit entry for the press rather than one per script: the reviewable fact is "these two
+ * hundred went live together", and two hundred entries would bury it.
+ */
+export const publishScripts = onCall(async (request) => {
+  const actor = requireAdmin(request);
+  const payload = parseRequest(PublishScriptsRequest, request.data);
+  await requireLiveGrant(actor);
+  return publishScriptsOp(actor, payload);
+});
+
+export const rollbackScript = onCall(async (request) => {
+  const actor = requireAdmin(request);
+  const payload = parseRequest(RollbackScriptRequest, request.data);
+  await requireLiveGrant(actor);
+  return rollbackScriptOp(actor, payload);
+});
+
+export const updateScriptMetadata = onCall(async (request) => {
+  const actor = requireAdmin(request);
+  const payload = parseRequest(UpdateScriptMetadataRequest, request.data);
+  await requireLiveGrant(actor);
+  return updateScriptMetadataOp(actor, payload);
+});
+
+export const setScriptEnabled = onCall(async (request) => {
+  const actor = requireAdmin(request);
+  const payload = parseRequest(SetScriptEnabledRequest, request.data);
+  await requireLiveGrant(actor);
+  return setScriptEnabledOp(actor, payload);
 });

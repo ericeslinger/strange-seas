@@ -25,6 +25,10 @@ export const AuditAction = z.enum([
   'agentRun.startCorpusBatch',
   'agentRun.adoptExperiment',
   'config.updateScriptgen',
+  'tts.cache',
+  'tts.startRenderJob',
+  'oauth.approve',
+  'oauth.revoke',
 ]);
 export type AuditAction = z.infer<typeof AuditAction>;
 

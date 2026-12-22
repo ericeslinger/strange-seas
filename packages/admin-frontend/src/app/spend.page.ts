@@ -87,13 +87,16 @@ export function previousMonthKey(now: Date): string {
       <section class="card">
         <h3>Limits and warnings</h3>
         <p class="quiet">
-          The audition cap is enforced server-side per admin per day. The budget
+          The audition and render-cache caps are enforced server-side per admin per day. The budget
           lines only warn — GCP has no true billing cap, so the ceiling is
           attention (PROGRESS §6).
         </p>
         <div class="grid">
           <label>Audition cap (chars/day/admin)
             <input name="auditionDailyChars" type="number" min="0" [(ngModel)]="auditionDailyChars" />
+          </label>
+          <label>Render cache cap (chars/day/admin)
+            <input name="renderDailyChars" type="number" min="0" [(ngModel)]="renderDailyChars" />
           </label>
           <label>Warn at monthly total (USD)
             <input name="monthlyBudgetWarnUsd" type="number" min="0" step="0.5" [(ngModel)]="monthlyBudgetWarnUsd" />
@@ -112,7 +115,7 @@ export function previousMonthKey(now: Date): string {
   `,
   styles: `
     .banner { border: 1px solid var(--danger); border-radius: 6px; padding: 0.5rem 0.75rem; }
-    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; }
+    .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.75rem; }
     .grid label { display: grid; gap: 0.15rem; }
     .row { display: flex; gap: 0.75rem; align-items: center; margin-top: 0.75rem; }
   `,
@@ -131,6 +134,7 @@ export class SpendPage {
   protected readonly error = signal<string | null>(null);
 
   protected readonly auditionDailyChars = signal<number | null>(null);
+  protected readonly renderDailyChars = signal<number | null>(null);
   protected readonly monthlyBudgetWarnUsd = signal<number | null>(null);
   protected readonly perUserMonthlyWarnUsd = signal<number | null>(null);
   private hydratedLimits = false;
@@ -143,6 +147,7 @@ export class SpendPage {
       if (limits && !this.hydratedLimits) {
         this.hydratedLimits = true;
         this.auditionDailyChars.set(limits.auditionDailyChars ?? null);
+        this.renderDailyChars.set(limits.renderDailyChars ?? null);
         this.monthlyBudgetWarnUsd.set(limits.monthlyBudgetWarnUsd ?? null);
         this.perUserMonthlyWarnUsd.set(limits.perUserMonthlyWarnUsd ?? null);
       }
@@ -224,6 +229,7 @@ export class SpendPage {
     try {
       await this.backend.updateConfigLimits({
         ...(this.auditionDailyChars() != null ? { auditionDailyChars: this.auditionDailyChars()! } : {}),
+        ...(this.renderDailyChars() != null ? { renderDailyChars: this.renderDailyChars()! } : {}),
         ...(this.monthlyBudgetWarnUsd() != null ? { monthlyBudgetWarnUsd: this.monthlyBudgetWarnUsd()! } : {}),
         ...(this.perUserMonthlyWarnUsd() != null ? { perUserMonthlyWarnUsd: this.perUserMonthlyWarnUsd()! } : {}),
       });

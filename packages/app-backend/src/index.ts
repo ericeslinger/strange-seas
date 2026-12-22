@@ -25,6 +25,12 @@ import {
 import { recordFallbackSafely } from "./fallbacks";
 import { meterSafely } from "./metering";
 import { GEMINI_STYLES, ProviderId, synthesizeWith, voicesFor } from "./providers";
+import {
+  readCachedRender,
+  renderStoragePath,
+  requestedSignature,
+  writeCachedRender,
+} from "./render-cache";
 import { PROVIDERS, requireItem, requireLanguage, resolveVoice } from "./validate";
 
 initializeApp();
@@ -101,6 +107,21 @@ export const synthesize = onCall(
       throw new HttpsError("failed-precondition", `Script ${item} has no text.`);
     }
 
+    const revision = script?.revision ?? 1;
+    const { path: cachePath } = renderStoragePath(item, text, voice);
+    const cached = await readCachedRender(cachePath);
+    if (cached) {
+      return {
+        audioContent: cached.audioBase64,
+        rendered: {
+          item,
+          revision,
+          ...(cached.signature ?? requestedSignature(voice)),
+        },
+        cached: true,
+      };
+    }
+
     const rendered = await synthesizeWith(text, voice);
 
     // After the synthesis, so a failed request is never billed to the user; the
@@ -110,6 +131,8 @@ export const synthesize = onCall(
     if (rendered.refusedModel) {
       // 3.1 declined this wording and 2.5 spoke it instead (PLAN §3.21). The listener heard a
       // cue, so nothing else would ever surface this — Health's panel reads what this writes.
+      // Never cache a fallback under the 3.1 cache key, or listeners stay stuck on 2.5 after
+      // the refusal goes away.
       await recordFallbackSafely(db, {
         scriptId: item,
         objectId: (snapshot.data()?.["objectId"] as string | undefined) ?? null,
@@ -121,13 +144,23 @@ export const synthesize = onCall(
         refusedModel: rendered.refusedModel,
         renderedModel: String(rendered.signature["model"] ?? ""),
       });
+    } else {
+      // Best-effort durable cache write-through (Issue #7): fails open if the
+      // live function's runtime SA is read-only on Storage.
+      await writeCachedRender(cachePath, rendered.audioBase64, {
+        scriptId: item,
+        revision,
+        signature: rendered.signature,
+        source: "live",
+      });
     }
 
     return {
       audioContent: rendered.audioBase64,
       // Echoed so the app keys its cache off what was actually rendered rather than what it asked
       // for — those differ once speed has been quantised or a default filled in.
-      rendered: { item, revision: script?.revision ?? 1, ...rendered.signature },
+      rendered: { item, revision, ...rendered.signature },
+      cached: false,
     };
   }
 );

@@ -36,11 +36,19 @@ const ADMIN_READABLE = [
   'config/limits',
   'catalogObjects/m1',
   'research/vega/sources/wikipedia',
+  'ttsRenders/vega__sleep__any__01__0123456789abcdef__fedcba9876543210',
+  'renderJobs/job-1',
+  'oauthGrants/grant-1',
 ];
 
-// A collection nothing in the schema names: the allowlist above is the whole
-// admin-visible surface, so anything else must stay invisible even to admins.
-const UNLISTED = ['somethingElse/doc-1'];
+// Collections invisible even to admins: anything unlisted, plus sensitive OAuth
+// collections holding client secrets, code hashes, and token hashes (Admin SDK only).
+const UNLISTED = [
+  'somethingElse/doc-1',
+  'oauthClients/mcp_1',
+  'oauthCodes/hash-1',
+  'oauthTokens/hash-1',
+];
 
 let env: RulesTestEnvironment;
 

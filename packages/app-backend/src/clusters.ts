@@ -9,17 +9,11 @@
  * remap in the console invalidates caches instead of serving the old voice off
  * disk forever. That consequence is load-bearing and tested.
  */
-import { createHash } from "node:crypto";
-
 import { Firestore } from "firebase-admin/firestore";
 import { HttpsError } from "firebase-functions/v2/https";
 
-import {
-  DEFAULT_GEMINI_MODEL,
-  DEFAULT_GEMINI_STYLE,
-  VoiceRequest,
-  promptHash,
-} from "./providers";
+import { VoiceRequest } from "./providers";
+import { voiceCacheKey } from "./render-cache";
 import { MAX_SPEED, MIN_SPEED, SPEED_DECIMALS, boundedNumber } from "./validate";
 
 /** The four registers. Fixed vocabulary — an unknown name is a caller bug, not a lookup miss. */
@@ -108,12 +102,13 @@ export function clusterVoiceRequest(
       .toFixed(SPEED_DECIMALS)
   );
 
+  const trimmedPrompt = data.promptText?.trim();
   return {
     provider,
     voice,
     language,
     speed,
-    ...(provider === "gemini" && data.promptText ? { promptOverride: data.promptText } : {}),
+    ...(provider === "gemini" && trimmedPrompt ? { promptOverride: trimmedPrompt } : {}),
   };
 }
 
@@ -126,28 +121,5 @@ export function clusterVoiceRequest(
  * never be the cache key.
  */
 export function clusterRenderKey(resolved: VoiceRequest): string {
-  const signature: Record<string, string | number> =
-    resolved.provider === "gemini"
-      ? {
-          provider: resolved.provider,
-          voice: resolved.voice,
-          language: resolved.language,
-          model: DEFAULT_GEMINI_MODEL,
-          ...(resolved.promptOverride
-            ? { promptHash: promptHash(resolved.promptOverride) }
-            : { style: DEFAULT_GEMINI_STYLE }),
-        }
-      : {
-          provider: resolved.provider,
-          voice: resolved.voice,
-          language: resolved.language,
-          speed: resolved.speed,
-        };
-  // Sorted key=value join, the same shape the app already derives from a
-  // synthesize response's `rendered` block — the two stay comparable.
-  const joined = Object.keys(signature)
-    .sort()
-    .map((key) => `${key}=${signature[key]}`)
-    .join("|");
-  return createHash("sha256").update(joined).digest("hex").slice(0, 16);
+  return voiceCacheKey(resolved);
 }

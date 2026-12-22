@@ -36,6 +36,11 @@ const CALLABLES: [string, AnyCallable][] = [
   ['startScriptBatch', adminFunctions.startScriptBatch],
   ['startCorpusBatch', adminFunctions.startCorpusBatch],
   ['updateScriptgenDefaults', adminFunctions.updateScriptgenDefaults],
+  ['cacheScriptAudio', adminFunctions.cacheScriptAudio],
+  ['startRenderJob', adminFunctions.startRenderJob],
+  ['getOAuthAuthorizeInfo', adminFunctions.getOAuthAuthorizeInfo],
+  ['approveOAuthAuthorization', adminFunctions.approveOAuthAuthorization],
+  ['revokeOAuthGrant', adminFunctions.revokeOAuthGrant],
 ];
 
 describe.each(CALLABLES)('%s boundary', (_name, fn) => {
@@ -58,13 +63,16 @@ describe.each(CALLABLES)('%s boundary', (_name, fn) => {
   });
 });
 
+// Non-callable exports whose boundaries are proven in dedicated specs:
+//  - agentRunWorker / renderJobWorker: Firestore triggers (only admin callables/MCP can create their docs)
+//  - mcpServer: Streamable HTTP OAuth 2.1 endpoint (proven in mcp.spec.ts and mcp.emulator.spec.ts)
+const NON_CALLABLES = new Set(['agentRunWorker', 'renderJobWorker', 'mcpServer']);
+
 describe('the callable surface', () => {
   it('is exactly the deployed export set (names are frozen)', () => {
     expect(CALLABLES.map(([name]) => name).sort()).toEqual(
       Object.keys(adminFunctions)
-        // agentRunWorker is a Firestore trigger, not a typed callable — its
-        // boundary is "only startScriptRun can create the doc it fires on".
-        .filter((name) => name !== 'agentRunWorker')
+        .filter((name) => !NON_CALLABLES.has(name))
         .sort(),
     );
   });

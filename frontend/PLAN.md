@@ -2003,6 +2003,35 @@ Settled 2026-08-18 (Eric's scriptgen design pass):
     - Switching the default invalidates every cached clip, since `model` is
       part of the render signature. That is correct and was already designed
       for; it just means the first night after deploy re-renders.
+22. **Built-in OAuth 2.1 MCP server on the admin console, plus a durable
+    Cloud Storage render cache under `renders/`** (Eric, 2026-12-22, #37,
+    advancing #7).
+    - **Why built-in OAuth 2.1 instead of raw Firebase ID tokens:** Standard
+      MCP clients (Claude, Cursor, etc.) discover OAuth via RFC 9728 / RFC 8414
+      and Dynamic Client Registration (RFC 7591) with PKCE `S256`. Routing
+      `/.well-known/oauth-*`, `/oauth/register`, `/oauth/token`, `/oauth/revoke`,
+      and `/mcp` through Firebase Hosting rewrites to `mcpServer` while keeping
+      `/oauth/authorize` in the Angular console reuses the existing Firebase
+      Admin Google sign-in and avoids standing up a second auth system. The
+      console management route lives at `/mcp-console` so browser reloads never
+      collide with the `/mcp` Hosting rewrite.
+    - **Security boundary:** Sensitive OAuth state (`oauthClients`, `oauthCodes`,
+      `oauthTokens` — hashed only) is denied to all browser clients in
+      `firestore.rules`; `oauthGrants` exposes safe display metadata only. Every
+      token exchange, refresh, and MCP tool call re-checks `adminGrants/{uid}`
+      (`requireLiveGrant`) so revoking an admin or grant takes effect immediately.
+    - **Full admin script permissions via shared ops:** MCP tools share the
+      exact transactional helpers in `scripts.ts` (preserving the revision trap
+      and `nextVersionId` chain), stamp `authorKind: 'agent'` on versions, and
+      write `via: 'mcp'` + `oauthClientId` into `auditLog`.
+    - **Durable render cache (`renders/{scriptId}/{textHash}_{voiceKey}.mp3`):**
+      Keyed on the SHA-256 of the text and the resolved voice signature (never
+      the cluster name), duplicated cleanly between `app-backend` and
+      `admin-functions` to keep the codebase split intact. `app-backend`
+      `synthesize` checks Storage first and fails open on read/write-through
+      errors (never caching a 2.5 fallback under a 3.1 key); `admin-functions`
+      indexes renders in `ttsRenders/` and drives batch jobs via `renderJobs/`
+      behind `config/limits.renderDailyChars`.
 
 Plus the load-bearing decisions carried from the draft:
 

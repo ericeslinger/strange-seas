@@ -60,6 +60,62 @@
     "ignore": ["firebase.json", "**/.*", "**/node_modules/**"],
     "rewrites": [
       {
+        "source": "/.well-known/oauth-protected-resource",
+        "function": {
+          "functionId": "mcpServer",
+          "region": "us-central1"
+        }
+      },
+      {
+        "source": "/.well-known/oauth-protected-resource/**",
+        "function": {
+          "functionId": "mcpServer",
+          "region": "us-central1"
+        }
+      },
+      {
+        "source": "/.well-known/oauth-authorization-server",
+        "function": {
+          "functionId": "mcpServer",
+          "region": "us-central1"
+        }
+      },
+      {
+        "source": "/.well-known/oauth-authorization-server/**",
+        "function": {
+          "functionId": "mcpServer",
+          "region": "us-central1"
+        }
+      },
+      {
+        "source": "/oauth/register",
+        "function": {
+          "functionId": "mcpServer",
+          "region": "us-central1"
+        }
+      },
+      {
+        "source": "/oauth/token",
+        "function": {
+          "functionId": "mcpServer",
+          "region": "us-central1"
+        }
+      },
+      {
+        "source": "/oauth/revoke",
+        "function": {
+          "functionId": "mcpServer",
+          "region": "us-central1"
+        }
+      },
+      {
+        "source": "/mcp",
+        "function": {
+          "functionId": "mcpServer",
+          "region": "us-central1"
+        }
+      },
+      {
         "source": "**",
         "destination": "/index.html"
       }
