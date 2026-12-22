@@ -9,7 +9,7 @@ Use `tools/corpus-renders.mjs` to inspect what is cached in Cloud Storage (`ttsR
 
 > **Cost & Safety Guardrails**
 > - **Always run `--dry-run` first** before queuing a batch job, and report the script count, voice cluster count, uncached pair count, and estimated characters to synthesize.
-> - **Never render unpublished drafts** unless the user explicitly asks to audition-cache a specific draft (which requires `--allow-unpublished`).
+> - **Published scripts only:** `queue` refuses unpublished drafts because `renderJobWorker` renders published `head.text` (use the admin console's Audition tool to preview unpublished drafts).
 
 ## 1. Preflight
 
@@ -46,7 +46,6 @@ node tools/corpus-renders.mjs queue --missing --limit 50 --dry-run
 Optional filters:
 - `--clusters fieldnote,deep-field` — restrict to specific voice clusters.
 - `--force` — re-synthesize and overwrite existing cached audio.
-- `--allow-unpublished` — only when the user explicitly requests caching an unpublished draft.
 
 Once the dry-run numbers look right, drop `--dry-run` to write the `queued` job doc to `renderJobs/` (this triggers `renderJobWorker` in Firebase automatically):
 

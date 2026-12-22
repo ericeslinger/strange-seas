@@ -147,7 +147,8 @@ async function seed() {
       fetchedAt: now,
     });
 
-  // Existing published neighbour in Cygnus + an existing Claude-authored script on Albireo.
+  // Existing published neighbours in Cygnus: one enabled `sleep`, one enabled `any`,
+  // and one disabled `sleep` (must be excluded from --with-neighbours).
   await db.collection('scripts').doc('deneb__sleep__any__dreamy').set({
     id: 'deneb__sleep__any__dreamy',
     objectId: 'deneb',
@@ -160,6 +161,46 @@ async function seed() {
     enabled: true,
     revision: 1,
     text: 'Far out in Cygnus, Deneb burns quiet and distant.',
+    publishedVersionId: 'v1',
+    draftVersionId: 'v1',
+    latestVersion: 1,
+    createdAt: now,
+    createdBy: 'claude-pipeline',
+    updatedAt: now,
+    updatedBy: 'claude-pipeline',
+  });
+  await db.collection('scripts').doc('deneb__any__any__historical').set({
+    id: 'deneb__any__any__historical',
+    objectId: 'deneb',
+    mode: 'any',
+    kind: 'any',
+    variant: 'historical',
+    tags: ['historical'],
+    lang: 'en-US',
+    title: 'Deneb — any-mode historical',
+    enabled: true,
+    revision: 1,
+    text: 'Deneb marks the bright tail of the northern cross.',
+    publishedVersionId: 'v1',
+    draftVersionId: 'v1',
+    latestVersion: 1,
+    createdAt: now,
+    createdBy: 'claude-pipeline',
+    updatedAt: now,
+    updatedBy: 'claude-pipeline',
+  });
+  await db.collection('scripts').doc('deneb__sleep__any__disabled').set({
+    id: 'deneb__sleep__any__disabled',
+    objectId: 'deneb',
+    mode: 'sleep',
+    kind: 'any',
+    variant: 'disabled',
+    tags: ['dreamy'],
+    lang: 'en-US',
+    title: 'Deneb — disabled published script',
+    enabled: false,
+    revision: 1,
+    text: 'Should not appear in audible constellation neighbours.',
     publishedVersionId: 'v1',
     draftVersionId: 'v1',
     latestVersion: 1,
@@ -234,14 +275,19 @@ const typesRes = runCli(SCRIPTS_CLI, ['list-types']);
 assert.ok(typesRes.overallPrompt.includes('Strange Seas'));
 assert.equal(typesRes.scriptTypes.length, SCRIPT_TYPE_SEED.length);
 
-// 2. List objects excludes fixtures by default
+// 2. List objects excludes fixtures by default and includes mode:'any' scripts
 const objList = runCli(SCRIPTS_CLI, ['list-objects', '--constellation', 'Cygnus']);
 assert.deepEqual(
   objList.objects.map((o) => o.id),
   ['albireo', 'deneb'],
 );
+assert.ok(
+  objList.objects
+    .find((o) => o.id === 'deneb')
+    .sleepScripts.some((s) => s.id === 'deneb__any__any__historical'),
+);
 
-// 3. Get object with research & constellation neighbours
+// 3. Get object with research & constellation neighbours (includes enabled sleep/any, excludes disabled)
 const albireo = runCli(SCRIPTS_CLI, [
   'get-object',
   'albireo',
@@ -250,8 +296,10 @@ const albireo = runCli(SCRIPTS_CLI, [
 ]);
 assert.equal(albireo.researchSources.length, 1);
 assert.equal(albireo.researchSources[0].sourceId, 'wikipedia');
-assert.equal(albireo.constellationNeighbours.length, 1);
-assert.equal(albireo.constellationNeighbours[0].objectId, 'deneb');
+assert.deepEqual(
+  albireo.constellationNeighbours.map((n) => n.scriptId),
+  ['deneb__any__any__historical', 'deneb__sleep__any__dreamy'],
+);
 
 // 4. Create a side-by-side Gemini draft (unpublished, disabled)
 const created = runCli(
@@ -367,7 +415,7 @@ assert.deepEqual(
 assert.equal(compared.scripts[0].latestDraft.model, 'claude-sonnet');
 assert.equal(compared.scripts[1].latestDraft.model, 'gemini-4-hydrogen');
 
-// 7. TTS render CLI refuses unpublished scripts unless --allow-unpublished is passed
+// 7. TTS render CLI rejects unpublished scripts and unknown flags (no --allow-unpublished, no --dryrun)
 const unpubRenderFail = runCli(
   RENDERS_CLI,
   ['queue', '--scripts', created.id, '--dry-run'],
@@ -375,9 +423,36 @@ const unpubRenderFail = runCli(
 );
 assert.match(unpubRenderFail.stderr, /unpublished/i);
 
-// 8. Publish requires --confirm, then bumps revision and enables on first publish
+const typoDryRunFail = runCli(
+  RENDERS_CLI,
+  ['queue', '--scripts', 'albireo__sleep__any__dreamy', '--dryrun'],
+  { expectFail: true },
+);
+assert.match(typoDryRunFail.stderr, /Unknown flag: --dryrun/);
+assert.equal((await db.collection('renderJobs').get()).size, 0);
+
+const removedFlagFail = runCli(
+  RENDERS_CLI,
+  ['queue', '--scripts', created.id, '--allow-unpublished', '--dry-run'],
+  { expectFail: true },
+);
+assert.match(removedFlagFail.stderr, /Unknown flag: --allow-unpublished/);
+
+// 8. Publish requires --confirm (and rejects --confirm=false and typoed --ver), then bumps revision
 const noConfirmFail = runCli(SCRIPTS_CLI, ['publish', created.id], { expectFail: true });
 assert.match(noConfirmFail.stderr, /--confirm/);
+
+const falseConfirmFail = runCli(SCRIPTS_CLI, ['publish', created.id, '--confirm=false'], {
+  expectFail: true,
+});
+assert.match(falseConfirmFail.stderr, /--confirm/);
+
+const typoVerFail = runCli(
+  SCRIPTS_CLI,
+  ['publish', created.id, '--ver', 'v1', '--confirm'],
+  { expectFail: true },
+);
+assert.match(typoVerFail.stderr, /Unknown flag: --ver/);
 
 const published = runCli(SCRIPTS_CLI, ['publish', created.id, '--confirm']);
 assert.equal(published.publishedVersionId, 'v2');
@@ -406,13 +481,14 @@ for (const cluster of TEST_CLUSTERS) {
   assert.equal(c1.storagePath, c2.path, `storagePath mismatch for ${cluster.id}`);
 }
 
-// 10. TTS render CLI summary, dry-run, queue, and job lookup
+// 10. TTS render CLI summary, dry-run (including --force=false parsing), queue, and job lookup
 const summary = runCli(RENDERS_CLI, ['summary']);
-assert.equal(summary.enabledScripts, 3);
+assert.equal(summary.enabledScripts, 4);
 assert.ok(summary.missingPairs > 0);
 
-const dry = runCli(RENDERS_CLI, ['queue', '--scripts', created.id, '--dry-run']);
+const dry = runCli(RENDERS_CLI, ['queue', '--scripts', created.id, '--force=false', '--dry-run']);
 assert.equal(dry.dryRun, true);
+assert.equal(dry.force, false);
 assert.equal(dry.scriptCount, 1);
 assert.equal((await db.collection('renderJobs').get()).size, 0);
 

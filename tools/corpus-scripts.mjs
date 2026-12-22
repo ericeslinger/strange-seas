@@ -65,6 +65,23 @@ const VALUE_FLAGS = new Set([
   'version',
 ]);
 
+const BOOLEAN_FLAGS = new Set([
+  'emulator',
+  'help',
+  'silent-only',
+  'no-drafts',
+  'include-fixtures',
+  'with-research',
+  'with-neighbours',
+  'drafts-only',
+  'unpublished-only',
+  'include-text',
+  'no-versions',
+  'stdin',
+  'allow-unknown-object',
+  'confirm',
+]);
+
 const versionId = (n) => `v${n}`;
 
 function parsePositiveInt(raw, fallback, max = 500) {
@@ -144,7 +161,7 @@ async function cmdListObjects(ctx, flags) {
 
   const [objectsSnap, scriptsSnap] = await Promise.all([
     ctx.db.collection('catalogObjects').get(),
-    ctx.db.collection('scripts').where('mode', '==', 'sleep').get(),
+    ctx.db.collection('scripts').where('mode', 'in', ['sleep', 'any']).get(),
   ]);
 
   const scriptsByObject = new Map();
@@ -283,12 +300,15 @@ async function cmdGetObject(ctx, positionals, flags) {
       neighbourObjsSnap.docs.map((d) => d.id).filter((id) => id !== objectId),
     );
     if (neighbourIds.size > 0) {
-      const sleepSnap = await ctx.db.collection('scripts').where('mode', '==', 'sleep').get();
+      const sleepSnap = await ctx.db
+        .collection('scripts')
+        .where('mode', 'in', ['sleep', 'any'])
+        .get();
       const neighbours = [];
       for (const d of sleepSnap.docs) {
         const s = d.data();
         if (!neighbourIds.has(s.objectId)) continue;
-        if (!s.publishedVersionId) continue;
+        if (!s.publishedVersionId || s.enabled !== true) continue;
         neighbours.push({
           scriptId: d.id,
           objectId: s.objectId,
@@ -739,7 +759,10 @@ async function cmdPublish(ctx, positionals, flags) {
 }
 
 async function main() {
-  const { positionals, flags } = parseArgs(process.argv.slice(2), VALUE_FLAGS);
+  const { positionals, flags } = parseArgs(process.argv.slice(2), {
+    valueFlags: VALUE_FLAGS,
+    booleanFlags: BOOLEAN_FLAGS,
+  });
   const [command, ...rest] = positionals;
 
   if (!command || flags.help) {

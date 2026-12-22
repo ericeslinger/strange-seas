@@ -10,7 +10,7 @@
  * Usage:
  *   node tools/corpus-renders.mjs summary [--lang en-US] [--emulator]
  *   node tools/corpus-renders.mjs status <scriptId> [--lang en-US]
- *   node tools/corpus-renders.mjs queue (--scripts id1,id2 | --missing [--limit N]) [--clusters c1,c2] [--lang en-US] [--force] [--allow-unpublished] [--dry-run]
+ *   node tools/corpus-renders.mjs queue (--scripts id1,id2 | --missing [--limit N]) [--clusters c1,c2] [--lang en-US] [--force] [--dry-run]
  *   node tools/corpus-renders.mjs job <jobId>
  */
 import {
@@ -39,6 +39,14 @@ const VALUE_FLAGS = new Set([
   'scripts',
   'clusters',
   'limit',
+]);
+
+const BOOLEAN_FLAGS = new Set([
+  'emulator',
+  'help',
+  'missing',
+  'force',
+  'dry-run',
 ]);
 
 async function loadTargetClusters(db, requestedIds) {
@@ -194,7 +202,6 @@ async function cmdQueue(ctx, flags) {
   const language = Language.parse(flags.lang ? String(flags.lang) : 'en-US');
   const force = Boolean(flags.force);
   const dryRun = Boolean(flags['dry-run']);
-  const allowUnpublished = Boolean(flags['allow-unpublished']);
 
   const hasExplicit = Boolean(flags.scripts);
   const useMissing = Boolean(flags.missing);
@@ -241,9 +248,12 @@ async function cmdQueue(ctx, flags) {
         throw new Error(`Script not found: ${unique[i]}`);
       }
       const data = snap.data();
-      if (!allowUnpublished && data.publishedVersionId == null) {
+      // renderJobWorker always synthesizes `head.text`, which only receives
+      // revised words upon publish (save-draft leaves head.text untouched).
+      // Rejecting unpublished scripts avoids silently caching stale v1 text.
+      if (data.publishedVersionId == null) {
         throw new Error(
-          `Script "${unique[i]}" is unpublished. Publish it first or pass --allow-unpublished to audition-cache a draft.`,
+          `Script "${unique[i]}" is unpublished. Publish it first (or audition drafts in the admin console).`,
         );
       }
       if (typeof data.text !== 'string' || !data.text.trim()) {
@@ -259,7 +269,7 @@ async function cmdQueue(ctx, flags) {
       .get();
     for (const doc of snap.docs) {
       const data = doc.data();
-      if (!allowUnpublished && data.publishedVersionId == null) continue;
+      if (data.publishedVersionId == null) continue;
       const text = data.text;
       if (typeof text !== 'string' || !text.trim()) continue;
       const needsRender =
@@ -396,7 +406,10 @@ async function cmdJob(ctx, positionals) {
 }
 
 async function main() {
-  const { positionals, flags } = parseArgs(process.argv.slice(2), VALUE_FLAGS);
+  const { positionals, flags } = parseArgs(process.argv.slice(2), {
+    valueFlags: VALUE_FLAGS,
+    booleanFlags: BOOLEAN_FLAGS,
+  });
   const [command, ...rest] = positionals;
 
   if (!command || flags.help) {
@@ -407,7 +420,7 @@ async function main() {
         'Commands (TTS audio cache & prerendering only — separate from scriptwriting):',
         '  summary [--lang en-US]',
         '  status <scriptId> [--lang en-US]',
-        '  queue (--scripts id1,id2 | --missing [--limit N]) [--clusters c1,c2] [--lang en-US] [--force] [--allow-unpublished] [--dry-run]',
+        '  queue (--scripts id1,id2 | --missing [--limit N]) [--clusters c1,c2] [--lang en-US] [--force] [--dry-run]',
         '  job <jobId>',
       ].join('\n'),
     );

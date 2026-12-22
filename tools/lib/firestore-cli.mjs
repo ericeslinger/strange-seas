@@ -109,10 +109,11 @@ export function initFirestore(flags = {}) {
 
 /**
  * Minimal deterministic CLI argument parser.
- * Supports `--flag value`, `--flag=value`, boolean flags, and positional args.
- * Pass `valueFlags` as a Set of flag names that consume the next argument.
+ * Supports `--flag value`, `--flag=value`, boolean flags (`--flag`, `--flag=true`,
+ * `--flag=false`), and positional args. Unknown flags are rejected so a typo
+ * like `--dryrun` or `--confirm=false` can never silently fall back to a live write.
  */
-export function parseArgs(argv, valueFlags = new Set()) {
+export function parseArgs(argv, { valueFlags = new Set(), booleanFlags = new Set() } = {}) {
   const positionals = [];
   const flags = {};
 
@@ -130,17 +131,34 @@ export function parseArgs(argv, valueFlags = new Set()) {
     if (eqIndex !== -1) {
       const key = arg.slice(2, eqIndex);
       const val = arg.slice(eqIndex + 1);
-      flags[key] = val;
-      continue;
+      if (valueFlags.has(key)) {
+        flags[key] = val;
+        continue;
+      }
+      if (booleanFlags.has(key)) {
+        if (val === 'true') {
+          flags[key] = true;
+          continue;
+        }
+        if (val === 'false') {
+          flags[key] = false;
+          continue;
+        }
+        throw new Error(`Invalid boolean value for --${key}: "${val}" (expected true or false)`);
+      }
+      throw new Error(`Unknown flag: --${key}`);
     }
+
     const key = arg.slice(2);
     if (valueFlags.has(key)) {
       if (i + 1 >= argv.length) {
         throw new Error(`Missing value for --${key}`);
       }
       flags[key] = argv[++i];
-    } else {
+    } else if (booleanFlags.has(key)) {
       flags[key] = true;
+    } else {
+      throw new Error(`Unknown flag: --${key}`);
     }
   }
 
