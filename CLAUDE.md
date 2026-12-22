@@ -71,9 +71,10 @@ Post-launch issues carry no chunk; `post-launch` is their chunk.
 ./gradlew :sky:test          # fast, no Android SDK needed — run this for any engine change
 ./gradlew :app:assembleDebug # needs ANDROID_HOME with platform 37
 ./gradlew :sky:previewNights -Pnights=14   # eyeball the scheduler's output
-npm run gate                 # the console/functions side: build + every test + spec typecheck.
-                             # There is no CI (deliberate, solo dev) — run this before committing
-                             # any change under packages/.
+npm run gate                 # the console/functions side: build + every test + spec typecheck
+                             # + isolated functions packaging dry-run (scripts/deploy-functions.sh --dry-run).
+                             # There is no CI in Actions (deploy-only workflow on main, .github/workflows/deploy.yml)
+                             # — run this before committing any change under packages/.
 npm run e2e                  # Playwright journeys; owns its own emulators on separate ports
 ```
 
@@ -87,7 +88,10 @@ reason — after a Windows restart run `sudo modprobe kvm_intel && sudo chmod 66
 ## PRs, review and merging
 
 The same loop as Eric's other projects (2026-12-13, ported from mossgoblin). There is still no CI:
-the coding agent runs the gates, a review agent reads the PR, and the coding agent merges.
+the coding agent runs the gates, a review agent reads the PR, and the coding agent merges. Merging
+to `main` triggers the deploy-only workflow (`.github/workflows/deploy.yml` → `scripts/deploy.sh`),
+which deploys rules, both Functions codebases, and Hosting once `vars.FIREBASE_PROJECT_ID` and
+`secrets.FIREBASE_SERVICE_ACCOUNT` are set.
 
 Which gates a change needs depends on where it lands:
 
@@ -98,7 +102,7 @@ Which gates a change needs depends on where it lands:
 | `app/` | `./gradlew :app:assembleDebug` and the Android journeys (`hooks/pre-push`, needs the `nightsky` AVD) |
 | `content/` scripts | `python tools/render_tts.py --dry-run` |
 | prose only (`*.md` outside `content/`, comments) | nothing |
-| anything else (`tools/`, `scripts/`, `hooks/`, `.claude/`) | no fixed gate: run the thing you changed and say in the PR body what you ran |
+| anything else (`tools/`, `scripts/`, `hooks/`, `.claude/`, `.github/`) | no fixed gate: run the thing you changed and say in the PR body what you ran |
 
 Rows add up: a diff that touches two of them needs both sets. A catalog change in `sky/` also
 regenerates `packages/schema/src/catalog.json`, which is a `packages/` change and brings that row
@@ -166,6 +170,10 @@ Two things still stop and ask, with the reason:
   of the hook stands down that half only; the backend emulator specs still gate every push. Flip it
   to `0` to unpark — do not reach for `--no-verify`, which drops the gates that still work. And do
   not repair `:app` just to get a green build; record what moved under it instead.
+- **Functions packages (`packages/admin-functions`, `packages/app-backend`) declare no `devDependencies`.**
+  Cloud Build runs `npm install --omit=dev` against each functions manifest and can crash resolving
+  devDependency peers (`reading 'edgesOut'`). Keep build and test tools in the root `package.json`;
+  `scripts/deploy-functions.sh --dry-run` (in `npm run gate`) enforces this.
 
 ## Google Cloud TTS
 
