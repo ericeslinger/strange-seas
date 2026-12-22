@@ -1987,8 +1987,10 @@ Settled 2026-08-18 (Eric's scriptgen design pass):
       saying no to one: CLAUDE.md's rule is that a model id is never named in
       the app or in a stored setting — a role resolves to a model server-side,
       the way voices already do. `-preview` in this id is exactly the hazard
-      the rule exists for. The id lives in `app-backend/src/providers.ts` and
-      its hand-kept twin in `admin-functions/src/tts.ts`, and nowhere else.
+      the rule exists for. The id lives in `app-backend/src/providers.ts`,
+      its hand-kept twin in `admin-functions/src/tts.ts`, and the CLI cache-key
+      helper in `tools/lib/firestore-cli.mjs` (verified against `app-backend`
+      by `tools/corpus-cli.emulator.spec.mjs`), and nowhere else.
     - **Refusals are logged where they can be acted on** (`ttsFallbacks/`,
       2026-08-22). The fallback is invisible by design — the listener hears a
       cue — so without a record nothing would ever tell Eric which wording the
@@ -2055,6 +2057,32 @@ Settled 2026-08-18 (Eric's scriptgen design pass):
       skips `functions:admin` (which binds `defineSecret('ANTHROPIC_API_KEY')`),
       and still deploys `firestore:rules`, `storage`, `functions:default`, and
       `hosting`.
+24. **Direct-Firestore cloud agent CLIs and decoupled skills for scriptwriting
+    vs. TTS prerendering** (Eric, 2026-12-22, #43).
+    - **Why alongside `/mcp` (Decision 22):** Hosted cloud agent sandboxes
+      (Antigravity Remote Agents) do not yet attach custom remote MCP servers in
+      the UI. Rather than blocking mobile/cloud Gemini scriptwriting bake-offs
+      behind a local workstation, cloud sessions use a least-privilege
+      Firestore-only service account (`roles/datastore.user`) supplied via
+      `FIREBASE_SERVICE_ACCOUNT_JSON` (raw or base64 JSON, loaded in memory via
+      `cert()`).
+    - **Accepted tradeoff:** Because Admin SDK credentials bypass
+      `firestore.rules` across all collections, all cloud agent writes go
+      through schema-validated CLI wrappers (`tools/corpus-scripts.mjs` and
+      `tools/corpus-renders.mjs`) that enforce the same transactional version
+      chain, `revision` bump, and `auditLog` invariants as `scripts.ts` and
+      `renders.ts`.
+    - **Strict separation of scriptwriting and TTS caching:** Scriptwriting
+      (`tools/corpus-scripts.mjs` + `.agents/skills/strange-seas-scriptwriter`)
+      has zero TTS or `renderJobs/` capability and keeps every new take
+      unpublished (`enabled: false, publishedVersionId: null`) so parallel
+      Gemini subagents can write side-by-side comparison variants (e.g.
+      `dreamy-gemini`) against Claude's scripts with zero TTS spend. Audio
+      prerendering lives in a separate CLI (`tools/corpus-renders.mjs`) and
+      skill (`.agents/skills/strange-seas-tts-cache`) that only queues
+      published scripts into `renderJobs/` after a `--dry-run` preview.
+    - Verified via `tools/corpus-cli.emulator.spec.mjs` against the Firestore
+      emulator (run directly rather than inside `npm run gate` / `test:emulator`).
 
 Plus the load-bearing decisions carried from the draft:
 
