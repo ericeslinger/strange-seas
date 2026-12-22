@@ -58,8 +58,9 @@ export const GetOAuthAuthorizeInfoRequest = z.object({
   codeChallenge: PkceChallenge,
   codeChallengeMethod: z.literal('S256'),
   scope: z.string().max(500).optional(),
-  state: z.string().max(500).optional(),
-  resource: z.string().max(500).optional(),
+  // OAuth providers (e.g. Google's custom MCP connector) routinely pack 1KB+ encrypted blobs into state.
+  state: z.string().max(4096).optional(),
+  resource: z.string().max(2000).optional(),
 });
 export type GetOAuthAuthorizeInfoRequest = z.infer<typeof GetOAuthAuthorizeInfoRequest>;
 
@@ -80,8 +81,8 @@ export const ApproveOAuthAuthorizationRequest = z.object({
   codeChallenge: PkceChallenge,
   codeChallengeMethod: z.literal('S256'),
   scopes: z.array(McpScope).min(1),
-  state: z.string().max(500).optional(),
-  resource: z.string().max(500).optional(),
+  state: z.string().max(4096).optional(),
+  resource: z.string().max(2000).optional(),
 });
 export type ApproveOAuthAuthorizationRequest = z.infer<typeof ApproveOAuthAuthorizationRequest>;
 
