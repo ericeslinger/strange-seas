@@ -102,12 +102,13 @@ export function clusterVoiceRequest(
       .toFixed(SPEED_DECIMALS)
   );
 
+  const trimmedPrompt = data.promptText?.trim();
   return {
     provider,
     voice,
     language,
     speed,
-    ...(provider === "gemini" && data.promptText ? { promptOverride: data.promptText } : {}),
+    ...(provider === "gemini" && trimmedPrompt ? { promptOverride: trimmedPrompt } : {}),
   };
 }
 

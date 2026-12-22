@@ -78,4 +78,37 @@ describe('oauth pure helpers', () => {
     expect(asm.registration_endpoint).toBe('https://narrated-night-sky.web.app/oauth/register');
     expect(asm.code_challenge_methods_supported).toEqual(['S256']);
   });
+
+  it('rejects crafted X-Forwarded-Host / X-Forwarded-Proto and localhost prefix tricks', () => {
+    const injected = derivePublicOrigin({
+      method: 'POST',
+      path: '/mcp',
+      headers: {
+        'x-forwarded-host': 'evil.com", error="invalid_token',
+        'x-forwarded-proto': 'javascript',
+        host: 'narrated-night-sky.web.app',
+      },
+    });
+    expect(injected).toBe('https://narrated-night-sky.web.app');
+
+    const fakeLocal = derivePublicOrigin({
+      method: 'GET',
+      path: '/.well-known/oauth-authorization-server',
+      headers: {
+        'x-forwarded-host': 'localhost.evil.com',
+        'x-forwarded-proto': 'http',
+      },
+    });
+    expect(fakeLocal).toBe('https://localhost.evil.com');
+
+    const realLocal = derivePublicOrigin({
+      method: 'GET',
+      path: '/.well-known/oauth-authorization-server',
+      headers: {
+        'x-forwarded-host': '127.0.0.1:5001',
+        'x-forwarded-proto': 'http',
+      },
+    });
+    expect(realLocal).toBe('http://127.0.0.1:5001');
+  });
 });

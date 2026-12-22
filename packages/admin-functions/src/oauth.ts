@@ -152,20 +152,52 @@ function headerValue(req: HttpLikeRequest, name: string): string | undefined {
   return raw;
 }
 
+const MAX_DAILY_REGISTRATIONS = 50;
+const FALLBACK_PUBLIC_HOST = 'narrated-night-sky.web.app';
+const STRICT_HOST_RE =
+  /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)*|\[::1\])(?::[0-9]{1,5})?$/i;
+const LOOPBACK_HOST_RE = /^(?:localhost|127\.0\.0\.1|\[::1\])(?::[0-9]{1,5})?$/i;
+
+function sanitizeHost(candidate: string | undefined): string | null {
+  if (!candidate) return null;
+  const trimmed = candidate.split(',')[0]?.trim() ?? '';
+  if (!trimmed || trimmed.length > 255) return null;
+  if (!STRICT_HOST_RE.test(trimmed)) return null;
+  const portMatch = /:([0-9]{1,5})$/.exec(trimmed);
+  if (portMatch) {
+    const port = Number(portMatch[1]);
+    if (port < 1 || port > 65535) return null;
+  }
+  return trimmed;
+}
+
+function sanitizeProto(candidate: string | undefined): 'http' | 'https' | null {
+  if (!candidate) return null;
+  const trimmed = candidate.split(',')[0]?.trim().toLowerCase() ?? '';
+  if (trimmed === 'http' || trimmed === 'https') return trimmed;
+  return null;
+}
+
 /**
  * Derives the public origin seen by OAuth clients. Firebase Hosting rewrites set
- * `x-forwarded-host` and `x-forwarded-proto`; in local tests/emulators we fall
- * back to `host` + `protocol`.
+ * `x-forwarded-host` and `x-forwarded-proto`; both are strictly validated before
+ * use so untrusted headers hitting the direct Cloud Run URL can never inject
+ * header characters into `WWW-Authenticate` or forge non-HTTP(S) schemes.
  */
 export function derivePublicOrigin(req: HttpLikeRequest): string {
   const configured = process.env['MCP_PUBLIC_ORIGIN']?.trim();
   if (configured) return configured.replace(/\/+$/, '');
 
-  const forwardedHost = headerValue(req, 'x-forwarded-host')?.split(',')[0]?.trim();
-  const host = forwardedHost || headerValue(req, 'host') || 'localhost';
-  const forwardedProto = headerValue(req, 'x-forwarded-proto')?.split(',')[0]?.trim();
-  const isLocal = host.startsWith('localhost') || host.startsWith('127.0.0.1');
-  const proto = forwardedProto || (isLocal ? 'http' : req.protocol || 'https');
+  const host =
+    sanitizeHost(headerValue(req, 'x-forwarded-host')) ??
+    sanitizeHost(headerValue(req, 'host')) ??
+    FALLBACK_PUBLIC_HOST;
+
+  const isLoopback = LOOPBACK_HOST_RE.test(host);
+  const forwardedProto = sanitizeProto(headerValue(req, 'x-forwarded-proto'));
+  const reqProto = sanitizeProto(req.protocol);
+  // Non-loopback hosts always advertise https unless explicitly overridden in dev.
+  const proto = isLoopback ? (forwardedProto ?? reqProto ?? 'http') : 'https';
   return `${proto}://${host}`;
 }
 
@@ -312,7 +344,31 @@ export async function handleDynamicClientRegistration(
     createdAt: now,
   };
 
-  await getFirestore().collection('oauthClients').doc(clientId).set(stored);
+  const db = getFirestore();
+  const day = now.slice(0, 10);
+  const counterRef = db.collection('oauthRegistrationDays').doc(day);
+  try {
+    await db.runTransaction(async (tx) => {
+      const snap = await tx.get(counterRef);
+      const count = (snap.data()?.['count'] as number | undefined) ?? 0;
+      if (count >= MAX_DAILY_REGISTRATIONS) {
+        throw new Error('rate_limited');
+      }
+      tx.set(counterRef, { count: count + 1, updatedAt: now }, { merge: true });
+      tx.set(db.collection('oauthClients').doc(clientId), stored);
+    });
+  } catch (err) {
+    if (err instanceof Error && err.message === 'rate_limited') {
+      oauthError(
+        res,
+        429,
+        'too_many_requests',
+        `Daily OAuth client registration limit (${MAX_DAILY_REGISTRATIONS}/day) exceeded.`,
+      );
+      return;
+    }
+    throw err;
+  }
 
   res.setHeader('Cache-Control', 'no-store');
   res.status(201).json({
@@ -457,9 +513,10 @@ export const revokeOAuthGrant = onCall(async (request) => {
     .where('grantId', '==', payload.grantId)
     .where('revoked', '==', false)
     .get();
-  if (!tokensSnap.empty) {
+  const BATCH_CHUNK = 450;
+  for (let i = 0; i < tokensSnap.docs.length; i += BATCH_CHUNK) {
     const batch = db.batch();
-    for (const doc of tokensSnap.docs) {
+    for (const doc of tokensSnap.docs.slice(i, i + BATCH_CHUNK)) {
       batch.update(doc.ref, { revoked: true, revokedAt: now });
     }
     await batch.commit();
@@ -681,29 +738,22 @@ export async function handleTokenEndpoint(
       revoked: boolean;
     };
 
-    let stored: StoredToken;
-    try {
-      stored = await db.runTransaction(async (tx) => {
-        const snap = await tx.get(tokenRef);
-        if (!snap.exists) throw new Error('not_found');
-        const data = snap.data() as StoredToken;
-        if (data.kind !== 'refresh' || data.revoked) throw new Error('invalid');
-        if (clientId && data.clientId !== clientId) throw new Error('client_mismatch');
-        // Rotate refresh token atomically so a replayed token cannot mint twice.
-        tx.update(tokenRef, { revoked: true, rotatedAt: new Date().toISOString() });
-        return data;
-      });
-    } catch {
+    const tokenSnap = await tokenRef.get();
+    if (!tokenSnap.exists) {
       oauthError(res, 400, 'invalid_grant', 'Refresh token is invalid or revoked.');
       return;
     }
-
-    if (Date.parse(stored.expiresAt) < Date.now()) {
-      oauthError(res, 400, 'invalid_grant', 'Refresh token has expired.');
+    const candidate = tokenSnap.data() as StoredToken;
+    if (candidate.kind !== 'refresh' || candidate.revoked) {
+      oauthError(res, 400, 'invalid_grant', 'Refresh token is invalid or revoked.');
+      return;
+    }
+    if (clientId && candidate.clientId !== clientId) {
+      oauthError(res, 400, 'invalid_grant', 'client_id mismatch.');
       return;
     }
 
-    const clientSnap = await db.collection('oauthClients').doc(stored.clientId).get();
+    const clientSnap = await db.collection('oauthClients').doc(candidate.clientId).get();
     if (!clientSnap.exists) {
       oauthError(res, 401, 'invalid_client', 'OAuth client no longer exists.');
       return;
@@ -714,16 +764,37 @@ export async function handleTokenEndpoint(
       return;
     }
 
-    const grantSnap = await db.collection('oauthGrants').doc(stored.grantId).get();
+    if (Date.parse(candidate.expiresAt) < Date.now()) {
+      oauthError(res, 400, 'invalid_grant', 'Refresh token has expired.');
+      return;
+    }
+
+    const grantSnap = await db.collection('oauthGrants').doc(candidate.grantId).get();
     if (!grantSnap.exists || grantSnap.data()?.['revoked'] === true) {
       oauthError(res, 400, 'invalid_grant', 'OAuth grant has been revoked.');
       return;
     }
 
     try {
-      await requireLiveGrant(stored.uid);
+      await requireLiveGrant(candidate.uid);
     } catch {
       oauthError(res, 403, 'access_denied', 'Admin grant is no longer active.');
+      return;
+    }
+
+    let stored: StoredToken;
+    try {
+      stored = await db.runTransaction(async (tx) => {
+        const snap = await tx.get(tokenRef);
+        if (!snap.exists) throw new Error('not_found');
+        const data = snap.data() as StoredToken;
+        if (data.kind !== 'refresh' || data.revoked) throw new Error('invalid');
+        // Rotate refresh token atomically only after client auth and grant checks pass.
+        tx.update(tokenRef, { revoked: true, rotatedAt: new Date().toISOString() });
+        return data;
+      });
+    } catch {
+      oauthError(res, 400, 'invalid_grant', 'Refresh token is invalid or revoked.');
       return;
     }
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { clusterRenderKey } from "./clusters";
+import { clusterRenderKey, clusterVoiceRequest } from "./clusters";
 import { renderStoragePath, textHash, voiceCacheKey } from "./render-cache";
 
 describe("render-cache key derivation", () => {
@@ -21,6 +21,20 @@ describe("render-cache key derivation", () => {
       speed: 0.85,
     };
     expect(voiceCacheKey(chirpVoice)).toBe(clusterRenderKey(chirpVoice));
+  });
+
+  it("trims cluster promptText so untrimmed docs keep cache-key parity with admin-functions", () => {
+    const clean = clusterVoiceRequest(
+      { provider: "gemini", voiceName: "Charon", promptText: "Low and unhurried." },
+      "far-country",
+      "en-US",
+    );
+    const padded = clusterVoiceRequest(
+      { provider: "gemini", voiceName: "Charon", promptText: "  Low and unhurried.\n" },
+      "far-country",
+      "en-US",
+    );
+    expect(voiceCacheKey(padded)).toBe(voiceCacheKey(clean));
   });
 
   it("changes the storage path whenever the script text or voice changes", () => {

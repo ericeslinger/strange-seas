@@ -252,11 +252,24 @@ describe("synthesize through a cluster", () => {
   });
 
   it("serves from the durable Storage cache on repeat calls and invalidates on remap", async () => {
-    const first = await call("synthesize", {
+    await seedCluster("deep-field", {
+      label: "Deep field",
+      description: "sleep register",
+      provider: "gemini",
+      voiceName: "Leda",
+      promptText: "Cache isolation initial wording.",
+    });
+    const miss = await call("synthesize", {
       item: SCRIPT_ID, language: "en-US", voiceParams: { cluster: "deep-field" },
     });
-    expect(first.result?.cached).toBe(true);
-    expect(first.result?.audioContent).toBeTruthy();
+    expect(miss.result?.cached).toBe(false);
+    expect(miss.result?.audioContent).toBeTruthy();
+
+    const hit = await call("synthesize", {
+      item: SCRIPT_ID, language: "en-US", voiceParams: { cluster: "deep-field" },
+    });
+    expect(hit.result?.cached).toBe(true);
+    expect(hit.result?.audioContent).toBe(miss.result.audioContent);
 
     await seedCluster("deep-field", {
       label: "Deep field",
@@ -269,7 +282,7 @@ describe("synthesize through a cluster", () => {
       item: SCRIPT_ID, language: "en-US", voiceParams: { cluster: "deep-field" },
     });
     expect(after.result.rendered.voice).toBe("Charon");
-    expect(after.result.rendered.promptHash).not.toBe(first.result.rendered.promptHash);
+    expect(after.result.rendered.promptHash).not.toBe(miss.result.rendered.promptHash);
     expect(after.result.cached).toBe(false);
 
     const afterRepeat = await call("synthesize", {

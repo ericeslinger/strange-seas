@@ -362,4 +362,94 @@ describe('OAuth 2.1 + MCP server + TTS render cache', () => {
     const afterRevoke = await mcpRpc(rotated.access_token, 'ping');
     expect(afterRevoke.status).toBe(401);
   });
+
+  it('does not burn a confidential client refresh token when client_secret is wrong', async () => {
+    const regRes = await fetch(`${MCP_BASE}/oauth/register`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        client_name: 'Confidential Test Agent',
+        redirect_uris: [REDIRECT_URI],
+        token_endpoint_auth_method: 'client_secret_post',
+      }),
+    });
+    expect(regRes.status).toBe(201);
+    const { client_id: cid, client_secret: secret } = (await regRes.json()) as {
+      client_id: string;
+      client_secret: string;
+    };
+
+    const verifier = 'confidential-verifier-0123456789abcdefghijklmnopqrstuvwxyz';
+    const challenge = createHash('sha256').update(verifier).digest('base64url');
+    const approved = await adminCall('approveOAuthAuthorization', {
+      clientId: cid,
+      redirectUri: REDIRECT_URI,
+      codeChallenge: challenge,
+      codeChallengeMethod: 'S256',
+      scopes: ['scripts:read'],
+    });
+    const code = new URL(approved.result.redirectUrl).searchParams.get('code')!;
+
+    const tokRes = await fetch(`${MCP_BASE}/oauth/token`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({
+        grant_type: 'authorization_code',
+        code,
+        client_id: cid,
+        client_secret: secret,
+        redirect_uri: REDIRECT_URI,
+        code_verifier: verifier,
+      }),
+    });
+    expect(tokRes.status).toBe(200);
+    const { refresh_token: rt } = (await tokRes.json()) as { refresh_token: string };
+
+    // Wrong client_secret must return 401 and leave the refresh token intact
+    const wrongRes = await fetch(`${MCP_BASE}/oauth/token`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({
+        grant_type: 'refresh_token',
+        refresh_token: rt,
+        client_id: cid,
+        client_secret: 'wrong-secret',
+      }),
+    });
+    expect(wrongRes.status).toBe(401);
+
+    // Correct client_secret still succeeds with the same refresh token
+    const goodRes = await fetch(`${MCP_BASE}/oauth/token`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({
+        grant_type: 'refresh_token',
+        refresh_token: rt,
+        client_id: cid,
+        client_secret: secret,
+      }),
+    });
+    expect(goodRes.status).toBe(200);
+  });
+
+  it('caps unauthenticated daily client registrations with HTTP 429', async () => {
+    const day = new Date().toISOString().slice(0, 10);
+    const ref = db.collection('oauthRegistrationDays').doc(day);
+    const prev = (await ref.get()).data();
+    await ref.set({ count: 50, updatedAt: new Date().toISOString() });
+    try {
+      const cappedRes = await fetch(`${MCP_BASE}/oauth/register`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          client_name: 'Overflow Agent',
+          redirect_uris: [REDIRECT_URI],
+        }),
+      });
+      expect(cappedRes.status).toBe(429);
+    } finally {
+      if (prev) await ref.set(prev);
+      else await ref.delete();
+    }
+  });
 });

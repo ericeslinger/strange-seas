@@ -107,4 +107,15 @@ describe('SpendPage', () => {
     await fixture.componentInstance['saveLimits']();
     expect(backend.updateConfigLimits).toHaveBeenCalledWith({ auditionDailyChars: 80_000 });
   });
+
+  it('hydrates and preserves renderDailyChars when updating other thresholds', async () => {
+    spend.limits.set({ renderDailyChars: 50_000, monthlyBudgetWarnUsd: 10 });
+    const fixture = await render();
+    fixture.componentInstance['monthlyBudgetWarnUsd'].set(25);
+    await fixture.componentInstance['saveLimits']();
+    expect(backend.updateConfigLimits).toHaveBeenCalledWith({
+      renderDailyChars: 50_000,
+      monthlyBudgetWarnUsd: 25,
+    });
+  });
 });
