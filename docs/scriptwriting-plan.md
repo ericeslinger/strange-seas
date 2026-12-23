@@ -112,12 +112,12 @@ Living backlog and execution log for expanding the Strange Seas sleep-narration 
 - [x] `phact` — **Phact** (Columba · T3) · `dreamy` → `phact__sleep__any__dreamy-gemini` (*Phact — the ring dove's veil*, 188w, draft)
 - [x] `alkes` — **Alkes** (Crater · T3) · `scientific` → `alkes__sleep__any__scientific-gemini` (*An Amber Visitor in the Cup*, 189w, draft)
 
-#### Wave 10 (5 objects · 3 dreamy / 2 scientific — Southern T5 icons + remaining storied northern constellations)
-- [ ] `canopus` — **Canopus** (Carina · T5) · `dreamy` → `canopus__sleep__any__dreamy-gemini`
-- [ ] `proxima-centauri` — **Proxima Centauri** (Centaurus · T5) · `scientific` → `proxima-centauri__sleep__any__scientific-gemini`
-- [ ] `acrux` — **Acrux** (Crux · T5) · `dreamy` → `acrux__sleep__any__dreamy-gemini`
-- [ ] `unukalhai` — **Unukalhai** (Serpens · T3) · `scientific` → `unukalhai__sleep__any__scientific-gemini`
-- [ ] `praecipua` — **Praecipua** (Leo Minor · T3) · `dreamy` → `praecipua__sleep__any__dreamy-gemini`
+#### Wave 10 (5 objects · 3 dreamy / 2 scientific — Southern T5 icons + remaining storied northern constellations) — ✅ Drafted
+- [x] `canopus` — **Canopus** (Carina · T5) · `dreamy` → `canopus__sleep__any__dreamy-gemini` (*Anchor of the Southern Dark*, 188w, draft)
+- [x] `proxima-centauri` — **Proxima Centauri** (Centaurus · T5) · `scientific` → `proxima-centauri__sleep__any__scientific-gemini` (*Proxima Centauri — four trillion years in the dark*, 194w, draft)
+- [x] `acrux` — **Acrux** (Crux · T5) · `dreamy` → `acrux__sleep__any__dreamy-gemini` (*Acrux — a lantern at the foot of the Cross*, 185w, draft)
+- [x] `unukalhai` — **Unukalhai** (Serpens · T3) · `scientific` → `unukalhai__sleep__any__scientific-gemini` (*Unukalhai — the long balance of an orange giant*, 182w, draft)
+- [x] `praecipua` — **Praecipua** (Leo Minor · T3) · `dreamy` → `praecipua__sleep__any__dreamy-gemini` (*Praecipua — the chief without a letter*, 190w, draft)
 
 *(Sparse/minor constellations such as Antlia, Camelopardalis, Equuleus, Fornax, Lacerta, Lynx, Sculptor, Sextans, and deep-south T6 constellations are deferred until Caldwell catalog expansion brings their true showpieces — e.g., Sculptor Galaxy C65, Intergalactic Wanderer C25 in Lynx, Spindle Galaxy C53 in Sextans, 47 Tucanae C104 in Tucana, Tarantula Nebula C103 in Dorado.)*
 
@@ -285,3 +285,4 @@ Once breadth-first coverage across constellations + Messier + interesting Caldwe
 | Wave 7 | 2026-12-23 | `m74`, `m30`, `m79`, `m50`, `m46` | 2 dreamy / 3 scientific | 📝 Drafted in Firestore (unpublished) |
 | Wave 8 | 2026-12-23 | `m71`, `alderamin`, `alphecca`, `hamal`, `zubeneschamali` | 3 dreamy / 2 scientific | 📝 Drafted in Firestore (unpublished) |
 | Wave 9 | 2026-12-23 | `rotanev`, `gienah`, `cursa`, `phact`, `alkes` | 2 dreamy / 3 scientific | 📝 Drafted in Firestore (unpublished) |
+| Wave 10 | 2026-12-23 | `canopus`, `proxima-centauri`, `acrux`, `unukalhai`, `praecipua` | 3 dreamy / 2 scientific | 📝 Drafted in Firestore (unpublished) |
