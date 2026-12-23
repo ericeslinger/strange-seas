@@ -307,12 +307,19 @@ Curated named stars & asterisms in `catalogObjects` with strong astrophysics, ob
 - [x] `kochab` — **Kochab** (Ursa Minor · T3) · `scientific` → `kochab__sleep__any__scientific-gemini` (*The Expanded Orange Giant*, 193w, draft)
 - [x] `sualocin` — **Sualocin** (Delphinus · T3) · `dreamy` → `sualocin__sleep__any__dreamy-gemini` (*Sualocin — three lights in the dolphin's leap*, 179w, draft)
 
-#### Wave 35 (5 objects · 2 dreamy / 3 scientific — Phase 4 Iconic Named Stars Round 5)
-- [ ] `saiph` — **Saiph** (Orion · T3) · `scientific` → `saiph__sleep__any__scientific-gemini`
-- [ ] `mirfak` — **Mirfak** (Perseus · T3) · `dreamy` → `mirfak__sleep__any__dreamy-gemini`
-- [ ] `sadr` — **Sadr** (Cygnus · T3) · `scientific` → `sadr__sleep__any__scientific-gemini`
-- [ ] `scheat` — **Scheat** (Pegasus · T3) · `dreamy` → `scheat__sleep__any__dreamy-gemini`
-- [ ] `hadar` — **Hadar** (Centaurus · T5) · `scientific` → `hadar__sleep__any__scientific-gemini`
+#### Wave 35 (5 objects · 2 dreamy / 3 scientific — Phase 4 Iconic Named Stars Round 5) — ✅ Drafted
+- [x] `saiph` — **Saiph** (Orion · T3) · `scientific` → `saiph__sleep__any__scientific-gemini` (*Saiph — heat beyond visible light*, 193w, draft)
+- [x] `mirfak` — **Mirfak** (Perseus · T3) · `dreamy` → `mirfak__sleep__any__dreamy-gemini` (*Mirfak — pale gold in a blue stream*, 180w, draft)
+- [x] `sadr` — **Sadr** (Cygnus · T3) · `scientific` → `sadr__sleep__any__scientific-gemini` (*Sadr — solar warmth at supergiant scale*, 194w, draft)
+- [x] `scheat` — **Scheat** (Pegasus · T3) · `dreamy` → `scheat__sleep__any__dreamy-gemini` (*Scheat — the quiet red corner*, 184w, draft)
+- [x] `hadar` — **Hadar** (Centaurus · T5) · `scientific` → `hadar__sleep__any__scientific-gemini` (*Hadar — twin blue-white giants and a wide companion*, 192w, draft)
+
+#### Wave 36 (5 objects · 3 dreamy / 2 scientific — Phase 4 Iconic Named Stars Round 6)
+- [ ] `elnath` — **Elnath** (Taurus · T3) · `scientific` → `elnath__sleep__any__scientific-gemini`
+- [ ] `alhena` — **Alhena** (Gemini · T3) · `dreamy` → `alhena__sleep__any__dreamy-gemini`
+- [ ] `markab` — **Markab** (Pegasus · T3) · `scientific` → `markab__sleep__any__scientific-gemini`
+- [ ] `rasalhague` — **Rasalhague** (Ophiuchus · T3) · `dreamy` → `rasalhague__sleep__any__dreamy-gemini`
+- [ ] `mimosa` — **Mimosa / Becrux** (Crux · T5) · `dreamy` → `mimosa__sleep__any__dreamy-gemini`
 
 - **Classic binaries, multiples & variables:** `mizar`, `alcor`, `cor-caroli`, `la-superba`, `rasalgethi`, `sheliak`, `algieba`, `porrima`, `almach`, `izar`, `mintaka`, `saiph`, `cih`, `sualocin`, `zubenelgenubi`
 - **Bright landmarks & navigational anchors:** `alpheratz`, `mirach`, `schedar`, `mirfak`, `alcyone`, `elnath`, `alhena`, `sadr`, `enif`, `scheat`, `markab`, `eltanin`, `kochab`, `rasalhague`, `vindemiatrix`, `muphrid`, `sadalsuud`, `diphda`, `deneb-algedi`, `achernar`, `rigil-kentaurus`, `hadar`, `mimosa`, `gacrux`
@@ -421,3 +428,4 @@ Once breadth-first coverage across constellations + Messier + interesting Caldwe
 | Wave 32 | 2026-12-23 | `porrima`, `cih`, `alcor`, `zubenelgenubi`, `alpheratz` | 3 dreamy / 2 scientific | 📝 Drafted in Firestore (160 drafts, 80/80 split) |
 | Wave 33 | 2026-12-23 | `mintaka`, `achernar`, `rigil-kentaurus`, `mirach`, `eltanin` | 2 dreamy / 3 scientific | 📝 Drafted in Firestore (165 drafts, 82/83 split) |
 | Wave 34 | 2026-12-23 | `alcyone`, `schedar`, `enif`, `kochab`, `sualocin` | 3 dreamy / 2 scientific | 📝 Drafted in Firestore (170 drafts, 85/85 split) |
+| Wave 35 | 2026-12-23 | `saiph`, `mirfak`, `sadr`, `scheat`, `hadar` | 2 dreamy / 3 scientific | 📝 Drafted in Firestore (175 drafts, 87/88 split) |
