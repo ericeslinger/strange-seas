@@ -109,8 +109,6 @@ export function renderCacheCoordinates(
 } {
   const tHash = textHash(text);
   const vKey = voiceCacheKey(voice);
-  const isWav = voice.provider === 'vertex' && !IS_EMULATOR;
-  const ext = isWav ? 'wav' : 'mp3';
   const model =
     voice.provider === 'gemini'
       ? DEFAULT_GEMINI_MODEL
@@ -121,8 +119,8 @@ export function renderCacheCoordinates(
     renderDocId: `${scriptId}__${tHash}__${vKey}`,
     textHash: tHash,
     voiceKey: vKey,
-    storagePath: `renders/${scriptId}/${tHash}_${vKey}.${ext}`,
-    contentType: isWav ? 'audio/wav' : 'audio/mpeg',
+    storagePath: `renders/${scriptId}/${tHash}_${vKey}.mp3`,
+    contentType: 'audio/mpeg',
     model,
   };
 }

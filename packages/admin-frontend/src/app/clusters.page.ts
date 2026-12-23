@@ -55,11 +55,14 @@ const CLUSTER_ORDER: VoiceClusterId[] = ['fieldnote', 'deep-field', 'far-country
         <div class="grid">
           <label>Provider
             <select name="provider-{{ form.id }}" [(ngModel)]="form.provider">
-              <option value="gemini">gemini</option>
-              <option value="chirp">chirp</option>
+              <option value="gemini">gemini (3.8 Flash via Vertex AI)</option>
+              <option value="chirp">chirp (Chirp 3 HD)</option>
             </select>
           </label>
-          <label>Voice <input name="voice-{{ form.id }}" [(ngModel)]="form.voiceName" class="mono" /></label>
+          <label>Voice
+            <input name="voice-{{ form.id }}" [(ngModel)]="form.voiceName" class="mono"
+                   placeholder="Charon, Leda, or voice_…" />
+          </label>
           @if (form.provider === 'chirp') {
             <label>Speaking rate
               <input name="rate-{{ form.id }}" type="number" step="0.05" min="0.25" max="2"
@@ -68,7 +71,7 @@ const CLUSTER_ORDER: VoiceClusterId[] = ['fieldnote', 'deep-field', 'far-country
           }
         </div>
         @if (form.provider === 'gemini') {
-          <label class="prompt">Style prompt
+          <label class="prompt">Style prompt <span class="quiet">(sent as <code>speechMetadata.style</code> to <code>gemini-3.8-flash-tts</code>)</span>
             <textarea name="prompt-{{ form.id }}" rows="3" [(ngModel)]="form.promptText"></textarea>
           </label>
         }

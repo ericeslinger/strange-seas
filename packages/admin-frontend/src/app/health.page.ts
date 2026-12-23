@@ -131,7 +131,7 @@ export function computeHealth(
           </span>
         </h3>
         <p class="quiet">
-          Clips 3.1 declined and 2.5 spoke instead (PLAN §3.21). The listener heard a cue either
+          Clips Gemini 3.8 declined and 2.5 spoke instead (PLAN §3.21). The listener heard a cue either
           way, so this list is the only sign: the wording, the voice, or both are what the
           classifier refused. Reword the script or retune the cluster prompt, and the row stops
           coming back.

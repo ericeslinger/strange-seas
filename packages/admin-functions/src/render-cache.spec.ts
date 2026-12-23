@@ -26,8 +26,22 @@ describe('admin-functions render-cache', () => {
       `vega__sleep__any__01__${coords.textHash}__${coords.voiceKey}`,
     );
     expect(coords.contentType).toBe('audio/mpeg');
+    expect(coords.model).toBe('gemini-3.8-flash-tts');
     expect(promptHash('Low and unhurried.')).toMatch(/^[0-9a-f]{16}$/);
     expect(textHash('First wording.')).toBe(coords.textHash);
+  });
+
+  it('uses native MP3 coordinates for the legacy vertex alias under Gemini 3.8', () => {
+    const coords = renderCacheCoordinates('vega__sleep__any__01', 'First wording.', {
+      provider: 'vertex',
+      voice: 'Charon',
+      promptText: 'Low and unhurried.',
+      speed: null,
+      language: 'en-US',
+    });
+    expect(coords.contentType).toBe('audio/mpeg');
+    expect(coords.storagePath).toMatch(/\.mp3$/);
+    expect(coords.model).toBe('gemini-3.8-flash-tts');
   });
 
   it('quantizes chirp speaking rate so cache keys stay bounded', () => {

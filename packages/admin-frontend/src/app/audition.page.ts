@@ -22,7 +22,17 @@ interface AuditionResult {
 
 export function base64ToObjectUrl(base64: string): string {
   const bytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
-  return URL.createObjectURL(new Blob([bytes], { type: 'audio/mpeg' }));
+  const isWav =
+    bytes.length >= 12 &&
+    bytes[0] === 0x52 && // R
+    bytes[1] === 0x49 && // I
+    bytes[2] === 0x46 && // F
+    bytes[3] === 0x46 && // F
+    bytes[8] === 0x57 && // W
+    bytes[9] === 0x41 && // A
+    bytes[10] === 0x56 && // V
+    bytes[11] === 0x45; // E
+  return URL.createObjectURL(new Blob([bytes], { type: isWav ? 'audio/wav' : 'audio/mpeg' }));
 }
 
 /**
@@ -75,25 +85,29 @@ export function base64ToObjectUrl(base64: string): string {
             <label>Provider
               <select name="customProvider" [(ngModel)]="customProvider">
                 <option value="">off</option>
-                <option value="gemini">gemini — 2.5 via Cloud TTS</option>
-                <option value="vertex">vertex — 3.1 via Vertex</option>
-                <option value="chirp">chirp</option>
+                <option value="gemini">gemini — 3.8 Flash via Vertex AI</option>
+                <option value="vertex">vertex — 3.8 Flash via Vertex AI (legacy alias)</option>
+                <option value="chirp">chirp — Chirp 3 HD via Cloud TTS</option>
               </select>
             </label>
-            <label>Voice <input name="customVoice" [(ngModel)]="customVoice" class="mono" /></label>
+            <label>Voice
+              <input name="customVoice" [(ngModel)]="customVoice" class="mono"
+                     placeholder="Charon, Leda, or voice_…" />
+            </label>
             <label>Speed (chirp)
               <input name="customSpeed" type="number" step="0.05" min="0.25" max="2" [(ngModel)]="customSpeed" />
             </label>
           </div>
-          <label>Prompt (gemini / vertex)
+          <label>Style prompt (gemini / vertex)
             <textarea name="customPrompt" rows="2" [(ngModel)]="customPrompt"></textarea>
           </label>
-          @if (customProvider() === 'vertex') {
+          @if (customProvider() === 'gemini' || customProvider() === 'vertex') {
             <p class="quiet">
-              Same prebuilt voice names as gemini, so run the same voice both ways to hear
-              3.1 against 2.5. The prompt is spoken to the model as direction ahead of the
-              text rather than set in Cloud TTS's style field — that is a different lever, not
-              the same one, and it is the thing to listen for.
+              Calls <code>gemini-3.8-flash-tts</code> on Vertex AI (global endpoint) with native MP3
+              output. Style direction is sent in <code>speechMetadata.style</code> (never read aloud).
+              Voice accepts the 30 prebuilt names, Extended Voice Library IDs, or Voice Design IDs
+              (<code>voice_…</code>). For inline vocal cues in the script, use angle brackets like
+              <code>&lt;sigh&gt;</code> or <code>&lt;short pause&gt;</code>.
             </p>
           }
         </details>

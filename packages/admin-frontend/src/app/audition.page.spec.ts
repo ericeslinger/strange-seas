@@ -5,7 +5,7 @@ import { vi } from 'vitest';
 import { VoiceCluster } from '@nightsky/schema';
 
 import { AuditionHistoryRow, AuditionHistoryService } from './audition-history.service';
-import { AuditionPage } from './audition.page';
+import { AuditionPage, base64ToObjectUrl } from './audition.page';
 import { BackendService } from './backend.service';
 import { ClustersService } from './clusters.service';
 import { CorpusService, ScriptRow } from './corpus.service';
@@ -137,5 +137,16 @@ describe('AuditionPage', () => {
       rawText: 'words',
       voiceParams: { provider: 'chirp', voice: 'en-US-Chirp3-HD-Leda', speed: 0.9 },
     });
+  });
+
+  it('detects MP3 vs WAV bytes in base64ToObjectUrl', () => {
+    const createObjectURL = vi.mocked(URL.createObjectURL);
+    createObjectURL.mockClear();
+
+    base64ToObjectUrl(btoa('ID3\x03\x00mp3'));
+    expect((createObjectURL.mock.calls[0][0] as Blob).type).toBe('audio/mpeg');
+
+    base64ToObjectUrl(btoa('RIFF\x24\x00\x00\x00WAVEfmt '));
+    expect((createObjectURL.mock.calls[1][0] as Blob).type).toBe('audio/wav');
   });
 });

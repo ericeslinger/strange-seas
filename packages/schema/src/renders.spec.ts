@@ -37,7 +37,7 @@ describe('renders schema', () => {
       language: 'en-US',
       provider: 'gemini',
       voice: 'Charon',
-      model: 'gemini-3.1-flash-tts-preview',
+      model: 'gemini-3.8-flash-tts',
       textHash: '0123456789abcdef',
       voiceKey: 'fedcba9876543210',
       storagePath: 'renders/vega__sleep__any__01/0123456789abcdef_fedcba9876543210.mp3',

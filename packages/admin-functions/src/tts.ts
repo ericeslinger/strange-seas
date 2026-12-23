@@ -13,26 +13,26 @@ import { FIXTURE_MP3_BASE64 } from './fixture-audio.js';
 const CLOUD_TTS = 'https://texttospeech.googleapis.com/v1/text:synthesize';
 const SCOPE = 'https://www.googleapis.com/auth/cloud-platform';
 /**
- * The audition path's copy of the live default (`app-backend/src/providers.ts`), kept in step by
- * hand for the reason at the top of this file.
+ * The audition and pre-render copy of the live default (`app-backend/src/providers.ts`), kept in
+ * step by hand for the reason at the top of this file.
+ *
+ * Gemini 3.8 Flash TTS (`gemini-3.8-flash-tts`, GA Oct 2026) is served exclusively through the
+ * Vertex AI / Gemini platform API (`aiplatform.googleapis.com`, `locations/global`), NOT through
+ * Cloud TTS. Both `gemini` and `vertex` now route through `synthesizeVertex` and request native
+ * `AUDIO_MP3` (128 kbps, mono, 44.1 kHz).
  *
  * No fallback here, deliberately: the live path silently drops to 2.5 rather than leave someone
  * in the dark without a cue, but an audition exists to tell Eric what a voice and a prompt
  * actually do. A refusal quietly answered in a different model would hide exactly the finding he
  * is auditioning for.
  */
-export const DEFAULT_GEMINI_MODEL = 'gemini-3.1-flash-tts-preview';
+export const DEFAULT_GEMINI_MODEL = 'gemini-3.8-flash-tts';
 
 /**
- * The Vertex speech path (PLAN N16). Global endpoint, not a region — the same reasoning as
- * llm.ts: regional endpoints stopped receiving new models after the 2.5 family, so a
- * regional pin re-creates the missing-model bug every time Google ships a generation.
- *
- * Probed 2026-08-22 with ADC and no API key of any kind: both this and
- * `gemini-2.5-flash-tts` answer here. `speechConfig` with a voice name is **required** —
- * omitting it is a bare `INVALID_ARGUMENT` that says nothing about which argument.
+ * Legacy `vertex` provider alias — points to the same Gemini 3.8 Flash TTS model on Vertex AI
+ * global endpoint so existing audition history and custom-voice presets keep working seamlessly.
  */
-export const VERTEX_TTS_MODEL = 'gemini-3.1-flash-tts-preview';
+export const VERTEX_TTS_MODEL = 'gemini-3.8-flash-tts';
 const VERTEX_HOST = 'aiplatform.googleapis.com';
 const VERTEX_LOCATION = 'global';
 
@@ -52,12 +52,9 @@ export interface ResolvedVoice {
 /**
  * A 44-byte RIFF/WAVE header for signed 16-bit little-endian PCM.
  *
- * Vertex returns `audio/l16; rate=24000; channels=1` — raw samples with nothing in front of
- * them. Nothing plays that: an <audio> element handed bare PCM reports a decode error, which
- * from the outside looks exactly like the model having returned no audio. Cloud TTS hides
- * this by encoding to MP3 for us; the path with the batch API does not.
- *
- * Exported for its spec, and pure: bytes in, bytes out, no clock and no network.
+ * Gemini 3.8 unary `generateContent` returns native MP3 when requested via `responseFormat`
+ * (or a complete WAV file by default), so normal renders do not need this. Kept as a pure
+ * fallback for raw headerless `audio/l16` / `audio/pcm` responses.
  */
 export function wavHeader(pcmBytes: number, sampleRate: number, channels = 1): Buffer {
   const bitsPerSample = 16;
@@ -91,70 +88,103 @@ export function parsePcmMime(mimeType: string): { sampleRate: number; channels: 
   };
 }
 
+/** Global Vertex AI generateContent URL for Gemini 3.8 TTS models. */
+export function vertexTtsUrl(project: string, model = DEFAULT_GEMINI_MODEL): string {
+  return (
+    `https://${VERTEX_HOST}/v1/projects/${encodeURIComponent(project)}` +
+    `/locations/${VERTEX_LOCATION}/publishers/google/models/` +
+    `${encodeURIComponent(model)}:generateContent`
+  );
+}
+
 /**
- * The request body for the Vertex speech path. Pure and exported for its spec, because the
- * shape is the whole difficulty here: every wrong shape comes back as the same bare
- * `INVALID_ARGUMENT` that names no argument.
+ * The request body for Gemini 3.8 Flash TTS on Vertex AI (`generateContent`).
+ * Pure and exported for its spec, because the shape is load-bearing:
  *
- * Two things it must not do, both probed on 2026-08-22 against
- * `gemini-3.1-flash-tts-preview`:
- *
- * - **No `systemInstruction`.** The TTS models reject it outright — 400, with or without a
- *   `role`, on a request that is otherwise byte-identical to a working one. N16 shipped the
- *   style direction there; it never worked. (`llm.ts` does use `systemInstruction`, and is
- *   right to: the text models accept it. It is these models that do not.)
- * - **The direction goes in its own part, not glued onto the front of the text.** Both forms
- *   steer (a "speak extremely slowly" direction takes 2.4s of speech to 8.4s, "quickly" to
- *   1.3s) and neither is read aloud, but concatenating the sleep register's own wording onto
- *   the script tripped `PROHIBITED_CONTENT` twice, where the same words as a separate part
- *   passed. Why the classifier scores the two differently is not known; the split form is
- *   the one that survives it.
- *
- * `role: 'user'` is also required — omitting it is a 400 that, unusually, says so.
+ * - **Verbatim transcript in `parts[0].text`; style in `parts[0].speechMetadata.style`.**
+ *   Unlike 3.1 (which accepted a leading direction text part), Gemini 3.8 reads every `text`
+ *   part verbatim — placing style direction in `text` causes it to be spoken aloud.
+ * - **No `systemInstruction`, `temperature`, `topP`, `topK`, or `candidateCount`.**
+ *   Gemini 3.8 TTS rejects all of those with `INVALID_ARGUMENT`.
+ * - **`speechConfig.voiceConfig.voice`** accepts the 30 prebuilt voices, Extended Voice Library
+ *   IDs, and custom Voice Design / Remix / Replication IDs (`voice_...` / `voicekey_...`).
+ * - **`responseFormat: [{ audio: { mimeType: 'AUDIO_MP3' } }]`** requests native 128 kbps MP3
+ *   directly from unary `generateContent`, keeping one MP3 path across console, Storage, and app.
+ * - `role: 'user'` is required.
  */
 export function vertexTtsBody(text: string, voice: ResolvedVoice): Record<string, unknown> {
+  const style = voice.promptText?.trim();
   return {
     contents: [
       {
         role: 'user',
-        parts: [...(voice.promptText ? [{ text: voice.promptText }] : []), { text }],
+        parts: [
+          {
+            text,
+            ...(style ? { speechMetadata: { style } } : {}),
+          },
+        ],
       },
     ],
     generationConfig: {
       responseModalities: ['AUDIO'],
-      speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: voice.voice } } },
+      speechConfig: {
+        languageCode: voice.language,
+        voiceConfig: { voice: voice.voice },
+      },
+      responseFormat: [{ audio: { mimeType: 'AUDIO_MP3' } }],
     },
   };
 }
 
 /**
- * Gemini-TTS through Vertex. Same prebuilt voice names as the Cloud TTS path, so one cluster
- * auditions across both unchanged — which is the comparison N16 exists to make.
+ * Normalizes inline audio returned by Vertex `generateContent`.
  *
- * The style direction moves from `input.prompt` (a Cloud TTS concept that does not exist
- * here) into a leading part of the user turn — see `vertexTtsBody`. That is not a
- * like-for-like substitution and it is the thing to listen for: N15(2) warns that each
- * register may need its own second rendition for this path.
+ * Gemini 3.8 unary responses return framed audio directly (`audio/mpeg` / `audio/mp3` when
+ * `AUDIO_MP3` is requested, or complete `audio/wav` by default). Only wrap headerless raw PCM
+ * (`audio/l16` / `audio/pcm`) with a RIFF/WAVE header so complete WAV or MP3 bytes are never
+ * corrupted.
  */
-async function synthesizeVertex(text: string, voice: ResolvedVoice): Promise<string> {
-  const auth2 = new GoogleAuth({ scopes: [SCOPE] });
-  const project = await auth2.getProjectId();
-  const token = (await (await auth2.getClient()).getAccessToken()).token;
+export function decodeVertexAudioBase64(data: string, mimeType: string): string {
+  if (/^audio\/(l16|pcm)\b/i.test(mimeType)) {
+    const pcm = Buffer.from(data, 'base64');
+    const { sampleRate, channels } = parsePcmMime(mimeType);
+    return Buffer.concat([wavHeader(pcm.length, sampleRate, channels), pcm]).toString('base64');
+  }
+  return data;
+}
+
+/**
+ * Gemini 3.8 Flash TTS through Vertex AI (`aiplatform.googleapis.com` `locations/global`).
+ * Uses ADC (`nightsky-admin@` in prod) — no API key required.
+ */
+async function synthesizeVertex(
+  text: string,
+  voice: ResolvedVoice,
+  model = DEFAULT_GEMINI_MODEL,
+): Promise<string> {
+  const [project, client] = await Promise.all([auth.getProjectId(), auth.getClient()]);
+  const token = (await client.getAccessToken()).token;
   if (!token) throw new HttpsError('internal', 'Could not obtain a Google access token.');
 
-  const url =
-    `https://${VERTEX_HOST}/v1/projects/${project}/locations/${VERTEX_LOCATION}` +
-    `/publishers/google/models/${encodeURIComponent(VERTEX_TTS_MODEL)}:generateContent`;
-
-  const response = await fetch(url, {
+  const response = await fetch(vertexTtsUrl(project, model), {
     method: 'POST',
     headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
     body: JSON.stringify(vertexTtsBody(text, voice)),
   });
-  const payload = (await response.json()) as Record<string, unknown>;
+  const raw = await response.text();
+  let payload: Record<string, unknown>;
+  try {
+    payload = JSON.parse(raw) as Record<string, unknown>;
+  } catch {
+    payload = { raw };
+  }
   if (!response.ok) {
     const detail = JSON.stringify((payload as { error?: unknown }).error ?? payload).slice(0, 400);
-    throw new HttpsError('internal', `Vertex TTS returned ${response.status}: ${detail}`);
+    throw new HttpsError(
+      response.status === 429 ? 'resource-exhausted' : 'internal',
+      `Vertex TTS returned ${response.status}: ${detail}`,
+    );
   }
 
   const parts =
@@ -162,28 +192,18 @@ async function synthesizeVertex(text: string, voice: ResolvedVoice): Promise<str
       .candidates?.[0]?.content?.parts ?? [];
   const inline = parts.find((part) => part?.inlineData?.mimeType?.startsWith('audio/'))?.inlineData;
   if (!inline?.data) {
-    // Worth its own message, and worth naming the likely cause. Two different things land
-    // here. A candidate carrying *text* is a missing `responseModalities`. A candidate with
-    // no parts at all and `finishReason: OTHER` — audio tokens billed, nothing returned — is
-    // the model dropping the render, which on 2026-08-22 it did to *soft* direction of any
-    // wording, sorted by voice rather than by words: Aoede rendered 6 of 29, Leda 10 of 12,
-    // Charon 9 of 9, Orus 7 of 7 (n=52, PLAN N16). There is no safe vocabulary to reach for —
-    // "quietly and calmly" failed 3 of 3 on Aoede while explicit whisper direction passed
-    // 13 of 13 on Charon and Orus. Not deterministic, and not a quota problem, which is where
-    // "no audio" alone sends the reader. Retry or change voice; `close` is the one it bites.
     const reason = (payload as { candidates?: Array<{ finishReason?: string }> })
       .candidates?.[0]?.finishReason;
+    const blockReason = (payload as { promptFeedback?: { blockReason?: string } })
+      .promptFeedback?.blockReason;
     throw new HttpsError(
       'internal',
-      `Vertex TTS answered without any audio part (finishReason: ${reason ?? 'none'}). ` +
-        'With OTHER and a soft style prompt this is the model dropping the render — retry, ' +
-        'or use a voice that tolerates it (Charon and Orus do; Aoede mostly does not).',
+      `Vertex TTS answered without any audio part (finishReason: ${reason ?? 'none'}` +
+        `${blockReason ? `, blockReason: ${blockReason}` : ''}).`,
     );
   }
 
-  const pcm = Buffer.from(inline.data as string, 'base64');
-  const { sampleRate, channels } = parsePcmMime(inline.mimeType as string);
-  return Buffer.concat([wavHeader(pcm.length, sampleRate, channels), pcm]).toString('base64');
+  return decodeVertexAudioBase64(inline.data as string, String(inline.mimeType ?? 'audio/mpeg'));
 }
 
 export async function synthesizePreview(text: string, voice: ResolvedVoice): Promise<string> {
@@ -193,24 +213,19 @@ export async function synthesizePreview(text: string, voice: ResolvedVoice): Pro
     return FIXTURE_MP3_BASE64;
   }
 
-  if (voice.provider === 'vertex') return synthesizeVertex(text, voice);
+  if (voice.provider === 'gemini') {
+    return synthesizeVertex(text, voice, DEFAULT_GEMINI_MODEL);
+  }
+  if (voice.provider === 'vertex') {
+    return synthesizeVertex(text, voice, VERTEX_TTS_MODEL);
+  }
 
-  const body =
-    voice.provider === 'gemini'
-      ? {
-          input: { text, prompt: voice.promptText ?? '' },
-          voice: {
-            languageCode: voice.language,
-            name: voice.voice,
-            model_name: DEFAULT_GEMINI_MODEL,
-          },
-          audioConfig: { audioEncoding: 'MP3' },
-        }
-      : {
-          input: { text },
-          voice: { languageCode: voice.language, name: voice.voice },
-          audioConfig: { audioEncoding: 'MP3', speakingRate: voice.speed ?? 1.0 },
-        };
+  // Chirp 3 HD stays on Cloud TTS.
+  const body = {
+    input: { text },
+    voice: { languageCode: voice.language, name: voice.voice },
+    audioConfig: { audioEncoding: 'MP3', speakingRate: voice.speed ?? 1.0 },
+  };
 
   const client = await auth.getClient();
   const token = (await client.getAccessToken()).token;
