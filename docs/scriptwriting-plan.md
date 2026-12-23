@@ -153,19 +153,19 @@ Living backlog and execution log for expanding the Strange Seas sleep-narration 
 - [x] `adhara` — **Adhara** (Canis Major · T2 · RES) · `scientific` → `adhara__sleep__any__scientific-gemini` (*Adhara — unseen ultraviolet across the dark*, 188w, draft)
 - [x] `m43` — **Mairan's Nebula** (Orion · T1 · RES) · `dreamy` → `m43__sleep__any__dreamy-gemini` (*Mairan's Nebula — a sheltered comma of light*, 183w, draft)
 
-#### Wave 15 (5 objects · 2 dreamy / 3 scientific — all RES)
-- [ ] `m24` — **the Small Sagittarius Star Cloud** (Sagittarius · T1 · RES) · `scientific` → `m24__sleep__any__scientific-gemini`
-- [ ] `alioth` — **Alioth** (Ursa Major · T2 · RES) · `dreamy` → `alioth__sleep__any__dreamy-gemini`
-- [ ] `alnitak` — **Alnitak** (Orion · T2 · RES) · `scientific` → `alnitak__sleep__any__scientific-gemini`
-- [ ] `alnilam` — **Alnilam** (Orion · T2 · RES) · `dreamy` → `alnilam__sleep__any__dreamy-gemini`
-- [ ] `bellatrix` — **Bellatrix** (Orion · T2 · RES) · `scientific` → `bellatrix__sleep__any__scientific-gemini`
+#### Wave 15 (5 objects · 2 dreamy / 3 scientific — all RES) — ✅ Drafted
+- [x] `m24` — **the Small Sagittarius Star Cloud** (Sagittarius · T1 · RES) · `scientific` → `m24__sleep__any__scientific-gemini` (*The Small Sagittarius Star Cloud — a window in the dust*, 187w, draft)
+- [x] `alioth` — **Alioth** (Ursa Major · T2 · RES) · `dreamy` → `alioth__sleep__any__dreamy-gemini` (*The Quiet Bands of Alioth*, 187w, draft)
+- [x] `alnitak` — **Alnitak** (Orion · T2 · RES) · `scientific` → `alnitak__sleep__any__scientific-gemini` (*Alnitak — three stars in a veil of gas*, 185w, draft)
+- [x] `alnilam` — **Alnilam** (Orion · T2 · RES) · `dreamy` → `alnilam__sleep__any__dreamy-gemini` (*The Middle Pearl*, 180w, draft)
+- [x] `bellatrix` — **Bellatrix** (Orion · T2 · RES) · `scientific` → `bellatrix__sleep__any__scientific-gemini` (*Bellatrix — an unfixed standard*, 190w, draft)
 
-#### Wave 16 (5 objects · 2 dreamy / 3 scientific — Tier 2 classic stars)
+#### Wave 16 (5 objects · 3 dreamy / 2 scientific — Tier 2 classic stars)
 - [ ] `algol` — **Algol** (Perseus · T2) · `scientific` → `algol__sleep__any__scientific-gemini`
 - [ ] `mira` — **Mira** (Cetus · T3) · `dreamy` → `mira__sleep__any__dreamy-gemini`
 - [ ] `denebola` — **Denebola** (Leo · T2) · `scientific` → `denebola__sleep__any__scientific-gemini`
 - [ ] `alphard` — **Alphard** (Hydra · T2) · `dreamy` → `alphard__sleep__any__dreamy-gemini`
-- [ ] `dubhe` — **Dubhe** (Ursa Major · T2) · `scientific` → `dubhe__sleep__any__scientific-gemini`
+- [ ] `dubhe` — **Dubhe** (Ursa Major · T2) · `dreamy` → `dubhe__sleep__any__dreamy-gemini`
 
 ---
 
@@ -290,3 +290,4 @@ Once breadth-first coverage across constellations + Messier + interesting Caldwe
 | Wave 12 | 2026-12-23 | `m22`, `m63`, `m99`, `castor`, `ngc869` | 3 dreamy / 2 scientific | 📝 Drafted in Firestore (unpublished) |
 | Wave 13 | 2026-12-23 | `aldebaran`, `spica`, `rigel`, `m82`, `m17` | 2 dreamy / 3 scientific | 📝 Drafted in Firestore (unpublished) |
 | Wave 14 | 2026-12-23 | `m6`, `m97`, `m20`, `adhara`, `m43` | 3 dreamy / 2 scientific | 📝 Drafted in Firestore (unpublished) |
+| Wave 15 | 2026-12-23 | `m24`, `alioth`, `alnitak`, `alnilam`, `bellatrix` | 2 dreamy / 3 scientific | 📝 Drafted in Firestore (unpublished) |
