@@ -187,12 +187,19 @@ Remaining Messier objects after Phases 1–2 (68 objects, traversed breadth-firs
 - [x] `m10` — **M10** (Ophiuchus · T3) · `dreamy` → `m10__sleep__any__dreamy-gemini` (*Messier 10 — a patient globe in Ophiuchus*, 174w, draft)
 - [x] `m32` — **M32** (Andromeda · T3) · `scientific` → `m32__sleep__any__scientific-gemini` (*Messier 32 — the stripped core beside Andromeda*, 185w, draft)
 
-#### Wave 19 (5 objects · 2 dreamy / 3 scientific — Messier BFS Round 3)
-- [ ] `m41` — **M41** (Canis Major · T3) · `dreamy` → `m41__sleep__any__dreamy-gemini`
-- [ ] `m53` — **M53** (Coma Berenices · T3) · `scientific` → `m53__sleep__any__scientific-gemini`
-- [ ] `m39` — **M39** (Cygnus · T3) · `dreamy` → `m39__sleep__any__dreamy-gemini`
-- [ ] `m106` — **M106** (Canes Venatici · T3) · `scientific` → `m106__sleep__any__scientific-gemini`
-- [ ] `m49` — **M49** (Virgo · T3) · `scientific` → `m49__sleep__any__scientific-gemini`
+#### Wave 19 (5 objects · 2 dreamy / 3 scientific — Messier BFS Round 3) — ✅ Drafted
+- [x] `m41` — **M41** (Canis Major · T3) · `dreamy` → `m41__sleep__any__dreamy-gemini` (*Messier 41 — embers south of Sirius*, 182w, draft)
+- [x] `m53` — **M53** (Coma Berenices · T3) · `scientific` → `m53__sleep__any__scientific-gemini` (*An Ancient Sphere in the Outer Halo*, 189w, draft)
+- [x] `m39` — **M39** (Cygnus · T3) · `dreamy` → `m39__sleep__any__dreamy-gemini` (*Messier 39 — a loose gathering in the dark*, 181w, draft)
+- [x] `m106` — **M106** (Canes Venatici · T3) · `scientific` → `m106__sleep__any__scientific-gemini` (*Messier 106 — measured by geometry and water*, 183w, draft)
+- [x] `m49` — **M49** (Virgo · T3) · `scientific` → `m49__sleep__any__scientific-gemini` (*Virgo's First and Brightest Galaxy*, 191w, draft)
+
+#### Wave 20 (5 objects · 3 dreamy / 2 scientific — Messier BFS Round 4 · 100-draft milestone!)
+- [ ] `m55` — **M55** (Sagittarius · T3) · `dreamy` → `m55__sleep__any__dreamy-gemini`
+- [ ] `m34` — **M34** (Perseus · T3) · `dreamy` → `m34__sleep__any__dreamy-gemini`
+- [ ] `m68` — **M68** (Hydra · T3) · `scientific` → `m68__sleep__any__scientific-gemini`
+- [ ] `m56` — **M56** (Lyra · T3) · `dreamy` → `m56__sleep__any__dreamy-gemini`
+- [ ] `m103` — **M103** (Cassiopeia · T3) · `scientific` → `m103__sleep__any__scientific-gemini`
 
 - **Andromeda:** `m32`, `m110`
 - **Aquarius:** `m72`, `m73`
@@ -315,3 +322,4 @@ Once breadth-first coverage across constellations + Messier + interesting Caldwe
 | Wave 16 | 2026-12-23 | `algol`, `mira`, `denebola`, `alphard`, `dubhe` | 3 dreamy / 2 scientific | 📝 Drafted in Firestore (unpublished) |
 | Wave 17 | 2026-12-23 | `m3`, `m35`, `m92`, `m37`, `m4` | 2 dreamy / 3 scientific | 📝 Drafted in Firestore (unpublished) |
 | Wave 18 | 2026-12-23 | `m67`, `m78`, `m65`, `m10`, `m32` | 3 dreamy / 2 scientific | 📝 Drafted in Firestore (unpublished) |
+| Wave 19 | 2026-12-23 | `m41`, `m53`, `m39`, `m106`, `m49` | 2 dreamy / 3 scientific | 📝 Drafted in Firestore (unpublished) |
