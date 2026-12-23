@@ -257,12 +257,19 @@ Remaining Messier objects after Phases 1–2 (68 objects, traversed breadth-firs
 - [x] `m69` — **M69** (Sagittarius · T3) · `scientific` → `m69__sleep__any__scientific-gemini` (*Messier 69 — iron in the inner bulge*, 190w, draft)
 - [x] `m58` — **M58** (Virgo · T3) · `dreamy` → `m58__sleep__any__dreamy-gemini` (*Messier 58 — pale spiral from a younger Earth*, 187w, draft)
 
-#### Wave 29 (5 objects · 2 dreamy / 3 scientific — Messier BFS Round 13)
-- [ ] `m107` — **M107** (Ophiuchus · T3) · `dreamy` → `m107__sleep__any__dreamy-gemini`
-- [ ] `m70` — **M70** (Sagittarius · T3) · `dreamy` → `m70__sleep__any__dreamy-gemini`
-- [ ] `m90` — **M90** (Virgo · T3) · `scientific` → `m90__sleep__any__scientific-gemini`
-- [ ] `m75` — **M75** (Sagittarius · T3) · `scientific` → `m75__sleep__any__scientific-gemini`
-- [ ] `m59` — **M59** (Virgo · T3) · `scientific` → `m59__sleep__any__scientific-gemini`
+#### Wave 29 (5 objects · 2 dreamy / 3 scientific — Messier BFS Round 13) — ✅ Drafted
+- [x] `m107` — **M107** (Ophiuchus · T3) · `dreamy` → `m107__sleep__any__dreamy-gemini` (*Messier 107 — pale stars and pockets of night*, 182w, draft)
+- [x] `m70` — **M70** (Sagittarius · T3) · `dreamy` → `m70__sleep__any__dreamy-gemini` (*Messier 70 — the stillness behind the comet*, 191w, draft)
+- [x] `m90` — **M90** (Virgo · T3) · `scientific` → `m90__sleep__any__scientific-gemini` (*Messier 90 — a spiral letting go*, 185w, draft)
+- [x] `m75` — **M75** (Sagittarius · T3) · `scientific` → `m75__sleep__any__scientific-gemini` (*Messier 75 — held tight beyond the core*, 190w, draft)
+- [x] `m59` — **M59** (Virgo · T3) · `scientific` → `m59__sleep__any__scientific-gemini` (*Messier 59 — the core that turns the other way*, 185w, draft)
+
+#### Wave 30 (5 objects · 3 dreamy / 2 scientific — 100% Messier complete + Phase 4 kickoff · 150-draft milestone!)
+- [ ] `m18` — **M18** (Sagittarius · T3) · `dreamy` → `m18__sleep__any__dreamy-gemini`
+- [ ] `m89` — **M89** (Virgo · T3) · `scientific` → `m89__sleep__any__scientific-gemini`
+- [ ] `mizar` — **Mizar** (Ursa Major · T3 · Phase 4) · `scientific` → `mizar__sleep__any__scientific-gemini`
+- [ ] `la-superba` — **La Superba** (Canes Venatici · T3 · Phase 4) · `dreamy` → `la-superba__sleep__any__dreamy-gemini`
+- [ ] `almach` — **Almach** (Andromeda · T3 · Phase 4) · `dreamy` → `almach__sleep__any__dreamy-gemini`
 
 - **Andromeda:** `m32`, `m110`
 - **Aquarius:** `m72`, `m73`
@@ -395,3 +402,4 @@ Once breadth-first coverage across constellations + Messier + interesting Caldwe
 | Wave 26 | 2026-12-23 | `m40`, `m105`, `m19`, `m98`, `m25` | 3 dreamy / 2 scientific | 📝 Drafted in Firestore (130 drafts, 65/65 split) |
 | Wave 27 | 2026-12-23 | `m91`, `m62`, `m23`, `m61`, `m84` | 2 dreamy / 3 scientific | 📝 Drafted in Firestore (unpublished) |
 | Wave 28 | 2026-12-23 | `m9`, `m21`, `m86`, `m69`, `m58` | 3 dreamy / 2 scientific | 📝 Drafted in Firestore (140 drafts, 70/70 split) |
+| Wave 29 | 2026-12-23 | `m107`, `m70`, `m90`, `m75`, `m59` | 2 dreamy / 3 scientific | 📝 Drafted in Firestore (unpublished) |
