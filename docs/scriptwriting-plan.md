@@ -229,12 +229,19 @@ Remaining Messier objects after Phases 1–2 (68 objects, traversed breadth-firs
 - [x] `m95` — **M95** (Leo · T3) · `dreamy` → `m95__sleep__any__dreamy-gemini` (*Messier 95 — rings within rings*, 175w, draft)
 - [x] `m60` — **M60** (Virgo · T3) · `scientific` → `m60__sleep__any__scientific-gemini` (*The Quiet Gravity of Messier Sixty*, 186w, draft)
 
-#### Wave 25 (5 objects · 2 dreamy / 3 scientific — Messier BFS Round 9)
-- [ ] `m14` — **M14** (Ophiuchus · T3) · `dreamy` → `m14__sleep__any__dreamy-gemini`
-- [ ] `m109` — **M109** (Ursa Major · T3) · `scientific` → `m109__sleep__any__scientific-gemini`
-- [ ] `m85` — **M85** (Coma Berenices · T3) · `scientific` → `m85__sleep__any__scientific-gemini`
-- [ ] `m96` — **M96** (Leo · T3) · `dreamy` → `m96__sleep__any__dreamy-gemini`
-- [ ] `m54` — **M54** (Sagittarius · T3) · `scientific` → `m54__sleep__any__scientific-gemini`
+#### Wave 25 (5 objects · 2 dreamy / 3 scientific — Messier BFS Round 9) — ✅ Drafted
+- [x] `m14` — **M14** (Ophiuchus · T3) · `dreamy` → `m14__sleep__any__dreamy-gemini` (*Messier 14 — an ember behind the dust*, 179w, draft)
+- [x] `m109` — **M109** (Ursa Major · T3) · `scientific` → `m109__sleep__any__scientific-gemini` (*Messier 109 — a barred spiral swept clear at its heart*, 188w, draft)
+- [x] `m85` — **M85** (Coma Berenices · T3) · `scientific` → `m85__sleep__any__scientific-gemini` (*Messier 85 — shells around a still core*, 190w, draft)
+- [x] `m96` — **M96** (Leo · T3) · `dreamy` → `m96__sleep__any__dreamy-gemini` (*Messier 96 — the tidal spiral*, 185w, draft)
+- [x] `m54` — **M54** (Sagittarius · T3) · `scientific` → `m54__sleep__any__scientific-gemini` (*Messier 54 — the core of another galaxy*, 187w, draft)
+
+#### Wave 26 (5 objects · 3 dreamy / 2 scientific — Messier BFS Round 10)
+- [ ] `m40` — **M40** (Ursa Major · T3) · `dreamy` → `m40__sleep__any__dreamy-gemini`
+- [ ] `m105` — **M105** (Leo · T3) · `scientific` → `m105__sleep__any__scientific-gemini`
+- [ ] `m19` — **M19** (Ophiuchus · T3) · `dreamy` → `m19__sleep__any__dreamy-gemini`
+- [ ] `m98` — **M98** (Coma Berenices · T3) · `scientific` → `m98__sleep__any__scientific-gemini`
+- [ ] `m25` — **M25** (Sagittarius · T3) · `dreamy` → `m25__sleep__any__dreamy-gemini`
 
 - **Andromeda:** `m32`, `m110`
 - **Aquarius:** `m72`, `m73`
@@ -363,3 +370,4 @@ Once breadth-first coverage across constellations + Messier + interesting Caldwe
 | Wave 22 | 2026-12-23 | `m66`, `m12`, `m47`, `m28`, `m48` | 3 dreamy / 2 scientific | 📝 Drafted in Firestore (110 drafts, 55/55 split) |
 | Wave 23 | 2026-12-23 | `m38`, `m29`, `m80`, `m26`, `m108` | 2 dreamy / 3 scientific | 📝 Drafted in Firestore (unpublished) |
 | Wave 24 | 2026-12-23 | `m73`, `m93`, `m88`, `m95`, `m60` | 3 dreamy / 2 scientific | 📝 Drafted in Firestore (120 drafts, 60/60 split) |
+| Wave 25 | 2026-12-23 | `m14`, `m109`, `m85`, `m96`, `m54` | 2 dreamy / 3 scientific | 📝 Drafted in Firestore (unpublished) |
