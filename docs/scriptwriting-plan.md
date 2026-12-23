@@ -98,12 +98,12 @@ Living backlog and execution log for expanding the Strange Seas sleep-narration 
 - [x] `m50` — **M50** (Monoceros · T3) · `dreamy` → `m50__sleep__any__dreamy-gemini` (*Messier 50 — a quiet heart in the winter stream*, 187w, draft)
 - [x] `m46` — **M46** (Puppis · T3) · `scientific` → `m46__sleep__any__scientific-gemini` (*Two Velocities in Puppis*, 180w, draft)
 
-#### Wave 8 (5 objects · 3 dreamy / 2 scientific)
-- [ ] `m71` — **M71** (Sagitta · T3) · `dreamy` → `m71__sleep__any__dreamy-gemini`
-- [ ] `alderamin` — **Alderamin** (Cepheus · T3) · `scientific` → `alderamin__sleep__any__scientific-gemini`
-- [ ] `alphecca` — **Alphecca** (Corona Borealis · T3) · `dreamy` → `alphecca__sleep__any__dreamy-gemini`
-- [ ] `hamal` — **Hamal** (Aries · T3) · `scientific` → `hamal__sleep__any__scientific-gemini`
-- [ ] `zubeneschamali` — **Zubeneschamali** (Libra · T3) · `dreamy` → `zubeneschamali__sleep__any__dreamy-gemini`
+#### Wave 8 (5 objects · 3 dreamy / 2 scientific) — ✅ Drafted
+- [x] `m71` — **M71** (Sagitta · T3) · `dreamy` → `m71__sleep__any__dreamy-gemini` (*Held Lightly in the Arrow*, 191w, draft)
+- [x] `alderamin` — **Alderamin** (Cepheus · T3) · `scientific` → `alderamin__sleep__any__scientific-gemini` (*A Star Stretched by Spin*, 194w, draft)
+- [x] `alphecca` — **Alphecca** (Corona Borealis · T3) · `dreamy` → `alphecca__sleep__any__dreamy-gemini` (*Alphecca — jewel of the broken ring*, 190w, draft)
+- [x] `hamal` — **Hamal** (Aries · T3) · `scientific` → `hamal__sleep__any__scientific-gemini` (*Hamal — an orange giant beyond the equinox*, 192w, draft)
+- [x] `zubeneschamali` — **Zubeneschamali** (Libra · T3) · `dreamy` → `zubeneschamali__sleep__any__dreamy-gemini` (*A Whisper of Green in the Scales*, 183w, draft)
 
 #### Wave 9 (5 objects · 2 dreamy / 3 scientific)
 - [ ] `rotanev` — **Rotanev** (Delphinus · T3) · `scientific` → `rotanev__sleep__any__scientific-gemini`
@@ -283,3 +283,4 @@ Once breadth-first coverage across constellations + Messier + interesting Caldwe
 | Wave 5 | 2026-12-23 | `polaris`, `thuban`, `barnard-s-star`, `m5`, `mercury` | 2 dreamy / 3 scientific | 📝 Drafted in Firestore (unpublished) |
 | Wave 6 | 2026-12-23 | `uranus`, `m15`, `m2`, `m77`, `m52` | 3 dreamy / 2 scientific | 📝 Drafted in Firestore (unpublished) |
 | Wave 7 | 2026-12-23 | `m74`, `m30`, `m79`, `m50`, `m46` | 2 dreamy / 3 scientific | 📝 Drafted in Firestore (unpublished) |
+| Wave 8 | 2026-12-23 | `m71`, `alderamin`, `alphecca`, `hamal`, `zubeneschamali` | 3 dreamy / 2 scientific | 📝 Drafted in Firestore (unpublished) |
