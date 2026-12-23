@@ -328,12 +328,19 @@ Curated named stars & asterisms in `catalogObjects` with strong astrophysics, ob
 - [x] `diphda` — **Diphda** (Cetus · T3) · `scientific` → `diphda__sleep__any__scientific-gemini` (*Diphda — Helium Core and X-Ray Corona*, 189w, draft)
 - [x] `deneb-algedi` — **Deneb Algedi** (Capricornus · T3) · `scientific` → `deneb-algedi__sleep__any__scientific-gemini` (*Deneb Algedi — a nearby eclipsing pair*, 191w, draft)
 
-#### Wave 38 (5 objects · 3 dreamy / 2 scientific — Phase 4 Final Named Star + Iconic Asterisms Round 1 incl. C41)
-- [ ] `gacrux` — **Gacrux** (Crux · T5) · `dreamy` → `gacrux__sleep__any__dreamy-gemini`
-- [ ] `ast-hyades` — **the Hyades (C41)** (Taurus · T2) · `scientific` → `ast-hyades__sleep__any__scientific-gemini`
-- [ ] `ast-big-dipper` — **the Big Dipper** (Ursa Major · T2) · `dreamy` → `ast-big-dipper__sleep__any__dreamy-gemini`
-- [ ] `ast-summer-triangle` — **the Summer Triangle** (Cygnus · T2) · `scientific` → `ast-summer-triangle__sleep__any__scientific-gemini`
-- [ ] `ast-winter-hexagon` — **the Winter Hexagon** (Orion · T3) · `dreamy` → `ast-winter-hexagon__sleep__any__dreamy-gemini`
+#### Wave 38 (5 objects · 3 dreamy / 2 scientific — Phase 4 Final Named Star + Iconic Asterisms Round 1 incl. C41) — ✅ Drafted
+- [x] `gacrux` — **Gacrux** (Crux · T5) · `dreamy` → `gacrux__sleep__any__dreamy-gemini` (*Gacrux — a warm ember crowning Crux*, 186w, draft)
+- [x] `ast-hyades` — **the Hyades (C41)** (Taurus · T2) · `scientific` → `ast-hyades__sleep__any__scientific-gemini` (*The Hyades — parallel motion and tidal tails*, 189w, draft)
+- [x] `ast-big-dipper` — **the Big Dipper** (Ursa Major · T2) · `dreamy` → `ast-big-dipper__sleep__any__dreamy-gemini` (*The Big Dipper — turning through the seasons*, 188w, draft)
+- [x] `ast-summer-triangle` — **the Summer Triangle** (Cygnus · T2) · `scientific` → `ast-summer-triangle__sleep__any__scientific-gemini` (*The Summer Triangle — three depths in one frame*, 186w, draft)
+- [x] `ast-winter-hexagon` — **the Winter Hexagon** (Orion · T3) · `dreamy` → `ast-winter-hexagon__sleep__any__dreamy-gemini` (*The Winter Hexagon — a ring lent by distance*, 187w, draft)
+
+#### Wave 39 (5 objects · 2 dreamy / 3 scientific — Phase 4 Iconic Asterisms Round 2)
+- [ ] `ast-orions-belt` — **Orion's Belt** (Orion · T2) · `dreamy` → `ast-orions-belt__sleep__any__dreamy-gemini`
+- [ ] `ast-teapot` — **the Teapot** (Sagittarius · T2) · `scientific` → `ast-teapot__sleep__any__scientific-gemini`
+- [ ] `ast-great-square` — **the Great Square of Pegasus** (Pegasus · T2) · `scientific` → `ast-great-square__sleep__any__scientific-gemini`
+- [ ] `ast-coathanger` — **the Coathanger** (Vulpecula · T3) · `scientific` → `ast-coathanger__sleep__any__scientific-gemini`
+- [ ] `ast-northern-cross` — **the Northern Cross** (Cygnus · T2) · `dreamy` → `ast-northern-cross__sleep__any__dreamy-gemini`
 
 - **Classic binaries, multiples & variables:** `mizar`, `alcor`, `cor-caroli`, `la-superba`, `rasalgethi`, `sheliak`, `algieba`, `porrima`, `almach`, `izar`, `mintaka`, `saiph`, `cih`, `sualocin`, `zubenelgenubi`
 - **Bright landmarks & navigational anchors:** `alpheratz`, `mirach`, `schedar`, `mirfak`, `alcyone`, `elnath`, `alhena`, `sadr`, `enif`, `scheat`, `markab`, `eltanin`, `kochab`, `rasalhague`, `vindemiatrix`, `muphrid`, `sadalsuud`, `diphda`, `deneb-algedi`, `achernar`, `rigil-kentaurus`, `hadar`, `mimosa`, `gacrux`
@@ -458,3 +465,4 @@ Once breadth-first coverage across constellations + Messier + interesting Caldwe
 | Wave 35 | 2026-12-23 | `saiph`, `mirfak`, `sadr`, `scheat`, `hadar` | 2 dreamy / 3 scientific | 📝 Drafted in Firestore (175 drafts, 87/88 split) |
 | Wave 36 | 2026-12-23 | `elnath`, `alhena`, `markab`, `rasalhague`, `mimosa` | 3 dreamy / 2 scientific | 📝 Drafted in Firestore (180 drafts, 90/90 split) |
 | Wave 37 | 2026-12-23 | `vindemiatrix`, `muphrid`, `sadalsuud`, `diphda`, `deneb-algedi` | 2 dreamy / 3 scientific | 📝 Drafted in Firestore (185 drafts, 92/93 split) |
+| Wave 38 | 2026-12-23 | `gacrux`, `ast-hyades`, `ast-big-dipper`, `ast-summer-triangle`, `ast-winter-hexagon` | 3 dreamy / 2 scientific | 📝 Drafted in Firestore (190 drafts, 95/95 split) |
