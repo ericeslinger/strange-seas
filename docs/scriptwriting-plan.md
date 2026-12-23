@@ -335,12 +335,19 @@ Curated named stars & asterisms in `catalogObjects` with strong astrophysics, ob
 - [x] `ast-summer-triangle` — **the Summer Triangle** (Cygnus · T2) · `scientific` → `ast-summer-triangle__sleep__any__scientific-gemini` (*The Summer Triangle — three depths in one frame*, 186w, draft)
 - [x] `ast-winter-hexagon` — **the Winter Hexagon** (Orion · T3) · `dreamy` → `ast-winter-hexagon__sleep__any__dreamy-gemini` (*The Winter Hexagon — a ring lent by distance*, 187w, draft)
 
-#### Wave 39 (5 objects · 2 dreamy / 3 scientific — Phase 4 Iconic Asterisms Round 2)
-- [ ] `ast-orions-belt` — **Orion's Belt** (Orion · T2) · `dreamy` → `ast-orions-belt__sleep__any__dreamy-gemini`
-- [ ] `ast-teapot` — **the Teapot** (Sagittarius · T2) · `scientific` → `ast-teapot__sleep__any__scientific-gemini`
-- [ ] `ast-great-square` — **the Great Square of Pegasus** (Pegasus · T2) · `scientific` → `ast-great-square__sleep__any__scientific-gemini`
-- [ ] `ast-coathanger` — **the Coathanger** (Vulpecula · T3) · `scientific` → `ast-coathanger__sleep__any__scientific-gemini`
-- [ ] `ast-northern-cross` — **the Northern Cross** (Cygnus · T2) · `dreamy` → `ast-northern-cross__sleep__any__dreamy-gemini`
+#### Wave 39 (5 objects · 2 dreamy / 3 scientific — Phase 4 Iconic Asterisms Round 2) — ✅ Drafted
+- [x] `ast-orions-belt` — **Orion's Belt** (Orion · T2) · `dreamy` → `ast-orions-belt__sleep__any__dreamy-gemini` (*Orion's Belt — a quiet compass of three*, 190w, draft)
+- [x] `ast-teapot` — **the Teapot** (Sagittarius · T2) · `scientific` → `ast-teapot__sleep__any__scientific-gemini` (*The Teapot — an alignment in depth*, 191w, draft)
+- [x] `ast-great-square` — **the Great Square of Pegasus** (Pegasus · T2) · `scientific` → `ast-great-square__sleep__any__scientific-gemini` (*The Great Square of Pegasus — a window beyond the disk*, 191w, draft)
+- [x] `ast-coathanger` — **the Coathanger** (Vulpecula · T3) · `scientific` → `ast-coathanger__sleep__any__scientific-gemini` (*The Coathanger — a chance alignment*, 187w, draft)
+- [x] `ast-northern-cross` — **the Northern Cross** (Cygnus · T2) · `dreamy` → `ast-northern-cross__sleep__any__dreamy-gemini` (*The Northern Cross — wide across the Milky Way*, 179w, draft)
+
+#### Wave 40 (5 objects · 3 dreamy / 2 scientific — Phase 4 Finale · 200-draft milestone!)
+- [ ] `ast-little-dipper` — **the Little Dipper** (Ursa Minor · T2) · `dreamy` → `ast-little-dipper__sleep__any__dreamy-gemini`
+- [ ] `ast-sickle` — **the Sickle** (Leo · T3) · `scientific` → `ast-sickle__sleep__any__scientific-gemini`
+- [ ] `ast-pointers` — **the Southern Pointers** (Centaurus · T2) · `dreamy` → `ast-pointers__sleep__any__dreamy-gemini`
+- [ ] `ast-keystone` — **the Keystone** (Hercules · T3) · `scientific` → `ast-keystone__sleep__any__scientific-gemini`
+- [ ] `ast-great-diamond` — **the Great Diamond of Virgo** (Virgo · T3) · `dreamy` → `ast-great-diamond__sleep__any__dreamy-gemini`
 
 - **Classic binaries, multiples & variables:** `mizar`, `alcor`, `cor-caroli`, `la-superba`, `rasalgethi`, `sheliak`, `algieba`, `porrima`, `almach`, `izar`, `mintaka`, `saiph`, `cih`, `sualocin`, `zubenelgenubi`
 - **Bright landmarks & navigational anchors:** `alpheratz`, `mirach`, `schedar`, `mirfak`, `alcyone`, `elnath`, `alhena`, `sadr`, `enif`, `scheat`, `markab`, `eltanin`, `kochab`, `rasalhague`, `vindemiatrix`, `muphrid`, `sadalsuud`, `diphda`, `deneb-algedi`, `achernar`, `rigil-kentaurus`, `hadar`, `mimosa`, `gacrux`
@@ -466,3 +473,4 @@ Once breadth-first coverage across constellations + Messier + interesting Caldwe
 | Wave 36 | 2026-12-23 | `elnath`, `alhena`, `markab`, `rasalhague`, `mimosa` | 3 dreamy / 2 scientific | 📝 Drafted in Firestore (180 drafts, 90/90 split) |
 | Wave 37 | 2026-12-23 | `vindemiatrix`, `muphrid`, `sadalsuud`, `diphda`, `deneb-algedi` | 2 dreamy / 3 scientific | 📝 Drafted in Firestore (185 drafts, 92/93 split) |
 | Wave 38 | 2026-12-23 | `gacrux`, `ast-hyades`, `ast-big-dipper`, `ast-summer-triangle`, `ast-winter-hexagon` | 3 dreamy / 2 scientific | 📝 Drafted in Firestore (190 drafts, 95/95 split) |
+| Wave 39 | 2026-12-23 | `ast-orions-belt`, `ast-teapot`, `ast-great-square`, `ast-coathanger`, `ast-northern-cross` | 2 dreamy / 3 scientific | 📝 Drafted in Firestore (195 drafts, 97/98 split) |
