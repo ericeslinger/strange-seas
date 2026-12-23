@@ -264,42 +264,27 @@ Remaining Messier objects after Phases 1–2 (68 objects, traversed breadth-firs
 - [x] `m75` — **M75** (Sagittarius · T3) · `scientific` → `m75__sleep__any__scientific-gemini` (*Messier 75 — held tight beyond the core*, 190w, draft)
 - [x] `m59` — **M59** (Virgo · T3) · `scientific` → `m59__sleep__any__scientific-gemini` (*Messier 59 — the core that turns the other way*, 185w, draft)
 
-#### Wave 30 (5 objects · 3 dreamy / 2 scientific — 100% Messier complete + Phase 4 kickoff · 150-draft milestone!)
-- [ ] `m18` — **M18** (Sagittarius · T3) · `dreamy` → `m18__sleep__any__dreamy-gemini`
-- [ ] `m89` — **M89** (Virgo · T3) · `scientific` → `m89__sleep__any__scientific-gemini`
-- [ ] `mizar` — **Mizar** (Ursa Major · T3 · Phase 4) · `scientific` → `mizar__sleep__any__scientific-gemini`
-- [ ] `la-superba` — **La Superba** (Canes Venatici · T3 · Phase 4) · `dreamy` → `la-superba__sleep__any__dreamy-gemini`
-- [ ] `almach` — **Almach** (Andromeda · T3 · Phase 4) · `dreamy` → `almach__sleep__any__dreamy-gemini`
+#### Wave 30 (5 objects · 3 dreamy / 2 scientific — 100% Messier complete + Phase 4 kickoff · 150-draft milestone!) — ✅ Drafted
+- [x] `m18` — **M18** (Sagittarius · T3) · `dreamy` → `m18__sleep__any__dreamy-gemini` (*Messier Eighteen — a quieter room*, 190w, draft)
+- [x] `m89` — **M89** (Virgo · T3) · `scientific` → `m89__sleep__any__scientific-gemini` (*Messier 89 — A Quiet Sphere in Virgo*, 193w, draft)
+- [x] `mizar` — **Mizar** (Ursa Major · T3 · Phase 4) · `scientific` → `mizar__sleep__any__scientific-gemini` (*Mizar and the Nested Orbits*, 191w, draft)
+- [x] `la-superba` — **La Superba** (Canes Venatici · T3 · Phase 4) · `dreamy` → `la-superba__sleep__any__dreamy-gemini` (*The Slow Breath of La Superba*, 191w, draft)
+- [x] `almach` — **Almach** (Andromeda · T3 · Phase 4) · `dreamy` → `almach__sleep__any__dreamy-gemini` (*Almach — four suns folded into one*, 182w, draft)
 
-- **Andromeda:** `m32`, `m110`
-- **Aquarius:** `m72`, `m73`
-- **Auriga:** `m37`, `m36`, `m38`
-- **Cancer:** `m67`
-- **Canes Venatici:** `m3`, `m94`, `m106`
-- **Canis Major:** `m41`
-- **Cassiopeia:** `m103`
-- **Coma Berenices:** `m53`, `m100`, `m88`, `m85`, `m98`, `m91`
-- **Cygnus:** `m39`, `m29`
-- **Gemini:** `m35`
-- **Hercules:** `m92`
-- **Hydra:** `m48`, `m68`
-- **Leo:** `m65`, `m66`, `m95`, `m96`, `m105`
-- **Lyra:** `m56`
-- **Ophiuchus:** `m10`, `m12`, `m14`, `m19`, `m62`, `m9`, `m107`
-- **Orion:** `m78`
-- **Perseus:** `m34`
-- **Puppis:** `m47`, `m93`
-- **Sagittarius:** `m55`, `m28`, `m25`, `m23`, `m21`, `m54`, `m69`, `m70`, `m75`, `m18`
-- **Scorpius:** `m4`, `m80`
-- **Scutum:** `m26`
-- **Ursa Major:** `m108`, `m109`, `m40`
-- **Virgo:** `m49`, `m60`, `m59`, `m58`, `m61`, `m84`, `m86`, `m89`, `m90`
+> **Phase 3 Complete (2026-12-23):** All **109 Messier objects** in `catalogObjects/` (`m1`–`m110`, excluding duplicate `m102`) now have sleep scripts in Firestore!
 
 ---
 
 ## Phase 4 — High-Material Named Stars & Iconic Asterisms
 
 Curated named stars & asterisms in `catalogObjects` with strong astrophysics, observational stories, or cultural history (easy 150–200+ words each):
+
+#### Wave 31 (5 objects · 2 dreamy / 3 scientific — Phase 4 Iconic Named Stars Round 1)
+- [ ] `cor-caroli` — **Cor Caroli** (Canes Venatici · T3) · `scientific` → `cor-caroli__sleep__any__scientific-gemini`
+- [ ] `rasalgethi` — **Rasalgethi** (Hercules · T3) · `dreamy` → `rasalgethi__sleep__any__dreamy-gemini`
+- [ ] `sheliak` — **Sheliak** (Lyra · T3) · `scientific` → `sheliak__sleep__any__scientific-gemini`
+- [ ] `algieba` — **Algieba** (Leo · T3) · `scientific` → `algieba__sleep__any__scientific-gemini`
+- [ ] `izar` — **Izar** (Boötes · T3) · `dreamy` → `izar__sleep__any__dreamy-gemini`
 
 - **Classic binaries, multiples & variables:** `mizar`, `alcor`, `cor-caroli`, `la-superba`, `rasalgethi`, `sheliak`, `algieba`, `porrima`, `almach`, `izar`, `mintaka`, `saiph`, `cih`, `sualocin`, `zubenelgenubi`
 - **Bright landmarks & navigational anchors:** `alpheratz`, `mirach`, `schedar`, `mirfak`, `alcyone`, `elnath`, `alhena`, `sadr`, `enif`, `scheat`, `markab`, `eltanin`, `kochab`, `rasalhague`, `vindemiatrix`, `muphrid`, `sadalsuud`, `diphda`, `deneb-algedi`, `achernar`, `rigil-kentaurus`, `hadar`, `mimosa`, `gacrux`
@@ -403,3 +388,4 @@ Once breadth-first coverage across constellations + Messier + interesting Caldwe
 | Wave 27 | 2026-12-23 | `m91`, `m62`, `m23`, `m61`, `m84` | 2 dreamy / 3 scientific | 📝 Drafted in Firestore (unpublished) |
 | Wave 28 | 2026-12-23 | `m9`, `m21`, `m86`, `m69`, `m58` | 3 dreamy / 2 scientific | 📝 Drafted in Firestore (140 drafts, 70/70 split) |
 | Wave 29 | 2026-12-23 | `m107`, `m70`, `m90`, `m75`, `m59` | 2 dreamy / 3 scientific | 📝 Drafted in Firestore (unpublished) |
+| Wave 30 | 2026-12-23 | `m18`, `m89`, `mizar`, `la-superba`, `almach` | 3 dreamy / 2 scientific | 📝 Drafted in Firestore (150 drafts! 75/75 split · 100% Messier complete!) |
