@@ -146,12 +146,12 @@ Living backlog and execution log for expanding the Strange Seas sleep-narration 
 - [x] `m82` — **the Cigar Galaxy** (Ursa Major · T1 · RES) · `dreamy` → `m82__sleep__any__dreamy-gemini` (*The Cigar Galaxy — pouring into stillness*, 183w, draft)
 - [x] `m17` — **the Omega Nebula** (Sagittarius · T1 · RES) · `scientific` → `m17__sleep__any__scientific-gemini` (*The Omega Nebula — starlight behind the dust*, 195w, draft)
 
-#### Wave 14 (5 objects · 3 dreamy / 2 scientific — all RES)
-- [ ] `m6` — **the Butterfly Cluster** (Scorpius · T1 · RES) · `dreamy` → `m6__sleep__any__dreamy-gemini`
-- [ ] `m97` — **the Owl Nebula** (Ursa Major · T1 · RES) · `scientific` → `m97__sleep__any__scientific-gemini`
-- [ ] `m20` — **the Trifid Nebula** (Sagittarius · T1 · RES) · `dreamy` → `m20__sleep__any__dreamy-gemini`
-- [ ] `adhara` — **Adhara** (Canis Major · T2 · RES) · `scientific` → `adhara__sleep__any__scientific-gemini`
-- [ ] `m43` — **Mairan's Nebula** (Orion · T1 · RES) · `dreamy` → `m43__sleep__any__dreamy-gemini`
+#### Wave 14 (5 objects · 3 dreamy / 2 scientific — all RES) — ✅ Drafted
+- [x] `m6` — **the Butterfly Cluster** (Scorpius · T1 · RES) · `dreamy` → `m6__sleep__any__dreamy-gemini` (*Open Wings in the Southern Dark*, 173w, draft)
+- [x] `m97` — **the Owl Nebula** (Ursa Major · T1 · RES) · `scientific` → `m97__sleep__any__scientific-gemini` (*The Owl Nebula — three shells thinning into the dark*, 182w, draft)
+- [x] `m20` — **the Trifid Nebula** (Sagittarius · T1 · RES) · `dreamy` → `m20__sleep__any__dreamy-gemini` (*The Trifid Nebula — two lights in shadow*, 195w, draft)
+- [x] `adhara` — **Adhara** (Canis Major · T2 · RES) · `scientific` → `adhara__sleep__any__scientific-gemini` (*Adhara — unseen ultraviolet across the dark*, 188w, draft)
+- [x] `m43` — **Mairan's Nebula** (Orion · T1 · RES) · `dreamy` → `m43__sleep__any__dreamy-gemini` (*Mairan's Nebula — a sheltered comma of light*, 183w, draft)
 
 #### Wave 15 (5 objects · 2 dreamy / 3 scientific — all RES)
 - [ ] `m24` — **the Small Sagittarius Star Cloud** (Sagittarius · T1 · RES) · `scientific` → `m24__sleep__any__scientific-gemini`
@@ -289,3 +289,4 @@ Once breadth-first coverage across constellations + Messier + interesting Caldwe
 | Wave 11 | 2026-12-23 | `betelgeuse`, `m1`, `antares`, `m101`, `m87` | 2 dreamy / 3 scientific | 📝 Drafted in Firestore (unpublished) |
 | Wave 12 | 2026-12-23 | `m22`, `m63`, `m99`, `castor`, `ngc869` | 3 dreamy / 2 scientific | 📝 Drafted in Firestore (unpublished) |
 | Wave 13 | 2026-12-23 | `aldebaran`, `spica`, `rigel`, `m82`, `m17` | 2 dreamy / 3 scientific | 📝 Drafted in Firestore (unpublished) |
+| Wave 14 | 2026-12-23 | `m6`, `m97`, `m20`, `adhara`, `m43` | 3 dreamy / 2 scientific | 📝 Drafted in Firestore (unpublished) |
