@@ -52,12 +52,12 @@ Living backlog and execution log for expanding the Strange Seas sleep-narration 
 - [x] `m81` — **Bode's Galaxy** (Ursa Major · T1 · RES) · `scientific` → `m81__sleep__any__scientific-gemini` (*Bode's Galaxy — turning by gravity alone*, 183w, draft)
 - [x] `m44` — **the Beehive Cluster** (Cancer · T1 · RES) · `dreamy` → `m44__sleep__any__dreamy-gemini` (*The Beehive Cluster — a cloud of willow pollen*, 169w, draft)
 
-#### Wave 2 (5 objects · 2 dreamy / 3 scientific)
-- [ ] `m64` — **the Black Eye Galaxy** (Coma Berenices · T1 · RES) · `scientific` → `m64__sleep__any__scientific-gemini`
-- [ ] `m83` — **the Southern Pinwheel Galaxy** (Hydra · T1 · RES) · `dreamy` → `m83__sleep__any__dreamy-gemini`
-- [ ] `m7` — **the Ptolemy Cluster** (Scorpius · T1 · RES) · `scientific` → `m7__sleep__any__scientific-gemini`
-- [ ] `m11` — **the Wild Duck Cluster** (Scutum · T1 · RES) · `dreamy` → `m11__sleep__any__dreamy-gemini`
-- [ ] `m76` — **the Barbell Nebula** (Perseus · T1 · RES) · `scientific` → `m76__sleep__any__scientific-gemini`
+#### Wave 2 (5 objects · 2 dreamy / 3 scientific) — ✅ Drafted
+- [x] `m64` — **the Black Eye Galaxy** (Coma Berenices · T1 · RES) · `scientific` → `m64__sleep__any__scientific-gemini` (*The Black Eye Galaxy — two opposing currents*, 191w, draft)
+- [x] `m83` — **the Southern Pinwheel Galaxy** (Hydra · T1 · RES) · `dreamy` → `m83__sleep__any__dreamy-gemini` (*The Southern Pinwheel Galaxy — dust and distant light*, 172w, draft)
+- [x] `m7` — **the Ptolemy Cluster** (Scorpius · T1 · RES) · `scientific` → `m7__sleep__any__scientific-gemini` (*The Ptolemy Cluster — one circuit of the Milky Way*, 192w, draft)
+- [x] `m11` — **the Wild Duck Cluster** (Scutum · T1 · RES) · `dreamy` → `m11__sleep__any__dreamy-gemini` (*The Wild Duck Cluster — a quiet flock in the Shield*, 172w, draft)
+- [x] `m76` — **the Barbell Nebula** (Perseus · T1 · RES) · `scientific` → `m76__sleep__any__scientific-gemini` (*The Barbell Nebula — a cooling ring in Perseus*, 182w, draft)
 
 #### Wave 3 (5 objects · 3 dreamy / 2 scientific)
 - [ ] `sirius` — **Sirius** (Canis Major · T2 · RES) · `dreamy` → `sirius__sleep__any__dreamy-gemini`
@@ -277,3 +277,4 @@ Once breadth-first coverage across constellations + Messier + interesting Caldwe
 | :--- | :--- | :--- | :--- | :--- |
 | Baseline | 2026-12-22 | `saturn`, `m45`, `m31`, `m13`, `m57` (`dreamy-gemini`) | 5 dreamy | ✅ Published (user-approved) |
 | Wave 1 | 2026-12-23 | `m42`, `m51`, `m104`, `m81`, `m44` | 3 dreamy / 2 scientific | 📝 Drafted in Firestore (unpublished) |
+| Wave 2 | 2026-12-23 | `m64`, `m83`, `m7`, `m11`, `m76` | 2 dreamy / 3 scientific | 📝 Drafted in Firestore (unpublished) |
