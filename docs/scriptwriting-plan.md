@@ -279,12 +279,19 @@ Remaining Messier objects after Phases 1–2 (68 objects, traversed breadth-firs
 
 Curated named stars & asterisms in `catalogObjects` with strong astrophysics, observational stories, or cultural history (easy 150–200+ words each):
 
-#### Wave 31 (5 objects · 2 dreamy / 3 scientific — Phase 4 Iconic Named Stars Round 1)
-- [ ] `cor-caroli` — **Cor Caroli** (Canes Venatici · T3) · `scientific` → `cor-caroli__sleep__any__scientific-gemini`
-- [ ] `rasalgethi` — **Rasalgethi** (Hercules · T3) · `dreamy` → `rasalgethi__sleep__any__dreamy-gemini`
-- [ ] `sheliak` — **Sheliak** (Lyra · T3) · `scientific` → `sheliak__sleep__any__scientific-gemini`
-- [ ] `algieba` — **Algieba** (Leo · T3) · `scientific` → `algieba__sleep__any__scientific-gemini`
-- [ ] `izar` — **Izar** (Boötes · T3) · `dreamy` → `izar__sleep__any__dreamy-gemini`
+#### Wave 31 (5 objects · 2 dreamy / 3 scientific — Phase 4 Iconic Named Stars Round 1) — ✅ Drafted
+- [x] `cor-caroli` — **Cor Caroli** (Canes Venatici · T3) · `scientific` → `cor-caroli__sleep__any__scientific-gemini` (*Cor Caroli — Sorted by Magnetism*, 190w, draft)
+- [x] `rasalgethi` — **Rasalgethi** (Hercules · T3) · `dreamy` → `rasalgethi__sleep__any__dreamy-gemini` (*The Slow Breath of Rasalgethi*, 191w, draft)
+- [x] `sheliak` — **Sheliak** (Lyra · T3) · `scientific` → `sheliak__sleep__any__scientific-gemini` (*Sheliak — the lengthening orbit*, 184w, draft)
+- [x] `algieba` — **Algieba** (Leo · T3) · `scientific` → `algieba__sleep__any__scientific-gemini` (*Algieba — twin giants in slow orbit*, 192w, draft)
+- [x] `izar` — **Izar** (Boötes · T3) · `dreamy` → `izar__sleep__any__dreamy-gemini` (*Two Colors Behind the Veil*, 191w, draft)
+
+#### Wave 32 (5 objects · 3 dreamy / 2 scientific — Phase 4 Iconic Named Stars Round 2)
+- [ ] `porrima` — **Porrima** (Virgo · T3) · `scientific` → `porrima__sleep__any__scientific-gemini`
+- [ ] `cih` — **Cih / Gamma Cassiopeiae** (Cassiopeia · T3) · `scientific` → `cih__sleep__any__scientific-gemini`
+- [ ] `alcor` — **Alcor** (Ursa Major · T3) · `dreamy` → `alcor__sleep__any__dreamy-gemini`
+- [ ] `zubenelgenubi` — **Zubenelgenubi** (Libra · T3) · `dreamy` → `zubenelgenubi__sleep__any__dreamy-gemini`
+- [ ] `alpheratz` — **Alpheratz** (Andromeda · T3) · `dreamy` → `alpheratz__sleep__any__dreamy-gemini`
 
 - **Classic binaries, multiples & variables:** `mizar`, `alcor`, `cor-caroli`, `la-superba`, `rasalgethi`, `sheliak`, `algieba`, `porrima`, `almach`, `izar`, `mintaka`, `saiph`, `cih`, `sualocin`, `zubenelgenubi`
 - **Bright landmarks & navigational anchors:** `alpheratz`, `mirach`, `schedar`, `mirfak`, `alcyone`, `elnath`, `alhena`, `sadr`, `enif`, `scheat`, `markab`, `eltanin`, `kochab`, `rasalhague`, `vindemiatrix`, `muphrid`, `sadalsuud`, `diphda`, `deneb-algedi`, `achernar`, `rigil-kentaurus`, `hadar`, `mimosa`, `gacrux`
@@ -389,3 +396,4 @@ Once breadth-first coverage across constellations + Messier + interesting Caldwe
 | Wave 28 | 2026-12-23 | `m9`, `m21`, `m86`, `m69`, `m58` | 3 dreamy / 2 scientific | 📝 Drafted in Firestore (140 drafts, 70/70 split) |
 | Wave 29 | 2026-12-23 | `m107`, `m70`, `m90`, `m75`, `m59` | 2 dreamy / 3 scientific | 📝 Drafted in Firestore (unpublished) |
 | Wave 30 | 2026-12-23 | `m18`, `m89`, `mizar`, `la-superba`, `almach` | 3 dreamy / 2 scientific | 📝 Drafted in Firestore (150 drafts! 75/75 split · 100% Messier complete!) |
+| Wave 31 | 2026-12-23 | `cor-caroli`, `rasalgethi`, `sheliak`, `algieba`, `izar` | 2 dreamy / 3 scientific | 📝 Drafted in Firestore (unpublished) |
