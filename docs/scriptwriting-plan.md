@@ -293,12 +293,19 @@ Curated named stars & asterisms in `catalogObjects` with strong astrophysics, ob
 - [x] `zubenelgenubi` — **Zubenelgenubi** (Libra · T3) · `dreamy` → `zubenelgenubi__sleep__any__dreamy-gemini` (*Four Stars Beside the Wandering Road*, 184w, draft)
 - [x] `alpheratz` — **Alpheratz** (Andromeda · T3) · `dreamy` → `alpheratz__sleep__any__dreamy-gemini` (*Alpheratz — a border star beneath clouds of mercury*, 185w, draft)
 
-#### Wave 33 (5 objects · 2 dreamy / 3 scientific — Phase 4 Iconic Named Stars Round 3)
-- [ ] `mintaka` — **Mintaka** (Orion · T3) · `scientific` → `mintaka__sleep__any__scientific-gemini`
-- [ ] `achernar` — **Achernar** (Eridanus · T5/T6) · `scientific` → `achernar__sleep__any__scientific-gemini`
-- [ ] `rigil-kentaurus` — **Rigil Kentaurus / Alpha Centauri** (Centaurus · T5) · `dreamy` → `rigil-kentaurus__sleep__any__dreamy-gemini`
-- [ ] `mirach` — **Mirach** (Andromeda · T3) · `dreamy` → `mirach__sleep__any__dreamy-gemini`
-- [ ] `eltanin` — **Eltanin** (Draco · T3) · `scientific` → `eltanin__sleep__any__scientific-gemini`
+#### Wave 33 (5 objects · 2 dreamy / 3 scientific — Phase 4 Iconic Named Stars Round 3) — ✅ Drafted
+- [x] `mintaka` — **Mintaka** (Orion · T3) · `scientific` → `mintaka__sleep__any__scientific-gemini` (*Mintaka — five stars on the equator*, 191w, draft)
+- [x] `achernar` — **Achernar** (Eridanus · T5/T6) · `scientific` → `achernar__sleep__any__scientific-gemini` (*Flattened by Its Own Spin*, 190w, draft)
+- [x] `rigil-kentaurus` — **Rigil Kentaurus / Alpha Centauri** (Centaurus · T5) · `dreamy` → `rigil-kentaurus__sleep__any__dreamy-gemini` (*Two Suns at the Centaur's Foot*, 184w, draft)
+- [x] `mirach` — **Mirach** (Andromeda · T3) · `dreamy` → `mirach__sleep__any__dreamy-gemini` (*Mirach — the warm ember and its distant ghost*, 183w, draft)
+- [x] `eltanin` — **Eltanin** (Draco · T3) · `scientific` → `eltanin__sleep__any__scientific-gemini` (*Eltanin — the zenith star and the tilt of light*, 194w, draft)
+
+#### Wave 34 (5 objects · 3 dreamy / 2 scientific — Phase 4 Iconic Named Stars Round 4)
+- [ ] `alcyone` — **Alcyone** (Taurus · T3) · `dreamy` → `alcyone__sleep__any__dreamy-gemini`
+- [ ] `schedar` — **Schedar** (Cassiopeia · T3) · `scientific` → `schedar__sleep__any__scientific-gemini`
+- [ ] `enif` — **Enif** (Pegasus · T3) · `dreamy` → `enif__sleep__any__dreamy-gemini`
+- [ ] `kochab` — **Kochab** (Ursa Minor · T3) · `scientific` → `kochab__sleep__any__scientific-gemini`
+- [ ] `sualocin` — **Sualocin** (Delphinus · T3) · `dreamy` → `sualocin__sleep__any__dreamy-gemini`
 
 - **Classic binaries, multiples & variables:** `mizar`, `alcor`, `cor-caroli`, `la-superba`, `rasalgethi`, `sheliak`, `algieba`, `porrima`, `almach`, `izar`, `mintaka`, `saiph`, `cih`, `sualocin`, `zubenelgenubi`
 - **Bright landmarks & navigational anchors:** `alpheratz`, `mirach`, `schedar`, `mirfak`, `alcyone`, `elnath`, `alhena`, `sadr`, `enif`, `scheat`, `markab`, `eltanin`, `kochab`, `rasalhague`, `vindemiatrix`, `muphrid`, `sadalsuud`, `diphda`, `deneb-algedi`, `achernar`, `rigil-kentaurus`, `hadar`, `mimosa`, `gacrux`
@@ -405,3 +412,4 @@ Once breadth-first coverage across constellations + Messier + interesting Caldwe
 | Wave 30 | 2026-12-23 | `m18`, `m89`, `mizar`, `la-superba`, `almach` | 3 dreamy / 2 scientific | 📝 Drafted in Firestore (150 drafts! 75/75 split · 100% Messier complete!) |
 | Wave 31 | 2026-12-23 | `cor-caroli`, `rasalgethi`, `sheliak`, `algieba`, `izar` | 2 dreamy / 3 scientific | 📝 Drafted in Firestore (unpublished) |
 | Wave 32 | 2026-12-23 | `porrima`, `cih`, `alcor`, `zubenelgenubi`, `alpheratz` | 3 dreamy / 2 scientific | 📝 Drafted in Firestore (160 drafts, 80/80 split) |
+| Wave 33 | 2026-12-23 | `mintaka`, `achernar`, `rigil-kentaurus`, `mirach`, `eltanin` | 2 dreamy / 3 scientific | 📝 Drafted in Firestore (165 drafts, 82/83 split) |
