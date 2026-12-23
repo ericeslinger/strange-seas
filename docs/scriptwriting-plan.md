@@ -105,12 +105,12 @@ Living backlog and execution log for expanding the Strange Seas sleep-narration 
 - [x] `hamal` — **Hamal** (Aries · T3) · `scientific` → `hamal__sleep__any__scientific-gemini` (*Hamal — an orange giant beyond the equinox*, 192w, draft)
 - [x] `zubeneschamali` — **Zubeneschamali** (Libra · T3) · `dreamy` → `zubeneschamali__sleep__any__dreamy-gemini` (*A Whisper of Green in the Scales*, 183w, draft)
 
-#### Wave 9 (5 objects · 2 dreamy / 3 scientific)
-- [ ] `rotanev` — **Rotanev** (Delphinus · T3) · `scientific` → `rotanev__sleep__any__scientific-gemini`
-- [ ] `gienah` — **Gienah** (Corvus · T3) · `dreamy` → `gienah__sleep__any__dreamy-gemini`
-- [ ] `cursa` — **Cursa** (Eridanus · T3) · `scientific` → `cursa__sleep__any__scientific-gemini`
-- [ ] `phact` — **Phact** (Columba · T3) · `dreamy` → `phact__sleep__any__dreamy-gemini`
-- [ ] `alkes` — **Alkes** (Crater · T3) · `scientific` → `alkes__sleep__any__scientific-gemini`
+#### Wave 9 (5 objects · 2 dreamy / 3 scientific) — ✅ Drafted
+- [x] `rotanev` — **Rotanev** (Delphinus · T3) · `scientific` → `rotanev__sleep__any__scientific-gemini` (*Rotanev — two suns under a reversed name*, 186w, draft)
+- [x] `gienah` — **Gienah** (Corvus · T3) · `dreamy` → `gienah__sleep__any__dreamy-gemini` (*The Silvered Wing*, 183w, draft)
+- [x] `cursa` — **Cursa** (Eridanus · T3) · `scientific` → `cursa__sleep__any__scientific-gemini` (*The Spinning White Giant at the River's Head*, 183w, draft)
+- [x] `phact` — **Phact** (Columba · T3) · `dreamy` → `phact__sleep__any__dreamy-gemini` (*Phact — the ring dove's veil*, 188w, draft)
+- [x] `alkes` — **Alkes** (Crater · T3) · `scientific` → `alkes__sleep__any__scientific-gemini` (*An Amber Visitor in the Cup*, 189w, draft)
 
 #### Wave 10 (5 objects · 3 dreamy / 2 scientific — Southern T5 icons + remaining storied northern constellations)
 - [ ] `canopus` — **Canopus** (Carina · T5) · `dreamy` → `canopus__sleep__any__dreamy-gemini`
@@ -284,3 +284,4 @@ Once breadth-first coverage across constellations + Messier + interesting Caldwe
 | Wave 6 | 2026-12-23 | `uranus`, `m15`, `m2`, `m77`, `m52` | 3 dreamy / 2 scientific | 📝 Drafted in Firestore (unpublished) |
 | Wave 7 | 2026-12-23 | `m74`, `m30`, `m79`, `m50`, `m46` | 2 dreamy / 3 scientific | 📝 Drafted in Firestore (unpublished) |
 | Wave 8 | 2026-12-23 | `m71`, `alderamin`, `alphecca`, `hamal`, `zubeneschamali` | 3 dreamy / 2 scientific | 📝 Drafted in Firestore (unpublished) |
+| Wave 9 | 2026-12-23 | `rotanev`, `gienah`, `cursa`, `phact`, `alkes` | 2 dreamy / 3 scientific | 📝 Drafted in Firestore (unpublished) |
