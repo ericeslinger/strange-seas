@@ -342,12 +342,14 @@ Curated named stars & asterisms in `catalogObjects` with strong astrophysics, ob
 - [x] `ast-coathanger` — **the Coathanger** (Vulpecula · T3) · `scientific` → `ast-coathanger__sleep__any__scientific-gemini` (*The Coathanger — a chance alignment*, 187w, draft)
 - [x] `ast-northern-cross` — **the Northern Cross** (Cygnus · T2) · `dreamy` → `ast-northern-cross__sleep__any__dreamy-gemini` (*The Northern Cross — wide across the Milky Way*, 179w, draft)
 
-#### Wave 40 (5 objects · 3 dreamy / 2 scientific — Phase 4 Finale · 200-draft milestone!)
-- [ ] `ast-little-dipper` — **the Little Dipper** (Ursa Minor · T2) · `dreamy` → `ast-little-dipper__sleep__any__dreamy-gemini`
-- [ ] `ast-sickle` — **the Sickle** (Leo · T3) · `scientific` → `ast-sickle__sleep__any__scientific-gemini`
-- [ ] `ast-pointers` — **the Southern Pointers** (Centaurus · T2) · `dreamy` → `ast-pointers__sleep__any__dreamy-gemini`
-- [ ] `ast-keystone` — **the Keystone** (Hercules · T3) · `scientific` → `ast-keystone__sleep__any__scientific-gemini`
-- [ ] `ast-great-diamond` — **the Great Diamond of Virgo** (Virgo · T3) · `dreamy` → `ast-great-diamond__sleep__any__dreamy-gemini`
+#### Wave 40 (5 objects · 3 dreamy / 2 scientific — Phase 4 Finale · 200-draft milestone!) — ✅ Drafted
+- [x] `ast-little-dipper` — **the Little Dipper** (Ursa Minor · T2) · `dreamy` → `ast-little-dipper__sleep__any__dreamy-gemini` (*The Slow Hand of Starlight*, 188w, draft)
+- [x] `ast-sickle` — **the Sickle** (Leo · T3) · `scientific` → `ast-sickle__sleep__any__scientific-gemini` (*The Sickle of Leo — six depths along one line*, 190w, draft)
+- [x] `ast-pointers` — **the Southern Pointers** (Centaurus · T2) · `dreamy` → `ast-pointers__sleep__any__dreamy-gemini` (*The Southern Pointers — two beacons in passing*, 190w, draft)
+- [x] `ast-keystone` — **the Keystone** (Hercules · T3) · `scientific` → `ast-keystone__sleep__any__scientific-gemini` (*Four Depths of the Keystone*, 193w, draft)
+- [x] `ast-great-diamond` — **the Great Diamond of Virgo** (Virgo · T3) · `dreamy` → `ast-great-diamond__sleep__any__dreamy-gemini` (*The Great Diamond of Virgo — a window past the Milky Way*, 190w, draft)
+
+> **Phase 4 Complete (2026-12-23):** All **39 curated Phase 4 named stars** plus **14 iconic asterisms** (including Caldwell 41 `ast-hyades` and 100% of Tier-2 `well_known.json` asterisms) now have sleep scripts in Firestore (**200 BFS drafts**, exact 100/100 split)!
 
 - **Classic binaries, multiples & variables:** `mizar`, `alcor`, `cor-caroli`, `la-superba`, `rasalgethi`, `sheliak`, `algieba`, `porrima`, `almach`, `izar`, `mintaka`, `saiph`, `cih`, `sualocin`, `zubenelgenubi`
 - **Bright landmarks & navigational anchors:** `alpheratz`, `mirach`, `schedar`, `mirfak`, `alcyone`, `elnath`, `alhena`, `sadr`, `enif`, `scheat`, `markab`, `eltanin`, `kochab`, `rasalhague`, `vindemiatrix`, `muphrid`, `sadalsuud`, `diphda`, `deneb-algedi`, `achernar`, `rigil-kentaurus`, `hadar`, `mimosa`, `gacrux`
@@ -419,6 +421,15 @@ Curated named stars & asterisms in `catalogObjects` with strong astrophysics, ob
 | **C103** | `c103` | the Tarantula Nebula (NGC 2070) | Dorado | Most active starburst region in the Local Group, sitting in the Large Magellanic Cloud |
 | **C106** | `c106` | 47 Tucanae (NGC 104) | Tucana | Second brightest globular cluster in the sky, dense with millisecond pulsars near the SMC |
 
+### Phase 5 Wave Execution (Waves 41–50 · 50 Caldwell Objects · 25 dreamy / 25 scientific)
+
+#### Wave 41 (5 objects · 2 dreamy / 3 scientific — Caldwell BFS Round 1 · 5 newly opened constellations!)
+- [ ] `c5` — **the Hidden Galaxy (C5 / IC 342)** (Camelopardalis · T1) · `scientific` → `c5__sleep__any__scientific-gemini`
+- [ ] `c25` — **the Intergalactic Wanderer (C25 / NGC 2419)** (Lynx · T1) · `dreamy` → `c25__sleep__any__dreamy-gemini`
+- [ ] `c53` — **the Spindle Galaxy (C53 / NGC 3115)** (Sextans · T1) · `scientific` → `c53__sleep__any__scientific-gemini`
+- [ ] `c65` — **the Sculptor Galaxy (C65 / NGC 253)** (Sculptor · T1) · `scientific` → `c65__sleep__any__scientific-gemini`
+- [ ] `c74` — **the Southern Ring Nebula (C74 / NGC 3132)** (Vela · T4) · `dreamy` → `c74__sleep__any__dreamy-gemini`
+
 ---
 
 ## Phase 6 — Multiple Scripts per Object (Multi-Register Depth)
@@ -474,3 +485,4 @@ Once breadth-first coverage across constellations + Messier + interesting Caldwe
 | Wave 37 | 2026-12-23 | `vindemiatrix`, `muphrid`, `sadalsuud`, `diphda`, `deneb-algedi` | 2 dreamy / 3 scientific | 📝 Drafted in Firestore (185 drafts, 92/93 split) |
 | Wave 38 | 2026-12-23 | `gacrux`, `ast-hyades`, `ast-big-dipper`, `ast-summer-triangle`, `ast-winter-hexagon` | 3 dreamy / 2 scientific | 📝 Drafted in Firestore (190 drafts, 95/95 split) |
 | Wave 39 | 2026-12-23 | `ast-orions-belt`, `ast-teapot`, `ast-great-square`, `ast-coathanger`, `ast-northern-cross` | 2 dreamy / 3 scientific | 📝 Drafted in Firestore (195 drafts, 97/98 split) |
+| Wave 40 | 2026-12-23 | `ast-little-dipper`, `ast-sickle`, `ast-pointers`, `ast-keystone`, `ast-great-diamond` | 3 dreamy / 2 scientific | 📝 Drafted in Firestore (200 drafts! 100/100 split · Phase 4 complete!) |
