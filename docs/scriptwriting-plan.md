@@ -465,12 +465,19 @@ Curated named stars & asterisms in `catalogObjects` with strong astrophysics, ob
 - [x] `c94` — **the Jewel Box Cluster (C94 / NGC 4755)** (Crux · T4) · `dreamy` → `c94__sleep__any__dreamy-gemini` (*The Jewel Box Cluster — a treasury of coloured light*, 182w, draft)
 - [x] `c7` — **NGC 2403 (C7)** (Camelopardalis · T3) · `scientific` → `c7__sleep__any__scientific-gemini` (*NGC 2403 — Cepheids beyond the Local Group*, 187w, draft)
 
-#### Wave 47 (5 objects · 2 dreamy / 3 scientific — Caldwell BFS Round 7)
-- [ ] `c9` — **the Cave Nebula (C9 / Sh2-155)** (Cepheus · T1) · `dreamy` → `c9__sleep__any__dreamy-gemini`
-- [ ] `c13` — **the Owl Cluster (C13 / NGC 457)** (Cassiopeia · T1) · `dreamy` → `c13__sleep__any__dreamy-gemini`
-- [ ] `c15` — **the Blinking Planetary (C15 / NGC 6826)** (Cygnus · T1) · `scientific` → `c15__sleep__any__scientific-gemini`
-- [ ] `c23` — **the Silver Sliver Galaxy (C23 / NGC 891)** (Andromeda · T1) · `scientific` → `c23__sleep__any__scientific-gemini`
-- [ ] `c35` — **NGC 4889 (C35)** (Coma Berenices · T3) · `scientific` → `c35__sleep__any__scientific-gemini`
+#### Wave 47 (5 objects · 2 dreamy / 3 scientific — Caldwell BFS Round 7) — ✅ Drafted
+- [x] `c9` — **the Cave Nebula (C9 / Sh2-155)** (Cepheus · T1) · `dreamy` → `c9__sleep__any__dreamy-gemini` (*A Rose-Lit Threshold*, 186w, draft)
+- [x] `c13` — **the Owl Cluster (C13 / NGC 457)** (Cassiopeia · T1) · `dreamy` → `c13__sleep__any__dreamy-gemini` (*The Owl Cluster — silent wings across the night*, 189w, draft)
+- [x] `c15` — **the Blinking Planetary (C15 / NGC 6826)** (Cygnus · T1) · `scientific` → `c15__sleep__any__scientific-gemini` (*The Blinking Planetary — steady light, shifting vision*, 188w, draft)
+- [x] `c23` — **the Silver Sliver Galaxy (C23 / NGC 891)** (Andromeda · T1) · `scientific` → `c23__sleep__any__scientific-gemini` (*The Silver Sliver Galaxy — an edge-on galactic fountain*, 190w, draft)
+- [x] `c35` — **NGC 4889 (C35)** (Coma Berenices · T3) · `scientific` → `c35__sleep__any__scientific-gemini` (*NGC 4889 — a dormant supergiant in Coma*, 192w, draft)
+
+#### Wave 48 (5 objects · 3 dreamy / 2 scientific — Caldwell BFS Round 8)
+- [ ] `c43` — **the Little Sombrero Galaxy (C43 / NGC 7814)** (Pegasus · T1) · `dreamy` → `c43__sleep__any__dreamy-gemini`
+- [ ] `c46` — **Hubble's Variable Nebula (C46 / NGC 2261)** (Monoceros · T1) · `scientific` → `c46__sleep__any__scientific-gemini`
+- [ ] `c55` — **the Saturn Nebula (C55 / NGC 7009)** (Aquarius · T1) · `dreamy` → `c55__sleep__any__dreamy-gemini`
+- [ ] `c70` — **NGC 300 (C70)** (Sculptor · T6) · `scientific` → `c70__sleep__any__scientific-gemini`
+- [ ] `c99` — **the Coalsack Nebula (C99)** (Crux · T4) · `dreamy` → `c99__sleep__any__dreamy-gemini`
 
 ---
 
@@ -534,3 +541,4 @@ Once breadth-first coverage across constellations + Messier + interesting Caldwe
 | Wave 44 | 2026-12-23 | `c30`, `c31`, `c32`, `c38`, `c39` | 3 dreamy / 2 scientific | 📝 Drafted in Firestore (220 drafts, 110/110 split) |
 | Wave 45 | 2026-12-23 | `c49`, `c57`, `c59`, `c60`, `c69` | 2 dreamy / 3 scientific | 📝 Drafted in Firestore (225 drafts, 112/113 split · Phase 5 midpoint) |
 | Wave 46 | 2026-12-23 | `c77`, `c80`, `c92`, `c94`, `c7` | 3 dreamy / 2 scientific | 📝 Drafted in Firestore (230 drafts, 115/115 split) |
+| Wave 47 | 2026-12-23 | `c9`, `c13`, `c15`, `c23`, `c35` | 2 dreamy / 3 scientific | 📝 Drafted in Firestore (235 drafts, 117/118 split) |
