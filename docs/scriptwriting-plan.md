@@ -1,0 +1,278 @@
+# Strange Seas — Breadth-First Scriptwriting Plan
+
+Living backlog and execution log for expanding the Strange Seas sleep-narration corpus in Firestore (`narrated-night-sky`).
+
+## Strategy & Operating Rules
+
+1. **Breadth-First Traversal (BFS):**
+   - **Phase 1:** One object per uncovered constellation (plus remaining Solar System planets), starting with a strict **50/50 mix of `scientific` and imaginative (`dreamy`)** registers. Prioritize constellations whose lead object already has pre-fetched Firestore research sources (`RES`), then remaining northern/mid-latitude constellations, then southern showpieces.
+   - **Phase 2:** Second and third objects per constellation, starting with the remaining Tier 1–2 objects that already have Firestore research notes.
+   - **Phase 3:** Complete all **109 Messier objects** in `catalogObjects` (`m1`–`m110`, excluding duplicate `m102`) in BFS rounds across constellations.
+   - **Phase 4:** High-material **named stars** and iconic **asterisms** (any object with rich physics, history, or lore capable of carrying 150–200 words without padding).
+   - **Phase 5:** Curated **interesting Caldwell objects** (~45 objects with genuine 150–200+ word story material). *Prerequisite:* currently `catalogObjects/` contains only `ngc869` (C14, the Double Cluster) and `ast-hyades` (C41); the remaining Caldwell objects must be added to `tools/catalog/` and imported into Firestore before drafting.
+   - **Phase 6:** **Multiple scripts per object** — add complementary registers (`scientific` ↔ `dreamy`, then `historical`, `artistic`, `informative`) to high-utility objects so repeat listeners get fresh takes.
+2. **Drafting & Safety Separation:**
+   - Every newly authored script is pushed directly to Firestore via `node tools/corpus-scripts.mjs create-draft` as an **unpublished draft** (`enabled: false`, `publishedVersionId: null`) with variant `<register>-gemini`, canonical register tag (`scientific` or `dreamy`), `--model gemini`, and fact-check `--notes`.
+   - **Never auto-publish** newly drafted scripts until Eric reviews and approves them.
+   - **Never trigger TTS prerendering** (`tools/corpus-renders.mjs`) from this workflow.
+   - Maximum **5 parallel writer subagents** per wave; each wave updates this file, commits, and pushes to `origin/content/scriptwriting-bfs-plan` (avoiding `main` so `.github/workflows/deploy.yml` is not triggered per wave).
+3. **House Style & Fact Verification:**
+   - 150–200 words, second person, present tense, unhurried, flowing paragraphs separated by blank lines, spoken numbers only (no digits/abbreviations/markup), quiet let-go ending.
+   - Every factual claim verified against `catalogObjects` + Firestore `researchSources` (or authoritative astronomical references when `researchSources` is empty).
+   - Constellation differentiation: always read `constellationNeighbours` via `get-object <id> --with-research --with-neighbours` and avoid repeating neighbour openings, metaphors, or cadences.
+
+---
+
+## Baseline Already Published (Before Wave 1)
+
+14 objects across 10 constellations + Solar System already have published `sleep` scripts (19 published scripts total, including the 5 `dreamy-gemini` takes published on 2026-12-22):
+
+- **Solar System:** `moon` (`01`), `saturn` (`01`, `dreamy-gemini` ✅ published)
+- **Andromeda:** `m31` (`01`, `dreamy-gemini` ✅ published)
+- **Aquila:** `altair` (`01`)
+- **Cygnus:** `deneb` (`01`), `albireo` (`01`)
+- **Hercules:** `m13` (`01`, `dreamy-gemini` ✅ published)
+- **Lyra:** `m57` (`01`, `dreamy-gemini` ✅ published), `vega` (`01`)
+- **Sagittarius:** `m8` (`01`)
+- **Serpens Cauda (`Se2`):** `m16` (`01`)
+- **Taurus:** `m45` (`01`, `dreamy-gemini` ✅ published)
+- **Triangulum:** `m33` (`01`)
+- **Vulpecula:** `m27` (`01`)
+
+---
+
+## Phase 1 — Breadth-First Pass 1: One Object per Uncovered Constellation (50/50 `scientific` / `dreamy`)
+
+### Phase 1A — Uncovered Constellations with Pre-Fetched Firestore Research (17 constellations) + Solar System Planets
+
+#### Wave 1 (5 objects · 3 dreamy / 2 scientific)
+- [ ] `m42` — **the Orion Nebula** (Orion · T1 · RES) · `dreamy` → `m42__sleep__any__dreamy-gemini`
+- [ ] `m51` — **the Whirlpool Galaxy** (Canes Venatici · T1 · RES) · `scientific` → `m51__sleep__any__scientific-gemini`
+- [ ] `m104` — **the Sombrero Galaxy** (Virgo · T1 · RES) · `dreamy` → `m104__sleep__any__dreamy-gemini`
+- [ ] `m81` — **Bode's Galaxy** (Ursa Major · T1 · RES) · `scientific` → `m81__sleep__any__scientific-gemini`
+- [ ] `m44` — **the Beehive Cluster** (Cancer · T1 · RES) · `dreamy` → `m44__sleep__any__dreamy-gemini`
+
+#### Wave 2 (5 objects · 2 dreamy / 3 scientific)
+- [ ] `m64` — **the Black Eye Galaxy** (Coma Berenices · T1 · RES) · `scientific` → `m64__sleep__any__scientific-gemini`
+- [ ] `m83` — **the Southern Pinwheel Galaxy** (Hydra · T1 · RES) · `dreamy` → `m83__sleep__any__dreamy-gemini`
+- [ ] `m7` — **the Ptolemy Cluster** (Scorpius · T1 · RES) · `scientific` → `m7__sleep__any__scientific-gemini`
+- [ ] `m11` — **the Wild Duck Cluster** (Scutum · T1 · RES) · `dreamy` → `m11__sleep__any__dreamy-gemini`
+- [ ] `m76` — **the Barbell Nebula** (Perseus · T1 · RES) · `scientific` → `m76__sleep__any__scientific-gemini`
+
+#### Wave 3 (5 objects · 3 dreamy / 2 scientific)
+- [ ] `sirius` — **Sirius** (Canis Major · T2 · RES) · `dreamy` → `sirius__sleep__any__dreamy-gemini`
+- [ ] `arcturus` — **Arcturus** (Boötes · T2 · RES) · `scientific` → `arcturus__sleep__any__scientific-gemini`
+- [ ] `capella` — **Capella** (Auriga · T2 · RES) · `dreamy` → `capella__sleep__any__dreamy-gemini`
+- [ ] `regulus` — **Regulus** (Leo · T2 · RES) · `scientific` → `regulus__sleep__any__scientific-gemini`
+- [ ] `fomalhaut` — **Fomalhaut** (Piscis Austrinus · T2 · RES) · `dreamy` → `fomalhaut__sleep__any__dreamy-gemini`
+
+#### Wave 4 (5 objects · 2 dreamy / 3 scientific — finishes Phase 1A + top planets)
+- [ ] `procyon` — **Procyon** (Canis Minor · T2 · RES) · `scientific` → `procyon__sleep__any__scientific-gemini`
+- [ ] `pollux` — **Pollux** (Gemini · T2 · RES) · `dreamy` → `pollux__sleep__any__dreamy-gemini`
+- [ ] `jupiter` — **Jupiter** (Solar System · T1 · RES) · `scientific` → `jupiter__sleep__any__scientific-gemini`
+- [ ] `mars` — **Mars** (Solar System · T1 · RES) · `dreamy` → `mars__sleep__any__dreamy-gemini`
+- [ ] `venus` — **Venus** (Solar System · T1 · RES) · `scientific` → `venus__sleep__any__scientific-gemini`
+
+### Phase 1B — Remaining High-Utility Northern/Mid-Latitude Constellations & Solar System
+
+*(Where Firestore `researchSources` is not yet populated, writers verify every fact against `catalogObjects` + authoritative astronomy sources.)*
+
+#### Wave 5 (5 objects · 2 dreamy / 3 scientific)
+- [ ] `polaris` — **Polaris** (Ursa Minor · T2) · `dreamy` → `polaris__sleep__any__dreamy-gemini`
+- [ ] `thuban` — **Thuban** (Draco · T2) · `scientific` → `thuban__sleep__any__scientific-gemini`
+- [ ] `barnard-s-star` — **Barnard's Star** (Ophiuchus · T2) · `scientific` → `barnard-s-star__sleep__any__scientific-gemini`
+- [ ] `m5` — **M5** (Serpens Caput / `Se1` · T3) · `dreamy` → `m5__sleep__any__dreamy-gemini`
+- [ ] `mercury` — **Mercury** (Solar System · T1 · RES) · `scientific` → `mercury__sleep__any__scientific-gemini`
+
+#### Wave 6 (5 objects · 3 dreamy / 2 scientific)
+- [ ] `uranus` — **Uranus** (Solar System · T1 · RES) · `dreamy` → `uranus__sleep__any__dreamy-gemini`
+- [ ] `m15` — **M15** (Pegasus · T3) · `scientific` → `m15__sleep__any__scientific-gemini`
+- [ ] `m2` — **M2** (Aquarius · T3) · `dreamy` → `m2__sleep__any__dreamy-gemini`
+- [ ] `m77` — **M77 / Cetus A** (Cetus · T3) · `scientific` → `m77__sleep__any__scientific-gemini`
+- [ ] `m52` — **M52** (Cassiopeia · T3) · `dreamy` → `m52__sleep__any__dreamy-gemini`
+
+#### Wave 7 (5 objects · 2 dreamy / 3 scientific)
+- [ ] `m74` — **M74 / Phantom Galaxy** (Pisces · T3) · `scientific` → `m74__sleep__any__scientific-gemini`
+- [ ] `m30` — **M30** (Capricornus · T3) · `dreamy` → `m30__sleep__any__dreamy-gemini`
+- [ ] `m79` — **M79** (Lepus · T3) · `scientific` → `m79__sleep__any__scientific-gemini`
+- [ ] `m50` — **M50** (Monoceros · T3) · `dreamy` → `m50__sleep__any__dreamy-gemini`
+- [ ] `m46` — **M46** (Puppis · T3) · `scientific` → `m46__sleep__any__scientific-gemini`
+
+#### Wave 8 (5 objects · 3 dreamy / 2 scientific)
+- [ ] `m71` — **M71** (Sagitta · T3) · `dreamy` → `m71__sleep__any__dreamy-gemini`
+- [ ] `alderamin` — **Alderamin** (Cepheus · T3) · `scientific` → `alderamin__sleep__any__scientific-gemini`
+- [ ] `alphecca` — **Alphecca** (Corona Borealis · T3) · `dreamy` → `alphecca__sleep__any__dreamy-gemini`
+- [ ] `hamal` — **Hamal** (Aries · T3) · `scientific` → `hamal__sleep__any__scientific-gemini`
+- [ ] `zubeneschamali` — **Zubeneschamali** (Libra · T3) · `dreamy` → `zubeneschamali__sleep__any__dreamy-gemini`
+
+#### Wave 9 (5 objects · 2 dreamy / 3 scientific)
+- [ ] `rotanev` — **Rotanev** (Delphinus · T3) · `scientific` → `rotanev__sleep__any__scientific-gemini`
+- [ ] `gienah` — **Gienah** (Corvus · T3) · `dreamy` → `gienah__sleep__any__dreamy-gemini`
+- [ ] `cursa` — **Cursa** (Eridanus · T3) · `scientific` → `cursa__sleep__any__scientific-gemini`
+- [ ] `phact` — **Phact** (Columba · T3) · `dreamy` → `phact__sleep__any__dreamy-gemini`
+- [ ] `alkes` — **Alkes** (Crater · T3) · `scientific` → `alkes__sleep__any__scientific-gemini`
+
+#### Wave 10 (5 objects · 3 dreamy / 2 scientific — Southern T5 icons + remaining storied northern constellations)
+- [ ] `canopus` — **Canopus** (Carina · T5) · `dreamy` → `canopus__sleep__any__dreamy-gemini`
+- [ ] `proxima-centauri` — **Proxima Centauri** (Centaurus · T5) · `scientific` → `proxima-centauri__sleep__any__scientific-gemini`
+- [ ] `acrux` — **Acrux** (Crux · T5) · `dreamy` → `acrux__sleep__any__dreamy-gemini`
+- [ ] `unukalhai` — **Unukalhai** (Serpens · T3) · `scientific` → `unukalhai__sleep__any__scientific-gemini`
+- [ ] `praecipua` — **Praecipua** (Leo Minor · T3) · `dreamy` → `praecipua__sleep__any__dreamy-gemini`
+
+*(Sparse/minor constellations such as Antlia, Camelopardalis, Equuleus, Fornax, Lacerta, Lynx, Sculptor, Sextans, and deep-south T6 constellations are deferred until Caldwell catalog expansion brings their true showpieces — e.g., Sculptor Galaxy C65, Intergalactic Wanderer C25 in Lynx, Spindle Galaxy C53 in Sextans, 47 Tucanae C104 in Tucana, Tarantula Nebula C103 in Dorado.)*
+
+---
+
+## Phase 2 — Breadth-First Pass 2+: Second & Third Objects per Constellation (Pre-Researched Showpieces First)
+
+#### Wave 11 (5 objects · 2 dreamy / 3 scientific — all RES)
+- [ ] `betelgeuse` — **Betelgeuse** (Orion · T2 · RES) · `scientific` → `betelgeuse__sleep__any__scientific-gemini`
+- [ ] `m1` — **the Crab Nebula** (Taurus · T1 · RES) · `dreamy` → `m1__sleep__any__dreamy-gemini`
+- [ ] `antares` — **Antares** (Scorpius · T2 · RES) · `scientific` → `antares__sleep__any__scientific-gemini`
+- [ ] `m101` — **the Pinwheel Galaxy** (Ursa Major · T1 · RES) · `dreamy` → `m101__sleep__any__dreamy-gemini`
+- [ ] `m87` — **the Virgo Galaxy** (Virgo · T1 · RES) · `scientific` → `m87__sleep__any__scientific-gemini`
+
+#### Wave 12 (5 objects · 3 dreamy / 2 scientific — 4 RES + Double Cluster C14)
+- [ ] `m22` — **the Sagittarius Cluster** (Sagittarius · T1 · RES) · `dreamy` → `m22__sleep__any__dreamy-gemini`
+- [ ] `m63` — **the Sunflower Galaxy** (Canes Venatici · T1 · RES) · `scientific` → `m63__sleep__any__scientific-gemini`
+- [ ] `m99` — **the Coma Pinwheel** (Coma Berenices · T1 · RES) · `dreamy` → `m99__sleep__any__dreamy-gemini`
+- [ ] `castor` — **Castor** (Gemini · T2 · RES) · `scientific` → `castor__sleep__any__scientific-gemini`
+- [ ] `ngc869` — **the Double Cluster (C14)** (Perseus · T1) · `dreamy` → `ngc869__sleep__any__dreamy-gemini`
+
+#### Wave 13 (5 objects · 2 dreamy / 3 scientific — all RES)
+- [ ] `aldebaran` — **Aldebaran** (Taurus · T2 · RES) · `scientific` → `aldebaran__sleep__any__scientific-gemini`
+- [ ] `spica` — **Spica** (Virgo · T2 · RES) · `dreamy` → `spica__sleep__any__dreamy-gemini`
+- [ ] `rigel` — **Rigel** (Orion · T2 · RES) · `scientific` → `rigel__sleep__any__scientific-gemini`
+- [ ] `m82` — **the Cigar Galaxy** (Ursa Major · T1 · RES) · `dreamy` → `m82__sleep__any__dreamy-gemini`
+- [ ] `m17` — **the Omega Nebula** (Sagittarius · T1 · RES) · `scientific` → `m17__sleep__any__scientific-gemini`
+
+#### Wave 14 (5 objects · 3 dreamy / 2 scientific — all RES)
+- [ ] `m6` — **the Butterfly Cluster** (Scorpius · T1 · RES) · `dreamy` → `m6__sleep__any__dreamy-gemini`
+- [ ] `m97` — **the Owl Nebula** (Ursa Major · T1 · RES) · `scientific` → `m97__sleep__any__scientific-gemini`
+- [ ] `m20` — **the Trifid Nebula** (Sagittarius · T1 · RES) · `dreamy` → `m20__sleep__any__dreamy-gemini`
+- [ ] `adhara` — **Adhara** (Canis Major · T2 · RES) · `scientific` → `adhara__sleep__any__scientific-gemini`
+- [ ] `m43` — **Mairan's Nebula** (Orion · T1 · RES) · `dreamy` → `m43__sleep__any__dreamy-gemini`
+
+#### Wave 15 (5 objects · 2 dreamy / 3 scientific — all RES)
+- [ ] `m24` — **the Small Sagittarius Star Cloud** (Sagittarius · T1 · RES) · `scientific` → `m24__sleep__any__scientific-gemini`
+- [ ] `alioth` — **Alioth** (Ursa Major · T2 · RES) · `dreamy` → `alioth__sleep__any__dreamy-gemini`
+- [ ] `alnitak` — **Alnitak** (Orion · T2 · RES) · `scientific` → `alnitak__sleep__any__scientific-gemini`
+- [ ] `alnilam` — **Alnilam** (Orion · T2 · RES) · `dreamy` → `alnilam__sleep__any__dreamy-gemini`
+- [ ] `bellatrix` — **Bellatrix** (Orion · T2 · RES) · `scientific` → `bellatrix__sleep__any__scientific-gemini`
+
+#### Wave 16 (5 objects · 2 dreamy / 3 scientific — Tier 2 classic stars)
+- [ ] `algol` — **Algol** (Perseus · T2) · `scientific` → `algol__sleep__any__scientific-gemini`
+- [ ] `mira` — **Mira** (Cetus · T3) · `dreamy` → `mira__sleep__any__dreamy-gemini`
+- [ ] `denebola` — **Denebola** (Leo · T2) · `scientific` → `denebola__sleep__any__scientific-gemini`
+- [ ] `alphard` — **Alphard** (Hydra · T2) · `dreamy` → `alphard__sleep__any__dreamy-gemini`
+- [ ] `dubhe` — **Dubhe** (Ursa Major · T2) · `scientific` → `dubhe__sleep__any__scientific-gemini`
+
+---
+
+## Phase 3 — Complete All 109 Messier Objects (BFS Across Constellations)
+
+Remaining Messier objects after Phases 1–2 (68 objects, traversed breadth-first one per constellation per round, alternating `scientific` and `dreamy`):
+
+- **Andromeda:** `m32`, `m110`
+- **Aquarius:** `m72`, `m73`
+- **Auriga:** `m37`, `m36`, `m38`
+- **Cancer:** `m67`
+- **Canes Venatici:** `m3`, `m94`, `m106`
+- **Canis Major:** `m41`
+- **Cassiopeia:** `m103`
+- **Coma Berenices:** `m53`, `m100`, `m88`, `m85`, `m98`, `m91`
+- **Cygnus:** `m39`, `m29`
+- **Gemini:** `m35`
+- **Hercules:** `m92`
+- **Hydra:** `m48`, `m68`
+- **Leo:** `m65`, `m66`, `m95`, `m96`, `m105`
+- **Lyra:** `m56`
+- **Ophiuchus:** `m10`, `m12`, `m14`, `m19`, `m62`, `m9`, `m107`
+- **Orion:** `m78`
+- **Perseus:** `m34`
+- **Puppis:** `m47`, `m93`
+- **Sagittarius:** `m55`, `m28`, `m25`, `m23`, `m21`, `m54`, `m69`, `m70`, `m75`, `m18`
+- **Scorpius:** `m4`, `m80`
+- **Scutum:** `m26`
+- **Ursa Major:** `m108`, `m109`, `m40`
+- **Virgo:** `m49`, `m60`, `m59`, `m58`, `m61`, `m84`, `m86`, `m89`, `m90`
+
+---
+
+## Phase 4 — High-Material Named Stars & Iconic Asterisms
+
+Curated named stars & asterisms in `catalogObjects` with strong astrophysics, observational stories, or cultural history (easy 150–200+ words each):
+
+- **Classic binaries, multiples & variables:** `mizar`, `alcor`, `cor-caroli`, `la-superba`, `rasalgethi`, `sheliak`, `algieba`, `porrima`, `almach`, `izar`, `mintaka`, `saiph`, `cih`, `sualocin`, `zubenelgenubi`
+- **Bright landmarks & navigational anchors:** `alpheratz`, `mirach`, `schedar`, `mirfak`, `alcyone`, `elnath`, `alhena`, `sadr`, `enif`, `scheat`, `markab`, `eltanin`, `kochab`, `rasalhague`, `vindemiatrix`, `muphrid`, `sadalsuud`, `diphda`, `deneb-algedi`, `achernar`, `rigil-kentaurus`, `hadar`, `mimosa`, `gacrux`
+- **Iconic asterisms (once engine supports asterism tours):** `ast-big-dipper`, `ast-summer-triangle`, `ast-winter-hexagon`, `ast-teapot`, `ast-great-square`, `ast-hyades`, `ast-coathanger`, `ast-little-dipper`, `ast-northern-cross`, `ast-sickle`
+
+---
+
+## Phase 5 — Interesting Caldwell Objects (Catalog Expansion Required First)
+
+> **Catalog Gap:** Only **C14** (`ngc869`, the Double Cluster) and **C41** (`ast-hyades`) exist in `catalogObjects/` today. Before authoring the remaining ~43 Caldwell scripts below, add these Caldwell entries to `tools/catalog/` and import them into `catalogObjects/` (and optionally fetch research via `tools/research/fetch_research.mjs`).
+
+### Northern / Mid-Latitude Caldwell Showpieces (36 objects)
+| Caldwell | Name / Designation | Constellation | Why it carries 150–200+ words |
+| :--- | :--- | :--- | :--- |
+| **C4** | Iris Nebula (NGC 7023) | Cepheus | Dusty reflection nebula glowing blue around a young star; faint reddish photoluminescence |
+| **C6** | Cat's Eye Nebula (NGC 6543) | Draco | Concentric shells, fast jets, one of the most structurally complex planetary nebulae; near north ecliptic pole |
+| **C7** | NGC 2403 | Camelopardalis | Bright M81-group spiral; first Cepheid distance measured outside the Local Group |
+| **C9** | Cave Nebula (Sh2-155) | Cepheus | Dark rim of an active molecular cloud illuminated at the edge of Cepheus OB3 |
+| **C11** | Bubble Nebula (NGC 7635) | Cassiopeia | 7-light-year cavity blown by a fierce O-type star's stellar wind into a molecular cloud |
+| **C12** | Fireworks Galaxy (NGC 6946) | Cygnus/Cepheus | Ten observed supernovae in a century — the galaxy that refuses to stay quiet |
+| **C13** | Owl / E.T. Cluster (NGC 457) | Cassiopeia | Two bright foreground/member eyes (Phi Cas) framing outstretched wings of faint stars |
+| **C14** | Double Cluster (NGC 869/884) | Perseus | *Already in catalog as `ngc869` (scheduled in Wave 12)* |
+| **C15** | Blinking Planetary (NGC 6826) | Cygnus | Optical illusion of averted vision vs. direct gaze; bright central star and faint halo |
+| **C19** | Cocoon Nebula (IC 5146) | Cygnus | Glowing star-forming nursery at the end of a 15-light-year dark dust lane (Barnard 168) |
+| **C20** | North America Nebula (NGC 7000) | Cygnus | Vast ionized hydrogen region shaped by an intervening dark dust wall near Deneb |
+| **C22** | Blue Snowball Nebula (NGC 7662) | Andromeda | High-surface-brightness blue-green planetary nebula with dual-shell structure |
+| **C23** | Silver Sliver Galaxy (NGC 891) | Andromeda | Textbook edge-on spiral bisected by a razor-sharp dust lane; Milky Way look-alike |
+| **C24** | Perseus A (NGC 1275) | Perseus | Central dominant galaxy of the Perseus Cluster; filaments sculpted by a supermassive black hole |
+| **C25** | Intergalactic Wanderer (NGC 2419) | Lynx | Remote globular cluster ~300,000 ly out — farther than the Magellanic Clouds |
+| **C27** | Crescent Nebula (NGC 6888) | Cygnus | Wolf-Rayet star WR 136 slamming its fast wind into an earlier red-giant shell |
+| **C30** | NGC 7331 | Pegasus | "Milky Way twin" with distant background galaxies (the Deer Lick Group) hanging behind it |
+| **C31** | Flaming Star Nebula (IC 405) | Auriga | Runaway star AE Aurigae flung from Orion millions of years ago, lighting up a cloud it merely passes through |
+| **C32** | Whale Galaxy (NGC 4631) | Canes Venatici | Warped edge-on starburst spiral accompanied by dwarf companion NGC 4627 |
+| **C33 / C34** | Eastern & Western Veil Nebula (NGC 6992/6960) | Cygnus | Filamentary lacework of a 10,000–20,000-year-old supernova remnant (Cygnus Loop) |
+| **C38** | Needle Galaxy (NGC 4565) | Coma Berenices | Razor-thin edge-on spiral spanning 100,000+ ly with a classic central bulge and dust lane |
+| **C39** | Eskimo / Clownface Nebula (NGC 2392) | Gemini | Double-shelled planetary nebula with cometary knots streaming radially outward |
+| **C41** | The Hyades | Taurus | Nearest open cluster (~153 ly); cornerstone of the cosmic distance ladder (*in catalog as `ast-hyades`*) |
+| **C49** | Rosette Nebula (NGC 2237) | Monoceros | Huge hollow rose of glowing hydrogen carved out by central cluster NGC 2244 (C50) |
+| **C53** | Spindle Galaxy (NGC 3115) | Sextans | Bright lenticular galaxy hosting one of the first billion-solar-mass black holes weighed by star motions |
+| **C55** | Saturn Nebula (NGC 7009) | Aquarius | Planetary nebula with two elongated ansae ("handles") giving it a ringed-planet silhouette |
+| **C59** | Ghost of Jupiter (NGC 3242) | Hydra | Planetary nebula about Jupiter's apparent angular size, glowing pale blue-green |
+| **C60 / C61** | Antennae Galaxies (NGC 4038/4039) | Corvus | Two colliding spirals pulling long tidal tails of stars and triggering billions of new suns |
+| **C63** | Helix Nebula (NGC 7293) | Aquarius | One of the closest bright planetary nebulae (~655 ly); giant eye with thousands of cometary knots |
+| **C65** | Sculptor Galaxy (NGC 253) | Sculptor | Dusty starburst spiral driving galactic superwinds out of its core |
+| **C69** | Bug Nebula (NGC 6302) | Scorpius | Bipolar planetary nebula with one of the hottest known central stars (>200,000 K) |
+| **C70 / C72** | NGC 300 & NGC 55 | Sculptor | Nearby Sculptor Group galaxies spanning wide swaths of southern autumn sky |
+
+### Southern Hemisphere Caldwell Showpieces (7 objects)
+| Caldwell | Name / Designation | Constellation | Why it carries 150–200+ words |
+| :--- | :--- | :--- | :--- |
+| **C77** | Centaurus A (NGC 5128) | Centaurus | Nearest active radio galaxy; elliptical bisected by a massive dark dust lane from a merger |
+| **C80** | Omega Centauri (NGC 5139) | Centaurus | ~10 million stars — the largest globular cluster in the Milky Way, likely the stripped core of a dwarf galaxy |
+| **C92** | Carina Nebula (NGC 3372) | Carina | Colossal star-forming complex home to unstable hypergiant Eta Carinae (1840s Great Eruption) |
+| **C94** | Jewel Box Cluster (NGC 4755) | Crux | John Herschel's "casket of variously coloured precious stones" — red supergiant amid blue-white stars |
+| **C99** | Coalsack Nebula | Crux | Iconic dark molecular cloud silhouetted against the southern Milky Way; central to Aboriginal & Inca sky lore |
+| **C103** | Tarantula Nebula (NGC 2070) | Dorado | Most active starburst region in the Local Group, sitting in the Large Magellanic Cloud |
+| **C104** | 47 Tucanae (NGC 104) | Tucana | Second brightest globular cluster in the sky, dense with millisecond pulsars near the SMC |
+
+---
+
+## Phase 6 — Multiple Scripts per Object (Multi-Register Depth)
+
+Once breadth-first coverage across constellations + Messier + interesting Caldwell + storied stars is established, add second and third register takes to Tier 1 & Tier 2 objects:
+- Every object with `dreamy` receives a `scientific` take (`scientific-gemini`)
+- Every object with `scientific` receives a `dreamy` take (`dreamy-gemini`)
+- High-story objects add `historical` (discovery drama: e.g., `m1`, `m31`, `m51`, `m42`, `saturn`, `algol`, `mira`, `uranus`, `barnard-s-star`) and `artistic` (colour/texture: e.g., `albireo`, `m57`, `m42`, `m20`, `m45`, `betelgeuse`, `antares`, `m104`).
+
+---
+
+## Execution Log
+
+| Wave | Date (UTC) | Objects Drafted | Register Split | Status |
+| :--- | :--- | :--- | :--- | :--- |
+| Baseline | 2026-12-22 | `saturn`, `m45`, `m31`, `m13`, `m57` (`dreamy-gemini`) | 5 dreamy | ✅ Published (user-approved) |
