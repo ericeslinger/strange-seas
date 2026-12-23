@@ -321,12 +321,19 @@ Curated named stars & asterisms in `catalogObjects` with strong astrophysics, ob
 - [x] `rasalhague` — **Rasalhague** (Ophiuchus · T3) · `dreamy` → `rasalhague__sleep__any__dreamy-gemini` (*Rasalhague — white fire and hidden company*, 189w, draft)
 - [x] `mimosa` — **Mimosa / Becrux** (Crux · T5) · `dreamy` → `mimosa__sleep__any__dreamy-gemini` (*Mimosa — a quiet breath beside the dark*, 187w, draft)
 
-#### Wave 37 (5 objects · 2 dreamy / 3 scientific — Phase 4 Iconic Named Stars Round 7)
-- [ ] `vindemiatrix` — **Vindemiatrix** (Virgo · T3) · `dreamy` → `vindemiatrix__sleep__any__dreamy-gemini`
-- [ ] `muphrid` — **Muphrid** (Boötes · T3) · `scientific` → `muphrid__sleep__any__scientific-gemini`
-- [ ] `sadalsuud` — **Sadalsuud** (Aquarius · T3) · `dreamy` → `sadalsuud__sleep__any__dreamy-gemini`
-- [ ] `diphda` — **Diphda** (Cetus · T3) · `scientific` → `diphda__sleep__any__scientific-gemini`
-- [ ] `deneb-algedi` — **Deneb Algedi** (Capricornus · T3) · `scientific` → `deneb-algedi__sleep__any__scientific-gemini`
+#### Wave 37 (5 objects · 2 dreamy / 3 scientific — Phase 4 Iconic Named Stars Round 7) — ✅ Drafted
+- [x] `vindemiatrix` — **Vindemiatrix** (Virgo · T3) · `dreamy` → `vindemiatrix__sleep__any__dreamy-gemini` (*Vindemiatrix — the grape-gatherer at Virgo's rim*, 188w, draft)
+- [x] `muphrid` — **Muphrid** (Boötes · T3) · `scientific` → `muphrid__sleep__any__scientific-gemini` (*A Twenty-Minute Pulse*, 192w, draft)
+- [x] `sadalsuud` — **Sadalsuud** (Aquarius · T3) · `dreamy` → `sadalsuud__sleep__any__dreamy-gemini` (*Sadalsuud — warm lantern of early spring*, 187w, draft)
+- [x] `diphda` — **Diphda** (Cetus · T3) · `scientific` → `diphda__sleep__any__scientific-gemini` (*Diphda — Helium Core and X-Ray Corona*, 189w, draft)
+- [x] `deneb-algedi` — **Deneb Algedi** (Capricornus · T3) · `scientific` → `deneb-algedi__sleep__any__scientific-gemini` (*Deneb Algedi — a nearby eclipsing pair*, 191w, draft)
+
+#### Wave 38 (5 objects · 3 dreamy / 2 scientific — Phase 4 Final Named Star + Iconic Asterisms Round 1 incl. C41)
+- [ ] `gacrux` — **Gacrux** (Crux · T5) · `dreamy` → `gacrux__sleep__any__dreamy-gemini`
+- [ ] `ast-hyades` — **the Hyades (C41)** (Taurus · T2) · `scientific` → `ast-hyades__sleep__any__scientific-gemini`
+- [ ] `ast-big-dipper` — **the Big Dipper** (Ursa Major · T2) · `dreamy` → `ast-big-dipper__sleep__any__dreamy-gemini`
+- [ ] `ast-summer-triangle` — **the Summer Triangle** (Cygnus · T2) · `scientific` → `ast-summer-triangle__sleep__any__scientific-gemini`
+- [ ] `ast-winter-hexagon` — **the Winter Hexagon** (Orion · T3) · `dreamy` → `ast-winter-hexagon__sleep__any__dreamy-gemini`
 
 - **Classic binaries, multiples & variables:** `mizar`, `alcor`, `cor-caroli`, `la-superba`, `rasalgethi`, `sheliak`, `algieba`, `porrima`, `almach`, `izar`, `mintaka`, `saiph`, `cih`, `sualocin`, `zubenelgenubi`
 - **Bright landmarks & navigational anchors:** `alpheratz`, `mirach`, `schedar`, `mirfak`, `alcyone`, `elnath`, `alhena`, `sadr`, `enif`, `scheat`, `markab`, `eltanin`, `kochab`, `rasalhague`, `vindemiatrix`, `muphrid`, `sadalsuud`, `diphda`, `deneb-algedi`, `achernar`, `rigil-kentaurus`, `hadar`, `mimosa`, `gacrux`
@@ -450,3 +457,4 @@ Once breadth-first coverage across constellations + Messier + interesting Caldwe
 | Wave 34 | 2026-12-23 | `alcyone`, `schedar`, `enif`, `kochab`, `sualocin` | 3 dreamy / 2 scientific | 📝 Drafted in Firestore (170 drafts, 85/85 split) |
 | Wave 35 | 2026-12-23 | `saiph`, `mirfak`, `sadr`, `scheat`, `hadar` | 2 dreamy / 3 scientific | 📝 Drafted in Firestore (175 drafts, 87/88 split) |
 | Wave 36 | 2026-12-23 | `elnath`, `alhena`, `markab`, `rasalhague`, `mimosa` | 3 dreamy / 2 scientific | 📝 Drafted in Firestore (180 drafts, 90/90 split) |
+| Wave 37 | 2026-12-23 | `vindemiatrix`, `muphrid`, `sadalsuud`, `diphda`, `deneb-algedi` | 2 dreamy / 3 scientific | 📝 Drafted in Firestore (185 drafts, 92/93 split) |
