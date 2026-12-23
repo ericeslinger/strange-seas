@@ -66,12 +66,12 @@ Living backlog and execution log for expanding the Strange Seas sleep-narration 
 - [x] `regulus` — **Regulus** (Leo · T2 · RES) · `scientific` → `regulus__sleep__any__scientific-gemini` (*Regulus — turning at the edge of spin*, 192w, draft)
 - [x] `fomalhaut` — **Fomalhaut** (Piscis Austrinus · T2 · RES) · `dreamy` → `fomalhaut__sleep__any__dreamy-gemini` (*A Lantern in Open Dark*, 186w, draft)
 
-#### Wave 4 (5 objects · 2 dreamy / 3 scientific — finishes Phase 1A + top planets)
-- [ ] `procyon` — **Procyon** (Canis Minor · T2 · RES) · `scientific` → `procyon__sleep__any__scientific-gemini`
-- [ ] `pollux` — **Pollux** (Gemini · T2 · RES) · `dreamy` → `pollux__sleep__any__dreamy-gemini`
-- [ ] `jupiter` — **Jupiter** (Solar System · T1 · RES) · `scientific` → `jupiter__sleep__any__scientific-gemini`
-- [ ] `mars` — **Mars** (Solar System · T1 · RES) · `dreamy` → `mars__sleep__any__dreamy-gemini`
-- [ ] `venus` — **Venus** (Solar System · T1 · RES) · `scientific` → `venus__sleep__any__scientific-gemini`
+#### Wave 4 (5 objects · 2 dreamy / 3 scientific — finishes Phase 1A + top planets) — ✅ Drafted
+- [x] `procyon` — **Procyon** (Canis Minor · T2 · RES) · `scientific` → `procyon__sleep__any__scientific-gemini` (*Procyon — two stars at different hours*, 195w, draft)
+- [x] `pollux` — **Pollux** (Gemini · T2 · RES) · `dreamy` → `pollux__sleep__any__dreamy-gemini` (*The Solitary Twin*, 188w, draft)
+- [x] `jupiter` — **Jupiter** (Solar System · T1 · RES) · `scientific` → `jupiter__sleep__any__scientific-gemini` (*The Slow Settling of Jupiter*, 187w, draft)
+- [x] `mars` — **Mars** (Solar System · T1 · RES) · `dreamy` → `mars__sleep__any__dreamy-gemini` (*Mars — red dust settling in the dark*, 180w, draft)
+- [x] `venus` — **Venus** (Solar System · T1 · RES) · `scientific` → `venus__sleep__any__scientific-gemini` (*Beneath the Sulfuric Clouds*, 189w, draft)
 
 ### Phase 1B — Remaining High-Utility Northern/Mid-Latitude Constellations & Solar System
 
@@ -279,3 +279,4 @@ Once breadth-first coverage across constellations + Messier + interesting Caldwe
 | Wave 1 | 2026-12-23 | `m42`, `m51`, `m104`, `m81`, `m44` | 3 dreamy / 2 scientific | 📝 Drafted in Firestore (unpublished) |
 | Wave 2 | 2026-12-23 | `m64`, `m83`, `m7`, `m11`, `m76` | 2 dreamy / 3 scientific | 📝 Drafted in Firestore (unpublished) |
 | Wave 3 | 2026-12-23 | `sirius`, `arcturus`, `capella`, `regulus`, `fomalhaut` | 3 dreamy / 2 scientific | 📝 Drafted in Firestore (unpublished) |
+| Wave 4 | 2026-12-23 | `procyon`, `pollux`, `jupiter`, `mars`, `venus` | 2 dreamy / 3 scientific | 📝 Drafted in Firestore (unpublished) |
