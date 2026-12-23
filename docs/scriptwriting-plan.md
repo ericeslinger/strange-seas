@@ -45,12 +45,12 @@ Living backlog and execution log for expanding the Strange Seas sleep-narration 
 
 ### Phase 1A — Uncovered Constellations with Pre-Fetched Firestore Research (17 constellations) + Solar System Planets
 
-#### Wave 1 (5 objects · 3 dreamy / 2 scientific)
-- [ ] `m42` — **the Orion Nebula** (Orion · T1 · RES) · `dreamy` → `m42__sleep__any__dreamy-gemini`
-- [ ] `m51` — **the Whirlpool Galaxy** (Canes Venatici · T1 · RES) · `scientific` → `m51__sleep__any__scientific-gemini`
-- [ ] `m104` — **the Sombrero Galaxy** (Virgo · T1 · RES) · `dreamy` → `m104__sleep__any__dreamy-gemini`
-- [ ] `m81` — **Bode's Galaxy** (Ursa Major · T1 · RES) · `scientific` → `m81__sleep__any__scientific-gemini`
-- [ ] `m44` — **the Beehive Cluster** (Cancer · T1 · RES) · `dreamy` → `m44__sleep__any__dreamy-gemini`
+#### Wave 1 (5 objects · 3 dreamy / 2 scientific) — ✅ Drafted
+- [x] `m42` — **the Orion Nebula** (Orion · T1 · RES) · `dreamy` → `m42__sleep__any__dreamy-gemini` (*The Orion Nebula — a lit hollow in the dark*, 188w, draft)
+- [x] `m51` — **the Whirlpool Galaxy** (Canes Venatici · T1 · RES) · `scientific` → `m51__sleep__any__scientific-gemini` (*The Whirlpool Galaxy — drawn by gravity*, 183w, draft)
+- [x] `m104` — **the Sombrero Galaxy** (Virgo · T1 · RES) · `dreamy` → `m104__sleep__any__dreamy-gemini` (*The Sombrero Galaxy — a dark ribbon in the glow*, 182w, draft)
+- [x] `m81` — **Bode's Galaxy** (Ursa Major · T1 · RES) · `scientific` → `m81__sleep__any__scientific-gemini` (*Bode's Galaxy — turning by gravity alone*, 183w, draft)
+- [x] `m44` — **the Beehive Cluster** (Cancer · T1 · RES) · `dreamy` → `m44__sleep__any__dreamy-gemini` (*The Beehive Cluster — a cloud of willow pollen*, 169w, draft)
 
 #### Wave 2 (5 objects · 2 dreamy / 3 scientific)
 - [ ] `m64` — **the Black Eye Galaxy** (Coma Berenices · T1 · RES) · `scientific` → `m64__sleep__any__scientific-gemini`
@@ -276,3 +276,4 @@ Once breadth-first coverage across constellations + Messier + interesting Caldwe
 | Wave | Date (UTC) | Objects Drafted | Register Split | Status |
 | :--- | :--- | :--- | :--- | :--- |
 | Baseline | 2026-12-22 | `saturn`, `m45`, `m31`, `m13`, `m57` (`dreamy-gemini`) | 5 dreamy | ✅ Published (user-approved) |
+| Wave 1 | 2026-12-23 | `m42`, `m51`, `m104`, `m81`, `m44` | 3 dreamy / 2 scientific | 📝 Drafted in Firestore (unpublished) |
