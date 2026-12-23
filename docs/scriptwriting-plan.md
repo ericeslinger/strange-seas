@@ -451,12 +451,19 @@ Curated named stars & asterisms in `catalogObjects` with strong astrophysics, ob
 - [x] `c38` — **the Needle Galaxy (C38 / NGC 4565)** (Coma Berenices · T1) · `dreamy` → `c38__sleep__any__dreamy-gemini` (*The Needle Galaxy — a silver thread in profile*, 183w, draft)
 - [x] `c39` — **the Clownface Nebula (C39 / NGC 2392)** (Gemini · T1) · `scientific` → `c39__sleep__any__scientific-gemini` (*The Clownface Nebula — a double shell seen pole-on*, 190w, draft)
 
-#### Wave 45 (5 objects · 2 dreamy / 3 scientific — Caldwell BFS Round 5 · Halfway through Phase 5!)
-- [ ] `c49` — **the Rosette Nebula (C49 / NGC 2238)** (Monoceros · T1) · `dreamy` → `c49__sleep__any__dreamy-gemini`
-- [ ] `c57` — **Barnard's Galaxy (C57 / NGC 6822)** (Sagittarius · T1) · `scientific` → `c57__sleep__any__scientific-gemini`
-- [ ] `c59` — **the Ghost of Jupiter (C59 / NGC 3242)** (Hydra · T1) · `dreamy` → `c59__sleep__any__dreamy-gemini`
-- [ ] `c60` — **the Antennae Galaxies (C60 / NGC 4038)** (Corvus · T1) · `scientific` → `c60__sleep__any__scientific-gemini`
-- [ ] `c69` — **the Bug Nebula (C69 / NGC 6302)** (Scorpius · T4) · `scientific` → `c69__sleep__any__scientific-gemini`
+#### Wave 45 (5 objects · 2 dreamy / 3 scientific — Caldwell BFS Round 5 · Halfway through Phase 5!) — ✅ Drafted
+- [x] `c49` — **the Rosette Nebula (C49 / NGC 2238)** (Monoceros · T1) · `dreamy` → `c49__sleep__any__dreamy-gemini` (*The Rosette Nebula — an unseen bloom in the dark*, 186w, draft)
+- [x] `c57` — **Barnard's Galaxy (C57 / NGC 6822)** (Sagittarius · T1) · `scientific` → `c57__sleep__any__scientific-gemini` (*Barnard's Galaxy — an untethered dwarf galaxy*, 188w, draft)
+- [x] `c59` — **the Ghost of Jupiter (C59 / NGC 3242)** (Hydra · T1) · `dreamy` → `c59__sleep__any__dreamy-gemini` (*The Ghost of Jupiter — a sea-glass lantern*, 192w, draft)
+- [x] `c60` — **the Antennae Galaxies (C60 / NGC 4038)** (Corvus · T1) · `scientific` → `c60__sleep__any__scientific-gemini` (*Tides of a Slow Merger*, 190w, draft)
+- [x] `c69` — **the Bug Nebula (C69 / NGC 6302)** (Scorpius · T4) · `scientific` → `c69__sleep__any__scientific-gemini` (*The Bug Nebula — twin outflows from a veiled core*, 194w, draft)
+
+#### Wave 46 (5 objects · 3 dreamy / 2 scientific — Caldwell BFS Round 6)
+- [ ] `c77` — **Centaurus A (C77 / NGC 5128)** (Centaurus · T4) · `scientific` → `c77__sleep__any__scientific-gemini`
+- [ ] `c80` — **Omega Centauri (C80 / NGC 5139)** (Centaurus · T4) · `dreamy` → `c80__sleep__any__dreamy-gemini`
+- [ ] `c92` — **the Carina Nebula (C92 / NGC 3372)** (Carina · T4) · `dreamy` → `c92__sleep__any__dreamy-gemini`
+- [ ] `c94` — **the Jewel Box Cluster (C94 / NGC 4755)** (Crux · T4) · `dreamy` → `c94__sleep__any__dreamy-gemini`
+- [ ] `c7` — **NGC 2403 (C7)** (Camelopardalis · T3) · `scientific` → `c7__sleep__any__scientific-gemini`
 
 ---
 
@@ -518,3 +525,4 @@ Once breadth-first coverage across constellations + Messier + interesting Caldwe
 | Wave 42 | 2026-12-23 | `c86`, `c103`, `c106`, `c6`, `c63` | 3 dreamy / 2 scientific | 📝 Drafted in Firestore (210 drafts, 105/105 split) |
 | Wave 43 | 2026-12-23 | `c4`, `c11`, `c12`, `c22`, `c24` | 2 dreamy / 3 scientific | 📝 Drafted in Firestore (215 drafts, 107/108 split) |
 | Wave 44 | 2026-12-23 | `c30`, `c31`, `c32`, `c38`, `c39` | 3 dreamy / 2 scientific | 📝 Drafted in Firestore (220 drafts, 110/110 split) |
+| Wave 45 | 2026-12-23 | `c49`, `c57`, `c59`, `c60`, `c69` | 2 dreamy / 3 scientific | 📝 Drafted in Firestore (225 drafts, 112/113 split · Phase 5 midpoint) |
