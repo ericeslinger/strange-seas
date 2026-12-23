@@ -84,12 +84,12 @@ Living backlog and execution log for expanding the Strange Seas sleep-narration 
 - [x] `m5` — **M5** (Serpens Caput / `Se1` · T3) · `dreamy` → `m5__sleep__any__dreamy-gemini` (*Messier 5 — ancient light in the Serpent*, 188w, draft)
 - [x] `mercury` — **Mercury** (Solar System · T1 · RES) · `scientific` → `mercury__sleep__any__scientific-gemini` (*Mercury — iron core and long shadow*, 189w, draft)
 
-#### Wave 6 (5 objects · 3 dreamy / 2 scientific)
-- [ ] `uranus` — **Uranus** (Solar System · T1 · RES) · `dreamy` → `uranus__sleep__any__dreamy-gemini`
-- [ ] `m15` — **M15** (Pegasus · T3) · `scientific` → `m15__sleep__any__scientific-gemini`
-- [ ] `m2` — **M2** (Aquarius · T3) · `dreamy` → `m2__sleep__any__dreamy-gemini`
-- [ ] `m77` — **M77 / Cetus A** (Cetus · T3) · `scientific` → `m77__sleep__any__scientific-gemini`
-- [ ] `m52` — **M52** (Cassiopeia · T3) · `dreamy` → `m52__sleep__any__dreamy-gemini`
+#### Wave 6 (5 objects · 3 dreamy / 2 scientific) — ✅ Drafted
+- [x] `uranus` — **Uranus** (Solar System · T1 · RES) · `dreamy` → `uranus__sleep__any__dreamy-gemini` (*Uranus — the long polar night*, 188w, draft)
+- [x] `m15` — **M15** (Pegasus · T3) · `scientific` → `m15__sleep__any__scientific-gemini` (*Messier Fifteen — a collapsed core in Pegasus*, 191w, draft)
+- [x] `m2` — **M2** (Aquarius · T3) · `dreamy` → `m2__sleep__any__dreamy-gemini` (*Messier Two — silver mist in Aquarius*, 183w, draft)
+- [x] `m77` — **M77 / Cetus A** (Cetus · T3) · `scientific` → `m77__sleep__any__scientific-gemini` (*The Veiled Engine in Cetus*, 177w, draft)
+- [x] `m52` — **M52** (Cassiopeia · T3) · `dreamy` → `m52__sleep__any__dreamy-gemini` (*Messier 52 — Salt and Shadow in the Dust*, 190w, draft)
 
 #### Wave 7 (5 objects · 2 dreamy / 3 scientific)
 - [ ] `m74` — **M74 / Phantom Galaxy** (Pisces · T3) · `scientific` → `m74__sleep__any__scientific-gemini`
@@ -281,3 +281,4 @@ Once breadth-first coverage across constellations + Messier + interesting Caldwe
 | Wave 3 | 2026-12-23 | `sirius`, `arcturus`, `capella`, `regulus`, `fomalhaut` | 3 dreamy / 2 scientific | 📝 Drafted in Firestore (unpublished) |
 | Wave 4 | 2026-12-23 | `procyon`, `pollux`, `jupiter`, `mars`, `venus` | 2 dreamy / 3 scientific | 📝 Drafted in Firestore (unpublished) |
 | Wave 5 | 2026-12-23 | `polaris`, `thuban`, `barnard-s-star`, `m5`, `mercury` | 2 dreamy / 3 scientific | 📝 Drafted in Firestore (unpublished) |
+| Wave 6 | 2026-12-23 | `uranus`, `m15`, `m2`, `m77`, `m52` | 3 dreamy / 2 scientific | 📝 Drafted in Firestore (unpublished) |
