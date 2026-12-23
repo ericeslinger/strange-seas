@@ -139,12 +139,12 @@ Living backlog and execution log for expanding the Strange Seas sleep-narration 
 - [x] `castor` — **Castor** (Gemini · T2 · RES) · `scientific` → `castor__sleep__any__scientific-gemini` (*Castor — six stars in three nested pairs*, 191w, draft)
 - [x] `ngc869` — **the Double Cluster (C14)** (Perseus · T1) · `dreamy` → `ngc869__sleep__any__dreamy-gemini` (*The Double Cluster — two soft pools of starlight*, 184w, draft)
 
-#### Wave 13 (5 objects · 2 dreamy / 3 scientific — all RES)
-- [ ] `aldebaran` — **Aldebaran** (Taurus · T2 · RES) · `scientific` → `aldebaran__sleep__any__scientific-gemini`
-- [ ] `spica` — **Spica** (Virgo · T2 · RES) · `dreamy` → `spica__sleep__any__dreamy-gemini`
-- [ ] `rigel` — **Rigel** (Orion · T2 · RES) · `scientific` → `rigel__sleep__any__scientific-gemini`
-- [ ] `m82` — **the Cigar Galaxy** (Ursa Major · T1 · RES) · `dreamy` → `m82__sleep__any__dreamy-gemini`
-- [ ] `m17` — **the Omega Nebula** (Sagittarius · T1 · RES) · `scientific` → `m17__sleep__any__scientific-gemini`
+#### Wave 13 (5 objects · 2 dreamy / 3 scientific — all RES) — ✅ Drafted
+- [x] `aldebaran` — **Aldebaran** (Taurus · T2 · RES) · `scientific` → `aldebaran__sleep__any__scientific-gemini` (*Aldebaran — the slow swelling of an old star*, 188w, draft)
+- [x] `spica` — **Spica** (Virgo · T2 · RES) · `dreamy` → `spica__sleep__any__dreamy-gemini` (*Spica — two stars turning as one*, 167w, draft)
+- [x] `rigel` — **Rigel** (Orion · T2 · RES) · `scientific` → `rigel__sleep__any__scientific-gemini` (*Rigel — four stars turning in blue light*, 189w, draft)
+- [x] `m82` — **the Cigar Galaxy** (Ursa Major · T1 · RES) · `dreamy` → `m82__sleep__any__dreamy-gemini` (*The Cigar Galaxy — pouring into stillness*, 183w, draft)
+- [x] `m17` — **the Omega Nebula** (Sagittarius · T1 · RES) · `scientific` → `m17__sleep__any__scientific-gemini` (*The Omega Nebula — starlight behind the dust*, 195w, draft)
 
 #### Wave 14 (5 objects · 3 dreamy / 2 scientific — all RES)
 - [ ] `m6` — **the Butterfly Cluster** (Scorpius · T1 · RES) · `dreamy` → `m6__sleep__any__dreamy-gemini`
@@ -288,3 +288,4 @@ Once breadth-first coverage across constellations + Messier + interesting Caldwe
 | Wave 10 | 2026-12-23 | `canopus`, `proxima-centauri`, `acrux`, `unukalhai`, `praecipua` | 3 dreamy / 2 scientific | 📝 Drafted in Firestore (unpublished) |
 | Wave 11 | 2026-12-23 | `betelgeuse`, `m1`, `antares`, `m101`, `m87` | 2 dreamy / 3 scientific | 📝 Drafted in Firestore (unpublished) |
 | Wave 12 | 2026-12-23 | `m22`, `m63`, `m99`, `castor`, `ngc869` | 3 dreamy / 2 scientific | 📝 Drafted in Firestore (unpublished) |
+| Wave 13 | 2026-12-23 | `aldebaran`, `spica`, `rigel`, `m82`, `m17` | 2 dreamy / 3 scientific | 📝 Drafted in Firestore (unpublished) |
