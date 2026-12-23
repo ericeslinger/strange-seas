@@ -91,12 +91,12 @@ Living backlog and execution log for expanding the Strange Seas sleep-narration 
 - [x] `m77` — **M77 / Cetus A** (Cetus · T3) · `scientific` → `m77__sleep__any__scientific-gemini` (*The Veiled Engine in Cetus*, 177w, draft)
 - [x] `m52` — **M52** (Cassiopeia · T3) · `dreamy` → `m52__sleep__any__dreamy-gemini` (*Messier 52 — Salt and Shadow in the Dust*, 190w, draft)
 
-#### Wave 7 (5 objects · 2 dreamy / 3 scientific)
-- [ ] `m74` — **M74 / Phantom Galaxy** (Pisces · T3) · `scientific` → `m74__sleep__any__scientific-gemini`
-- [ ] `m30` — **M30** (Capricornus · T3) · `dreamy` → `m30__sleep__any__dreamy-gemini`
-- [ ] `m79` — **M79** (Lepus · T3) · `scientific` → `m79__sleep__any__scientific-gemini`
-- [ ] `m50` — **M50** (Monoceros · T3) · `dreamy` → `m50__sleep__any__dreamy-gemini`
-- [ ] `m46` — **M46** (Puppis · T3) · `scientific` → `m46__sleep__any__scientific-gemini`
+#### Wave 7 (5 objects · 2 dreamy / 3 scientific) — ✅ Drafted
+- [x] `m74` — **M74 / Phantom Galaxy** (Pisces · T3) · `scientific` → `m74__sleep__any__scientific-gemini` (*Messier 74 — waves in the Phantom Galaxy*, 177w, draft)
+- [x] `m30` — **M30** (Capricornus · T3) · `dreamy` → `m30__sleep__any__dreamy-gemini` (*Messier 30 — against the current*, 188w, draft)
+- [x] `m79` — **M79** (Lepus · T3) · `scientific` → `m79__sleep__any__scientific-gemini` (*Messier 79 — far from the galactic core*, 186w, draft)
+- [x] `m50` — **M50** (Monoceros · T3) · `dreamy` → `m50__sleep__any__dreamy-gemini` (*Messier 50 — a quiet heart in the winter stream*, 187w, draft)
+- [x] `m46` — **M46** (Puppis · T3) · `scientific` → `m46__sleep__any__scientific-gemini` (*Two Velocities in Puppis*, 180w, draft)
 
 #### Wave 8 (5 objects · 3 dreamy / 2 scientific)
 - [ ] `m71` — **M71** (Sagitta · T3) · `dreamy` → `m71__sleep__any__dreamy-gemini`
@@ -282,3 +282,4 @@ Once breadth-first coverage across constellations + Messier + interesting Caldwe
 | Wave 4 | 2026-12-23 | `procyon`, `pollux`, `jupiter`, `mars`, `venus` | 2 dreamy / 3 scientific | 📝 Drafted in Firestore (unpublished) |
 | Wave 5 | 2026-12-23 | `polaris`, `thuban`, `barnard-s-star`, `m5`, `mercury` | 2 dreamy / 3 scientific | 📝 Drafted in Firestore (unpublished) |
 | Wave 6 | 2026-12-23 | `uranus`, `m15`, `m2`, `m77`, `m52` | 3 dreamy / 2 scientific | 📝 Drafted in Firestore (unpublished) |
+| Wave 7 | 2026-12-23 | `m74`, `m30`, `m79`, `m50`, `m46` | 2 dreamy / 3 scientific | 📝 Drafted in Firestore (unpublished) |
