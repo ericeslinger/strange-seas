@@ -125,12 +125,12 @@ Living backlog and execution log for expanding the Strange Seas sleep-narration 
 
 ## Phase 2 — Breadth-First Pass 2+: Second & Third Objects per Constellation (Pre-Researched Showpieces First)
 
-#### Wave 11 (5 objects · 2 dreamy / 3 scientific — all RES)
-- [ ] `betelgeuse` — **Betelgeuse** (Orion · T2 · RES) · `scientific` → `betelgeuse__sleep__any__scientific-gemini`
-- [ ] `m1` — **the Crab Nebula** (Taurus · T1 · RES) · `dreamy` → `m1__sleep__any__dreamy-gemini`
-- [ ] `antares` — **Antares** (Scorpius · T2 · RES) · `scientific` → `antares__sleep__any__scientific-gemini`
-- [ ] `m101` — **the Pinwheel Galaxy** (Ursa Major · T1 · RES) · `dreamy` → `m101__sleep__any__dreamy-gemini`
-- [ ] `m87` — **the Virgo Galaxy** (Virgo · T1 · RES) · `scientific` → `m87__sleep__any__scientific-gemini`
+#### Wave 11 (5 objects · 2 dreamy / 3 scientific — all RES) — ✅ Drafted
+- [x] `betelgeuse` — **Betelgeuse** (Orion · T2 · RES) · `scientific` → `betelgeuse__sleep__any__scientific-gemini` (*Betelgeuse — the slow physics of a red supergiant*, 193w, draft)
+- [x] `m1` — **the Crab Nebula** (Taurus · T1 · RES) · `dreamy` → `m1__sleep__any__dreamy-gemini` (*The Crab Nebula — the slow echo of a guest star*, 183w, draft)
+- [x] `antares` — **Antares** (Scorpius · T2 · RES) · `scientific` → `antares__sleep__any__scientific-gemini` (*Antares — the slow pulse of a supergiant*, 187w, draft)
+- [x] `m101` — **the Pinwheel Galaxy** (Ursa Major · T1 · RES) · `dreamy` → `m101__sleep__any__dreamy-gemini` (*The Pinwheel Galaxy — open to the night*, 165w, draft)
+- [x] `m87` — **the Virgo Galaxy** (Virgo · T1 · RES) · `scientific` → `m87__sleep__any__scientific-gemini` (*The Supergiant at the Heart of Virgo*, 191w, draft)
 
 #### Wave 12 (5 objects · 3 dreamy / 2 scientific — 4 RES + Double Cluster C14)
 - [ ] `m22` — **the Sagittarius Cluster** (Sagittarius · T1 · RES) · `dreamy` → `m22__sleep__any__dreamy-gemini`
@@ -286,3 +286,4 @@ Once breadth-first coverage across constellations + Messier + interesting Caldwe
 | Wave 8 | 2026-12-23 | `m71`, `alderamin`, `alphecca`, `hamal`, `zubeneschamali` | 3 dreamy / 2 scientific | 📝 Drafted in Firestore (unpublished) |
 | Wave 9 | 2026-12-23 | `rotanev`, `gienah`, `cursa`, `phact`, `alkes` | 2 dreamy / 3 scientific | 📝 Drafted in Firestore (unpublished) |
 | Wave 10 | 2026-12-23 | `canopus`, `proxima-centauri`, `acrux`, `unukalhai`, `praecipua` | 3 dreamy / 2 scientific | 📝 Drafted in Firestore (unpublished) |
+| Wave 11 | 2026-12-23 | `betelgeuse`, `m1`, `antares`, `m101`, `m87` | 2 dreamy / 3 scientific | 📝 Drafted in Firestore (unpublished) |
