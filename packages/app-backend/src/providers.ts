@@ -52,6 +52,8 @@ export interface Rendered {
 
 const CLOUD_TTS = "https://texttospeech.googleapis.com/v1/text:synthesize";
 const CLOUD_TTS_VOICES = "https://texttospeech.googleapis.com/v1/voices";
+const VERTEX_HOST = "aiplatform.googleapis.com";
+const VERTEX_LOCATION = "global";
 const SCOPE = "https://www.googleapis.com/auth/cloud-platform";
 
 const auth = new GoogleAuth({ scopes: [SCOPE] });
@@ -87,40 +89,110 @@ export const GEMINI_STYLES: Record<string, string> = {
 };
 
 /**
- * Gemini-TTS 3.1. Eric's verdict from the N16 audition: when it works it is clearly better than
- * 2.5, and Cloud TTS serves it directly — same `input.prompt`, same MP3 out, same prebuilt voice
- * names — so the switch costs nothing structural (probed 2026-08-22; the Vertex `generateContent`
- * path is for the pre-render's batch tier, not for this one).
+ * Gemini 3.8 Flash TTS (GA Oct 2026). Flagship high-fidelity model for long-form narration.
  *
- * What it does cost is refusals. 3.1 declines soft direction on some voices under Vertex's usage
- * policy — 17 of 24 renders of a real 991-char script against 24 of 24 on 2.5 — so
- * `FALLBACK_GEMINI_MODEL` exists and `gemini()` uses it. See the comment there.
+ * Unlike 2.5 and 3.1, Gemini 3.8 TTS models are NOT available through the Cloud Text-to-Speech
+ * API (`texttospeech.googleapis.com`) — they are served exclusively through the Vertex AI /
+ * Gemini platform API (`aiplatform.googleapis.com` `locations/global` `:generateContent`), using
+ * the same ADC credentials (no API key). Style directions move into `parts[].speechMetadata.style`
+ * (since `parts[].text` is read verbatim), voice selection uses `speechConfig.voiceConfig.voice`
+ * (prebuilt, Extended Voice Library, or Voice Design IDs), and `generationConfig.responseFormat`
+ * requests native `AUDIO_MP3` (128 kbps, mono, 44.1 kHz) so the app keeps a single MP3 path.
  *
  * The id is named here, in a function, and nowhere else: not in the app, not in a Firestore
  * setting, and deliberately not on the Voices page. CLAUDE.md's rule is that a role resolves to a
- * model server-side the way voices do, and `-preview` in this id is the reason the rule exists.
+ * model server-side the way voices do.
  */
-export const DEFAULT_GEMINI_MODEL = "gemini-3.1-flash-tts-preview";
+export const DEFAULT_GEMINI_MODEL = "gemini-3.8-flash-tts";
 
 /**
- * Where a refused render goes. 2.5 has never refused anything in testing (24/24 on the same real
- * script, including the whisper register that 3.1 declines outright on Aoede), so it is the floor
- * rather than a second guess.
+ * Where a refused render goes. 2.5 via Cloud TTS has never refused anything in testing (24/24 on
+ * the same real script, including the whisper register that 3.1 declined outright on Aoede), so
+ * it stays as the automatic safety floor rather than leaving a listener waiting in the dark.
  *
- * A refusal on this path is not a retryable blip: it is deterministic for a given voice, prompt
- * and text, and the person it fails is lying in the dark waiting for a cue that never comes. A
- * silent cue is a worse outcome than a slightly worse voice, so the fallback is automatic and the
- * signature records which model actually spoke.
+ * The signature records which model actually spoke, so a fallback render is never cached under
+ * the 3.8 cache key.
  */
 export const FALLBACK_GEMINI_MODEL = "gemini-2.5-flash-tts";
 
 /**
- * Cloud TTS's wording when the safety classifier declines a render. Matched on the stable half of
- * the sentence, not the support code, which varies. Worth matching at all because the status is a
- * bare 400 shared with genuinely malformed requests, and those must keep failing loudly.
+ * Gemini 3.8+ TTS models are served exclusively through Vertex AI (`generateContent`); earlier
+ * 2.5 / 3.1 models (including `FALLBACK_GEMINI_MODEL`) remain on Cloud TTS.
+ */
+export function isVertexTtsModel(model: string): boolean {
+  return /^gemini-(?:3\.[89]|[4-9])/i.test(model);
+}
+
+/** Global Vertex AI generateContent URL for Gemini 3.8+ TTS models. */
+export function vertexTtsUrl(project: string, model: string): string {
+  return (
+    `https://${VERTEX_HOST}/v1/projects/${encodeURIComponent(project)}` +
+    `/locations/${VERTEX_LOCATION}/publishers/google/models/` +
+    `${encodeURIComponent(model)}:generateContent`
+  );
+}
+
+/**
+ * Canonical Gemini 3.8 TTS REST request body for Vertex AI (`generateContent`).
+ *
+ * Pure and exported so unit specs pin the exact schema:
+ * - Verbatim transcript in `contents[0].parts[0].text`
+ * - Optional style direction in `parts[0].speechMetadata.style` (never in `text`, which 3.8
+ *   reads verbatim, and never in `systemInstruction`, which 3.8 rejects with INVALID_ARGUMENT)
+ * - No `temperature`, `topP`, `topK`, or `candidateCount` (rejected by 3.8)
+ * - Voice in `speechConfig.voiceConfig.voice` (accepts prebuilt names, Extended Voice Library
+ *   IDs, and Voice Design/Remix/Replication `voice_...` IDs)
+ * - Native MP3 via `generationConfig.responseFormat: [{ audio: { mimeType: "AUDIO_MP3" } }]`
+ */
+export function vertexTtsBody(
+  text: string,
+  voice: string,
+  language: string,
+  style?: string | null
+): Record<string, unknown> {
+  const trimmedStyle = style?.trim();
+  return {
+    contents: [
+      {
+        role: "user",
+        parts: [
+          {
+            text,
+            ...(trimmedStyle ? { speechMetadata: { style: trimmedStyle } } : {}),
+          },
+        ],
+      },
+    ],
+    generationConfig: {
+      responseModalities: ["AUDIO"],
+      speechConfig: {
+        languageCode: language,
+        voiceConfig: { voice },
+      },
+      responseFormat: [{ audio: { mimeType: "AUDIO_MP3" } }],
+    },
+  };
+}
+
+/**
+ * Cloud TTS / Vertex wording when the safety classifier declines a render. Matched on the stable
+ * phrases so genuinely malformed 400 requests still fail loudly.
  */
 export function isContentRefusal(status: number, detail: string): boolean {
-  return status === 400 && /violates Vertex AI's usage guidelines/i.test(detail);
+  return (
+    status === 400 &&
+    (/violates Vertex AI's usage guidelines/i.test(detail) ||
+      /PROHIBITED_CONTENT/i.test(detail))
+  );
+}
+
+/** Recognises a Vertex `generateContent` response that returned no audio due to refusal/drop. */
+export function isVertexRefusal(finishReason?: string, blockReason?: string): boolean {
+  const refusalReasons = new Set(["PROHIBITED_CONTENT", "SAFETY", "BLOCKLIST", "SPII", "OTHER"]);
+  return (
+    (typeof blockReason === "string" && refusalReasons.has(blockReason)) ||
+    (typeof finishReason === "string" && refusalReasons.has(finishReason))
+  );
 }
 export const DEFAULT_GEMINI_STYLE = "sleep";
 
@@ -179,11 +251,17 @@ async function chirp(text: string, req: VoiceRequest): Promise<Rendered> {
   };
 }
 
+interface SynthAttempt {
+  audioBase64?: string;
+  refused?: boolean;
+  status: number;
+  detail: string;
+}
+
 /**
- * Gemini-TTS, also through Cloud TTS — the same endpoint and the same credentials as Chirp.
- *
- * The difference is how it is directed: instead of markup inside the text there is an `input.prompt`
- * describing how to read it. That is why the style presets exist.
+ * Gemini-TTS — routes Gemini 3.8+ models through Vertex AI (`generateContent` with native
+ * `AUDIO_MP3` and `speechMetadata.style`) and legacy 2.5 / 3.1 models (including the automatic
+ * `FALLBACK_GEMINI_MODEL` safety floor) through Cloud TTS.
  */
 async function gemini(text: string, req: VoiceRequest): Promise<Rendered> {
   const styleKey = req.style ?? DEFAULT_GEMINI_STYLE;
@@ -196,41 +274,89 @@ async function gemini(text: string, req: VoiceRequest): Promise<Rendered> {
   }
   const requested = req.model ?? DEFAULT_GEMINI_MODEL;
 
-  const render = async (model: string) => {
+  const renderCloudTts = async (model: string): Promise<SynthAttempt> => {
     const body = {
       input: { text, prompt },
       voice: { languageCode: req.language, name: req.voice, model_name: model },
-      // Gemini-TTS defaults to LINEAR16; asking for MP3 keeps one decoding path in the app.
-      // It does not accept speakingRate — pace is something you ask the prompt for instead.
+      // Gemini-TTS on Cloud TTS defaults to LINEAR16; asking for MP3 keeps one decoding path.
       audioConfig: { audioEncoding: "MP3" },
     };
     const response = await postJson(CLOUD_TTS, body, {
       Authorization: `Bearer ${await googleToken()}`,
     });
-    return { ok: response.ok, status: response.status, raw: await response.text() };
+    const raw = await response.text();
+    if (!response.ok) {
+      return {
+        status: response.status,
+        detail: raw,
+        refused: isContentRefusal(response.status, raw),
+      };
+    }
+    const audioContent = (JSON.parse(raw) as { audioContent?: string }).audioContent;
+    if (!audioContent) {
+      return { status: 500, detail: "Cloud TTS returned no audio." };
+    }
+    return { audioBase64: audioContent, status: response.status, detail: "" };
   };
+
+  const renderVertexTts = async (model: string): Promise<SynthAttempt> => {
+    const [project, token] = await Promise.all([auth.getProjectId(), googleToken()]);
+    const response = await postJson(
+      vertexTtsUrl(project, model),
+      vertexTtsBody(text, req.voice, req.language, prompt),
+      { Authorization: `Bearer ${token}` }
+    );
+    const raw = await response.text();
+    if (!response.ok) {
+      return {
+        status: response.status,
+        detail: raw,
+        refused: isContentRefusal(response.status, raw),
+      };
+    }
+    const payload = JSON.parse(raw) as {
+      candidates?: Array<{
+        finishReason?: string;
+        content?: { parts?: Array<{ inlineData?: { mimeType?: string; data?: string } }> };
+      }>;
+      promptFeedback?: { blockReason?: string };
+    };
+    const parts = payload.candidates?.[0]?.content?.parts ?? [];
+    const inline = parts.find((p) => p?.inlineData?.mimeType?.startsWith("audio/"))?.inlineData;
+    if (!inline?.data) {
+      const finishReason = payload.candidates?.[0]?.finishReason;
+      const blockReason = payload.promptFeedback?.blockReason;
+      return {
+        status: 500,
+        detail: `Vertex TTS answered without audio (finishReason: ${finishReason ?? "none"}, blockReason: ${blockReason ?? "none"}).`,
+        refused: isVertexRefusal(finishReason, blockReason),
+      };
+    }
+    return { audioBase64: inline.data, status: response.status, detail: "" };
+  };
+
+  const render = (model: string) =>
+    isVertexTtsModel(model) ? renderVertexTts(model) : renderCloudTts(model);
 
   let model = requested;
   let refusedModel: string | undefined;
   let result = await render(model);
-  if (!result.ok && isContentRefusal(result.status, result.raw) && model !== FALLBACK_GEMINI_MODEL) {
+  if (!result.audioBase64 && result.refused && model !== FALLBACK_GEMINI_MODEL) {
     // Declined by the classifier, not broken. Speak it in the older voice rather than not at all.
     refusedModel = model;
     model = FALLBACK_GEMINI_MODEL;
     result = await render(model);
   }
-  if (!result.ok) fail("Gemini-TTS", result.status, result.raw);
-  const audioContent = (JSON.parse(result.raw) as { audioContent?: string }).audioContent;
-  if (!audioContent) throw new HttpsError("internal", "Gemini-TTS returned no audio.");
+  if (!result.audioBase64) fail("Gemini-TTS", result.status, result.detail);
   return {
-    audioBase64: audioContent,
+    audioBase64: result.audioBase64,
     ...(refusedModel ? { refusedModel } : {}),
     signature: {
       provider: "gemini",
       voice: req.voice,
       language: req.language,
       // The model that actually spoke, not the one asked for: a fallback render must not be
-      // cached under the 3.1 key, or the phone keeps the 2.5 clip after the refusal goes away.
+      // cached under the 3.8 key, or the phone keeps the 2.5 clip after the refusal goes away.
       model,
       // The cluster path carries free prompt text, so the signature carries its
       // hash: different wording must be a different cache entry, and the words

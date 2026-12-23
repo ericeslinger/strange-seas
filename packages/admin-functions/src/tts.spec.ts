@@ -1,13 +1,20 @@
 import { describe, expect, it } from 'vitest';
 
 import type { ResolvedVoice } from './tts.js';
-import { parsePcmMime, vertexTtsBody, wavHeader } from './tts.js';
+import {
+  DEFAULT_GEMINI_MODEL,
+  VERTEX_TTS_MODEL,
+  decodeVertexAudioBase64,
+  parsePcmMime,
+  vertexTtsBody,
+  vertexTtsUrl,
+  wavHeader,
+} from './tts.js';
 
 /**
- * The Vertex speech path returns raw PCM, so the only thing between a correct render and a
- * silent one is 44 bytes of header. It is pure arithmetic and worth pinning: every failure
- * mode here presents as "the model returned nothing", which sends the reader after a quota
- * problem that does not exist.
+ * Fallback header builder for raw PCM (`audio/l16` / `audio/pcm`). Gemini 3.8 unary calls
+ * request native MP3 (or return complete WAV by default), so this is only invoked if a raw
+ * PCM response arrives.
  */
 describe('wavHeader', () => {
   const header = wavHeader(917_760, 24_000, 1);
@@ -28,8 +35,6 @@ describe('wavHeader', () => {
   });
 
   it('gets both lengths right, which is what a player actually reads', () => {
-    // RIFF size counts everything after its own field: 36 + payload. The data size is the
-    // payload alone. Swapping them truncates the clip by 44 bytes or overruns the buffer.
     expect(header.readUInt32LE(4)).toBe(917_760 + 36);
     expect(header.readUInt32LE(40)).toBe(917_760);
     expect(header.readUInt32LE(28)).toBe(24_000 * 2); // byte rate, mono 16-bit
@@ -51,58 +56,108 @@ describe('parsePcmMime', () => {
   });
 
   it('falls back to the observed defaults rather than to zero', () => {
-    // A sample rate of 0 is an unplayable file; the observed format is the better guess when
-    // the header stops saying. A rate that is wrong by a factor plays as a chipmunk, which at
-    // least announces itself.
     expect(parsePcmMime('audio/l16')).toEqual({ sampleRate: 24_000, channels: 1 });
   });
 });
 
+describe('Gemini 3.8 TTS model & URL', () => {
+  it('targets gemini-3.8-flash-tts on the global Vertex AI endpoint', () => {
+    expect(DEFAULT_GEMINI_MODEL).toBe('gemini-3.8-flash-tts');
+    expect(VERTEX_TTS_MODEL).toBe('gemini-3.8-flash-tts');
+    expect(vertexTtsUrl('narrated-night-sky')).toBe(
+      'https://aiplatform.googleapis.com/v1/projects/narrated-night-sky' +
+        '/locations/global/publishers/google/models/gemini-3.8-flash-tts:generateContent',
+    );
+  });
+});
+
 /**
- * The body shape is the whole difficulty on this path: every wrong shape returns the same
- * bare `INVALID_ARGUMENT` that names no argument, so the shape is pinned here rather than
- * rediscovered by probing. N16 shipped the style direction in `systemInstruction`, which
- * these models reject outright; that regression is what these tests exist to catch.
+ * The Gemini 3.8 Flash TTS REST body shape is pinned here:
+ * - `parts[].text` is read verbatim — style direction MUST live in `parts[].speechMetadata.style`
+ * - `speechConfig.voiceConfig.voice` accepts prebuilt, library, and `voice_...` custom voices
+ * - `generationConfig.responseFormat` requests native `AUDIO_MP3`
+ * - `systemInstruction`, `temperature`, `topP`, `topK`, and `candidateCount` are never sent
  */
 describe('vertexTtsBody', () => {
   const voice: ResolvedVoice = {
-    provider: 'vertex',
+    provider: 'gemini',
     voice: 'Charon',
     promptText: null,
     speed: null,
     language: 'en-US',
   };
 
-  it('asks for audio in the named voice, from a user turn', () => {
+  it('asks for MP3 audio in the named voice and language, from a user turn', () => {
     const body = vertexTtsBody('The night is clear.', voice) as any;
-    expect(body.contents[0].role).toBe('user'); // omitting it is a 400
-    expect(body.contents[0].parts).toEqual([{ text: 'The night is clear.' }]);
-    expect(body.generationConfig.responseModalities).toEqual(['AUDIO']);
-    expect(body.generationConfig.speechConfig.voiceConfig.prebuiltVoiceConfig.voiceName).toBe(
-      'Charon',
-    );
+    expect(body.contents).toEqual([
+      { role: 'user', parts: [{ text: 'The night is clear.' }] },
+    ]);
+    expect(body.generationConfig).toEqual({
+      responseModalities: ['AUDIO'],
+      speechConfig: {
+        languageCode: 'en-US',
+        voiceConfig: { voice: 'Charon' },
+      },
+      responseFormat: [{ audio: { mimeType: 'AUDIO_MP3' } }],
+    });
   });
 
-  it('never sends systemInstruction, which these models reject', () => {
-    const body = vertexTtsBody('x', { ...voice, promptText: 'Read it slowly.' });
+  it('never sends systemInstruction or sampling parameters rejected by 3.8', () => {
+    const body = vertexTtsBody('x', { ...voice, promptText: 'Read it slowly.' }) as any;
     expect(body).not.toHaveProperty('systemInstruction');
+    expect(body.generationConfig).not.toHaveProperty('temperature');
+    expect(body.generationConfig).not.toHaveProperty('topP');
+    expect(body.generationConfig).not.toHaveProperty('topK');
+    expect(body.generationConfig).not.toHaveProperty('candidateCount');
   });
 
-  it('puts the direction in its own part ahead of the text', () => {
-    // Not concatenated: glueing the sleep register onto the script tripped the safety
-    // classifier where the same words split across two parts did not.
+  it('places style direction in speechMetadata.style rather than a separate text part', () => {
     const body = vertexTtsBody('The night is clear.', {
       ...voice,
-      promptText: 'Read it slowly.',
+      promptText: '  Low, soft, and calm.  ',
     }) as any;
     expect(body.contents[0].parts).toEqual([
-      { text: 'Read it slowly.' },
-      { text: 'The night is clear.' },
+      {
+        text: 'The night is clear.',
+        speechMetadata: { style: 'Low, soft, and calm.' },
+      },
     ]);
   });
 
-  it('sends the text alone when there is no direction', () => {
-    const body = vertexTtsBody('Just this.', voice) as any;
-    expect(body.contents[0].parts).toHaveLength(1);
+  it('omits speechMetadata when there is no direction or only whitespace', () => {
+    const empty = vertexTtsBody('Just this.', voice) as any;
+    expect(empty.contents[0].parts).toEqual([{ text: 'Just this.' }]);
+    const blanks = vertexTtsBody('Just this.', { ...voice, promptText: '   ' }) as any;
+    expect(blanks.contents[0].parts).toEqual([{ text: 'Just this.' }]);
+  });
+
+  it('passes custom Voice Design IDs straight through voiceConfig.voice', () => {
+    const body = vertexTtsBody('Starlight.', { ...voice, voice: 'voice_abc123' }) as any;
+    expect(body.generationConfig.speechConfig.voiceConfig.voice).toBe('voice_abc123');
+  });
+});
+
+describe('decodeVertexAudioBase64', () => {
+  it('passes native MP3 and complete WAV through unchanged without prepending a WAV header', () => {
+    const mp3 = Buffer.from('ID3\x03\x00test-mp3').toString('base64');
+    expect(decodeVertexAudioBase64(mp3, 'audio/mpeg')).toBe(mp3);
+    expect(decodeVertexAudioBase64(mp3, 'audio/mp3')).toBe(mp3);
+
+    const wav = Buffer.concat([wavHeader(4, 24_000, 1), Buffer.from([1, 2, 3, 4])]).toString(
+      'base64',
+    );
+    expect(decodeVertexAudioBase64(wav, 'audio/wav')).toBe(wav);
+  });
+
+  it('wraps raw headerless PCM (audio/l16) in a 44-byte RIFF/WAVE header', () => {
+    const pcm = Buffer.from([0, 1, 2, 3]);
+    const wrapped = Buffer.from(
+      decodeVertexAudioBase64(pcm.toString('base64'), 'audio/l16; rate=24000; channels=1'),
+      'base64',
+    );
+    expect(wrapped.length).toBe(44 + pcm.length);
+    expect(wrapped.toString('ascii', 0, 4)).toBe('RIFF');
+    expect(wrapped.toString('ascii', 8, 12)).toBe('WAVE');
+    expect(wrapped.subarray(44)).toEqual(pcm);
   });
 });

@@ -5,12 +5,16 @@ import {
   DEFAULT_GEMINI_MODEL,
   FALLBACK_GEMINI_MODEL,
   isContentRefusal,
+  isVertexRefusal,
+  isVertexTtsModel,
+  vertexTtsBody,
+  vertexTtsUrl,
 } from "./providers.js";
 
 /**
- * 3.1 declines soft direction on some voices, and the live path answers that by speaking the line
- * in 2.5 rather than not at all. Everything about that hinges on telling a refusal apart from a
- * malformed request: both are a bare 400, and only one of them should be quietly retried.
+ * If the default Gemini TTS model declines soft direction on some voices, the live path answers
+ * by speaking the line in 2.5 rather than leaving a listener in silence. Everything hinges on
+ * telling a refusal apart from a malformed request.
  */
 describe("isContentRefusal", () => {
   const refusal =
@@ -20,6 +24,7 @@ describe("isContentRefusal", () => {
 
   it("recognises the classifier's wording", () => {
     expect(isContentRefusal(400, refusal)).toBe(true);
+    expect(isContentRefusal(400, '{"error":{"message":"PROHIBITED_CONTENT"}}')).toBe(true);
   });
 
   it("ignores the support code, which varies", () => {
@@ -37,14 +42,63 @@ describe("isContentRefusal", () => {
   });
 });
 
+describe("isVertexRefusal", () => {
+  it("flags refusal finish reasons and prompt block reasons", () => {
+    expect(isVertexRefusal("PROHIBITED_CONTENT")).toBe(true);
+    expect(isVertexRefusal("SAFETY")).toBe(true);
+    expect(isVertexRefusal("OTHER")).toBe(true);
+    expect(isVertexRefusal(undefined, "PROHIBITED_CONTENT")).toBe(true);
+  });
+
+  it("does not treat normal completion or missing reasons as refusals", () => {
+    expect(isVertexRefusal("STOP")).toBe(false);
+    expect(isVertexRefusal(undefined, undefined)).toBe(false);
+  });
+});
+
 describe("the Gemini models", () => {
-  it("asks for 3.1 and falls back to 2.5", () => {
-    expect(DEFAULT_GEMINI_MODEL).toBe("gemini-3.1-flash-tts-preview");
+  it("asks for 3.8 Flash on Vertex AI and falls back to 2.5 on Cloud TTS", () => {
+    expect(DEFAULT_GEMINI_MODEL).toBe("gemini-3.8-flash-tts");
     expect(FALLBACK_GEMINI_MODEL).toBe("gemini-2.5-flash-tts");
+    expect(isVertexTtsModel(DEFAULT_GEMINI_MODEL)).toBe(true);
+    expect(isVertexTtsModel("gemini-3.8-flash-lite-tts")).toBe(true);
+    expect(isVertexTtsModel(FALLBACK_GEMINI_MODEL)).toBe(false);
+    expect(isVertexTtsModel("gemini-3.1-flash-tts-preview")).toBe(false);
   });
 
   it("keeps them distinct, or the fallback is a loop", () => {
     expect(DEFAULT_GEMINI_MODEL).not.toBe(FALLBACK_GEMINI_MODEL);
+  });
+
+  it("builds the global Vertex AI generateContent URL and 3.8 request body", () => {
+    expect(vertexTtsUrl("narrated-night-sky", DEFAULT_GEMINI_MODEL)).toBe(
+      "https://aiplatform.googleapis.com/v1/projects/narrated-night-sky" +
+        "/locations/global/publishers/google/models/gemini-3.8-flash-tts:generateContent",
+    );
+
+    const body = vertexTtsBody("The sky is clear.", "Charon", "en-US", "Low and calm.") as any;
+    expect(body).toEqual({
+      contents: [
+        {
+          role: "user",
+          parts: [
+            {
+              text: "The sky is clear.",
+              speechMetadata: { style: "Low and calm." },
+            },
+          ],
+        },
+      ],
+      generationConfig: {
+        responseModalities: ["AUDIO"],
+        speechConfig: {
+          languageCode: "en-US",
+          voiceConfig: { voice: "Charon" },
+        },
+        responseFormat: [{ audio: { mimeType: "AUDIO_MP3" } }],
+      },
+    });
+    expect(body).not.toHaveProperty("systemInstruction");
   });
 });
 

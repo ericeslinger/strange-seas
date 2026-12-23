@@ -13,13 +13,15 @@ import { IsoTimestamp, Uid } from './common.js';
  * resolved server-side, the way CLAUDE.md requires, because Google retires ids on its own
  * schedule and a stored one turns into a 404 nobody expected.
  *
- * - `gemini` — Gemini-TTS through Cloud TTS. The product voice today. Takes `input.prompt`
- *   for style and returns MP3.
+ * - `gemini` — Gemini 3.8 Flash TTS (`gemini-3.8-flash-tts`) via Vertex AI (`generateContent`).
+ *   Gemini 3.8 TTS models are only available through the Gemini platform / Vertex AI API (not
+ *   Cloud TTS). Takes `promptText` in `parts[].speechMetadata.style`, selects voices via
+ *   `speechConfig.voiceConfig.voice` (supporting the 30 prebuilt voices, Extended Voice Library
+ *   IDs, and custom Voice Design / Remix / Replication IDs), and requests native MP3 via
+ *   `generationConfig.responseFormat`.
  * - `chirp`  — Chirp 3 HD through Cloud TTS. The fallback; no expressive control at all.
- * - `vertex` — Gemini-TTS through Vertex `generateContent`. Same prebuilt voice names, so a
- *   cluster A/Bs across the two paths unchanged, but the style direction becomes a leading
- *   part of the prompt (these models reject `systemInstruction`) and the reply is raw PCM.
- *   This is the path with a batch API (PLAN N15/N16), which is the whole reason it exists.
+ * - `vertex` — Legacy alias retained for existing audition history and batch experiments;
+ *   routes to the same Gemini 3.8 Flash TTS Vertex AI path (`AUDIO_MP3`).
  */
 export const VoiceProvider = z.enum(['gemini', 'chirp', 'vertex']);
 export type VoiceProvider = z.infer<typeof VoiceProvider>;

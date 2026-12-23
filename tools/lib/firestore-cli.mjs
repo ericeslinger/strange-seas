@@ -25,8 +25,8 @@ export const DEFAULT_PROJECT_ID = 'narrated-night-sky';
  * so `corpus-renders.mjs` computes identical `ttsRenders/` document IDs and
  * Cloud Storage paths.
  */
-export const DEFAULT_GEMINI_MODEL = 'gemini-3.1-flash-tts-preview';
-export const VERTEX_TTS_MODEL = 'gemini-3.1-flash-tts-preview';
+export const DEFAULT_GEMINI_MODEL = 'gemini-3.8-flash-tts';
+export const VERTEX_TTS_MODEL = 'gemini-3.8-flash-tts';
 const DEFAULT_GEMINI_STYLE = 'sleep';
 const MIN_SPEED = 0.25;
 const MAX_SPEED = 2.0;
@@ -283,11 +283,9 @@ export function voiceCacheKey(voice) {
   return createHash('sha256').update(joined).digest('hex').slice(0, 16);
 }
 
-export function renderCacheCoordinates(scriptId, text, voice, isEmulator = false) {
+export function renderCacheCoordinates(scriptId, text, voice) {
   const tHash = textHash(text);
   const vKey = voiceCacheKey(voice);
-  const isWav = voice.provider === 'vertex' && !isEmulator;
-  const ext = isWav ? 'wav' : 'mp3';
   const model =
     voice.provider === 'gemini'
       ? DEFAULT_GEMINI_MODEL
@@ -298,8 +296,8 @@ export function renderCacheCoordinates(scriptId, text, voice, isEmulator = false
     renderDocId: `${scriptId}__${tHash}__${vKey}`,
     textHash: tHash,
     voiceKey: vKey,
-    storagePath: `renders/${scriptId}/${tHash}_${vKey}.${ext}`,
-    contentType: isWav ? 'audio/wav' : 'audio/mpeg',
+    storagePath: `renders/${scriptId}/${tHash}_${vKey}.mp3`,
+    contentType: 'audio/mpeg',
     model,
   };
 }
