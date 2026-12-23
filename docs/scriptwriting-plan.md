@@ -59,12 +59,12 @@ Living backlog and execution log for expanding the Strange Seas sleep-narration 
 - [x] `m11` — **the Wild Duck Cluster** (Scutum · T1 · RES) · `dreamy` → `m11__sleep__any__dreamy-gemini` (*The Wild Duck Cluster — a quiet flock in the Shield*, 172w, draft)
 - [x] `m76` — **the Barbell Nebula** (Perseus · T1 · RES) · `scientific` → `m76__sleep__any__scientific-gemini` (*The Barbell Nebula — a cooling ring in Perseus*, 182w, draft)
 
-#### Wave 3 (5 objects · 3 dreamy / 2 scientific)
-- [ ] `sirius` — **Sirius** (Canis Major · T2 · RES) · `dreamy` → `sirius__sleep__any__dreamy-gemini`
-- [ ] `arcturus` — **Arcturus** (Boötes · T2 · RES) · `scientific` → `arcturus__sleep__any__scientific-gemini`
-- [ ] `capella` — **Capella** (Auriga · T2 · RES) · `dreamy` → `capella__sleep__any__dreamy-gemini`
-- [ ] `regulus` — **Regulus** (Leo · T2 · RES) · `scientific` → `regulus__sleep__any__scientific-gemini`
-- [ ] `fomalhaut` — **Fomalhaut** (Piscis Austrinus · T2 · RES) · `dreamy` → `fomalhaut__sleep__any__dreamy-gemini`
+#### Wave 3 (5 objects · 3 dreamy / 2 scientific) — ✅ Drafted
+- [x] `sirius` — **Sirius** (Canis Major · T2 · RES) · `dreamy` → `sirius__sleep__any__dreamy-gemini` (*Sirius — two stars over quiet water*, 187w, draft)
+- [x] `arcturus` — **Arcturus** (Boötes · T2 · RES) · `scientific` → `arcturus__sleep__any__scientific-gemini` (*At Closest Approach*, 183w, draft)
+- [x] `capella` — **Capella** (Auriga · T2 · RES) · `dreamy` → `capella__sleep__any__dreamy-gemini` (*The Fourfold Lantern*, 174w, draft)
+- [x] `regulus` — **Regulus** (Leo · T2 · RES) · `scientific` → `regulus__sleep__any__scientific-gemini` (*Regulus — turning at the edge of spin*, 192w, draft)
+- [x] `fomalhaut` — **Fomalhaut** (Piscis Austrinus · T2 · RES) · `dreamy` → `fomalhaut__sleep__any__dreamy-gemini` (*A Lantern in Open Dark*, 186w, draft)
 
 #### Wave 4 (5 objects · 2 dreamy / 3 scientific — finishes Phase 1A + top planets)
 - [ ] `procyon` — **Procyon** (Canis Minor · T2 · RES) · `scientific` → `procyon__sleep__any__scientific-gemini`
@@ -278,3 +278,4 @@ Once breadth-first coverage across constellations + Messier + interesting Caldwe
 | Baseline | 2026-12-22 | `saturn`, `m45`, `m31`, `m13`, `m57` (`dreamy-gemini`) | 5 dreamy | ✅ Published (user-approved) |
 | Wave 1 | 2026-12-23 | `m42`, `m51`, `m104`, `m81`, `m44` | 3 dreamy / 2 scientific | 📝 Drafted in Firestore (unpublished) |
 | Wave 2 | 2026-12-23 | `m64`, `m83`, `m7`, `m11`, `m76` | 2 dreamy / 3 scientific | 📝 Drafted in Firestore (unpublished) |
+| Wave 3 | 2026-12-23 | `sirius`, `arcturus`, `capella`, `regulus`, `fomalhaut` | 3 dreamy / 2 scientific | 📝 Drafted in Firestore (unpublished) |
