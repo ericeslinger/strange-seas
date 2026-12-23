@@ -561,3 +561,4 @@ Once breadth-first coverage across constellations + Messier + interesting Caldwe
 | Wave 48 | 2026-12-23 | `c43`, `c46`, `c55`, `c70`, `c99` | 3 dreamy / 2 scientific | 📝 Drafted in Firestore (240 drafts, 120/120 split) |
 | Wave 49 | 2026-12-23 | `c19`, `c20`, `c72`, `c76`, `c91` | 2 dreamy / 3 scientific | 📝 Drafted in Firestore (245 drafts, 122/123 split) |
 | Wave 50 | 2026-12-23 | `c27`, `c33`, `c34`, `c100`, `c102` | 3 dreamy / 2 scientific | 📝 Drafted in Firestore (250 drafts! 125/125 split · Phase 5 complete!) |
+| **Publish (Waves 1–50)** | 2026-12-23 | All 250 drafts from Phases 1–5 (Waves 1–50) | 125 dreamy / 125 scientific | ✅ Published (`publishedVersionId: v1`, `enabled: true`, `revision: 2`; **no TTS pre-caching**) |
