@@ -160,18 +160,25 @@ Living backlog and execution log for expanding the Strange Seas sleep-narration 
 - [x] `alnilam` — **Alnilam** (Orion · T2 · RES) · `dreamy` → `alnilam__sleep__any__dreamy-gemini` (*The Middle Pearl*, 180w, draft)
 - [x] `bellatrix` — **Bellatrix** (Orion · T2 · RES) · `scientific` → `bellatrix__sleep__any__scientific-gemini` (*Bellatrix — an unfixed standard*, 190w, draft)
 
-#### Wave 16 (5 objects · 3 dreamy / 2 scientific — Tier 2 classic stars)
-- [ ] `algol` — **Algol** (Perseus · T2) · `scientific` → `algol__sleep__any__scientific-gemini`
-- [ ] `mira` — **Mira** (Cetus · T3) · `dreamy` → `mira__sleep__any__dreamy-gemini`
-- [ ] `denebola` — **Denebola** (Leo · T2) · `scientific` → `denebola__sleep__any__scientific-gemini`
-- [ ] `alphard` — **Alphard** (Hydra · T2) · `dreamy` → `alphard__sleep__any__dreamy-gemini`
-- [ ] `dubhe` — **Dubhe** (Ursa Major · T2) · `dreamy` → `dubhe__sleep__any__dreamy-gemini`
+#### Wave 16 (5 objects · 3 dreamy / 2 scientific — Tier 2 classic stars) — ✅ Drafted
+- [x] `algol` — **Algol** (Perseus · T2) · `scientific` → `algol__sleep__any__scientific-gemini` (*A Clock of Three Stars*, 188w, draft)
+- [x] `mira` — **Mira** (Cetus · T3) · `dreamy` → `mira__sleep__any__dreamy-gemini` (*Mira — the star that breathes*, 178w, draft)
+- [x] `denebola` — **Denebola** (Leo · T2) · `scientific` → `denebola__sleep__any__scientific-gemini` (*Denebola — fast spin and layered dust*, 185w, draft)
+- [x] `alphard` — **Alphard** (Hydra · T2) · `dreamy` → `alphard__sleep__any__dreamy-gemini` (*Alphard — the solitary heart*, 186w, draft)
+- [x] `dubhe` — **Dubhe** (Ursa Major · T2) · `dreamy` → `dubhe__sleep__any__dreamy-gemini` (*Dubhe and the Loosening Bowl*, 195w, draft)
 
 ---
 
 ## Phase 3 — Complete All 109 Messier Objects (BFS Across Constellations)
 
 Remaining Messier objects after Phases 1–2 (68 objects, traversed breadth-first one per constellation per round, alternating `scientific` and `dreamy`):
+
+#### Wave 17 (5 objects · 2 dreamy / 3 scientific — Messier BFS Round 1)
+- [ ] `m3` — **M3** (Canes Venatici · T3) · `scientific` → `m3__sleep__any__scientific-gemini`
+- [ ] `m35` — **M35** (Gemini · T3) · `dreamy` → `m35__sleep__any__dreamy-gemini`
+- [ ] `m92` — **M92** (Hercules · T3) · `scientific` → `m92__sleep__any__scientific-gemini`
+- [ ] `m37` — **M37** (Auriga · T3) · `dreamy` → `m37__sleep__any__dreamy-gemini`
+- [ ] `m4` — **M4** (Scorpius · T3) · `scientific` → `m4__sleep__any__scientific-gemini`
 
 - **Andromeda:** `m32`, `m110`
 - **Aquarius:** `m72`, `m73`
@@ -291,3 +298,4 @@ Once breadth-first coverage across constellations + Messier + interesting Caldwe
 | Wave 13 | 2026-12-23 | `aldebaran`, `spica`, `rigel`, `m82`, `m17` | 2 dreamy / 3 scientific | 📝 Drafted in Firestore (unpublished) |
 | Wave 14 | 2026-12-23 | `m6`, `m97`, `m20`, `adhara`, `m43` | 3 dreamy / 2 scientific | 📝 Drafted in Firestore (unpublished) |
 | Wave 15 | 2026-12-23 | `m24`, `alioth`, `alnitak`, `alnilam`, `bellatrix` | 2 dreamy / 3 scientific | 📝 Drafted in Firestore (unpublished) |
+| Wave 16 | 2026-12-23 | `algol`, `mira`, `denebola`, `alphard`, `dubhe` | 3 dreamy / 2 scientific | 📝 Drafted in Firestore (unpublished) |
