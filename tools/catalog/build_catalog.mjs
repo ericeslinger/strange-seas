@@ -427,6 +427,70 @@ function buildMessier(ngcRows, addendumRows, dropped, existingNames) {
   });
 }
 
+function buildCaldwell(ngcRows, addendumRows, curated, dropped, existingNames) {
+  const byName = new Map();
+  for (const row of [...ngcRows, ...addendumRows]) {
+    if (row.Name && row.RA && row.Dec) byName.set(row.Name.toUpperCase(), row);
+  }
+
+  const objects = [];
+  for (const entry of curated) {
+    const label = `C${entry.caldwell}`;
+    const id = `c${entry.caldwell}`;
+    const row = byName.get(entry.openngc.toUpperCase());
+    if (!row) {
+      dropped.push(`${label} (${entry.openngc}): not found in OpenNGC`);
+      continue;
+    }
+
+    const rawMag = row['V-Mag'] || row['B-Mag'];
+    const magnitude = rawMag ? Number(rawMag) : Number(entry.magnitudeFallback);
+    if (!Number.isFinite(magnitude)) {
+      dropped.push(`${label} (${entry.openngc}): no magnitude in OpenNGC or caldwell.json`);
+      continue;
+    }
+
+    const type = NGC_TYPES[row.Type];
+    const constellation = CONSTELLATIONS[row.Const]?.name ?? row.Const;
+    const commonNames = (row['Common names'] || '')
+      .split(',')
+      .map((n) => n.trim())
+      .filter(Boolean);
+    const displayName = existingNames.get(id) ?? entry.displayName;
+    const aliases = [label, row.Name, ...(entry.aliases ?? []), ...commonNames].filter(
+      (alias, index, all) => alias && all.indexOf(alias) === index,
+    );
+
+    const appeal = round(Math.max(0.2, Math.min(0.95, (11 - magnitude) / 11)), 2);
+    const priority = priorityFor({
+      kind: 'DEEP_SKY',
+      magnitude,
+      appeal,
+      named: displayName !== label && !/^NGC\s+\d+$/i.test(displayName),
+    });
+
+    objects.push({
+      id,
+      displayName,
+      kind: 'DEEP_SKY',
+      raHours: round(raHoursFrom(row.RA), 5),
+      decDegrees: round(decDegreesFrom(row.Dec), 5),
+      magnitude: round(magnitude, 2),
+      constellation,
+      objectType: type?.label ?? row.Type,
+      washesOutUnderMoon: type?.extended ?? true,
+      aliases,
+      catalog: { caldwell: label, openngc: row.Name },
+      appeal,
+      priority,
+      source: 'openngc-caldwell',
+    });
+  }
+
+  objects.sort((a, b) => Number(a.id.slice(1)) - Number(b.id.slice(1)));
+  return objects;
+}
+
 function buildStars(hygRows, dropped, existingNames) {
   const stars = [];
   const used = new Set();
@@ -735,11 +799,12 @@ async function main() {
     }
   }
 
-  const [ngcText, addendumText, hygText, curatedText] = await Promise.all([
+  const [ngcText, addendumText, hygText, curatedText, caldwellText] = await Promise.all([
     readFile(join(CACHE, 'NGC.csv'), 'utf8'),
     readFile(join(CACHE, 'addendum.csv'), 'utf8'),
     readFile(join(CACHE, 'hygdata_v41.csv'), 'utf8'),
     readFile(join(HERE, 'asterisms.json'), 'utf8'),
+    readFile(join(HERE, 'caldwell.json'), 'utf8'),
   ]);
   const sources = JSON.parse(await readFile(join(CACHE, 'SOURCES.json'), 'utf8'));
 
@@ -747,6 +812,7 @@ async function main() {
   const addendumRows = parseSemicolonCsv(addendumText);
   const hygRows = parseQuotedCsv(hygText);
   const curated = JSON.parse(curatedText).asterisms;
+  const caldwellCurated = JSON.parse(caldwellText).caldwell;
   const solarSystemCurated = JSON.parse(await readFile(join(HERE, 'solar_system.json'), 'utf8'));
 
   // The shipped catalogue's own display names, so the importer never renames an
@@ -766,10 +832,11 @@ async function main() {
   const dropped = [];
   const solarSystem = buildSolarSystem(solarSystemCurated);
   const messier = buildMessier(ngcRows, addendumRows, dropped, existingNames);
+  const caldwell = buildCaldwell(ngcRows, addendumRows, caldwellCurated, dropped, existingNames);
   const stars = buildStars(hygRows, dropped, existingNames);
   const constellations = buildConstellations(hygRows, dropped);
   const asterisms = buildAsterisms(hygRows, curated, dropped);
-  const objects = [...solarSystem, ...messier, ...stars, ...constellations, ...asterisms];
+  const objects = [...solarSystem, ...messier, ...caldwell, ...stars, ...constellations, ...asterisms];
 
   // An import that silently loses a live object is a regression, not an import. The
   // shipped catalogue holds things these four sources cannot produce — the Double
@@ -875,7 +942,9 @@ async function main() {
     counts: {
       total: objects.length,
       solarSystem: solarSystem.length,
-      deepSky: messier.length,
+      deepSky: messier.length + caldwell.length,
+      messier: messier.length,
+      caldwell: caldwell.length,
       stars: stars.length,
       constellations: constellations.length,
       asterisms: asterisms.length,
@@ -896,7 +965,7 @@ async function main() {
 
   console.log(`✓ ${objects.length} objects → tools/catalog/catalog-import.json`);
   console.log(
-    `  ${solarSystem.length} solar-system · ${messier.length} Messier · ${stars.length} named stars · ` +
+    `  ${solarSystem.length} solar-system · ${messier.length} Messier · ${caldwell.length} Caldwell · ${stars.length} named stars · ` +
       `${constellations.length} constellations · ${asterisms.length} asterisms`,
   );
   console.log(

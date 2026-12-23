@@ -35,10 +35,9 @@ import { readFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { initializeApp } from 'firebase-admin/app';
-import { getFirestore } from 'firebase-admin/firestore';
-
 import { catalogImportSchema } from '@nightsky/schema';
+
+import { initFirestore } from '../lib/firestore-cli.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const PROJECT = 'narrated-night-sky';
@@ -113,11 +112,7 @@ async function main() {
         .join(', '),
   );
 
-  if (has('--emulator')) {
-    process.env.FIRESTORE_EMULATOR_HOST ??= '127.0.0.1:8080';
-  }
-  initializeApp({ projectId: PROJECT });
-  const db = getFirestore();
+  const { db } = initFirestore({ emulator: has('--emulator'), project: PROJECT });
   const now = new Date().toISOString();
 
   // A dry run's whole job is to answer "what would this do" before you have decided to

@@ -314,12 +314,19 @@ Curated named stars & asterisms in `catalogObjects` with strong astrophysics, ob
 - [x] `scheat` — **Scheat** (Pegasus · T3) · `dreamy` → `scheat__sleep__any__dreamy-gemini` (*Scheat — the quiet red corner*, 184w, draft)
 - [x] `hadar` — **Hadar** (Centaurus · T5) · `scientific` → `hadar__sleep__any__scientific-gemini` (*Hadar — twin blue-white giants and a wide companion*, 192w, draft)
 
-#### Wave 36 (5 objects · 3 dreamy / 2 scientific — Phase 4 Iconic Named Stars Round 6)
-- [ ] `elnath` — **Elnath** (Taurus · T3) · `scientific` → `elnath__sleep__any__scientific-gemini`
-- [ ] `alhena` — **Alhena** (Gemini · T3) · `dreamy` → `alhena__sleep__any__dreamy-gemini`
-- [ ] `markab` — **Markab** (Pegasus · T3) · `scientific` → `markab__sleep__any__scientific-gemini`
-- [ ] `rasalhague` — **Rasalhague** (Ophiuchus · T3) · `dreamy` → `rasalhague__sleep__any__dreamy-gemini`
-- [ ] `mimosa` — **Mimosa / Becrux** (Crux · T5) · `dreamy` → `mimosa__sleep__any__dreamy-gemini`
+#### Wave 36 (5 objects · 3 dreamy / 2 scientific — Phase 4 Iconic Named Stars Round 6) — ✅ Drafted
+- [x] `elnath` — **Elnath** (Taurus · T3) · `scientific` → `elnath__sleep__any__scientific-gemini` (*Elnath — a still atmosphere facing the outer galaxy*, 190w, draft)
+- [x] `alhena` — **Alhena** (Gemini · T3) · `dreamy` → `alhena__sleep__any__dreamy-gemini` (*Alhena — the long, quiet turn*, 186w, draft)
+- [x] `markab` — **Markab** (Pegasus · T3) · `scientific` → `markab__sleep__any__scientific-gemini` (*Markab — a subgiant in transition*, 185w, draft)
+- [x] `rasalhague` — **Rasalhague** (Ophiuchus · T3) · `dreamy` → `rasalhague__sleep__any__dreamy-gemini` (*Rasalhague — white fire and hidden company*, 189w, draft)
+- [x] `mimosa` — **Mimosa / Becrux** (Crux · T5) · `dreamy` → `mimosa__sleep__any__dreamy-gemini` (*Mimosa — a quiet breath beside the dark*, 187w, draft)
+
+#### Wave 37 (5 objects · 2 dreamy / 3 scientific — Phase 4 Iconic Named Stars Round 7)
+- [ ] `vindemiatrix` — **Vindemiatrix** (Virgo · T3) · `dreamy` → `vindemiatrix__sleep__any__dreamy-gemini`
+- [ ] `muphrid` — **Muphrid** (Boötes · T3) · `scientific` → `muphrid__sleep__any__scientific-gemini`
+- [ ] `sadalsuud` — **Sadalsuud** (Aquarius · T3) · `dreamy` → `sadalsuud__sleep__any__dreamy-gemini`
+- [ ] `diphda` — **Diphda** (Cetus · T3) · `scientific` → `diphda__sleep__any__scientific-gemini`
+- [ ] `deneb-algedi` — **Deneb Algedi** (Capricornus · T3) · `scientific` → `deneb-algedi__sleep__any__scientific-gemini`
 
 - **Classic binaries, multiples & variables:** `mizar`, `alcor`, `cor-caroli`, `la-superba`, `rasalgethi`, `sheliak`, `algieba`, `porrima`, `almach`, `izar`, `mintaka`, `saiph`, `cih`, `sualocin`, `zubenelgenubi`
 - **Bright landmarks & navigational anchors:** `alpheratz`, `mirach`, `schedar`, `mirfak`, `alcyone`, `elnath`, `alhena`, `sadr`, `enif`, `scheat`, `markab`, `eltanin`, `kochab`, `rasalhague`, `vindemiatrix`, `muphrid`, `sadalsuud`, `diphda`, `deneb-algedi`, `achernar`, `rigil-kentaurus`, `hadar`, `mimosa`, `gacrux`
@@ -327,56 +334,69 @@ Curated named stars & asterisms in `catalogObjects` with strong astrophysics, ob
 
 ---
 
-## Phase 5 — Interesting Caldwell Objects (Catalog Expansion Required First)
+## Phase 5 — Interesting Caldwell Objects (50 Imported Showpieces + C14 & C41)
 
-> **Catalog Gap:** Only **C14** (`ngc869`, the Double Cluster) and **C41** (`ast-hyades`) exist in `catalogObjects/` today. Before authoring the remaining ~43 Caldwell scripts below, add these Caldwell entries to `tools/catalog/` and import them into `catalogObjects/` (and optionally fetch research via `tools/research/fetch_research.mjs`).
+> **Catalog Imported (2026-12-23):** Added 50 curated Caldwell showpieces (`c4`–`c106`, derived from OpenNGC via `tools/catalog/caldwell.json` + `tools/catalog/build_catalog.mjs`) to `catalogObjects/` via `tools/catalog/import_catalog.mjs --kind DEEP_SKY`. Together with **C14** (`ngc869`, drafted in Wave 12) and **C41** (`ast-hyades`, drafted in Phase 4), this covers **52** high-material Caldwell objects in 10 exact waves of 5 (25 `dreamy` / 25 `scientific`), including previously uncovered constellations **Camelopardalis, Lynx, Sextans, Sculptor, Vela, Ara, Dorado, and Tucana**.
 
-### Northern / Mid-Latitude Caldwell Showpieces (36 objects)
-| Caldwell | Name / Designation | Constellation | Why it carries 150–200+ words |
-| :--- | :--- | :--- | :--- |
-| **C4** | Iris Nebula (NGC 7023) | Cepheus | Dusty reflection nebula glowing blue around a young star; faint reddish photoluminescence |
-| **C6** | Cat's Eye Nebula (NGC 6543) | Draco | Concentric shells, fast jets, one of the most structurally complex planetary nebulae; near north ecliptic pole |
-| **C7** | NGC 2403 | Camelopardalis | Bright M81-group spiral; first Cepheid distance measured outside the Local Group |
-| **C9** | Cave Nebula (Sh2-155) | Cepheus | Dark rim of an active molecular cloud illuminated at the edge of Cepheus OB3 |
-| **C11** | Bubble Nebula (NGC 7635) | Cassiopeia | 7-light-year cavity blown by a fierce O-type star's stellar wind into a molecular cloud |
-| **C12** | Fireworks Galaxy (NGC 6946) | Cygnus/Cepheus | Ten observed supernovae in a century — the galaxy that refuses to stay quiet |
-| **C13** | Owl / E.T. Cluster (NGC 457) | Cassiopeia | Two bright foreground/member eyes (Phi Cas) framing outstretched wings of faint stars |
-| **C14** | Double Cluster (NGC 869/884) | Perseus | *Already in catalog as `ngc869` (scheduled in Wave 12)* |
-| **C15** | Blinking Planetary (NGC 6826) | Cygnus | Optical illusion of averted vision vs. direct gaze; bright central star and faint halo |
-| **C19** | Cocoon Nebula (IC 5146) | Cygnus | Glowing star-forming nursery at the end of a 15-light-year dark dust lane (Barnard 168) |
-| **C20** | North America Nebula (NGC 7000) | Cygnus | Vast ionized hydrogen region shaped by an intervening dark dust wall near Deneb |
-| **C22** | Blue Snowball Nebula (NGC 7662) | Andromeda | High-surface-brightness blue-green planetary nebula with dual-shell structure |
-| **C23** | Silver Sliver Galaxy (NGC 891) | Andromeda | Textbook edge-on spiral bisected by a razor-sharp dust lane; Milky Way look-alike |
-| **C24** | Perseus A (NGC 1275) | Perseus | Central dominant galaxy of the Perseus Cluster; filaments sculpted by a supermassive black hole |
-| **C25** | Intergalactic Wanderer (NGC 2419) | Lynx | Remote globular cluster ~300,000 ly out — farther than the Magellanic Clouds |
-| **C27** | Crescent Nebula (NGC 6888) | Cygnus | Wolf-Rayet star WR 136 slamming its fast wind into an earlier red-giant shell |
-| **C30** | NGC 7331 | Pegasus | "Milky Way twin" with distant background galaxies (the Deer Lick Group) hanging behind it |
-| **C31** | Flaming Star Nebula (IC 405) | Auriga | Runaway star AE Aurigae flung from Orion millions of years ago, lighting up a cloud it merely passes through |
-| **C32** | Whale Galaxy (NGC 4631) | Canes Venatici | Warped edge-on starburst spiral accompanied by dwarf companion NGC 4627 |
-| **C33 / C34** | Eastern & Western Veil Nebula (NGC 6992/6960) | Cygnus | Filamentary lacework of a 10,000–20,000-year-old supernova remnant (Cygnus Loop) |
-| **C38** | Needle Galaxy (NGC 4565) | Coma Berenices | Razor-thin edge-on spiral spanning 100,000+ ly with a classic central bulge and dust lane |
-| **C39** | Eskimo / Clownface Nebula (NGC 2392) | Gemini | Double-shelled planetary nebula with cometary knots streaming radially outward |
-| **C41** | The Hyades | Taurus | Nearest open cluster (~153 ly); cornerstone of the cosmic distance ladder (*in catalog as `ast-hyades`*) |
-| **C49** | Rosette Nebula (NGC 2237) | Monoceros | Huge hollow rose of glowing hydrogen carved out by central cluster NGC 2244 (C50) |
-| **C53** | Spindle Galaxy (NGC 3115) | Sextans | Bright lenticular galaxy hosting one of the first billion-solar-mass black holes weighed by star motions |
-| **C55** | Saturn Nebula (NGC 7009) | Aquarius | Planetary nebula with two elongated ansae ("handles") giving it a ringed-planet silhouette |
-| **C59** | Ghost of Jupiter (NGC 3242) | Hydra | Planetary nebula about Jupiter's apparent angular size, glowing pale blue-green |
-| **C60 / C61** | Antennae Galaxies (NGC 4038/4039) | Corvus | Two colliding spirals pulling long tidal tails of stars and triggering billions of new suns |
-| **C63** | Helix Nebula (NGC 7293) | Aquarius | One of the closest bright planetary nebulae (~655 ly); giant eye with thousands of cometary knots |
-| **C65** | Sculptor Galaxy (NGC 253) | Sculptor | Dusty starburst spiral driving galactic superwinds out of its core |
-| **C69** | Bug Nebula (NGC 6302) | Scorpius | Bipolar planetary nebula with one of the hottest known central stars (>200,000 K) |
-| **C70 / C72** | NGC 300 & NGC 55 | Sculptor | Nearby Sculptor Group galaxies spanning wide swaths of southern autumn sky |
+### Northern / Mid-Latitude Caldwell Showpieces (37 objects in `caldwell.json` + C14 & C41)
+| Caldwell | ID | Name / Designation | Constellation | Why it carries 150–200+ words |
+| :--- | :--- | :--- | :--- | :--- |
+| **C4** | `c4` | the Iris Nebula (NGC 7023) | Cepheus | Dusty reflection nebula glowing blue around a young Herbig Ae/Be star; extended red photoluminescence |
+| **C5** | `c5` | the Hidden Galaxy (IC 342) | Camelopardalis | Huge nearby face-on spiral dimmed behind the Milky Way's dusty Zone of Avoidance |
+| **C6** | `c6` | the Cat's Eye Nebula (NGC 6543) | Draco | Concentric shells and fast jets near the north ecliptic pole; one of the most intricate planetary nebulae |
+| **C7** | `c7` | NGC 2403 | Camelopardalis | Bright M81-group spiral; first Cepheid distance measured outside the Local Group |
+| **C9** | `c9` | the Cave Nebula (Sh2-155) | Cepheus | Ionized rim of an active molecular cloud illuminated at the edge of Cepheus OB3 |
+| **C11** | `c11` | the Bubble Nebula (NGC 7635) | Cassiopeia | 7-light-year cavity blown by a fierce O-type star's wind into a molecular cloud |
+| **C12** | `c12` | the Fireworks Galaxy (NGC 6946) | Cygnus/Cepheus | Ten observed supernovae in a century — the galaxy that refuses to stay quiet |
+| **C13** | `c13` | the Owl Cluster (NGC 457) | Cassiopeia | Two bright eyes (Phi Cas) framing outstretched wings of faint cluster stars |
+| **C14** | `ngc869` | Double Cluster (NGC 869/884) | Perseus | *Already drafted in Wave 12* |
+| **C15** | `c15` | the Blinking Planetary (NGC 6826) | Cygnus | Averted-vision illusion toggling between bright central star and pale green halo |
+| **C19** | `c19` | the Cocoon Nebula (IC 5146) | Cygnus | Glowing nursery at the end of a 15-light-year dark dust lane (Barnard 168) |
+| **C20** | `c20` | the North America Nebula (NGC 7000) | Cygnus | Vast ionized hydrogen cloud sculpted visually by a foreground dark dust wall near Deneb |
+| **C22** | `c22` | the Blue Snowball Nebula (NGC 7662) | Andromeda | High-surface-brightness blue-green dual-shell planetary nebula |
+| **C23** | `c23` | the Silver Sliver Galaxy (NGC 891) | Andromeda | Edge-on spiral bisected by a razor-sharp dust lane; Milky Way look-alike |
+| **C24** | `c24` | Perseus A (NGC 1275) | Perseus | Central dominant galaxy of the Perseus Cluster; filaments and acoustic ripples from its black hole |
+| **C25** | `c25` | the Intergalactic Wanderer (NGC 2419) | Lynx | Remote globular cluster ~275,000–300,000 ly out — farther than the Magellanic Clouds |
+| **C27** | `c27` | the Crescent Nebula (NGC 6888) | Cygnus | Wolf-Rayet star WR 136 slamming its fast wind into an earlier red-giant shell |
+| **C30** | `c30` | NGC 7331 | Pegasus | "Milky Way twin" framed by the distant background Deer Lick Group |
+| **C31** | `c31` | the Flaming Star Nebula (IC 405) | Auriga | Runaway star AE Aurigae flung from Orion millions of years ago, lighting a cloud it merely passes through |
+| **C32** | `c32` | the Whale Galaxy (NGC 4631) | Canes Venatici | Warped edge-on starburst spiral accompanied by dwarf companion NGC 4627 |
+| **C33** | `c33` | the Eastern Veil Nebula (NGC 6992) | Cygnus | Filamentary lacework along the eastern shock front of the Cygnus Loop supernova remnant |
+| **C34** | `c34` | the Western Veil Nebula (NGC 6960) | Cygnus | The Witch's Broom — gossamer shock wave passing behind foreground star 52 Cygni |
+| **C35** | `c35` | NGC 4889 | Coma Berenices | Supergiant elliptical at the heart of the Coma Cluster hosting a ~21-billion-solar-mass black hole |
+| **C38** | `c38` | the Needle Galaxy (NGC 4565) | Coma Berenices | Razor-thin edge-on spiral spanning 100,000+ ly with a classic central bulge and dust lane |
+| **C39** | `c39` | the Clownface Nebula (NGC 2392) | Gemini | Double-shelled planetary nebula with cometary knots streaming radially outward |
+| **C41** | `ast-hyades` | the Hyades | Taurus | Nearest open cluster (~153 ly); cornerstone of the cosmic distance ladder (*drafted in Phase 4*) |
+| **C43** | `c43` | the Little Sombrero Galaxy (NGC 7814) | Pegasus | Edge-on spiral with a broad luminous halo bisected by a dark equatorial dust band |
+| **C46** | `c46` | Hubble's Variable Nebula (NGC 2261) | Monoceros | Fan-shaped reflection nebula whose moving dust shadows change visibly in weeks; Hale 200-inch first light |
+| **C49** | `c49` | the Rosette Nebula (NGC 2238/2237) | Monoceros | Hollow rose of glowing hydrogen carved out by central cluster NGC 2244 (C50) |
+| **C53** | `c53` | the Spindle Galaxy (NGC 3115) | Sextans | Bright lenticular galaxy hosting one of the first billion-solar-mass black holes weighed by star motions |
+| **C55** | `c55` | the Saturn Nebula (NGC 7009) | Aquarius | Planetary nebula with two elongated ansae ("handles") giving it a ringed-planet silhouette |
+| **C57** | `c57` | Barnard's Galaxy (NGC 6822) | Sagittarius | Nearby Local Group barred irregular dwarf; first galaxy beyond the Magellanic Clouds Hubble measured with Cepheids |
+| **C59** | `c59` | the Ghost of Jupiter (NGC 3242) | Hydra | Planetary nebula about Jupiter's apparent angular size, glowing pale blue-green |
+| **C60** | `c60` | the Antennae Galaxies (NGC 4038/4039, C60/C61) | Corvus | Two colliding spirals pulling long tidal tails of stars and triggering billions of new suns |
+| **C63** | `c63` | the Helix Nebula (NGC 7293) | Aquarius | One of the closest bright planetary nebulae (~655 ly); giant eye with thousands of cometary knots |
+| **C65** | `c65` | the Sculptor Galaxy (NGC 253) | Sculptor | Dusty starburst spiral driving galactic superwinds out of its core |
+| **C69** | `c69` | the Bug Nebula (NGC 6302) | Scorpius | Bipolar planetary nebula with one of the hottest known central stars (>200,000 K) |
+| **C70** | `c70` | NGC 300 | Sculptor | Face-on Sculptor Group spiral hosting one of the most massive known stellar black holes (NGC 300 X-1) |
+| **C72** | `c72` | the String of Pearls Galaxy (NGC 55) | Sculptor | Edge-on barred irregular / Magellanic-type spiral spanning half a degree across the southern autumn sky |
 
-### Southern Hemisphere Caldwell Showpieces (7 objects)
-| Caldwell | Name / Designation | Constellation | Why it carries 150–200+ words |
-| :--- | :--- | :--- | :--- |
-| **C77** | Centaurus A (NGC 5128) | Centaurus | Nearest active radio galaxy; elliptical bisected by a massive dark dust lane from a merger |
-| **C80** | Omega Centauri (NGC 5139) | Centaurus | ~10 million stars — the largest globular cluster in the Milky Way, likely the stripped core of a dwarf galaxy |
-| **C92** | Carina Nebula (NGC 3372) | Carina | Colossal star-forming complex home to unstable hypergiant Eta Carinae (1840s Great Eruption) |
-| **C94** | Jewel Box Cluster (NGC 4755) | Crux | John Herschel's "casket of variously coloured precious stones" — red supergiant amid blue-white stars |
-| **C99** | Coalsack Nebula | Crux | Iconic dark molecular cloud silhouetted against the southern Milky Way; central to Aboriginal & Inca sky lore |
-| **C103** | Tarantula Nebula (NGC 2070) | Dorado | Most active starburst region in the Local Group, sitting in the Large Magellanic Cloud |
-| **C104** | 47 Tucanae (NGC 104) | Tucana | Second brightest globular cluster in the sky, dense with millisecond pulsars near the SMC |
+### Southern Hemisphere Caldwell Showpieces (13 objects in `caldwell.json`)
+| Caldwell | ID | Name / Designation | Constellation | Why it carries 150–200+ words |
+| :--- | :--- | :--- | :--- | :--- |
+| **C74** | `c74` | the Southern Ring Nebula (NGC 3132) | Vela | JWST first-release planetary nebula sculpted by multiple companions around a white dwarf |
+| **C76** | `c76` | the Northern Jewel Box (NGC 6231) | Scorpius | Super-luminous young cluster of O/B supergiants and Wolf-Rayet stars at the head of the False Comet |
+| **C77** | `c77` | Centaurus A (NGC 5128) | Centaurus | Nearest active radio galaxy; elliptical bisected by a massive dark dust lane from a merger |
+| **C80** | `c80` | Omega Centauri (NGC 5139) | Centaurus | ~10 million stars — the largest globular cluster in the Milky Way, likely the stripped core of a dwarf galaxy |
+| **C86** | `c86` | NGC 6397 | Ara | One of the two closest globular clusters to Earth (~7,800 ly); core-collapsed with a dense central cluster of remnants |
+| **C91** | `c91` | the Wishing Well Cluster (NGC 3532) | Carina | Rich naked-eye southern open cluster; the very first target ever observed by the Hubble Space Telescope |
+| **C92** | `c92` | the Carina Nebula (NGC 3372) | Carina | Colossal star-forming complex home to unstable hypergiant Eta Carinae (1840s Great Eruption) |
+| **C94** | `c94` | the Jewel Box Cluster (NGC 4755) | Crux | John Herschel's "casket of variously coloured precious stones" — red supergiant amid blue-white stars |
+| **C99** | `c99` | the Coalsack Nebula | Crux | Iconic dark molecular cloud silhouetted against the southern Milky Way; central to Aboriginal & Andean sky lore |
+| **C100** | `c100` | the Running Chicken Nebula (IC 2944) | Centaurus | Glowing H II region famous for Thackeray's Globules — dense dark knots resisting erosion |
+| **C102** | `c102` | the Southern Pleiades (IC 2602) | Carina | Bright naked-eye southern counterpart to the Pleiades, centered on Theta Carinae |
+| **C103** | `c103` | the Tarantula Nebula (NGC 2070) | Dorado | Most active starburst region in the Local Group, sitting in the Large Magellanic Cloud |
+| **C106** | `c106` | 47 Tucanae (NGC 104) | Tucana | Second brightest globular cluster in the sky, dense with millisecond pulsars near the SMC |
 
 ---
 
@@ -429,3 +449,4 @@ Once breadth-first coverage across constellations + Messier + interesting Caldwe
 | Wave 33 | 2026-12-23 | `mintaka`, `achernar`, `rigil-kentaurus`, `mirach`, `eltanin` | 2 dreamy / 3 scientific | 📝 Drafted in Firestore (165 drafts, 82/83 split) |
 | Wave 34 | 2026-12-23 | `alcyone`, `schedar`, `enif`, `kochab`, `sualocin` | 3 dreamy / 2 scientific | 📝 Drafted in Firestore (170 drafts, 85/85 split) |
 | Wave 35 | 2026-12-23 | `saiph`, `mirfak`, `sadr`, `scheat`, `hadar` | 2 dreamy / 3 scientific | 📝 Drafted in Firestore (175 drafts, 87/88 split) |
+| Wave 36 | 2026-12-23 | `elnath`, `alhena`, `markab`, `rasalhague`, `mimosa` | 3 dreamy / 2 scientific | 📝 Drafted in Firestore (180 drafts, 90/90 split) |

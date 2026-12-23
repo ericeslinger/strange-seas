@@ -11,14 +11,14 @@
     "NGC.csv": {
       "url": "https://raw.githubusercontent.com/mattiaverga/OpenNGC/master/database_files/NGC.csv",
       "what": "OpenNGC — NGC/IC objects (CC-BY-SA-4.0)",
-      "bytes": 3876622,
-      "sha256": "be150bdaa1997dacbcb39f303074403edec7a953b589b36d5f1c4522c0cc6fae"
+      "bytes": 3943440,
+      "sha256": "e78523ee0cf278d6e6baa74ea967b2e128f5a4567912d7be56620f860b93f63c"
     },
     "addendum.csv": {
       "url": "https://raw.githubusercontent.com/mattiaverga/OpenNGC/master/database_files/addendum.csv",
       "what": "OpenNGC addendum — non-NGC objects, incl. M40/M45/M102 (CC-BY-SA-4.0)",
-      "bytes": 17484,
-      "sha256": "1d8f0914e643ada325a5a94d88d8fefad6a4937a2f77cc34f21483af22b11983"
+      "bytes": 17496,
+      "sha256": "c93f983dda6780b76b7b2e9271a856a892627710148a982ee98101a54c642fdd"
     },
     "hygdata_v41.csv": {
       "url": "https://raw.githubusercontent.com/astronexus/HYG-Database/main/hyg/CURRENT/hygdata_v41.csv",
@@ -28,17 +28,19 @@
     }
   },
   "counts": {
-    "total": 695,
+    "total": 745,
     "solarSystem": 7,
-    "deepSky": 109,
+    "deepSky": 159,
+    "messier": 109,
+    "caldwell": 50,
     "stars": 464,
     "constellations": 88,
     "asterisms": 26,
     "carriedFromShippedCatalog": 1,
-    "tier1": 39,
+    "tier1": 73,
     "tier2": 69,
     "tier3": 484,
-    "tier4": 0,
+    "tier4": 16,
     "tier5": 11,
     "tier6": 92
   },
@@ -656,7 +658,7 @@
       "kind": "DEEP_SKY",
       "raHours": 18.60672,
       "decDegrees": -23.90342,
-      "magnitude": 6.17,
+      "magnitude": 5.1,
       "constellation": "Sagittarius",
       "objectType": "globular cluster",
       "washesOutUnderMoon": false,
@@ -669,8 +671,8 @@
         "openngc": "NGC6656"
       },
       "source": "openngc",
-      "appeal": 0.44,
-      "priority": 0.519,
+      "appeal": 0.54,
+      "priority": 0.617,
       "tier": 1
     },
     {
@@ -959,7 +961,7 @@
       "kind": "DEEP_SKY",
       "raHours": 6.15141,
       "decDegrees": 24.33864,
-      "magnitude": 5.1,
+      "magnitude": 5.6,
       "constellation": "Gemini",
       "objectType": "open cluster",
       "washesOutUnderMoon": false,
@@ -972,8 +974,8 @@
         "openngc": "NGC2168"
       },
       "source": "openngc",
-      "appeal": 0.54,
-      "priority": 0.497,
+      "appeal": 0.49,
+      "priority": 0.45,
       "tier": 3
     },
     {
@@ -1586,7 +1588,7 @@
       "kind": "DEEP_SKY",
       "raHours": 17.02017,
       "decDegrees": -30.11236,
-      "magnitude": 7.39,
+      "magnitude": 6.45,
       "constellation": "Ophiuchus",
       "objectType": "globular cluster",
       "washesOutUnderMoon": false,
@@ -1599,8 +1601,8 @@
         "openngc": "NGC6266"
       },
       "source": "openngc",
-      "appeal": 0.33,
-      "priority": 0.288,
+      "appeal": 0.41,
+      "priority": 0.371,
       "tier": 3
     },
     {
@@ -1749,7 +1751,7 @@
       "kind": "DEEP_SKY",
       "raHours": 18.52312,
       "decDegrees": -32.34797,
-      "magnitude": 8.31,
+      "magnitude": 7.64,
       "constellation": "Sagittarius",
       "objectType": "globular cluster",
       "washesOutUnderMoon": false,
@@ -1762,8 +1764,8 @@
         "openngc": "NGC6637"
       },
       "source": "openngc",
-      "appeal": 0.24,
-      "priority": 0.201,
+      "appeal": 0.31,
+      "priority": 0.267,
       "tier": 3
     },
     {
@@ -1772,7 +1774,7 @@
       "kind": "DEEP_SKY",
       "raHours": 18.72018,
       "decDegrees": -32.29189,
-      "magnitude": 9.06,
+      "magnitude": 7.87,
       "constellation": "Sagittarius",
       "objectType": "globular cluster",
       "washesOutUnderMoon": false,
@@ -1785,8 +1787,8 @@
         "openngc": "NGC6681"
       },
       "source": "openngc",
-      "appeal": 0.2,
-      "priority": 0.148,
+      "appeal": 0.28,
+      "priority": 0.241,
       "tier": 3
     },
     {
@@ -1795,7 +1797,7 @@
       "kind": "DEEP_SKY",
       "raHours": 19.89614,
       "decDegrees": 18.77839,
-      "magnitude": 6.1,
+      "magnitude": 8.19,
       "constellation": "Sagitta",
       "objectType": "globular cluster",
       "washesOutUnderMoon": false,
@@ -1808,8 +1810,8 @@
         "openngc": "NGC6838"
       },
       "source": "openngc",
-      "appeal": 0.45,
-      "priority": 0.407,
+      "appeal": 0.26,
+      "priority": 0.217,
       "tier": 3
     },
     {
@@ -2609,7 +2611,7 @@
       "kind": "DEEP_SKY",
       "raHours": 16.5422,
       "decDegrees": -13.05364,
-      "magnitude": 8.85,
+      "magnitude": 7.93,
       "constellation": "Ophiuchus",
       "objectType": "globular cluster",
       "washesOutUnderMoon": false,
@@ -2622,8 +2624,8 @@
         "openngc": "NGC6171"
       },
       "source": "openngc",
-      "appeal": 0.2,
-      "priority": 0.157,
+      "appeal": 0.28,
+      "priority": 0.239,
       "tier": 3
     },
     {
@@ -2694,6 +2696,1283 @@
       "appeal": 0.26,
       "priority": 0.219,
       "tier": 3
+    },
+    {
+      "id": "c4",
+      "displayName": "the Iris Nebula",
+      "kind": "DEEP_SKY",
+      "raHours": 21.02656,
+      "decDegrees": 68.16956,
+      "magnitude": 7.2,
+      "constellation": "Cepheus",
+      "objectType": "nebula",
+      "washesOutUnderMoon": true,
+      "aliases": [
+        "C4",
+        "NGC7023",
+        "NGC 7023",
+        "Iris Nebula"
+      ],
+      "catalog": {
+        "caldwell": "C4",
+        "openngc": "NGC7023"
+      },
+      "appeal": 0.35,
+      "priority": 0.427,
+      "source": "openngc-caldwell",
+      "tier": 1
+    },
+    {
+      "id": "c5",
+      "displayName": "the Hidden Galaxy",
+      "kind": "DEEP_SKY",
+      "raHours": 3.78014,
+      "decDegrees": 68.09636,
+      "magnitude": 9.68,
+      "constellation": "Camelopardalis",
+      "objectType": "galaxy",
+      "washesOutUnderMoon": true,
+      "aliases": [
+        "C5",
+        "IC0342",
+        "IC 342",
+        "Hidden Galaxy"
+      ],
+      "catalog": {
+        "caldwell": "C5",
+        "openngc": "IC0342"
+      },
+      "appeal": 0.2,
+      "priority": 0.243,
+      "source": "openngc-caldwell",
+      "tier": 1
+    },
+    {
+      "id": "c6",
+      "displayName": "the Cat's Eye Nebula",
+      "kind": "DEEP_SKY",
+      "raHours": 17.97594,
+      "decDegrees": 66.63319,
+      "magnitude": 9.01,
+      "constellation": "Draco",
+      "objectType": "planetary nebula",
+      "washesOutUnderMoon": true,
+      "aliases": [
+        "C6",
+        "NGC6543",
+        "NGC 6543",
+        "Cat's Eye Nebula"
+      ],
+      "catalog": {
+        "caldwell": "C6",
+        "openngc": "NGC6543"
+      },
+      "appeal": 0.2,
+      "priority": 0.271,
+      "source": "openngc-caldwell",
+      "tier": 1
+    },
+    {
+      "id": "c7",
+      "displayName": "NGC 2403",
+      "kind": "DEEP_SKY",
+      "raHours": 7.61428,
+      "decDegrees": 65.60256,
+      "magnitude": 8.43,
+      "constellation": "Camelopardalis",
+      "objectType": "galaxy",
+      "washesOutUnderMoon": true,
+      "aliases": [
+        "C7",
+        "NGC2403",
+        "Caldwell 7"
+      ],
+      "catalog": {
+        "caldwell": "C7",
+        "openngc": "NGC2403"
+      },
+      "appeal": 0.23,
+      "priority": 0.191,
+      "source": "openngc-caldwell",
+      "tier": 1
+    },
+    {
+      "id": "c9",
+      "displayName": "the Cave Nebula",
+      "kind": "DEEP_SKY",
+      "raHours": 22.965,
+      "decDegrees": 62.51833,
+      "magnitude": 7.7,
+      "constellation": "Cepheus",
+      "objectType": "H II region",
+      "washesOutUnderMoon": true,
+      "aliases": [
+        "C9",
+        "C009",
+        "Sh2-155",
+        "Cave Nebula"
+      ],
+      "catalog": {
+        "caldwell": "C9",
+        "openngc": "C009"
+      },
+      "appeal": 0.3,
+      "priority": 0.379,
+      "source": "openngc-caldwell",
+      "tier": 1
+    },
+    {
+      "id": "c11",
+      "displayName": "the Bubble Nebula",
+      "kind": "DEEP_SKY",
+      "raHours": 23.346,
+      "decDegrees": 61.21236,
+      "magnitude": 11,
+      "constellation": "Cassiopeia",
+      "objectType": "H II region",
+      "washesOutUnderMoon": true,
+      "aliases": [
+        "C11",
+        "NGC7635",
+        "NGC 7635",
+        "Bubble Nebula"
+      ],
+      "catalog": {
+        "caldwell": "C11",
+        "openngc": "NGC7635"
+      },
+      "appeal": 0.2,
+      "priority": 0.23,
+      "source": "openngc-caldwell",
+      "tier": 1
+    },
+    {
+      "id": "c12",
+      "displayName": "the Fireworks Galaxy",
+      "kind": "DEEP_SKY",
+      "raHours": 20.5812,
+      "decDegrees": 60.15392,
+      "magnitude": 9.05,
+      "constellation": "Cygnus",
+      "objectType": "galaxy",
+      "washesOutUnderMoon": true,
+      "aliases": [
+        "C12",
+        "NGC6946",
+        "NGC 6946",
+        "Fireworks Galaxy"
+      ],
+      "catalog": {
+        "caldwell": "C12",
+        "openngc": "NGC6946"
+      },
+      "appeal": 0.2,
+      "priority": 0.269,
+      "source": "openngc-caldwell",
+      "tier": 1
+    },
+    {
+      "id": "c13",
+      "displayName": "the Owl Cluster",
+      "kind": "DEEP_SKY",
+      "raHours": 1.32574,
+      "decDegrees": 58.29069,
+      "magnitude": 6.4,
+      "constellation": "Cassiopeia",
+      "objectType": "open cluster",
+      "washesOutUnderMoon": false,
+      "aliases": [
+        "C13",
+        "NGC0457",
+        "NGC 457",
+        "Owl Cluster",
+        "E.T. Cluster"
+      ],
+      "catalog": {
+        "caldwell": "C13",
+        "openngc": "NGC0457"
+      },
+      "appeal": 0.42,
+      "priority": 0.498,
+      "source": "openngc-caldwell",
+      "tier": 1
+    },
+    {
+      "id": "c15",
+      "displayName": "the Blinking Planetary",
+      "kind": "DEEP_SKY",
+      "raHours": 19.7467,
+      "decDegrees": 50.52503,
+      "magnitude": 9.44,
+      "constellation": "Cygnus",
+      "objectType": "planetary nebula",
+      "washesOutUnderMoon": true,
+      "aliases": [
+        "C15",
+        "NGC6826",
+        "NGC 6826",
+        "Blinking Planetary"
+      ],
+      "catalog": {
+        "caldwell": "C15",
+        "openngc": "NGC6826"
+      },
+      "appeal": 0.2,
+      "priority": 0.253,
+      "source": "openngc-caldwell",
+      "tier": 1
+    },
+    {
+      "id": "c19",
+      "displayName": "the Cocoon Nebula",
+      "kind": "DEEP_SKY",
+      "raHours": 21.89132,
+      "decDegrees": 47.26692,
+      "magnitude": 7.2,
+      "constellation": "Cygnus",
+      "objectType": "cluster with nebulosity",
+      "washesOutUnderMoon": true,
+      "aliases": [
+        "C19",
+        "IC5146",
+        "IC 5146",
+        "Cocoon Nebula"
+      ],
+      "catalog": {
+        "caldwell": "C19",
+        "openngc": "IC5146"
+      },
+      "appeal": 0.35,
+      "priority": 0.427,
+      "source": "openngc-caldwell",
+      "tier": 1
+    },
+    {
+      "id": "c20",
+      "displayName": "the North America Nebula",
+      "kind": "DEEP_SKY",
+      "raHours": 20.98809,
+      "decDegrees": 44.52878,
+      "magnitude": 4,
+      "constellation": "Cygnus",
+      "objectType": "H II region",
+      "washesOutUnderMoon": true,
+      "aliases": [
+        "C20",
+        "NGC7000",
+        "NGC 7000",
+        "North America Nebula"
+      ],
+      "catalog": {
+        "caldwell": "C20",
+        "openngc": "NGC7000"
+      },
+      "appeal": 0.64,
+      "priority": 0.717,
+      "source": "openngc-caldwell",
+      "tier": 1
+    },
+    {
+      "id": "c22",
+      "displayName": "the Blue Snowball Nebula",
+      "kind": "DEEP_SKY",
+      "raHours": 23.43164,
+      "decDegrees": 42.53494,
+      "magnitude": 8.3,
+      "constellation": "Andromeda",
+      "objectType": "planetary nebula",
+      "washesOutUnderMoon": true,
+      "aliases": [
+        "C22",
+        "NGC7662",
+        "NGC 7662",
+        "Blue Snowball Nebula",
+        "Copeland's Blue Snowball"
+      ],
+      "catalog": {
+        "caldwell": "C22",
+        "openngc": "NGC7662"
+      },
+      "appeal": 0.25,
+      "priority": 0.327,
+      "source": "openngc-caldwell",
+      "tier": 1
+    },
+    {
+      "id": "c23",
+      "displayName": "the Silver Sliver Galaxy",
+      "kind": "DEEP_SKY",
+      "raHours": 2.37595,
+      "decDegrees": 42.34914,
+      "magnitude": 10.01,
+      "constellation": "Andromeda",
+      "objectType": "galaxy",
+      "washesOutUnderMoon": true,
+      "aliases": [
+        "C23",
+        "NGC0891",
+        "NGC 891",
+        "Silver Sliver Galaxy"
+      ],
+      "catalog": {
+        "caldwell": "C23",
+        "openngc": "NGC0891"
+      },
+      "appeal": 0.2,
+      "priority": 0.23,
+      "source": "openngc-caldwell",
+      "tier": 1
+    },
+    {
+      "id": "c24",
+      "displayName": "Perseus A",
+      "kind": "DEEP_SKY",
+      "raHours": 3.33004,
+      "decDegrees": 41.51169,
+      "magnitude": 12.24,
+      "constellation": "Perseus",
+      "objectType": "galaxy",
+      "washesOutUnderMoon": true,
+      "aliases": [
+        "C24",
+        "NGC1275",
+        "NGC 1275",
+        "Perseus A"
+      ],
+      "catalog": {
+        "caldwell": "C24",
+        "openngc": "NGC1275"
+      },
+      "appeal": 0.2,
+      "priority": 0.23,
+      "source": "openngc-caldwell",
+      "tier": 1
+    },
+    {
+      "id": "c25",
+      "displayName": "the Intergalactic Wanderer",
+      "kind": "DEEP_SKY",
+      "raHours": 7.63554,
+      "decDegrees": 38.87997,
+      "magnitude": 10.05,
+      "constellation": "Lynx",
+      "objectType": "globular cluster",
+      "washesOutUnderMoon": false,
+      "aliases": [
+        "C25",
+        "NGC2419",
+        "NGC 2419",
+        "Intergalactic Wanderer"
+      ],
+      "catalog": {
+        "caldwell": "C25",
+        "openngc": "NGC2419"
+      },
+      "appeal": 0.2,
+      "priority": 0.23,
+      "source": "openngc-caldwell",
+      "tier": 1
+    },
+    {
+      "id": "c27",
+      "displayName": "the Crescent Nebula",
+      "kind": "DEEP_SKY",
+      "raHours": 20.20182,
+      "decDegrees": 38.35494,
+      "magnitude": 7.44,
+      "constellation": "Cygnus",
+      "objectType": "H II region",
+      "washesOutUnderMoon": true,
+      "aliases": [
+        "C27",
+        "NGC6888",
+        "NGC 6888",
+        "Crescent Nebula"
+      ],
+      "catalog": {
+        "caldwell": "C27",
+        "openngc": "NGC6888"
+      },
+      "appeal": 0.32,
+      "priority": 0.401,
+      "source": "openngc-caldwell",
+      "tier": 1
+    },
+    {
+      "id": "c30",
+      "displayName": "NGC 7331",
+      "kind": "DEEP_SKY",
+      "raHours": 22.61778,
+      "decDegrees": 34.41553,
+      "magnitude": 9.41,
+      "constellation": "Pegasus",
+      "objectType": "galaxy",
+      "washesOutUnderMoon": true,
+      "aliases": [
+        "C30",
+        "NGC7331",
+        "Caldwell 30"
+      ],
+      "catalog": {
+        "caldwell": "C30",
+        "openngc": "NGC7331"
+      },
+      "appeal": 0.2,
+      "priority": 0.134,
+      "source": "openngc-caldwell",
+      "tier": 1
+    },
+    {
+      "id": "c31",
+      "displayName": "the Flaming Star Nebula",
+      "kind": "DEEP_SKY",
+      "raHours": 5.27486,
+      "decDegrees": 34.35617,
+      "magnitude": 10,
+      "constellation": "Auriga",
+      "objectType": "nebula",
+      "washesOutUnderMoon": true,
+      "aliases": [
+        "C31",
+        "IC0405",
+        "IC 405",
+        "Flaming Star Nebula"
+      ],
+      "catalog": {
+        "caldwell": "C31",
+        "openngc": "IC0405"
+      },
+      "appeal": 0.2,
+      "priority": 0.23,
+      "source": "openngc-caldwell",
+      "tier": 1
+    },
+    {
+      "id": "c32",
+      "displayName": "the Whale Galaxy",
+      "kind": "DEEP_SKY",
+      "raHours": 12.70222,
+      "decDegrees": 32.5415,
+      "magnitude": 9.24,
+      "constellation": "Canes Venatici",
+      "objectType": "galaxy",
+      "washesOutUnderMoon": true,
+      "aliases": [
+        "C32",
+        "NGC4631",
+        "NGC 4631",
+        "Whale Galaxy"
+      ],
+      "catalog": {
+        "caldwell": "C32",
+        "openngc": "NGC4631"
+      },
+      "appeal": 0.2,
+      "priority": 0.261,
+      "source": "openngc-caldwell",
+      "tier": 1
+    },
+    {
+      "id": "c33",
+      "displayName": "the Eastern Veil Nebula",
+      "kind": "DEEP_SKY",
+      "raHours": 20.93863,
+      "decDegrees": 31.74275,
+      "magnitude": 7,
+      "constellation": "Cygnus",
+      "objectType": "supernova remnant",
+      "washesOutUnderMoon": true,
+      "aliases": [
+        "C33",
+        "NGC6992",
+        "NGC 6992",
+        "Eastern Veil Nebula",
+        "Network Nebula",
+        "Eastern Veil"
+      ],
+      "catalog": {
+        "caldwell": "C33",
+        "openngc": "NGC6992"
+      },
+      "appeal": 0.36,
+      "priority": 0.441,
+      "source": "openngc-caldwell",
+      "tier": 1
+    },
+    {
+      "id": "c34",
+      "displayName": "the Western Veil Nebula",
+      "kind": "DEEP_SKY",
+      "raHours": 20.76616,
+      "decDegrees": 30.59514,
+      "magnitude": 7,
+      "constellation": "Cygnus",
+      "objectType": "supernova remnant",
+      "washesOutUnderMoon": true,
+      "aliases": [
+        "C34",
+        "NGC6960",
+        "NGC 6960",
+        "Western Veil Nebula",
+        "Witch's Broom Nebula",
+        "Veil Nebula",
+        "Filamentary Nebula",
+        "Western Veil"
+      ],
+      "catalog": {
+        "caldwell": "C34",
+        "openngc": "NGC6960"
+      },
+      "appeal": 0.36,
+      "priority": 0.441,
+      "source": "openngc-caldwell",
+      "tier": 1
+    },
+    {
+      "id": "c35",
+      "displayName": "NGC 4889",
+      "kind": "DEEP_SKY",
+      "raHours": 13.00226,
+      "decDegrees": 27.977,
+      "magnitude": 11.45,
+      "constellation": "Coma Berenices",
+      "objectType": "galaxy",
+      "washesOutUnderMoon": true,
+      "aliases": [
+        "C35",
+        "NGC4889",
+        "Caldwell 35"
+      ],
+      "catalog": {
+        "caldwell": "C35",
+        "openngc": "NGC4889"
+      },
+      "appeal": 0.2,
+      "priority": 0.11,
+      "source": "openngc-caldwell",
+      "tier": 1
+    },
+    {
+      "id": "c38",
+      "displayName": "the Needle Galaxy",
+      "kind": "DEEP_SKY",
+      "raHours": 12.60577,
+      "decDegrees": 25.98767,
+      "magnitude": 10.86,
+      "constellation": "Coma Berenices",
+      "objectType": "galaxy",
+      "washesOutUnderMoon": true,
+      "aliases": [
+        "C38",
+        "NGC4565",
+        "NGC 4565",
+        "Needle Galaxy"
+      ],
+      "catalog": {
+        "caldwell": "C38",
+        "openngc": "NGC4565"
+      },
+      "appeal": 0.2,
+      "priority": 0.23,
+      "source": "openngc-caldwell",
+      "tier": 1
+    },
+    {
+      "id": "c39",
+      "displayName": "the Clownface Nebula",
+      "kind": "DEEP_SKY",
+      "raHours": 7.48632,
+      "decDegrees": 20.91183,
+      "magnitude": 9.61,
+      "constellation": "Gemini",
+      "objectType": "planetary nebula",
+      "washesOutUnderMoon": true,
+      "aliases": [
+        "C39",
+        "NGC2392",
+        "NGC 2392",
+        "Clownface Nebula",
+        "Eskimo Nebula"
+      ],
+      "catalog": {
+        "caldwell": "C39",
+        "openngc": "NGC2392"
+      },
+      "appeal": 0.2,
+      "priority": 0.246,
+      "source": "openngc-caldwell",
+      "tier": 1
+    },
+    {
+      "id": "c43",
+      "displayName": "the Little Sombrero Galaxy",
+      "kind": "DEEP_SKY",
+      "raHours": 0.05414,
+      "decDegrees": 16.14542,
+      "magnitude": 10.6,
+      "constellation": "Pegasus",
+      "objectType": "galaxy",
+      "washesOutUnderMoon": true,
+      "aliases": [
+        "C43",
+        "NGC7814",
+        "NGC 7814",
+        "Little Sombrero Galaxy"
+      ],
+      "catalog": {
+        "caldwell": "C43",
+        "openngc": "NGC7814"
+      },
+      "appeal": 0.2,
+      "priority": 0.23,
+      "source": "openngc-caldwell",
+      "tier": 1
+    },
+    {
+      "id": "c46",
+      "displayName": "Hubble's Variable Nebula",
+      "kind": "DEEP_SKY",
+      "raHours": 6.65264,
+      "decDegrees": 8.74433,
+      "magnitude": 11.85,
+      "constellation": "Monoceros",
+      "objectType": "reflection nebula",
+      "washesOutUnderMoon": true,
+      "aliases": [
+        "C46",
+        "NGC2261",
+        "NGC 2261",
+        "Hubble's Variable Nebula",
+        "Hubble's Nebula"
+      ],
+      "catalog": {
+        "caldwell": "C46",
+        "openngc": "NGC2261"
+      },
+      "appeal": 0.2,
+      "priority": 0.23,
+      "source": "openngc-caldwell",
+      "tier": 1
+    },
+    {
+      "id": "c49",
+      "displayName": "the Rosette Nebula",
+      "kind": "DEEP_SKY",
+      "raHours": 6.51121,
+      "decDegrees": 5.01306,
+      "magnitude": 6,
+      "constellation": "Monoceros",
+      "objectType": "H II region",
+      "washesOutUnderMoon": true,
+      "aliases": [
+        "C49",
+        "NGC2238",
+        "NGC 2237",
+        "NGC 2238",
+        "NGC 2244",
+        "C50",
+        "Rosette Nebula"
+      ],
+      "catalog": {
+        "caldwell": "C49",
+        "openngc": "NGC2238"
+      },
+      "appeal": 0.45,
+      "priority": 0.531,
+      "source": "openngc-caldwell",
+      "tier": 1
+    },
+    {
+      "id": "c53",
+      "displayName": "the Spindle Galaxy",
+      "kind": "DEEP_SKY",
+      "raHours": 10.08722,
+      "decDegrees": -7.71858,
+      "magnitude": 9.09,
+      "constellation": "Sextans",
+      "objectType": "galaxy",
+      "washesOutUnderMoon": true,
+      "aliases": [
+        "C53",
+        "NGC3115",
+        "NGC 3115",
+        "Spindle Galaxy"
+      ],
+      "catalog": {
+        "caldwell": "C53",
+        "openngc": "NGC3115"
+      },
+      "appeal": 0.2,
+      "priority": 0.267,
+      "source": "openngc-caldwell",
+      "tier": 1
+    },
+    {
+      "id": "c55",
+      "displayName": "the Saturn Nebula",
+      "kind": "DEEP_SKY",
+      "raHours": 21.06966,
+      "decDegrees": -11.36325,
+      "magnitude": 8,
+      "constellation": "Aquarius",
+      "objectType": "planetary nebula",
+      "washesOutUnderMoon": true,
+      "aliases": [
+        "C55",
+        "NGC7009",
+        "NGC 7009",
+        "Saturn Nebula"
+      ],
+      "catalog": {
+        "caldwell": "C55",
+        "openngc": "NGC7009"
+      },
+      "appeal": 0.27,
+      "priority": 0.35,
+      "source": "openngc-caldwell",
+      "tier": 1
+    },
+    {
+      "id": "c57",
+      "displayName": "Barnard's Galaxy",
+      "kind": "DEEP_SKY",
+      "raHours": 19.74937,
+      "decDegrees": -14.80344,
+      "magnitude": 10.05,
+      "constellation": "Sagittarius",
+      "objectType": "galaxy",
+      "washesOutUnderMoon": true,
+      "aliases": [
+        "C57",
+        "NGC6822",
+        "NGC 6822",
+        "Barnard's Galaxy"
+      ],
+      "catalog": {
+        "caldwell": "C57",
+        "openngc": "NGC6822"
+      },
+      "appeal": 0.2,
+      "priority": 0.23,
+      "source": "openngc-caldwell",
+      "tier": 1
+    },
+    {
+      "id": "c59",
+      "displayName": "the Ghost of Jupiter",
+      "kind": "DEEP_SKY",
+      "raHours": 10.4128,
+      "decDegrees": -18.64222,
+      "magnitude": 7.7,
+      "constellation": "Hydra",
+      "objectType": "planetary nebula",
+      "washesOutUnderMoon": true,
+      "aliases": [
+        "C59",
+        "NGC3242",
+        "NGC 3242",
+        "Ghost of Jupiter",
+        "Jupiter's Ghost Nebula"
+      ],
+      "catalog": {
+        "caldwell": "C59",
+        "openngc": "NGC3242"
+      },
+      "appeal": 0.3,
+      "priority": 0.379,
+      "source": "openngc-caldwell",
+      "tier": 1
+    },
+    {
+      "id": "c60",
+      "displayName": "the Antennae Galaxies",
+      "kind": "DEEP_SKY",
+      "raHours": 12.03139,
+      "decDegrees": -18.86761,
+      "magnitude": 10.2,
+      "constellation": "Corvus",
+      "objectType": "galaxy",
+      "washesOutUnderMoon": true,
+      "aliases": [
+        "C60",
+        "NGC4038",
+        "C61",
+        "NGC 4038",
+        "NGC 4039",
+        "Antennae Galaxies"
+      ],
+      "catalog": {
+        "caldwell": "C60",
+        "openngc": "NGC4038"
+      },
+      "appeal": 0.2,
+      "priority": 0.23,
+      "source": "openngc-caldwell",
+      "tier": 1
+    },
+    {
+      "id": "c63",
+      "displayName": "the Helix Nebula",
+      "kind": "DEEP_SKY",
+      "raHours": 22.49405,
+      "decDegrees": -20.83733,
+      "magnitude": 7.3,
+      "constellation": "Aquarius",
+      "objectType": "planetary nebula",
+      "washesOutUnderMoon": true,
+      "aliases": [
+        "C63",
+        "NGC7293",
+        "NGC 7293",
+        "Helix Nebula"
+      ],
+      "catalog": {
+        "caldwell": "C63",
+        "openngc": "NGC7293"
+      },
+      "appeal": 0.34,
+      "priority": 0.417,
+      "source": "openngc-caldwell",
+      "tier": 1
+    },
+    {
+      "id": "c65",
+      "displayName": "the Sculptor Galaxy",
+      "kind": "DEEP_SKY",
+      "raHours": 0.79253,
+      "decDegrees": -25.28822,
+      "magnitude": 11.11,
+      "constellation": "Sculptor",
+      "objectType": "galaxy",
+      "washesOutUnderMoon": true,
+      "aliases": [
+        "C65",
+        "NGC0253",
+        "NGC 253",
+        "Sculptor Galaxy",
+        "Silver Coin Galaxy",
+        "Sculptor Filament",
+        "Silver Coin"
+      ],
+      "catalog": {
+        "caldwell": "C65",
+        "openngc": "NGC0253"
+      },
+      "appeal": 0.2,
+      "priority": 0.23,
+      "source": "openngc-caldwell",
+      "tier": 1
+    },
+    {
+      "id": "c69",
+      "displayName": "the Bug Nebula",
+      "kind": "DEEP_SKY",
+      "raHours": 17.22906,
+      "decDegrees": -37.10314,
+      "magnitude": 9.6,
+      "constellation": "Scorpius",
+      "objectType": "planetary nebula",
+      "washesOutUnderMoon": true,
+      "aliases": [
+        "C69",
+        "NGC6302",
+        "NGC 6302",
+        "Bug Nebula",
+        "Butterfly Nebula"
+      ],
+      "catalog": {
+        "caldwell": "C69",
+        "openngc": "NGC6302"
+      },
+      "appeal": 0.2,
+      "priority": 0.246,
+      "source": "openngc-caldwell",
+      "tier": 4
+    },
+    {
+      "id": "c70",
+      "displayName": "NGC 300",
+      "kind": "DEEP_SKY",
+      "raHours": 0.91486,
+      "decDegrees": -37.68439,
+      "magnitude": 8.66,
+      "constellation": "Sculptor",
+      "objectType": "galaxy",
+      "washesOutUnderMoon": true,
+      "aliases": [
+        "C70",
+        "NGC0300",
+        "Caldwell 70"
+      ],
+      "catalog": {
+        "caldwell": "C70",
+        "openngc": "NGC0300"
+      },
+      "appeal": 0.21,
+      "priority": 0.17,
+      "source": "openngc-caldwell",
+      "tier": 4
+    },
+    {
+      "id": "c72",
+      "displayName": "the String of Pearls Galaxy",
+      "kind": "DEEP_SKY",
+      "raHours": 0.24822,
+      "decDegrees": -39.19664,
+      "magnitude": 8.54,
+      "constellation": "Sculptor",
+      "objectType": "galaxy",
+      "washesOutUnderMoon": true,
+      "aliases": [
+        "C72",
+        "NGC0055",
+        "NGC 55",
+        "String of Pearls Galaxy"
+      ],
+      "catalog": {
+        "caldwell": "C72",
+        "openngc": "NGC0055"
+      },
+      "appeal": 0.22,
+      "priority": 0.301,
+      "source": "openngc-caldwell",
+      "tier": 4
+    },
+    {
+      "id": "c74",
+      "displayName": "the Southern Ring Nebula",
+      "kind": "DEEP_SKY",
+      "raHours": 10.11715,
+      "decDegrees": -40.43658,
+      "magnitude": 9.2,
+      "constellation": "Vela",
+      "objectType": "planetary nebula",
+      "washesOutUnderMoon": true,
+      "aliases": [
+        "C74",
+        "NGC3132",
+        "NGC 3132",
+        "Southern Ring Nebula",
+        "Eight-Burst Nebula"
+      ],
+      "catalog": {
+        "caldwell": "C74",
+        "openngc": "NGC3132"
+      },
+      "appeal": 0.2,
+      "priority": 0.263,
+      "source": "openngc-caldwell",
+      "tier": 4
+    },
+    {
+      "id": "c76",
+      "displayName": "the Northern Jewel Box",
+      "kind": "DEEP_SKY",
+      "raHours": 16.90303,
+      "decDegrees": -41.82425,
+      "magnitude": 2.6,
+      "constellation": "Scorpius",
+      "objectType": "open cluster",
+      "washesOutUnderMoon": false,
+      "aliases": [
+        "C76",
+        "NGC6231",
+        "NGC 6231",
+        "Northern Jewel Box"
+      ],
+      "catalog": {
+        "caldwell": "C76",
+        "openngc": "NGC6231"
+      },
+      "appeal": 0.76,
+      "priority": 0.841,
+      "source": "openngc-caldwell",
+      "tier": 4
+    },
+    {
+      "id": "c77",
+      "displayName": "Centaurus A",
+      "kind": "DEEP_SKY",
+      "raHours": 13.42434,
+      "decDegrees": -43.01911,
+      "magnitude": 7.22,
+      "constellation": "Centaurus",
+      "objectType": "galaxy",
+      "washesOutUnderMoon": true,
+      "aliases": [
+        "C77",
+        "NGC5128",
+        "NGC 5128",
+        "Centaurus A"
+      ],
+      "catalog": {
+        "caldwell": "C77",
+        "openngc": "NGC5128"
+      },
+      "appeal": 0.34,
+      "priority": 0.421,
+      "source": "openngc-caldwell",
+      "tier": 4
+    },
+    {
+      "id": "c80",
+      "displayName": "Omega Centauri",
+      "kind": "DEEP_SKY",
+      "raHours": 13.44608,
+      "decDegrees": -47.47686,
+      "magnitude": 5.33,
+      "constellation": "Centaurus",
+      "objectType": "globular cluster",
+      "washesOutUnderMoon": false,
+      "aliases": [
+        "C80",
+        "NGC5139",
+        "NGC 5139",
+        "Omega Centauri"
+      ],
+      "catalog": {
+        "caldwell": "C80",
+        "openngc": "NGC5139"
+      },
+      "appeal": 0.52,
+      "priority": 0.597,
+      "source": "openngc-caldwell",
+      "tier": 4
+    },
+    {
+      "id": "c86",
+      "displayName": "NGC 6397",
+      "kind": "DEEP_SKY",
+      "raHours": 17.67816,
+      "decDegrees": -53.67369,
+      "magnitude": 5.17,
+      "constellation": "Ara",
+      "objectType": "globular cluster",
+      "washesOutUnderMoon": false,
+      "aliases": [
+        "C86",
+        "NGC6397",
+        "Caldwell 86"
+      ],
+      "catalog": {
+        "caldwell": "C86",
+        "openngc": "NGC6397"
+      },
+      "appeal": 0.53,
+      "priority": 0.489,
+      "source": "openngc-caldwell",
+      "tier": 4
+    },
+    {
+      "id": "c91",
+      "displayName": "the Wishing Well Cluster",
+      "kind": "DEEP_SKY",
+      "raHours": 11.09662,
+      "decDegrees": -58.7705,
+      "magnitude": 3,
+      "constellation": "Carina",
+      "objectType": "open cluster",
+      "washesOutUnderMoon": false,
+      "aliases": [
+        "C91",
+        "NGC3532",
+        "NGC 3532",
+        "Wishing Well Cluster"
+      ],
+      "catalog": {
+        "caldwell": "C91",
+        "openngc": "NGC3532"
+      },
+      "appeal": 0.73,
+      "priority": 0.808,
+      "source": "openngc-caldwell",
+      "tier": 4
+    },
+    {
+      "id": "c92",
+      "displayName": "the Carina Nebula",
+      "kind": "DEEP_SKY",
+      "raHours": 10.75237,
+      "decDegrees": -59.86669,
+      "magnitude": 3,
+      "constellation": "Carina",
+      "objectType": "H II region",
+      "washesOutUnderMoon": true,
+      "aliases": [
+        "C92",
+        "NGC3372",
+        "NGC 3372",
+        "Carina Nebula",
+        "Eta Carinae Nebula",
+        "eta Car Nebula"
+      ],
+      "catalog": {
+        "caldwell": "C92",
+        "openngc": "NGC3372"
+      },
+      "appeal": 0.73,
+      "priority": 0.808,
+      "source": "openngc-caldwell",
+      "tier": 4
+    },
+    {
+      "id": "c94",
+      "displayName": "the Jewel Box Cluster",
+      "kind": "DEEP_SKY",
+      "raHours": 12.89363,
+      "decDegrees": -60.35631,
+      "magnitude": 4.2,
+      "constellation": "Crux",
+      "objectType": "open cluster",
+      "washesOutUnderMoon": false,
+      "aliases": [
+        "C94",
+        "NGC4755",
+        "NGC 4755",
+        "Jewel Box Cluster",
+        "Kappa Crucis Cluster",
+        "Herschel's Jewel Box",
+        "kappa Crucis Cluster"
+      ],
+      "catalog": {
+        "caldwell": "C94",
+        "openngc": "NGC4755"
+      },
+      "appeal": 0.62,
+      "priority": 0.698,
+      "source": "openngc-caldwell",
+      "tier": 4
+    },
+    {
+      "id": "c99",
+      "displayName": "the Coalsack Nebula",
+      "kind": "DEEP_SKY",
+      "raHours": 12.52194,
+      "decDegrees": -63.74333,
+      "magnitude": 3.5,
+      "constellation": "Crux",
+      "objectType": "dark nebula",
+      "washesOutUnderMoon": true,
+      "aliases": [
+        "C99",
+        "C099",
+        "Coalsack Nebula"
+      ],
+      "catalog": {
+        "caldwell": "C99",
+        "openngc": "C099"
+      },
+      "appeal": 0.68,
+      "priority": 0.76,
+      "source": "openngc-caldwell",
+      "tier": 4
+    },
+    {
+      "id": "c100",
+      "displayName": "the Running Chicken Nebula",
+      "kind": "DEEP_SKY",
+      "raHours": 11.59637,
+      "decDegrees": -63.01983,
+      "magnitude": 4.5,
+      "constellation": "Centaurus",
+      "objectType": "cluster with nebulosity",
+      "washesOutUnderMoon": true,
+      "aliases": [
+        "C100",
+        "IC2944",
+        "IC 2944",
+        "Running Chicken Nebula",
+        "Lambda Centauri Nebula",
+        "lam Cen Nebula"
+      ],
+      "catalog": {
+        "caldwell": "C100",
+        "openngc": "IC2944"
+      },
+      "appeal": 0.59,
+      "priority": 0.669,
+      "source": "openngc-caldwell",
+      "tier": 4
+    },
+    {
+      "id": "c102",
+      "displayName": "the Southern Pleiades",
+      "kind": "DEEP_SKY",
+      "raHours": 10.71596,
+      "decDegrees": -64.39419,
+      "magnitude": 1.9,
+      "constellation": "Carina",
+      "objectType": "open cluster",
+      "washesOutUnderMoon": false,
+      "aliases": [
+        "C102",
+        "IC2602",
+        "IC 2602",
+        "Southern Pleiades",
+        "Theta Carinae Cluster",
+        "tet Car Cluster"
+      ],
+      "catalog": {
+        "caldwell": "C102",
+        "openngc": "IC2602"
+      },
+      "appeal": 0.83,
+      "priority": 0.908,
+      "source": "openngc-caldwell",
+      "tier": 4
+    },
+    {
+      "id": "c103",
+      "displayName": "the Tarantula Nebula",
+      "kind": "DEEP_SKY",
+      "raHours": 5.6451,
+      "decDegrees": -69.10089,
+      "magnitude": 7.25,
+      "constellation": "Dorado",
+      "objectType": "H II region",
+      "washesOutUnderMoon": true,
+      "aliases": [
+        "C103",
+        "NGC2070",
+        "NGC 2070",
+        "Tarantula Nebula",
+        "30 Doradus",
+        "30 Dor Cluster"
+      ],
+      "catalog": {
+        "caldwell": "C103",
+        "openngc": "NGC2070"
+      },
+      "appeal": 0.34,
+      "priority": 0.42,
+      "source": "openngc-caldwell",
+      "tier": 4
+    },
+    {
+      "id": "c106",
+      "displayName": "47 Tucanae",
+      "kind": "DEEP_SKY",
+      "raHours": 0.40149,
+      "decDegrees": -72.08144,
+      "magnitude": 4.09,
+      "constellation": "Tucana",
+      "objectType": "globular cluster",
+      "washesOutUnderMoon": false,
+      "aliases": [
+        "C106",
+        "NGC0104",
+        "NGC 104",
+        "47 Tucanae",
+        "47 Tuc Cluster"
+      ],
+      "catalog": {
+        "caldwell": "C106",
+        "openngc": "NGC0104"
+      },
+      "appeal": 0.63,
+      "priority": 0.708,
+      "source": "openngc-caldwell",
+      "tier": 4
     },
     {
       "id": "sirius",
