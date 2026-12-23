@@ -486,12 +486,14 @@ Curated named stars & asterisms in `catalogObjects` with strong astrophysics, ob
 - [x] `c76` — **the Northern Jewel Box (C76 / NGC 6231)** (Scorpius · T4) · `scientific` → `c76__sleep__any__scientific-gemini` (*The Northern Jewel Box — a newborn core of massive stars*, 191w, draft)
 - [x] `c91` — **the Wishing Well Cluster (C91 / NGC 3532)** (Carina · T4) · `scientific` → `c91__sleep__any__scientific-gemini` (*Stars Sorted by Mass*, 189w, draft)
 
-#### Wave 50 (5 objects · 3 dreamy / 2 scientific — Phase 5 Finale · 250-draft milestone!)
-- [ ] `c27` — **the Crescent Nebula (C27 / NGC 6888)** (Cygnus · T1) · `scientific` → `c27__sleep__any__scientific-gemini`
-- [ ] `c33` — **the Eastern Veil Nebula (C33 / NGC 6992)** (Cygnus · T1) · `dreamy` → `c33__sleep__any__dreamy-gemini`
-- [ ] `c34` — **the Western Veil Nebula (C34 / NGC 6960)** (Cygnus · T1) · `scientific` → `c34__sleep__any__scientific-gemini`
-- [ ] `c100` — **the Running Chicken Nebula (C100 / IC 2944)** (Centaurus · T4) · `dreamy` → `c100__sleep__any__dreamy-gemini`
-- [ ] `c102` — **the Southern Pleiades (C102 / IC 2602)** (Carina · T4) · `dreamy` → `c102__sleep__any__dreamy-gemini`
+#### Wave 50 (5 objects · 3 dreamy / 2 scientific — Phase 5 Finale · 250-draft milestone!) — ✅ Drafted
+- [x] `c27` — **the Crescent Nebula (C27 / NGC 6888)** (Cygnus · T1) · `scientific` → `c27__sleep__any__scientific-gemini` (*The Crescent Nebula — a star overtaking its own wind*, 191w, draft)
+- [x] `c33` — **the Eastern Veil Nebula (C33 / NGC 6992)** (Cygnus · T1) · `dreamy` → `c33__sleep__any__dreamy-gemini` (*The Eastern Veil Nebula — silk loosening into night*, 181w, draft)
+- [x] `c34` — **the Western Veil Nebula (C34 / NGC 6960)** (Cygnus · T1) · `scientific` → `c34__sleep__any__scientific-gemini` (*The Western Veil Nebula — an edge-on shock front*, 193w, draft)
+- [x] `c100` — **the Running Chicken Nebula (C100 / IC 2944)** (Centaurus · T4) · `dreamy` → `c100__sleep__any__dreamy-gemini` (*The Running Chicken Nebula — dark ink in rose light*, 190w, draft)
+- [x] `c102` — **the Southern Pleiades (C102 / IC 2602)** (Carina · T4) · `dreamy` → `c102__sleep__any__dreamy-gemini` (*A Scatter Outside of Time*, 188w, draft)
+
+> **Phase 5 Complete (2026-12-23):** All **50 newly imported Caldwell showpieces** (`c4`–`c106`, plus C14 `ngc869` and C41 `ast-hyades` = **52 Caldwell objects total**) — and **100% of all 160 `DEEP_SKY` objects** in `catalogObjects/` — now have sleep scripts in Firestore (**250 BFS drafts**, exact **125 dreamy / 125 scientific** split)!
 
 ---
 
@@ -558,3 +560,4 @@ Once breadth-first coverage across constellations + Messier + interesting Caldwe
 | Wave 47 | 2026-12-23 | `c9`, `c13`, `c15`, `c23`, `c35` | 2 dreamy / 3 scientific | 📝 Drafted in Firestore (235 drafts, 117/118 split) |
 | Wave 48 | 2026-12-23 | `c43`, `c46`, `c55`, `c70`, `c99` | 3 dreamy / 2 scientific | 📝 Drafted in Firestore (240 drafts, 120/120 split) |
 | Wave 49 | 2026-12-23 | `c19`, `c20`, `c72`, `c76`, `c91` | 2 dreamy / 3 scientific | 📝 Drafted in Firestore (245 drafts, 122/123 split) |
+| Wave 50 | 2026-12-23 | `c27`, `c33`, `c34`, `c100`, `c102` | 3 dreamy / 2 scientific | 📝 Drafted in Firestore (250 drafts! 125/125 split · Phase 5 complete!) |
