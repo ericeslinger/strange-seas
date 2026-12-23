@@ -77,12 +77,12 @@ Living backlog and execution log for expanding the Strange Seas sleep-narration 
 
 *(Where Firestore `researchSources` is not yet populated, writers verify every fact against `catalogObjects` + authoritative astronomy sources.)*
 
-#### Wave 5 (5 objects · 2 dreamy / 3 scientific)
-- [ ] `polaris` — **Polaris** (Ursa Minor · T2) · `dreamy` → `polaris__sleep__any__dreamy-gemini`
-- [ ] `thuban` — **Thuban** (Draco · T2) · `scientific` → `thuban__sleep__any__scientific-gemini`
-- [ ] `barnard-s-star` — **Barnard's Star** (Ophiuchus · T2) · `scientific` → `barnard-s-star__sleep__any__scientific-gemini`
-- [ ] `m5` — **M5** (Serpens Caput / `Se1` · T3) · `dreamy` → `m5__sleep__any__dreamy-gemini`
-- [ ] `mercury` — **Mercury** (Solar System · T1 · RES) · `scientific` → `mercury__sleep__any__scientific-gemini`
+#### Wave 5 (5 objects · 2 dreamy / 3 scientific) — ✅ Drafted
+- [x] `polaris` — **Polaris** (Ursa Minor · T2) · `dreamy` → `polaris__sleep__any__dreamy-gemini` (*The Unfixed Lantern*, 191w, draft)
+- [x] `thuban` — **Thuban** (Draco · T2) · `scientific` → `thuban__sleep__any__scientific-gemini` (*Thuban — two white stars and a turning axis*, 194w, draft)
+- [x] `barnard-s-star` — **Barnard's Star** (Ophiuchus · T2) · `scientific` → `barnard-s-star__sleep__any__scientific-gemini` (*Barnard's Star — ten arcseconds a year*, 191w, draft)
+- [x] `m5` — **M5** (Serpens Caput / `Se1` · T3) · `dreamy` → `m5__sleep__any__dreamy-gemini` (*Messier 5 — ancient light in the Serpent*, 188w, draft)
+- [x] `mercury` — **Mercury** (Solar System · T1 · RES) · `scientific` → `mercury__sleep__any__scientific-gemini` (*Mercury — iron core and long shadow*, 189w, draft)
 
 #### Wave 6 (5 objects · 3 dreamy / 2 scientific)
 - [ ] `uranus` — **Uranus** (Solar System · T1 · RES) · `dreamy` → `uranus__sleep__any__dreamy-gemini`
@@ -280,3 +280,4 @@ Once breadth-first coverage across constellations + Messier + interesting Caldwe
 | Wave 2 | 2026-12-23 | `m64`, `m83`, `m7`, `m11`, `m76` | 2 dreamy / 3 scientific | 📝 Drafted in Firestore (unpublished) |
 | Wave 3 | 2026-12-23 | `sirius`, `arcturus`, `capella`, `regulus`, `fomalhaut` | 3 dreamy / 2 scientific | 📝 Drafted in Firestore (unpublished) |
 | Wave 4 | 2026-12-23 | `procyon`, `pollux`, `jupiter`, `mars`, `venus` | 2 dreamy / 3 scientific | 📝 Drafted in Firestore (unpublished) |
+| Wave 5 | 2026-12-23 | `polaris`, `thuban`, `barnard-s-star`, `m5`, `mercury` | 2 dreamy / 3 scientific | 📝 Drafted in Firestore (unpublished) |
