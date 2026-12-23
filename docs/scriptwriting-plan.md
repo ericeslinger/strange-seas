@@ -444,12 +444,19 @@ Curated named stars & asterisms in `catalogObjects` with strong astrophysics, ob
 - [x] `c22` — **the Blue Snowball Nebula (C22 / NGC 7662)** (Andromeda · T1) · `dreamy` → `c22__sleep__any__dreamy-gemini` (*The Blue Snowball Nebula — a lantern of aquamarine*, 180w, draft)
 - [x] `c24` — **Perseus A (C24 / NGC 1275)** (Perseus · T1) · `scientific` → `c24__sleep__any__scientific-gemini` (*Perseus A — the deepest note in the cluster*, 188w, draft)
 
-#### Wave 44 (5 objects · 3 dreamy / 2 scientific — Caldwell BFS Round 4)
-- [ ] `c30` — **NGC 7331 (C30)** (Pegasus · T3) · `scientific` → `c30__sleep__any__scientific-gemini`
-- [ ] `c31` — **the Flaming Star Nebula (C31 / IC 405)** (Auriga · T1) · `dreamy` → `c31__sleep__any__dreamy-gemini`
-- [ ] `c32` — **the Whale Galaxy (C32 / NGC 4631)** (Canes Venatici · T1) · `dreamy` → `c32__sleep__any__dreamy-gemini`
-- [ ] `c38` — **the Needle Galaxy (C38 / NGC 4565)** (Coma Berenices · T1) · `dreamy` → `c38__sleep__any__dreamy-gemini`
-- [ ] `c39` — **the Clownface Nebula (C39 / NGC 2392)** (Gemini · T1) · `scientific` → `c39__sleep__any__scientific-gemini`
+#### Wave 44 (5 objects · 3 dreamy / 2 scientific — Caldwell BFS Round 4) — ✅ Drafted
+- [x] `c30` — **NGC 7331 (C30)** (Pegasus · T3) · `scientific` → `c30__sleep__any__scientific-gemini` (*NGC 7331 — an unbarred Milky Way analog*, 190w, draft)
+- [x] `c31` — **the Flaming Star Nebula (C31 / IC 405)** (Auriga · T1) · `dreamy` → `c31__sleep__any__dreamy-gemini` (*A Passing Glow*, 191w, draft)
+- [x] `c32` — **the Whale Galaxy (C32 / NGC 4631)** (Canes Venatici · T1) · `dreamy` → `c32__sleep__any__dreamy-gemini` (*The Pale Passage of the Whale Galaxy*, 185w, draft)
+- [x] `c38` — **the Needle Galaxy (C38 / NGC 4565)** (Coma Berenices · T1) · `dreamy` → `c38__sleep__any__dreamy-gemini` (*The Needle Galaxy — a silver thread in profile*, 183w, draft)
+- [x] `c39` — **the Clownface Nebula (C39 / NGC 2392)** (Gemini · T1) · `scientific` → `c39__sleep__any__scientific-gemini` (*The Clownface Nebula — a double shell seen pole-on*, 190w, draft)
+
+#### Wave 45 (5 objects · 2 dreamy / 3 scientific — Caldwell BFS Round 5 · Halfway through Phase 5!)
+- [ ] `c49` — **the Rosette Nebula (C49 / NGC 2238)** (Monoceros · T1) · `dreamy` → `c49__sleep__any__dreamy-gemini`
+- [ ] `c57` — **Barnard's Galaxy (C57 / NGC 6822)** (Sagittarius · T1) · `scientific` → `c57__sleep__any__scientific-gemini`
+- [ ] `c59` — **the Ghost of Jupiter (C59 / NGC 3242)** (Hydra · T1) · `dreamy` → `c59__sleep__any__dreamy-gemini`
+- [ ] `c60` — **the Antennae Galaxies (C60 / NGC 4038)** (Corvus · T1) · `scientific` → `c60__sleep__any__scientific-gemini`
+- [ ] `c69` — **the Bug Nebula (C69 / NGC 6302)** (Scorpius · T4) · `scientific` → `c69__sleep__any__scientific-gemini`
 
 ---
 
@@ -510,3 +517,4 @@ Once breadth-first coverage across constellations + Messier + interesting Caldwe
 | Wave 41 | 2026-12-23 | `c5`, `c25`, `c53`, `c65`, `c74` | 2 dreamy / 3 scientific | 📝 Drafted in Firestore (205 drafts, 102/103 split) |
 | Wave 42 | 2026-12-23 | `c86`, `c103`, `c106`, `c6`, `c63` | 3 dreamy / 2 scientific | 📝 Drafted in Firestore (210 drafts, 105/105 split) |
 | Wave 43 | 2026-12-23 | `c4`, `c11`, `c12`, `c22`, `c24` | 2 dreamy / 3 scientific | 📝 Drafted in Firestore (215 drafts, 107/108 split) |
+| Wave 44 | 2026-12-23 | `c30`, `c31`, `c32`, `c38`, `c39` | 3 dreamy / 2 scientific | 📝 Drafted in Firestore (220 drafts, 110/110 split) |
