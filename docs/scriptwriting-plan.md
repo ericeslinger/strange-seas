@@ -132,12 +132,12 @@ Living backlog and execution log for expanding the Strange Seas sleep-narration 
 - [x] `m101` — **the Pinwheel Galaxy** (Ursa Major · T1 · RES) · `dreamy` → `m101__sleep__any__dreamy-gemini` (*The Pinwheel Galaxy — open to the night*, 165w, draft)
 - [x] `m87` — **the Virgo Galaxy** (Virgo · T1 · RES) · `scientific` → `m87__sleep__any__scientific-gemini` (*The Supergiant at the Heart of Virgo*, 191w, draft)
 
-#### Wave 12 (5 objects · 3 dreamy / 2 scientific — 4 RES + Double Cluster C14)
-- [ ] `m22` — **the Sagittarius Cluster** (Sagittarius · T1 · RES) · `dreamy` → `m22__sleep__any__dreamy-gemini`
-- [ ] `m63` — **the Sunflower Galaxy** (Canes Venatici · T1 · RES) · `scientific` → `m63__sleep__any__scientific-gemini`
-- [ ] `m99` — **the Coma Pinwheel** (Coma Berenices · T1 · RES) · `dreamy` → `m99__sleep__any__dreamy-gemini`
-- [ ] `castor` — **Castor** (Gemini · T2 · RES) · `scientific` → `castor__sleep__any__scientific-gemini`
-- [ ] `ngc869` — **the Double Cluster (C14)** (Perseus · T1) · `dreamy` → `ngc869__sleep__any__dreamy-gemini`
+#### Wave 12 (5 objects · 3 dreamy / 2 scientific — 4 RES + Double Cluster C14) — ✅ Drafted
+- [x] `m22` — **the Sagittarius Cluster** (Sagittarius · T1 · RES) · `dreamy` → `m22__sleep__any__dreamy-gemini` (*The Sagittarius Cluster — mist wider than the moon*, 179w, draft)
+- [x] `m63` — **the Sunflower Galaxy** (Canes Venatici · T1 · RES) · `scientific` → `m63__sleep__any__scientific-gemini` (*The Sunflower Galaxy — symmetry beneath the scatter*, 180w, draft)
+- [x] `m99` — **the Coma Pinwheel** (Coma Berenices · T1 · RES) · `dreamy` → `m99__sleep__any__dreamy-gemini` (*The Coma Pinwheel — letting go of an old pull*, 172w, draft)
+- [x] `castor` — **Castor** (Gemini · T2 · RES) · `scientific` → `castor__sleep__any__scientific-gemini` (*Castor — six stars in three nested pairs*, 191w, draft)
+- [x] `ngc869` — **the Double Cluster (C14)** (Perseus · T1) · `dreamy` → `ngc869__sleep__any__dreamy-gemini` (*The Double Cluster — two soft pools of starlight*, 184w, draft)
 
 #### Wave 13 (5 objects · 2 dreamy / 3 scientific — all RES)
 - [ ] `aldebaran` — **Aldebaran** (Taurus · T2 · RES) · `scientific` → `aldebaran__sleep__any__scientific-gemini`
@@ -287,3 +287,4 @@ Once breadth-first coverage across constellations + Messier + interesting Caldwe
 | Wave 9 | 2026-12-23 | `rotanev`, `gienah`, `cursa`, `phact`, `alkes` | 2 dreamy / 3 scientific | 📝 Drafted in Firestore (unpublished) |
 | Wave 10 | 2026-12-23 | `canopus`, `proxima-centauri`, `acrux`, `unukalhai`, `praecipua` | 3 dreamy / 2 scientific | 📝 Drafted in Firestore (unpublished) |
 | Wave 11 | 2026-12-23 | `betelgeuse`, `m1`, `antares`, `m101`, `m87` | 2 dreamy / 3 scientific | 📝 Drafted in Firestore (unpublished) |
+| Wave 12 | 2026-12-23 | `m22`, `m63`, `m99`, `castor`, `ngc869` | 3 dreamy / 2 scientific | 📝 Drafted in Firestore (unpublished) |
