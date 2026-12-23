@@ -430,12 +430,19 @@ Curated named stars & asterisms in `catalogObjects` with strong astrophysics, ob
 - [x] `c65` — **the Sculptor Galaxy (C65 / NGC 253)** (Sculptor · T1) · `scientific` → `c65__sleep__any__scientific-gemini` (*The Sculptor Galaxy — starburst and superwind*, 193w, draft)
 - [x] `c74` — **the Southern Ring Nebula (C74 / NGC 3132)** (Vela · T4) · `dreamy` → `c74__sleep__any__dreamy-gemini` (*The Southern Ring Nebula — pale foam in the dark*, 185w, draft)
 
-#### Wave 42 (5 objects · 3 dreamy / 2 scientific — Caldwell BFS Round 2 · Ara, Dorado, Tucana + icons!)
-- [ ] `c86` — **NGC 6397 (C86)** (Ara · T4) · `scientific` → `c86__sleep__any__scientific-gemini`
-- [ ] `c103` — **the Tarantula Nebula (C103 / NGC 2070)** (Dorado · T4) · `dreamy` → `c103__sleep__any__dreamy-gemini`
-- [ ] `c106` — **47 Tucanae (C106 / NGC 104)** (Tucana · T4) · `dreamy` → `c106__sleep__any__dreamy-gemini`
-- [ ] `c6` — **the Cat's Eye Nebula (C6 / NGC 6543)** (Draco · T1) · `scientific` → `c6__sleep__any__scientific-gemini`
-- [ ] `c63` — **the Helix Nebula (C63 / NGC 7293)** (Aquarius · T1) · `dreamy` → `c63__sleep__any__dreamy-gemini`
+#### Wave 42 (5 objects · 3 dreamy / 2 scientific — Caldwell BFS Round 2 · Ara, Dorado, Tucana + icons!) — ✅ Drafted
+- [x] `c86` — **NGC 6397 (C86)** (Ara · T4) · `scientific` → `c86__sleep__any__scientific-gemini` (*NGC 6397 — Core Collapse in Ara*, 194w, draft)
+- [x] `c103` — **the Tarantula Nebula (C103 / NGC 2070)** (Dorado · T4) · `dreamy` → `c103__sleep__any__dreamy-gemini` (*The Tarantula Nebula — a luminous web beyond our galaxy*, 187w, draft)
+- [x] `c106` — **47 Tucanae (C106 / NGC 104)** (Tucana · T4) · `dreamy` → `c106__sleep__any__dreamy-gemini` (*47 Tucanae — a lantern in the foreground*, 189w, draft)
+- [x] `c6` — **the Cat's Eye Nebula (C6 / NGC 6543)** (Draco · T1) · `scientific` → `c6__sleep__any__scientific-gemini` (*The Cat's Eye Nebula — nested shells of glowing gas*, 191w, draft)
+- [x] `c63` — **the Helix Nebula (C63 / NGC 7293)** (Aquarius · T1) · `dreamy` → `c63__sleep__any__dreamy-gemini` (*The Helix Nebula — a star's slow farewell*, 190w, draft)
+
+#### Wave 43 (5 objects · 2 dreamy / 3 scientific — Caldwell BFS Round 3)
+- [ ] `c4` — **the Iris Nebula (C4 / NGC 7023)** (Cepheus · T1) · `dreamy` → `c4__sleep__any__dreamy-gemini`
+- [ ] `c11` — **the Bubble Nebula (C11 / NGC 7635)** (Cassiopeia · T1) · `scientific` → `c11__sleep__any__scientific-gemini`
+- [ ] `c12` — **the Fireworks Galaxy (C12 / NGC 6946)** (Cygnus · T1) · `scientific` → `c12__sleep__any__scientific-gemini`
+- [ ] `c22` — **the Blue Snowball Nebula (C22 / NGC 7662)** (Andromeda · T1) · `dreamy` → `c22__sleep__any__dreamy-gemini`
+- [ ] `c24` — **Perseus A (C24 / NGC 1275)** (Perseus · T1) · `scientific` → `c24__sleep__any__scientific-gemini`
 
 ---
 
@@ -494,3 +501,4 @@ Once breadth-first coverage across constellations + Messier + interesting Caldwe
 | Wave 39 | 2026-12-23 | `ast-orions-belt`, `ast-teapot`, `ast-great-square`, `ast-coathanger`, `ast-northern-cross` | 2 dreamy / 3 scientific | 📝 Drafted in Firestore (195 drafts, 97/98 split) |
 | Wave 40 | 2026-12-23 | `ast-little-dipper`, `ast-sickle`, `ast-pointers`, `ast-keystone`, `ast-great-diamond` | 3 dreamy / 2 scientific | 📝 Drafted in Firestore (200 drafts! 100/100 split · Phase 4 complete!) |
 | Wave 41 | 2026-12-23 | `c5`, `c25`, `c53`, `c65`, `c74` | 2 dreamy / 3 scientific | 📝 Drafted in Firestore (205 drafts, 102/103 split) |
+| Wave 42 | 2026-12-23 | `c86`, `c103`, `c106`, `c6`, `c63` | 3 dreamy / 2 scientific | 📝 Drafted in Firestore (210 drafts, 105/105 split) |
